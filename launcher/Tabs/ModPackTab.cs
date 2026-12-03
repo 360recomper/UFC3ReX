@@ -74,7 +74,7 @@ public class ModPackTab : ILauncherTab
 
     bool GameOpen()
     {
-        if (!Dlss5.GameRunning()) return false;
+        if (!Updater.GameRunning()) return false;
         status.Text = "The game is running: close it first.";
         return true;
     }

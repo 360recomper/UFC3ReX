@@ -138,7 +138,7 @@ registers = ["f1", "r26", "r31"]
 [[midasm_hook]]
 address = 0x82C70658
 name = "ufc3_cut_hit"
-registers = ["r4", "r5", "r21"]
+registers = ["r4", "r5", "r21", "r24"]
 
 [[midasm_hook]]
 address = 0x82C70660
@@ -153,7 +153,7 @@ registers = ["f0", "r30"]
 [[midasm_hook]]
 address = 0x82C7237C
 name = "ufc3_bleed_step"
-registers = ["r3"]
+registers = ["r3", "r26", "r27"]
 
 [[midasm_hook]]
 address = 0x82C6F748
@@ -190,3 +190,173 @@ registers = ["r7", "r8", "r31"]
 address = 0x82BD0CC0
 name = "ufc3_attire_load_rename"
 registers = ["r29", "r30", "r31"]
+
+# Fight area (src/venues.h, claude/ring-cage-swap): write the active venue's cage/ring fields before the moveset
+# setup sub_82B9F320 reads +0x3291C (after its prologue).
+[[midasm_hook]]
+address = 0x82B9F334
+name = "ufc3_fight_area_moveset"
+registers = ["r3"]
+
+# Walkout light race guard (src/venues.h, claude/pride-walkout-race): sub_82C4C388 re-reads the light entry's model
+# [r30+112] after vfunc +8 (82C4C464) and vfunc +4 (82C4C4BC) and dereferences it unchecked; another thread can
+# detach it in between (px9-v56 crash). Null re-read -> 82C4C5E4, the function's own stock no-model path.
+[[midasm_hook]]
+address = 0x82C4C468
+name = "ufc3_walkout_model_lost"
+registers = ["r3", "r30"]
+jump_address_on_true = 0x82C4C5E4
+
+[[midasm_hook]]
+address = 0x82C4C4C0
+name = "ufc3_walkout_model_lost"
+registers = ["r3", "r30"]
+jump_address_on_true = 0x82C4C5E4
+
+
+
+# Rules mixer (src/rules.h): rule elements independent of the rule set; sites in FINDINGS-rules-mixer.md.
+[[midasm_hook]]
+address = 0x82B99774
+name = "ufc3_rules_gs_table"
+registers = ["r7"]
+
+[[midasm_hook]]
+address = 0x82E41890
+name = "ufc3_rules_gs_ai_r11"
+registers = ["r11"]
+
+[[midasm_hook]]
+address = 0x82E57110
+name = "ufc3_rules_gs_ai_r6"
+registers = ["r6"]
+
+[[midasm_hook]]
+address = 0x82E595E8
+name = "ufc3_rules_gs_ai_r7"
+registers = ["r7"]
+
+[[midasm_hook]]
+address = 0x82EA4134
+name = "ufc3_rules_gs_ai_r7"
+registers = ["r7"]
+
+[[midasm_hook]]
+address = 0x82DAD724
+name = "ufc3_rules_gs_ai_r11"
+registers = ["r11"]
+
+[[midasm_hook]]
+address = 0x82B9F3DC
+name = "ufc3_rules_moveset"
+registers = ["r11"]
+
+[[midasm_hook]]
+address = 0x82EDC03C
+name = "ufc3_rules_energy_r8"
+registers = ["r8"]
+
+[[midasm_hook]]
+address = 0x82C8D534
+name = "ufc3_rules_energy_r7"
+registers = ["r7"]
+
+[[midasm_hook]]
+address = 0x82C8F99C
+name = "ufc3_rules_energy_r7"
+registers = ["r7"]
+
+[[midasm_hook]]
+address = 0x82DAD754
+name = "ufc3_rules_energy_r11"
+registers = ["r11"]
+
+[[midasm_hook]]
+address = 0x82DB7D88
+name = "ufc3_rules_energy_r8"
+registers = ["r8"]
+
+[[midasm_hook]]
+address = 0x82DB7E10
+name = "ufc3_rules_energy_r6"
+registers = ["r6"]
+
+[[midasm_hook]]
+address = 0x82DCA0F8
+name = "ufc3_rules_energy_r8"
+registers = ["r8"]
+
+[[midasm_hook]]
+address = 0x82DCA180
+name = "ufc3_rules_energy_r6"
+registers = ["r6"]
+
+[[midasm_hook]]
+address = 0x82E592C4
+name = "ufc3_rules_energy_r8"
+registers = ["r8"]
+
+[[midasm_hook]]
+address = 0x82E5934C
+name = "ufc3_rules_energy_r6"
+registers = ["r6"]
+
+[[midasm_hook]]
+address = 0x82EE7810
+name = "ufc3_rules_energy_r3"
+registers = ["r3"]
+
+[[midasm_hook]]
+address = 0x82EE7900
+name = "ufc3_rules_energy_r3"
+registers = ["r3"]
+
+[[midasm_hook]]
+address = 0x82EE79E8
+name = "ufc3_rules_energy_r3"
+registers = ["r3"]
+
+[[midasm_hook]]
+address = 0x82EE7AD0
+name = "ufc3_rules_energy_r3"
+registers = ["r3"]
+
+[[midasm_hook]]
+address = 0x82EE7BB8
+name = "ufc3_rules_energy_r3"
+registers = ["r3"]
+
+[[midasm_hook]]
+address = 0x82EE7D9C
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF2344
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF23C4
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF243C
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF24B4
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF252C
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]
+
+[[midasm_hook]]
+address = 0x82EF25A4
+name = "ufc3_rules_energy_r5"
+registers = ["r5"]

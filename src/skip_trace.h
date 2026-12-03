@@ -179,10 +179,14 @@ extern "C" REX_FUNC(sub_82BD3040) {
   }
 }
 
-// Cutscene script list loader.
+// Cutscene script list loader. g_cutscene_list_hook (set by venues.h) may rewrite the list first.
+namespace ufc3_skip_trace {
+inline void (*g_cutscene_list_hook)(uint8_t* base, uint32_t obj) = nullptr;
+}
 extern "C" REX_FUNC(sub_822C0D48) {
   namespace st = ufc3_skip_trace;
   const uint32_t obj = ctx.r3.u32;
+  if (st::g_cutscene_list_hook && obj) st::g_cutscene_list_hook(base, obj);
   const uint32_t lr = static_cast<uint32_t>(ctx.lr);
   std::string list;
   int count = 0;

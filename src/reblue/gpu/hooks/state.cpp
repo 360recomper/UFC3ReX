@@ -40,6 +40,8 @@
 #include "gpu/physical_buffers.h"
 #include "gpu/shaders/shader_constants.h"
 
+REXCVAR_DECLARE(bool, ufc3_native_texbind_log);  // defined below
+
 namespace {
 
 using bd::gpu::ResolveGuestBufferVa;
@@ -262,6 +264,18 @@ void D3DDevice_SetTexture_hook(u32 /*device*/, u32 sampler, u32 texture_guest) {
 #endif
   const bool unresolved = (!tex && texture_guest);
 #if defined(SVR_NATIVE_RENDERER)
+  if (texture_guest && REXCVAR_GET(ufc3_native_texbind_log)) {
+    // Shorts-blood proof: each DXT texture bound, once (VA, slot, fetch dwords), to find what the shorts draw samples.
+    static std::mutex s_bind_mutex;
+    static std::unordered_set<u32> s_bound;
+    std::lock_guard lock(s_bind_mutex);
+    const auto *t = bd::mem::at<const bd::gpu::D3DTexture>(texture_guest);
+    const u32 d1 = t ? u32(t->Format.dword[1]) : 0u, d2 = t ? u32(t->Format.dword[2]) : 0u;
+    const u32 fmt = d1 & 0x3F;
+    if ((fmt == 0x12 || fmt == 0x13 || fmt == 0x14) && s_bound.size() < 4096 && s_bound.insert(texture_guest).second)
+      REXLOG_INFO("[texbind] texture {:08X} slot {} fetch {:08X} {:08X} {:08X} ({}x{})", texture_guest, sampler,
+                  t ? u32(t->Format.dword[0]) : 0u, d1, d2, (d2 & 0x1FFF) + 1, ((d2 >> 13) & 0x1FFF) + 1);
+  }
   if (unresolved) {
     // Each texture that falls back to the white debug texture, once (fetch constant dwords).
     static std::mutex s_mutex;
@@ -389,6 +403,8 @@ void UfcMirrorRestore(uint32_t vs, uint32_t ps, uint32_t decl) {
 }
 #endif
 
+REXCVAR_DEFINE_BOOL(ufc3_native_texbind_log, false, "ufc3",
+                    "Debug: log each DXT texture the native renderer binds, once ([texbind] lines; shorts-blood proof)");
 REXCVAR_DEFINE_BOOL(ufc3_knuckle_trace, false, "ufc3",
                     "Debug (GitHub #5): log the knuckle zone move per mesh, and guest SetTexture calls with a "
                     "texture pointer that is no guest object (command record + parameter block; binds nothing)");

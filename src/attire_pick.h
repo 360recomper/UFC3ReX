@@ -59,6 +59,9 @@ REXCVAR_DEFINE_BOOL(ufc3_select_preview_trace, false, "ufc3", "Log the SELECT FI
 REXCVAR_DEFINE_INT32(ufc3_select_caf_delay_ms, 1500, "ufc3",
                      "SELECT FIGHTER: ms a created fighter's 3D preview waits before its build starts (0 = stock, about 0.3 s). The build "
                      "cannot be cancelled, so flicking through the CAF category left the next fighter on its still picture until it finished.");
+REXCVAR_DEFINE_STRING(ufc3_attire_test_pick, "", "ufc3",
+                      "TEST ONLY (quick-fight proofs of extra attires): '<side>:<real attire 0-based>[,...]' = the first fighter "
+                      "landed on that side starts on that real attire, as if L3 had been pressed (e.g. 0:2 = red in his third)");
 REXCVAR_DEFINE_BOOL(ufc3_select_hints, true, "ufc3", "SELECT FIGHTER button legend also lists R3 bare knuckle (and L3 attire with ufc3_attire_picker)");
 
 namespace ufc3_attire {
@@ -309,19 +312,34 @@ inline void CaptionsForSave(uint8_t* base, bool after) {
 // 3D preview load (preview, side, entry, id, other id, attire, ...): the model id AttireCount needs,
 // and what this engine attire stands for from now on. Runs right after sub_829A6EB0 on the same landing.
 extern "C" REX_FUNC(sub_8290A770) {
-  uint32_t side = ctx.r4.u32 ? 1 : 0, id = ctx.r6.u32, engine = ctx.r8.u32 & 1;
+  uint32_t mgr = ctx.r3.u32, side = ctx.r4.u32 ? 1 : 0, id = ctx.r6.u32, engine = ctx.r8.u32 & 1;
+  uint32_t sb = mgr + side * 96 + 52;
+  uint32_t st = ufc3_attire::Load32(base, sb);
+  uint32_t rel = ufc3_attire::Load32(base, sb + 4);
+  uint32_t cur_id = ufc3_attire::Load32(base, sb + 32);
+  uint32_t norm_id = (id >= 1500 && id < 2000) ? (id - 1500) : id;
   if (REXCVAR_GET(ufc3_select_preview_trace))
     REXLOG_INFO("[selprev] load side {} entry {:08X} id {} other {} attire {} r9 {} lr {:08X} st {}", side, ctx.r5.u32, ctx.r6.s32,
-                ctx.r7.s32, ctx.r8.s32, ctx.r9.s32, static_cast<uint32_t>(ctx.lr), ufc3_attire::Load32(base, ctx.r3.u32 + side * 96 + 52));
+                ctx.r7.s32, ctx.r8.s32, ctx.r9.s32, static_cast<uint32_t>(ctx.lr), st);
   ufc3_attire::g_side_id[side].store(id);
+  bool slot_changed = false;
   if (ufc3_attire::AttireCount(id) > 2) {
     uint32_t real = ufc3_attire::g_real[side].load();
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
     auto& slot = ufc3_attire::g_slot[id];
-    // sub_8290A0A0 skips a load of the same entry and attire: alt -> third is the same engine value, so make it differ.
-    if (slot.real[engine] != real) ufc3_attire::Store32(base, ctx.r3.u32 + side * 96 + 104, 0xFFFFFFFFu);
+    slot_changed = slot.real[engine] != real;
     slot.real[engine] = static_cast<uint8_t>(real);
     ufc3_attire::UpdateCaption(base, id, slot);
+  }
+  if (st == 0 || st == 6) {
+    // sub_8290A0A0 loads directly into sb without clearing the queued request (mgr + side*24 + 4); a stale
+    // q->valid == 1 left by a just-finished cancel would overwrite this fresh load on the next sub_8290A830 tick.
+    ufc3_attire::Store32(base, mgr + side * 24 + 4, 0);
+    // In state 6, sub_8290A0A0 early-returns if cur_entry == entry && old_attire == attire: invalidate old_attire
+    // when an extra-attire slot changed, when an in-place list rebuild reused the entry address for a different id,
+    // or when a teardown (rel != 0) was already armed. Never write 0xFFFFFFFF in states 1..5.
+    if (st == 6 && (slot_changed || cur_id != norm_id || rel != 0))
+      ufc3_attire::Store32(base, sb + 52, 0xFFFFFFFFu);
   }
   __imp__sub_8290A770(ctx, base);
 }
@@ -344,6 +362,18 @@ extern "C" REX_FUNC(sub_829A6EB0) {
   uint32_t stock = ctx.r3.u32, real = stock;
   {
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
+    static bool test_done[2] = {false, false};  // ufc3_attire_test_pick: once per side, on its first landing
+    const std::string& tp = REXCVAR_GET(ufc3_attire_test_pick);
+    if (!test_done[side] && !tp.empty()) {
+      test_done[side] = true;
+      std::istringstream in(tp);
+      std::string tok;
+      while (std::getline(in, tok, ','))
+        if (tok.size() == 3 && tok[1] == ':' && tok[0] - '0' == static_cast<int>(side) && tok[2] >= '0' && tok[2] <= '8') {
+          ufc3_attire::g_pick[side][id] = static_cast<uint32_t>(tok[2] - '0');
+          REXLOG_INFO("[attire] test pick: side {} list {} -> real {}", side, id, tok[2] - '0');
+        }
+    }
     auto it = ufc3_attire::g_pick[side].find(id);
     if (it != ufc3_attire::g_pick[side].end()) real = it->second;
   }
@@ -365,14 +395,20 @@ extern "C" REX_FUNC(sub_829A6EB0) {
 
 // Cursor landed on a fighter (select, entry, side): remember it; a landing that
 // isn't the screen's first-frame load of both sides marks the active side.
+namespace ufc3_ow {
+inline uint32_t LandingSlot(uint8_t* base, uint32_t select, uint32_t side, uint32_t lr, uint32_t addr);  // open_weight.h
+}
 extern "C" REX_FUNC(sub_829A8EE8) {
   uint32_t side = ctx.r5.u32 ? 1 : 0;
   uint32_t lr = static_cast<uint32_t>(ctx.lr);
+  ctx.r4.u64 = ufc3_ow::LandingSlot(base, ctx.r3.u32, side, lr, ctx.r4.u32);
   if (REXCVAR_GET(ufc3_select_preview_trace)) REXLOG_INFO("[selprev] landing side {} list {:08X} lr {:08X}", side, ctx.r4.u32, lr);
   ufc3_attire::g_landing[side] = {ctx.r3.u32, ctx.r4.u32};
   if (lr < 0x829ABD80 || lr >= 0x829ABFD8) ufc3_attire::g_last_side.store(static_cast<int>(side));
   __imp__sub_829A8EE8(ctx, base);
 }
+
+#include "open_weight.h"  // LB / RB weight class flip per side (uses the landing / last side above)
 
 // Select screen frame update: apply a queued L3 press once that side's 3D
 // preview is idle (load state 0 or 6, as in sub_8290A770).
@@ -384,6 +420,7 @@ extern "C" REX_FUNC(sub_829ABD80) {
   ufc3_attire::DelayCafBuild(base, select);
   if (REXCVAR_GET(ufc3_select_preview_trace)) ufc3_attire::TracePreview(base, select);
   ufc3_attire::g_select_online.store(ufc3_attire::OnlineMode(base, select), std::memory_order_relaxed);
+  ufc3_ow::OnFrame(ctx, base, select);
   // A 3D preview that finished loading after R3 kept the gloves it was built with: redo the hands then.
   if (uint32_t pv = ufc3_attire::Load32(base, select + ufc3_attire::kPreview)) {
     for (int sd = 0; sd < 2; ++sd) {
@@ -396,6 +433,12 @@ extern "C" REX_FUNC(sub_829ABD80) {
   int pending = ufc3_attire::g_pending.load();
   if (!pending) return;
   int side = ufc3_attire::g_last_side.load();
+  if (uint32_t sobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
+      sobj && ufc3_attire::Load32(base, sobj + 24) == 3) {  // confirmed side (1-pad moved to opponent): follow +3480
+    uint32_t active = ufc3_attire::Load32(base, select + 3480);
+    if (active <= 1 && static_cast<int>(active) != side && ufc3_attire::g_landing[active].select == select)
+      side = static_cast<int>(active);
+  }
   ufc3_attire::Landing landing = ufc3_attire::g_landing[side];
   if (landing.select != select || ufc3_attire::OnlineMode(base, select)) {  // another screen: the presses were for it
     if (REXCVAR_GET(ufc3_attire_trace))
@@ -404,13 +447,27 @@ extern "C" REX_FUNC(sub_829ABD80) {
     return;
   }
   uint32_t preview = ufc3_attire::Load32(base, select + ufc3_attire::kPreview);
-  uint32_t other_state = preview ? ufc3_attire::Load32(base, preview + (side ^ 1) * 96 + 52) : 0;
-  uint32_t state = preview ? ufc3_attire::Load32(base, preview + side * 96 + 52) : 0;
-  if ((state != 0 && state != 6) || (other_state != 0 && other_state != 6)) return;  // still loading: keep them queued
-
+  auto slot_idle = [&](int sd) {
+    if (!preview) return true;
+    uint32_t sb = preview + sd * 96 + 52;
+    uint32_t st = ufc3_attire::Load32(base, sb);
+    uint32_t rel = ufc3_attire::Load32(base, sb + 4);
+    uint32_t pend = ufc3_attire::Load32(base, sb + 12);
+    uint32_t qv = ufc3_attire::Load32(base, preview + sd * 24 + 4);
+    return qv == 0 && rel == 0 && (st == 6 || (st == 0 && pend == 0));
+  };
   uint32_t obj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
+  if (!obj || !slot_idle(side) || !slot_idle(side ^ 1) ||
+      ufc3_attire::Load32(base, obj + 4) != 0 || ufc3_attire::Load32(base, obj + 76) != 0)
+    return;  // preview still busy or cursor still scrolling to a new slot: keep them queued
+
   uint32_t id = ufc3_attire::Load32(base, obj + 20);
-  uint32_t count = static_cast<uint32_t>(ufc3_attire::AttireCount(ufc3_attire::g_side_id[side].load()));
+  uint32_t model_id = ufc3_attire::g_side_id[side].load();
+  if (model_id == 9999) {  // Random slot has no 3D fighter attire to flip
+    ufc3_attire::g_pending.fetch_sub(pending);
+    return;
+  }
+  uint32_t count = static_cast<uint32_t>(ufc3_attire::AttireCount(model_id));
   uint32_t next = (ufc3_attire::g_real[side].load() + static_cast<uint32_t>(pending)) % count;
   ufc3_attire::g_pending.fetch_sub(pending);
   {
@@ -436,7 +493,8 @@ extern "C" REX_FUNC(sub_829ABD80) {
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
     picked = ufc3_attire::g_pick[other].count(id) != 0;
   }
-  if (ol.select == select && ufc3_attire::Load32(base, oobj + 20) == id && !picked) {
+  if (ol.select == select && ufc3_attire::Load32(base, oobj + 20) == id &&
+      ufc3_attire::g_side_id[other].load() == model_id && !picked) {
     c = ctx;
     c.r3.u64 = select;
     c.r4.u64 = ol.entry;
@@ -470,6 +528,21 @@ inline bool Listed(uint8_t* mem, uint32_t loader) {
 inline uint32_t LoaderReal(uint8_t* mem, uint32_t loader) {
   return RealAttire(Load32(mem, loader + 28), Load32(mem, loader + 24) % 100);
 }
+// The real attire each loader last loaded textures for (attire_shoes.h: the fighter body built from it shows
+// that attire's shoes or not). Listed fighters only; others fall back to LoaderReal.
+inline std::unordered_map<uint32_t, uint8_t> g_loader_real;  // under g_mutex
+inline void NoteLoad(uint32_t loader, uint32_t real) {
+  std::lock_guard<std::mutex> lock(g_mutex);
+  g_loader_real[loader] = static_cast<uint8_t>(real);
+}
+inline uint32_t LoadedReal(uint8_t* mem, uint32_t loader) {
+  {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    auto it = g_loader_real.find(loader);
+    if (it != g_loader_real.end() && Load32(mem, loader + 28) < 1000) return it->second;
+  }
+  return LoaderReal(mem, loader);
+}
 // Guest strings, built once: per attire k >= 2, "%03d_trunks_c{k+1}" then "%03d_trunks_c_b{k+1}".
 inline uint32_t Formats(uint8_t* mem) {
   uint32_t f = g_fmt.load();
@@ -492,7 +565,10 @@ inline uint32_t Formats(uint8_t* mem) {
 void ufc3_attire_load_begin(PPCRegister& r31) {
   namespace at = ufc3_attire;
   uint8_t* mem = REX_KERNEL_MEMORY()->virtual_membase();
-  if (at::Listed(mem, r31.u32)) at::Store32(mem, r31.u32 + 32, at::LoaderReal(mem, r31.u32) ? 1 : 0);
+  if (!at::Listed(mem, r31.u32)) return;
+  uint32_t real = at::LoaderReal(mem, r31.u32);
+  at::NoteLoad(r31.u32, real);
+  at::Store32(mem, r31.u32 + 32, real ? 1 : 0);
 }
 
 // 0x82BD0CA4 (li r6,0, after li r7,2 / addi r8,r1,192): the skip list = every attire but the real one.
@@ -572,38 +648,48 @@ void ufc3_attire_load_rename(PPCRegister& r29, PPCRegister& r30, PPCRegister& r3
   r30.u64 = f + 40 * n + 20;
 }
 
-// SELECT FIGHTER legend: add L3 and R3. sub_829669B0(bar, nav) rebuilds the UTF-16BE string at
-// bar+20132 (128 chars, button tags count) when the page or screen changes, then sets it through
+// SELECT FIGHTER legend: add L3 and R3, and LB / RB WEIGHT CLASS while open weight splits the screen (open_weight.h).
+// sub_829669B0(bar, nav) rebuilds the UTF-16BE string at bar+20132 (128 chars, button tags count) when the page or screen changes, then sets it through
 // vtable+124 with index 3. It runs every frame, so "already has our tag" is the normal way out.
 // Exe only: the legend table and its labels are data files, and this update has no new mod pack.
 REX_EXTERN(__imp__sub_829669B0);
 extern "C" REX_FUNC(sub_829669B0) {
   uint32_t bar = ctx.r3.u32, nav = ctx.r4.u32 & 0xFF;
   __imp__sub_829669B0(ctx, base);
-  if (!REXCVAR_GET(ufc3_select_hints) || nav != 17 || !ufc3_pack::Active()) return;  // 17 = SELECT FIGHTER; 19 = venue screen, where the select frame still ticks
   if (GetTickCount64() - ufc3_attire::g_select_tick.load(std::memory_order_relaxed) > 500) return;
+  ufc3_ow_plate::g_nav = int(nav);  // the class plates show only under the screen's own legend
+  if (nav != 17) return;  // 17 = SELECT FIGHTER; 19 = venue screen, where the select frame still ticks
   if (ufc3_attire::g_select_online.load(std::memory_order_relaxed)) return;
+  const bool hints = REXCVAR_GET(ufc3_select_hints) && ufc3_pack::Active();  // L3 / R3 need the pack; open weight doesn't
+  const bool ow = ufc3_ow_plate::g_cls[0] >= 0;
+  if (!hints && !ow) return;
   constexpr uint32_t kText = 20132, kMax = 128;
   const bool picker = REXCVAR_GET(ufc3_attire_picker);
-  const char* kAdd = picker ? "<&L3_LS>ATTIRE  <&R3_RS>BARE KNUCKLE  " : "<&R3_RS>BARE KNUCKLE  ";
-  const uint32_t add_len = static_cast<uint32_t>(std::strlen(kAdd));
+  // Our pieces in order, each starting with its button tag; open weight's LB / RB only while the screen is split.
+  const char* pieces[3] = {ow ? "<&L1_LB><&R1_RB>WEIGHT CLASS  " : nullptr, hints && picker ? "<&L3_LS>ATTIRE  " : nullptr,
+                           hints ? "<&R3_RS>BARE KNUCKLE  " : nullptr};
   uint32_t str = bar + kText, len = 0;
   auto at = [&](uint32_t i) { return static_cast<uint16_t>((base[str + i * 2] << 8) | base[str + i * 2 + 1]); };
   while (len < kMax && at(len)) ++len;
   if (len == kMax) return;
-  for (uint32_t i = 0; i + 8 <= len; ++i) {  // our hint is there already
-    const char* kTag = picker ? "<&L3_LS>" : "<&R3_RS>";
+  auto has = [&](uint32_t i, const char* t, uint32_t n) {
     uint32_t j = 0;
-    while (j < 8 && at(i + j) == static_cast<uint8_t>(kTag[j])) ++j;
-    if (j == 8) return;
-  }
-  bool fits = len + add_len + 1 <= kMax;
-  if (REXCVAR_GET(ufc3_attire_trace))
-    REXLOG_INFO("[attire] legend nav {} page {} len {} {}", nav, ufc3_attire::Load32(base, bar + 20128), len, fits ? "+hints" : "no room");
-  if (!fits) return;
-  for (uint32_t i = 0; i <= add_len; ++i) {
-    base[str + (len + i) * 2] = 0;
-    base[str + (len + i) * 2 + 1] = static_cast<uint8_t>(kAdd[i]);
+    while (j < n && i + j < len && at(i + j) == static_cast<uint8_t>(t[j])) ++j;
+    return j == n;
+  };
+  uint32_t stock = len;  // the stock text ends where our first tag starts (a rebuilt legend has none)
+  for (uint32_t i = 0; i + 8 <= len && stock == len; ++i)
+    if (has(i, "<&L1_LB>", 8) || has(i, "<&L3_LS>", 8) || has(i, "<&R3_RS>", 8)) stock = i;
+  std::string add;
+  for (const char* p : pieces)
+    if (p && stock + add.size() + std::strlen(p) + 1 <= kMax) add += p;
+  if (len - stock == add.size() && has(stock, add.c_str(), uint32_t(add.size()))) return;  // already ours
+  if (REXCVAR_GET(ufc3_attire_trace) || ufc3_ow::Trace())
+    REXLOG_INFO("[attire] legend nav {} page {} stock {} +{} '{}'", nav, ufc3_attire::Load32(base, bar + 20128), stock,
+                add.size(), add);
+  for (uint32_t i = 0; i <= add.size(); ++i) {
+    base[str + (stock + i) * 2] = 0;
+    base[str + (stock + i) * 2 + 1] = i < add.size() ? static_cast<uint8_t>(add[i]) : 0;
   }
   PPCContext saved = ctx;
   ctx.r3.u64 = bar;

@@ -87,6 +87,9 @@ inline void RequestSystemSave(PPCContext& ctx, uint8_t* base) {
   REXLOG_INFO("first-run prompts finished; requested system data save");
 }
 
+// Last state seen (-1 = the machine has not run yet); quick_fight.h's menu walk (test option) reads it.
+inline std::atomic<int> g_state{-1};
+
 }  // namespace ufc3_first_run
 
 extern "C" REX_FUNC(sub_82975280) {
@@ -101,6 +104,7 @@ extern "C" REX_FUNC(sub_82975280) {
   }
   __imp__sub_82975280(ctx, base);
   uint32_t after = Load32(base, self + 8);
+  g_state.store(int(after), std::memory_order_relaxed);
   if (before == after) {
     return;
   }

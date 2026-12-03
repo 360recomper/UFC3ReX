@@ -44,6 +44,8 @@ public:
 
   // Host setup runs pre-Runtime, and the guest tail completes after.
   static bool CreateHostDevice(rex::ui::Window *window);
+  // UFC native-only: the step CreateHostDevice failed at (for the player's error box), "" if none.
+  static std::string LastError();
 
   // Shutdown stage 1: atomic store only, so it cannot deadlock against a guest
   // thread parked inside the renderer. After it returns BeginCommandList
@@ -274,8 +276,9 @@ plume::RenderHeapType GeometryHeapType(plume::RenderDevice *device,
 // 0 outside a render pass.
 u32 CurrentRenderPassId();
 
-// Frames in flight. Two lets the CPU record N+1 while the GPU runs N, which
-// hides the swap hook stall. One would block on the GPU between every frame.
+// Frames in flight. Three was tried for the fps unlock (11-11, ufc-fps-nf-*): no gain, the wait it
+// targeted was the display's back-pressure, and it queues one more frame of input lag. Two lets
+// the CPU record N+1 while the GPU runs N, which hides the swap hook stall. One would block on the GPU between every frame.
 constexpr u32 kNumFrames = 2;
 // Texture fetch slots the renderer tracks: Blue Dragon samples 0-15; SvR uses all 32 the device has.
 #if defined(SVR_NATIVE_RENDERER)

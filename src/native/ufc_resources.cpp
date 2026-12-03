@@ -1,5 +1,8 @@
 // SvR 2008 host resources for the game's own D3D textures and surfaces (see svr_resources.h).
 
+#include <rex/logging.h>
+
+#include "ufc_tex_watch.h"
 #include "ufc_resources.h"
 
 #if defined(_WIN32)
@@ -67,6 +70,11 @@ REXCVAR_DEFINE_BOOL(ufc3_native_keep1x_stain, true, "ufc3",
                     "Native renderer: the mat blood stain map (256x256, its surface and its 565 "
                     "resolve texture) stays 1x at any scale. false = scaled: mat blood slides");
 REXCVAR_DECLARE(int32_t, ufc3_native_off);
+REXCVAR_DECLARE(int32_t, ufc3_native_off2);
+
+REXCVAR_DEFINE_DOUBLE(ufc3_native_check_ms, 0.0, "ufc3",
+                      "NR-F1: texture change checks count as current for at least this many ms of real "
+                      "time (12 = every frame at 60, every 2nd at 120, every 3rd at 240); 0 = every frame");
 REXCVAR_DEFINE_STRING(ufc3_native_g4, "log", "ufc3",
                       "Native renderer, NR-10f (par/10.md G4): guest memory the CPU rewrites under a live "
                       "resolve target. log = count and name such binds ([nr10] G4 lines, one sample per "
@@ -92,6 +100,9 @@ struct HostTarget {
   u32 desc[2] = {};  // surface: size bits, format; texture: fetch dwords 1 (format, base), 2 (size)
   u32 fill_owed = 0;  // NR-12a: mip levels not yet filled from guest memory (bit per level)
   std::vector<UfcFillRect> covered;  // what resolves wrote into owed levels since (host pixels)
+  // SvrFrameIndex() of the last use: VR-2 surfaces, a SvrResolveSurface hit; VR-3 targets, a
+  // resolve into it (SvrResolveTarget) or a bind through its own header (SvrResolveTexture).
+  u64 last_used = 0;
 };
 std::unordered_map<u32, HostTarget> g_surfaces;  // D3DSurface VA -> host render target
 std::unordered_map<u32, HostTarget> g_targets;   // texture VA -> GPU-written host texture
@@ -115,19 +126,30 @@ bool ReadFetch(u32 texture_va, rex::graphics::xenos::xe_gpu_texture_fetch_t &fet
 // retired target's GPU objects are now freed at frame end once nothing can read them
 // (SweepRetiredLocked); ufc3_native_off bit 1073741824 = kept, as before.
 constexpr int32_t kOffKeepRetired = 1073741824;
+// VR-1: retired surfaces leaked for good. A host surface comes from SurfaceRegistry with a
+// reference count of 1 (InitResourceHeader) that nothing ever drops, so the registry neither
+// reissued it nor freed it when idle: 562 surfaces in a 1 h fight night at 4x, the render target
+// pool 1.2 -> 4.2 GB. A retired surface nothing uses any more now drops that reference and goes back
+// to the registry, which reissues it for the next surface of its size and format
+// (ResetIssuedSurface drains its old resolve links) or frees it after 900 idle frames (Tick, the
+// path its own surfaces take). Its Retired entry is dropped then, since the registry owns it.
+// ufc3_native_off2 bit 2 = surfaces kept, as before.
+constexpr int32_t kOff2KeepRetiredSurfaces = 2;
 struct Retired {
   GuestTexture *host;
-  bool target;  // a resolve target (g_targets); surfaces stay as they were
-  bool freed;
+  bool target;  // a resolve target (g_targets); else a surface (g_surfaces)
+  bool freed;   // GPU objects freed (target) or handed back to SurfaceRegistry (surface)
 };
 std::vector<Retired> g_retired;
 u32 g_retired_live = 0;
+u32 g_retired_total = 0;  // ever set aside (g_retired drops its entries once handled)
 void RetireHost(GuestTexture *host, bool target = false) {
   if (!host)
     return;
   g_retired.push_back({host, target, false});
   ++g_retired_live;
-  BD_INFO("SvR: {} stale host target(s) set aside, {} not freed", g_retired.size(), g_retired_live);
+  ++g_retired_total;
+  BD_INFO("SvR: {} stale host target(s) set aside, {} not freed", g_retired_total, g_retired_live);
 }
 
 // Whether the renderer has `host` bound or linked anywhere a free would change what is drawn.
@@ -144,15 +166,42 @@ bool HostInUseLocked(const VideoState &s, const GuestTexture *host) {
   return std::find(std::begin(s.textures), std::end(s.textures), host) != std::end(s.textures);
 }
 
+// VR-2: the game frees its surfaces in its own D3D code, which tells the renderer nothing, and
+// makes new ones at new addresses (1099 surface addresses in a 20 min fight night at 4x, 141 of
+// them ever reused): g_surfaces kept a host render target for every dead one. A surface no
+// SetRenderTarget / SetDepthStencilSurface has asked for in kSurfaceIdleFrames is retired like a
+// replaced one (its address asked for again later gets a fresh surface; nothing on the 360 keeps
+// render target contents that long, they live in EDRAM). Retiring frees nothing still bound or
+// linked: SweepRetiredLocked checks that. ufc3_native_off2 bit 4 = kept, as before.
+constexpr int32_t kOff2KeepIdleSurfaces = 4;
+constexpr u64 kSurfaceIdleFrames = 1800;  // 30 s at 60 fps
+void RetireIdleSurfacesLocked(u64 frame) {
+  if (frame % 300 != 0 || (REXCVAR_GET(ufc3_native_off2) & kOff2KeepIdleSurfaces))
+    return;
+  u32 n = 0;
+  for (auto it = g_surfaces.begin(); it != g_surfaces.end();) {
+    if (it->second.host && frame - it->second.last_used > kSurfaceIdleFrames) {
+      RetireHost(it->second.host);
+      it = g_surfaces.erase(it);
+      ++n;
+    } else {
+      ++it;
+    }
+  }
+  if (n)
+    BD_INFO("[vr2] {} idle surface(s) retired, {} surfaces live", n, g_surfaces.size());
+}
+
 // Frees the GPU objects of retired targets nothing needs any more (the parked textures go after
 // the frame's fence, as a guest destroy's do). Caller holds g_mutex, not state().mutex.
 void SweepRetiredLocked() {
   if (!g_retired_live || (REXCVAR_GET(ufc3_native_off) & kOffKeepRetired))
     return;
-  u32 freed = 0;
-  double mb = 0;
+  const bool keep_surfaces = (REXCVAR_GET(ufc3_native_off2) & kOff2KeepRetiredSurfaces) != 0;
+  u32 freed = 0, returned = 0;
+  double mb = 0, returned_mb = 0;
   for (Retired &r : g_retired) {
-    if (r.freed || !r.target || !r.host->texture || UfcWritebackHolds(r.host))
+    if (r.freed || (!r.target && keep_surfaces) || !r.host->texture || UfcWritebackHolds(r.host))
       continue;
     {
       auto &s = state();
@@ -160,8 +209,18 @@ void SweepRetiredLocked() {
       if (HostInUseLocked(s, r.host))
         continue;
     }
-    mb += double(r.host->width) * r.host->height * std::max(1u, r.host->depth) *
-          plume::RenderFormatSize(r.host->format) * 1.34 / (1024.0 * 1024.0);
+    const double size_mb = double(r.host->width) * r.host->height * std::max(1u, r.host->depth) *
+                           plume::RenderFormatSize(r.host->format) * 1.34 / (1024.0 * 1024.0);
+    if (!r.target) {
+      // VR-1: back to SurfaceRegistry, which may reissue or free it from here on.
+      r.host->x360.as_surface.resource.ReferenceCount = 0u;
+      r.freed = true;
+      --g_retired_live;
+      ++returned;
+      returned_mb += size_mb;
+      continue;
+    }
+    mb += size_mb;
     r.host->pendingDestroy = true;
     Video::NotifyTextureDestroyed(r.host);
     ParkTextureGPUObjects(r.host);
@@ -172,6 +231,15 @@ void SweepRetiredLocked() {
   if (freed)
     BD_INFO("[nr14d2] freed {} retired target(s), ~{:.0f} MB; {} retired not freed", freed, mb,
             g_retired_live);
+  if (returned)
+    BD_INFO("[vr1] {} retired surface(s), ~{:.0f} MB, back to the surface registry; {} retired not "
+            "freed", returned, returned_mb, g_retired_live);
+  // A surface handed back may be reissued or freed by the registry: drop those entries so nothing
+  // here touches them again (freed targets keep their struct, as before, and go too).
+  if (freed || returned)
+    g_retired.erase(std::remove_if(g_retired.begin(), g_retired.end(),
+                                   [](const Retired &r) { return r.freed; }),
+                    g_retired.end());
 }
 
 // NR-12a: targets with a fill still owed, for the draw-time check (SvrFillSampledTargets).
@@ -201,8 +269,42 @@ bool TargetCurrent(u32 texture_va, std::unordered_map<u32, HostTarget>::iterator
   return false;
 }
 
-}  // namespace
+// VR-3: resolve targets leaked like surfaces did before VR-2. The game drops a texture it resolved
+// into without telling the renderer and resolves into new ones at new addresses (1193 target
+// addresses in a 50 min fight night at 4x, ~590 ever freed): g_targets kept a host texture for every
+// dead one. A target nothing resolved into or bound through its own header in kTargetIdleFrames is
+// retired like a replaced one. Its pixels are not lost: a resolve not yet in guest memory keeps the
+// host alive (UfcWritebackHolds, checked by SweepRetiredLocked) until a reader through another
+// header or the CPU is served from it, and a later bind of the same address finds no target and
+// mirrors guest memory, pending resolves written back first (SvrResolveTexture). Longer than the
+// surfaces' wait: a target's contents are sampled for a whole fight (the composite skin), and a
+// remade one costs a write-back. ufc3_native_off2 bit 8 = kept, as before.
+constexpr int32_t kOff2KeepIdleTargets = 8;
+constexpr u64 kTargetIdleFrames = 3600;  // 60 s at 60 fps
+void RetireIdleTargetsLocked(u64 frame) {
+  if (frame % 300 != 150 || (REXCVAR_GET(ufc3_native_off2) & kOff2KeepIdleTargets))
+    return;
+  u32 n = 0, empty = 0;
+  for (auto it = g_targets.begin(); it != g_targets.end();) {
+    if (frame - it->second.last_used <= kTargetIdleFrames) {
+      ++it;
+      continue;
+    }
+    if (it->second.host) {
+      RetireHost(it->second.host, /*target=*/true);
+      ForgetPendingFillLocked(it->second.host);
+      ++n;
+    } else {
+      ++empty;  // an address whose header couldn't be read: nothing to free, just the entry
+    }
+    it = g_targets.erase(it);
+  }
+  if (n || empty)
+    BD_INFO("[vr3] {} idle target(s) retired ({} empty entries dropped), {} targets live", n, empty,
+            g_targets.size());
+}
 
+}  // namespace
 // Built-in graphics (Intel UHD / Iris Xe, the Radeon in Ryzen laptops) share the CPU's memory,
 // power and heat: rendering above 720p there costs the steady 60.
 bool OnBuiltInGraphics() {
@@ -363,8 +465,10 @@ GuestTexture *SvrResolveSurface(u32 surface_va) {
   const u32 bits = surface->SizeBits;
   const u32 format = surface->Format;
   if (auto it = g_surfaces.find(surface_va); it != g_surfaces.end()) {
-    if (it->second.desc[0] == bits && it->second.desc[1] == format)
+    if (it->second.desc[0] == bits && it->second.desc[1] == format) {
+      it->second.last_used = SvrFrameIndex();
       return it->second.host;
+    }
     RetireHost(it->second.host);
     g_surfaces.erase(it);
   }
@@ -379,7 +483,9 @@ GuestTexture *SvrResolveSurface(u32 surface_va) {
     host->keep1x = keep1x;
   BD_INFO("SvR surface 0x{:08X}: {}x{} format 0x{:08X} -> host {}x{} {}", surface_va, width, height,
           format, host_width, host_height, host ? "ok" : "FAILED");
-  g_surfaces.emplace(surface_va, HostTarget{host, {bits, format}});
+  HostTarget entry{host, {bits, format}};
+  entry.last_used = SvrFrameIndex();
+  g_surfaces.emplace(surface_va, std::move(entry));
   return host;
 }
 
@@ -389,11 +495,15 @@ GuestTexture *SvrResolveTarget(u32 texture_va, const GuestTexture *source, bool 
   if (auto *host = HostResourceHeap::FromGuest<GuestTexture>(texture_va))
     return host;
   std::lock_guard lock(g_mutex);
-  if (auto it = g_targets.find(texture_va); it != g_targets.end() && TargetCurrent(texture_va, it))
+  if (auto it = g_targets.find(texture_va); it != g_targets.end() && TargetCurrent(texture_va, it)) {
+    it->second.last_used = SvrFrameIndex();
     return it->second.host;
+  }
   rex::graphics::xenos::xe_gpu_texture_fetch_t fetch{};
   if (!ReadFetch(texture_va, fetch)) {
-    g_targets.emplace(texture_va, HostTarget{});
+    HostTarget empty;
+    empty.last_used = SvrFrameIndex();
+    g_targets.emplace(texture_va, std::move(empty));
     return nullptr;
   }
   const u32 width = fetch.size_2d.width + 1;
@@ -446,7 +556,9 @@ GuestTexture *SvrResolveTarget(u32 texture_va, const GuestTexture *source, bool 
       }
     }
   }
-  g_targets.emplace(texture_va, HostTarget{host, {fetch.dword_1, fetch.dword_2}, fill_owed});
+  HostTarget entry{host, {fetch.dword_1, fetch.dword_2}, fill_owed};
+  entry.last_used = SvrFrameIndex();
+  g_targets.emplace(texture_va, std::move(entry));
   return host;
 }
 
@@ -696,6 +808,11 @@ void DrainMirrorInvalidationsLocked() {
   }
 }
 std::atomic<u64> g_frame{1};
+// NR-F1: texture mirror checks key on this instead of the frame. It advances once at least
+// ufc3_native_check_ms of real time has passed since the last advance, so at 60 fps it moves every
+// frame (as before) and at 120/240 every 2nd/3rd: the game rewrites textures at game speed, not at
+// the present rate, so checking every present only cost CPU. Starts at 1 (0 = "check next use").
+std::atomic<u64> g_check_epoch{1};
 
 // Hashing every bound texture in full each frame was ~20 MB a frame in a full arena, several ms
 // on CPUs with smaller caches. A texture is hashed in full once every kFullCheckFrames frames
@@ -815,9 +932,21 @@ void SvrOnFrame() {
   SvrDiagEndFrame();
   SvrWatchdogHeartbeat();
   const u64 frame = g_frame.fetch_add(1, std::memory_order_relaxed);
+  {
+    static auto epoch_start = std::chrono::steady_clock::now();
+    const auto now = std::chrono::steady_clock::now();
+    const double min_ms = REXCVAR_GET(ufc3_native_check_ms);
+    if (min_ms <= 0 ||
+        std::chrono::duration<double, std::milli>(now - epoch_start).count() >= min_ms) {
+      g_check_epoch.fetch_add(1, std::memory_order_relaxed);
+      epoch_start = now;
+    }
+  }
   SvrDrawLogTick(frame + 1);
   {
     std::lock_guard lock(g_mutex);
+    RetireIdleSurfacesLocked(frame + 1);
+    RetireIdleTargetsLocked(frame + 1);
     SweepRetiredLocked();
   }
   // Present rate and draw counts in the log every 600 frames (pacing check; the draw count is
@@ -864,6 +993,16 @@ void SvrOnFrame() {
 
 u64 SvrFrameIndex() { return g_frame.load(std::memory_order_relaxed); }
 
+// Photo mode (ufc_photo.cpp): every texture the mirror checks have seen (bound at least once).
+std::vector<u32> SvrMirroredTextures() {
+  std::lock_guard lock(g_mutex);
+  std::vector<u32> out;
+  out.reserve(g_mirror_checks.size());
+  for (const auto &[va, check] : g_mirror_checks)
+    out.push_back(va);
+  return out;
+}
+
 // NR-10c: the CPU rewrote this texture's bytes. Its next SvrResolveTexture rebuilds the mirror
 // (frame 0 skips both the same-frame shortcut and the unchanged-hash path).
 void SvrMirrorInvalidate(u32 texture_va) {
@@ -878,23 +1017,44 @@ void SvrMirrorInvalidate(u32 texture_va) {
 // reloading into reused memory), so a mirror is checked against its source once per frame it's
 // used and rebuilt when the fetch constant or the bytes changed. A texture that can't be mirrored
 // is remembered the same way, so it isn't retried (or logged) until it changes.
+// Shorts-blood proof trace (ufc_tex_watch.h): which step of the re-check decided for a watched texture. Logged
+// once per paint and on every rebuild. Caller holds g_mutex.
+void TexWatchLog(u32 va, int step, u64 sample, u64 hash, const char *what) {
+  static std::unordered_map<u32, std::pair<int, u32>> last;
+  const u32 paints = ufc3_texwatch::g_paints.load(std::memory_order_relaxed);
+  auto &l = last[va];
+  // Rebuilds always; any other step once per paint (it alternates every frame: two lines per frame before).
+  if (step != 6 && l.second == paints && l.first != 0)
+    return;
+  l = {step, paints};
+  REXLOG_INFO("[texwatch] {:08X} paints {} epoch {}: {} (sample {:016X} hash {:016X})", va, paints,
+              g_check_epoch.load(std::memory_order_relaxed), what, sample, hash);
+}
+
 GuestTexture *SvrResolveTexture(u32 texture_va) {
   if (!texture_va)
     return nullptr;
+  const bool watched = ufc3_texwatch::Watched(texture_va);
   SvrDiagTimer diag(SvrDiag::kTextureCheck);
   const u64 frame = g_frame.load(std::memory_order_relaxed);
   std::lock_guard lock(g_mutex);
   if (auto it = g_targets.find(texture_va);
       it != g_targets.end() && it->second.host && TargetCurrent(texture_va, it)) {
+    it->second.last_used = frame;
     // NR-12a: levels no resolve has written yet hold what the memory holds when first sampled.
     FillOwedLocked(texture_va, it->second);
     G4CheckTargetLocked(texture_va, it->second.host, frame);
+    if (watched)
+      TexWatchLog(texture_va, 1, 0, 0, "resolve target: host texture, memory not looked at");
     return it->second.host;
   }
   DrainMirrorInvalidationsLocked();
   MirrorCheck &check = g_mirror_checks[texture_va];
   const bool writeback = UfcWritebackOn();
-  if (check.frame == frame) {
+  // The mirror check below keys on the check epoch (see g_check_epoch), which equals a frame
+  // count at 60 fps and moves every 2nd/3rd frame at 120/240.
+  const u64 epoch = g_check_epoch.load(std::memory_order_relaxed);
+  if (check.frame == epoch) {
     // One check per frame, unless the header at this address now describes something else (the
     // compressor's source alias changes per mip level within one frame, par/10.md G3) or a resolve
     // landed on its memory since.
@@ -910,12 +1070,14 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
     if (same) {
       if (UfcNr10On())
         UfcNr10NoteShortcut(texture_va);
+      if (watched)
+        TexWatchLog(texture_va, 2, check.sample, check.hash, "already checked this epoch");
       return check.host;
     }
   }
   NativeMirrorSource src;
   if (!GetNativeMirrorSource(texture_va, src)) {
-    check.frame = frame;
+    check.frame = epoch;
     return check.host = nullptr;
   }
   if (writeback) {
@@ -935,9 +1097,11 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
   const size_t bytes = src.base_size + src.mips_size;
   const u64 sample = SampleSource(src);
   const bool full_due = bytes <= kAlwaysFullBytes || check.stable < kStableBeforeSpotChecks ||
-                        (frame + (texture_va >> 4)) % kFullCheckFrames == 0;
+                        (epoch + (texture_va >> 4)) % kFullCheckFrames == 0;
   if (check.frame != 0 && !full_due && sample == check.sample) {
-    check.frame = frame;
+    check.frame = epoch;
+    if (watched)
+      TexWatchLog(texture_va, 3, sample, check.hash, "spot sample unchanged, no full hash this epoch");
     return check.host;
   }
   u64 hash;
@@ -948,8 +1112,10 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
   SvrDiagAdd(SvrDiag::kHashBytes, bytes);
   check.sample = sample;
   if (check.frame != 0 && check.hash == hash) {
-    check.frame = frame;
+    check.frame = epoch;
     ++check.stable;
+    if (watched)
+      TexWatchLog(texture_va, 4, sample, hash, "full hash unchanged");
     return check.host;
   }
   check.stable = 0;
@@ -958,7 +1124,9 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
     check.host = GetOrCreateNativeMirror(texture_va, 0);
   }
   check.hash = hash;
-  check.frame = frame;
+  check.frame = epoch;
+  if (watched)
+    TexWatchLog(texture_va, 6, sample, hash, check.host ? "content changed: mirror rebuilt" : "content changed: rebuild FAILED");
   return check.host;
 }
 

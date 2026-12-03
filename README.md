@@ -8,11 +8,16 @@ for Xbox 360 as a disc image (`.iso`). DLC is optional and also comes from your 
 
 `ufc3.exe` is the game's own code translated to native PC code, which is how a recompilation works.
 
+> **v1.2.0 ALPHA (Ultimate Dream Battle).** This is an alpha release for testing, so things may break.
+> Please report bugs on Discord or as a [GitHub issue](../../issues) (what you did, fighters, venue, mode,
+> a screenshot and the `ufc3.log` from your game folder). The Ultimate Dream Battle mod pack is a separate
+> download: supporters get it first, everyone else later. See the [release notes](../../releases/latest).
+
 ## Features
 
 - Runs natively at any resolution (render scale up to 4K-class and beyond)
-- Native Direct3D 12 renderer (default): the game draws directly through Direct3D 12 instead of an emulated GPU.
-  Optional AMD FSR 1 upscaling. The emulated renderer (Vulkan or Direct3D 12) stays as the fallback.
+- Native Direct3D 12 renderer: the game draws directly through Direct3D 12 instead of an emulated GPU
+  (needs a Direct3D 12 feature level 12_0 graphics card). Optional AMD FSR 1 upscaling.
 - **F4 in game:** quick settings and Quit
 - Bloom off and depth-of-field blur off (optional)
 - 60 fps cutscenes, walkouts and replays (optional)
@@ -22,7 +27,6 @@ for Xbox 360 as a disc image (`.iso`). DLC is optional and also comes from your 
 - Roster beyond the game's 600-fighter table (up to 1024), for roster mods
 - Optional cheats: unlock everything, free unlock points (off by default)
 - Optional per-fighter walkout music from your own audio files
-- Optional DLSS 5 add-on (NVIDIA RTX)
 - Alt-tab and focus switches are instant (no black screen from exclusive fullscreen)
 - Blood stays where it lands on the mat at higher render scales
 - Career mode opponents and referees render properly (no black or invisible fighters)

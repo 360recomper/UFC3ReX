@@ -11,13 +11,12 @@ static class Program
     ///   --setup-iso &lt;iso&gt; [--dest dir]   headless disc extract (default dest: assets\); log in setup-cli-log.txt
     ///   --setup-dlc &lt;zip|pkg|folder&gt; [--userdata dir]   headless DLC install
     ///   --updated              (internal) started by the launcher after it replaced itself
-    ///   --dlss5                start the game with DLSS 5 right away (tests)
     ///   --shader-cache [--dest dir]   headless shader cache build, the step after --setup-iso (tests); log in setup-cli-log.txt
-    ///   --native               start the game as Play does with Renderer = Native: builds a missing shader cache, starts on
-    ///                          emulated if that fails or after exit code 3 (tests)
+    ///   --native               start the game as Play does (tests): builds a missing shader cache; if that fails, or the game
+    ///                          exits with 3/4 (renderer can't start), shows the renderer error dialog. Never falls back.
     ///   --screenshot-all &lt;dir&gt; [percent]   write a PNG of every tab at that display scale, never starts the game (tests)
     ///   --music-selftest       headless check of the Music tab: tone -> trimmed m4a -> fighter_music.toml; log in music-selftest-log.txt
-    ///   --dlss5-setup &lt;dir&gt;  fill dlss5\ from a folder holding the DLSS 5 stack; log in dlss5-cli-log.txt
+    ///   --cpu-check            which game exe this CPU gets (ufc3.exe = x86-64-v3, ufc3_compat.exe = plain); writes cpu-check.txt
     /// </summary>
     [STAThread]
     static void Main(string[] args)
@@ -29,32 +28,41 @@ static class Program
         if (si >= 0 && si + 1 < args.Length) { Environment.Exit(Shots.Run(args[si + 1], simPct ?? 100)); return; }
         if (args.Contains("--setup-iso") || args.Contains("--setup-dlc") || args.Contains("--shader-cache")) { Environment.Exit(SetupCli(args)); return; }
         if (args.Contains("--music-selftest")) { Environment.Exit(Music.SelfTest()); return; }
+        if (args.Contains("--cpu-check")) { File.WriteAllText(Path.Combine(Paths.Root, "cpu-check.txt"), Cpu.Describe() + Environment.NewLine); Environment.Exit(0); return; }
         if (args.Contains("--music-slots"))   // list the Music tab's fighter slots to music-slots.txt (read-only)
         {
             var slots = Roster.Load(Paths.Assets, Paths.Mods).SelectMany(Tabs.MusicTab.Slots)
                 .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Select(f => f.Name + "	" + string.Join(",", f.Ids));
             File.WriteAllLines(Path.Combine(Paths.Root, "music-slots.txt"), slots); Environment.Exit(0); return;
         }
-        if (args.Length == 2 && args[0] == "--dlss5-setup") { Environment.Exit(Dlss5.SetupCli(args[1])); return; }
         if (args.Length == 2 && (args[0] == "--modpack-install" || args[0] == "--modpack-uninstall"))
         { Environment.Exit(ModPackCli(args[0], args[1])); return; }
         if (args.Length > 0 && args[0] == "--update") { Environment.Exit(Updater.Cli(args)); return; }
-        if (args.Contains("--dlss5"))
-        {
-            try { var start = DateTime.Now.AddSeconds(-2); Dlss5.WaitAndKeepSettings(Dlss5.Launch(Config.Load()), start); }
-            catch (Exception ex) { DarkBox.Show("Could not start with DLSS 5: " + ex.Message, "Undisputed Launcher"); }
-            return;
-        }
         if (args.Contains("--native"))
         {
             try
             {
-                if (NativeRenderer.PrepareCache() != null) NativeRenderer.LaunchEmulated(); // reason is in launcher-native.log
-                else NativeRenderer.WaitAndFallBack(NativeRenderer.Launch());
+                NativeRenderer.MigrateToml();
+                NativeRenderer.DisableLeftoverReShade();
+                bool force = false;
+                while (true)
+                {
+                    if (NativeRenderer.PrepareCache(force) is { } failed)
+                    {
+                        if (RendererError.ShowCacheFailure(failed) != DialogResult.Retry) return;
+                        force = true; continue;
+                    }
+                    int code = NativeRenderer.Wait(NativeRenderer.Launch());
+                    if (code != NativeRenderer.DeviceFailedExitCode && code != NativeRenderer.CacheMissingExitCode) return;
+                    if (RendererError.ShowGameFailure(code) != DialogResult.Retry) return;
+                    force = true;
+                }
             }
             catch (Exception ex) { DarkBox.Show("Could not start the game: " + ex.Message, "Undisputed Launcher"); }
             return;
         }
+        NativeRenderer.MigrateToml();   // an older launcher's ufc3_renderer = "emulated" -> native
+        NativeRenderer.DisableLeftoverReShade();   // DLSS 5 (dropped) left ReShade.ini beside ufc3.exe
         Application.Run(new MainForm(args.Contains("--updated")));
     }
 
@@ -127,7 +135,7 @@ class MainForm : Form
 
         var play = new PlayTab();
         var setup = new SetupTab();
-        tabs.AddRange(new ILauncherTab[] { play, setup, new SettingsTab(), new MusicTab(), new ModPackTab(), new Dlss5Tab() });
+        tabs.AddRange(new ILauncherTab[] { play, setup, new SettingsTab(), new MusicTab(), new ModPackTab() });
         const string Title = "Undisputed Ultimate Edition - Launcher " + AppVersion.Launcher;
         play.UpdateFound += r => Text = $"{Title}  (update available: v{r.Version}, see Play)";
         play.Updated += () => Text = Title;
@@ -152,7 +160,6 @@ class MainForm : Form
         "Settings" => "",
         "Music" => "",
         "Mod Pack" => "",
-        "DLSS 5" => "",
         _ => "",
     };
 

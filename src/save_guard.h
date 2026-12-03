@@ -82,6 +82,8 @@ REXCVAR_DEFINE_BOOL(ufc3_save_guard, true, "ufc3",
                     "restore it on the next boot if the save never finished");
 REXCVAR_DEFINE_BOOL(ufc3_trace_saves, false, "ufc3",
                     "Log saved-game package opens, file writes and closes");
+REXCVAR_DEFINE_BOOL(ufc3_trace_file_opens, false, "ufc3",
+                    "Log every game file open outside the saved-game packages (path, status, caller)");
 REXCVAR_DEFINE_BOOL(ufc3_save_resign, true, "ufc3",
                     "Crash-safe saves: a save the game finished writing whose digest does not match "
                     "its data (stale digest) gets the game's digest recomputed instead of being "
@@ -765,6 +767,9 @@ inline void OnFileOpen(PPCContext& ctx, uint8_t* base, ImportFn fn, const char* 
                               disposition == 4 || disposition == 5);
   if (writes) Begin(p, path.c_str());
   fn(ctx, base);
+  if (REXCVAR_GET(ufc3_trace_file_opens) && !p.valid()) {
+    REXLOG_INFO("[file] {}('{}') -> {:08X} from {:08X}", api, path, ctx.r3.u32, uint32_t(ctx.lr));
+  }
   if (!p.valid()) return;
   uint32_t status = ctx.r3.u32;
   uint32_t handle = handle_out ? Load32(base, handle_out) : 0;

@@ -34,6 +34,9 @@
 // - While a venue is active and the stage is its base arena, the cage/ring
 //   loader reads stage/octagon_<oct>_v<id>.pac and stage/<stage>_<id>_octlogo.tex
 //   instead of the stock files (each only if venues.txt says the venue has one).
+// - If DAT/stage/<base*100>_v<id>.pac exists, the arena loader (sub_82CC71D8, format "stage/%04d.pac"
+//   at 0x82142DFC) reads that copy of the base arena for the venue instead (own banner textures etc.);
+//   the stage number and every key built from it stay the base arena's.
 // - The PRIDE screen ignores all input in its handler (sub_8299B9C0 resets
 //   the cursors and returns while the mode object at [0x834458F8] answers
 //   "PRIDE" through its vfunc +36: venue and referee are fixed there). With
@@ -50,32 +53,52 @@
 //
 // venues.txt, one venue per line ('#' starts a comment):
 //   <id 1-99> <ufc|pride> <base stage> <has octagon 0/1> <logo id, 0 = stock> <NAME ...>
+//   default_ref <id> <referee 500-507>   (optional, UFC venues: referee "Any" = this referee at the venue, e.g. the
+//                                         era venues 51 / 54 = 502 Big John; picking a referee by name still works.
+//                                         Older builds skip the line: it does not start with a number.)
 
 #pragma once
 
 #include <algorithm>
+#include <cctype>
 #include <atomic>
+#include <cctype>
 #include <cstdio>
+#include <cmath>
 #include <cstring>
 #include <filesystem>
+#include <functional>
+#include <cmath>
 #include <fstream>
 #include <iterator>
 #include <sstream>
 #include <string>
+#include <mutex>
+#include <unordered_map>
 #include <vector>
 
 #include <rex/cvar.h>
 #include <rex/logging.h>
+#include <rex/memory/utils.h>
 #include <rex/ppc/func.h>
 #include <rex/system/kernel_state.h>
 #include <rex/system/xmemory.h>
 
 #include "bare_knuckle.h"   // ufc3_bk::g_on_pad
+#include "referee_mod.h"   // referee slot 502 (calls from the screen hooks below)
+#include "native/ufc_photo.h"   // g_ufc_reel_start_ms (reel-time layer skip)
 
 REXCVAR_DEFINE_BOOL(ufc3_extra_venues, true, "ufc3",
                     "Add the venues from <mods_root>/DAT/stage/venues.txt to the exhibition venue list");
 REXCVAR_DEFINE_BOOL(ufc3_trace_venues, false, "ufc3",
                     "Log venue screen moves, venue confirms, SetStage calls and cage/ring loads");
+REXCVAR_DEFINE_BOOL(ufc3_pride_matchup_overlay, true, "ufc3",
+                    "PRIDE venues 56-58: PS2-style matchup lines (katakana, romaji, style, flag) instead of the plates "
+                    "(src/pride_matchup.h)");
+REXCVAR_DEFINE_INT32(ufc3_venue_test_start, 0, "ufc3",
+                     "Self-tests: the first time the UFC venue screen opens, its cursor starts on this extra venue id (-N: stock stage N)");
+REXCVAR_DEFINE_STRING(ufc3_venue_test_seq, "", "ufc3",
+                      "Self-tests: comma list of venue ids (-N: stock stage N); the k-th time the UFC venue screen opens, its cursor starts on entry k");
 
 REX_EXTERN(__imp__sub_8299C678);  // venue screen: enter (fills the list)
 REX_EXTERN(__imp__sub_8299B9C0);  // venue screen: input
@@ -88,6 +111,8 @@ REX_EXTERN(__imp__sub_82A76CD8);  // other venue confirm path
 REX_EXTERN(__imp__sub_82A1DA50);  // other venue confirm path
 REX_EXTERN(__imp__sub_82ED9C08);  // SetStage(settings, stage, variant, oct)
 REX_EXTERN(__imp__sub_82C42DB0);  // cage/ring loader (octagon object, oct index)
+REX_EXTERN(__imp__sub_82CC71D8);  // arena loader (formats "stage/%04d.pac" from stage*100+variant)
+REX_EXTERN(__imp__sub_827A37A0);  // string format (used everywhere; only the arena and object formats are swapped)
 REX_EXTERN(sub_8299B5F0);         // the hook below (redraws the strip with our records)
 
 namespace ufc3_venues {
@@ -97,6 +122,7 @@ constexpr uint32_t kStage = kSettings + 0x32914;
 constexpr uint32_t kUfcTable = 0x82107C54;   // stage of cursor 1..8 (UFC list)
 constexpr uint32_t kFmtTable = 0x83335808;   // -> cage/ring name x2, mat-logo name (.data)
 constexpr uint32_t kFmtRoom = 32;
+constexpr uint32_t kArenaFmt = 0x82142DFC;   // "stage/%04d.pac" (.rdata; one code reference, in sub_82CC71D8)
 constexpr uint32_t kModePtr = 0x834458F8;   // mode object; vfunc +36 = "venue/referee fixed" (PRIDE)
 constexpr uint32_t kReturnZero = 0x82F654C8;  // sub_82F654C8: li r3,0; blr
 constexpr uint32_t kVtableCopy = 64;          // vtable entries copied
@@ -112,7 +138,49 @@ struct Venue {
   int logo = 0;
   std::string name;
   bool art[2] = {false, false};   // venue_<id>_thumb.dds / venue_<id>_picture.dds in DAT/stage
+  bool arena = false;             // own copy of the base arena: stage/<base*100>_v<id>.pac in DAT/stage
+  bool walkouts = false;          // venue_<id>_walkouts.txt in DAT/stage: entrances even on a Fight Night arena
+  int area = -1;                  // fight_area: venue_<id>_area.txt in DAT/stage -> cage/ring model index (see below)
+  bool no_walkouts = false;       // venue_<id>_nowalk.txt in DAT/stage: no entrances even on a walkout arena
+  int default_ref = 0;            // "default_ref <id> <ref>" line: the referee "Any" stands for at this venue (0 = random)
+  bool ring_scenes = false;       // venue_<id>_ringscenes.txt in DAT/stage: UFC flow plays the PRIDE ring scene files
+  bool ring_entrance = false;     // venue_<id>_ringentrance.txt: full UFC entrance in a ring (PRIDE in-ring takes)
+  std::string record_label;       // venue_<id>_recordlabel.txt: fighter card "PRIDE RECORD:" label (src/venue_text.h)
+  float fence_scale = 0;          // venue_<id>_fence.txt "scale <s>": smaller/larger octagon fence (see CageFence below)
+  float fence_size = 0;           //   "size <units>" / "prism <s>" / "line <units>": one limit on its own (beats scale),
+  float fence_prism = 0;          //   e.g. the octagon fitted inside the Strikeforce hexagon: size 358, prism 0.7655,
+  float fence_line = 0;           //   line 357.79
+  int fence_walls = 8;            //   "walls 6": six-wall hexagon fence (src/hex_cage.h; Strikeforce: walls 6, size 358,
+                                  //   line 384.03)
+  struct TakeShift { int scene; float dx, dz; };
+  std::vector<TakeShift> take_shift;  //   "take <scene> <dx> <dz>": cutscene takes of that scene moved by dx/dz while the
+                                      //   fence is shrunk (in-cage warm-up takes staged on the stock 435 fence line)
 };
+
+// ---- fight_area per venue (claude/ring-cage-swap, FINDINGS-ring-cage-swap.md) ----
+// venue_<id>_area.txt in DAT/stage holds one word: ring (octagon_02), ring_low (octagon_03, floor-level ring for
+// the UFC Gym), cage (octagon_00) or cage_small (octagon_01). The venue then fights in that cage/ring whatever its
+// base arena; without the file the base stage decides as before. VenueOct() is the model index the venue loads.
+inline int AreaOct(const std::string& w) {
+  if (w == "ring") return 2;
+  if (w == "ring_low") return 3;
+  if (w == "cage") return 0;
+  if (w == "cage_small") return 1;
+  return -1;
+}
+inline int OctOf(int stage);
+inline int VenueOct(const Venue& v) { return v.area >= 0 ? v.area : OctOf(v.base); }
+inline int ReadVenueArea(const std::filesystem::path& dir, int id) {
+  char b[64];
+  std::snprintf(b, sizeof b, "venue_%02d_area.txt", id);
+  std::ifstream f(dir / b);
+  std::string w;
+  if (!f || !(f >> w)) return -1;
+  int o = AreaOct(w);
+  if (o < 0) REXLOG_WARN("[venues] {}: unknown fight area '{}' (ring, ring_low, cage, cage_small)", b, w);
+  return o;
+}
+// ---- end fight_area per venue ----
 
 inline uint32_t Load32(uint8_t* base, uint32_t a) {
   uint32_t v;
@@ -145,7 +213,12 @@ inline int OctOf(int stage) {
 
 inline std::string OctFile(const Venue& v) {
   char b[64];
-  std::snprintf(b, sizeof b, "octagon_%02d_v%02d.pac", OctOf(v.base), v.id);
+  std::snprintf(b, sizeof b, "octagon_%02d_v%02d.pac", VenueOct(v), v.id);
+  return b;
+}
+inline std::string ArenaFile(const Venue& v) {
+  char b[64];
+  std::snprintf(b, sizeof b, "%04d_v%02d.pac", v.base * 100, v.id);
   return b;
 }
 inline std::string ArtFile(const Venue& v, int k) {
@@ -174,10 +247,21 @@ inline const std::vector<Venue>& Venues() {
   std::ifstream f(dir / "venues.txt");
   if (!f) return list;
   std::string line;
+  std::vector<std::pair<int, int>> default_refs;
   while (std::getline(f, line)) {
     auto hash = line.find('#');
     if (hash != std::string::npos) line.resize(hash);
     std::istringstream in(line);
+    {
+      std::istringstream key(line);
+      std::string word;
+      int vid = 0, ref = 0;
+      if ((key >> word) && word == "default_ref") {
+        if ((key >> vid >> ref) && ref >= 500 && ref <= 507) default_refs.emplace_back(vid, ref);
+        else REXLOG_WARN("[venues] bad line in venues.txt: '{}'", line);
+        continue;
+      }
+    }
     Venue v;
     std::string mode;
     int oct = 0;
@@ -186,7 +270,13 @@ inline const std::vector<Venue>& Venues() {
     while (!v.name.empty() && (v.name.back() == '\r' || v.name.back() == ' ')) v.name.pop_back();
     v.pride = mode == "pride";
     v.octagon = oct != 0;
-    if (v.id < 1 || v.id > 99 || v.name.empty() || (v.pride != (OctOf(v.base) == 2))) {
+    v.area = ReadVenueArea(dir, v.id);   // fight_area: a PRIDE venue may then sit on any base arena
+    {
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_nowalk.txt", v.id);
+      v.no_walkouts = std::filesystem::exists(dir / b);   // entrances off (ring venues: the UFC entrance is cage-staged)
+    }
+    if (v.id < 1 || v.id > 99 || v.name.empty() || (v.area < 0 && v.pride != (OctOf(v.base) == 2))) {
       REXLOG_WARN("[venues] bad line in venues.txt: '{}'", line);
       continue;
     }
@@ -200,10 +290,91 @@ inline const std::vector<Venue>& Venues() {
     }
     if (v.name.size() > 31) v.name.resize(31);
     for (int k = 0; k < 2; ++k) v.art[k] = std::filesystem::exists(dir / ArtFile(v, k));
-    REXLOG_INFO("[venues] {} = stage {} ({}){}{}{}{}", v.name, v.base, v.pride ? "PRIDE" : "UFC",
+    v.arena = std::filesystem::exists(dir / ArenaFile(v));
+    {
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_walkouts.txt", v.id);
+      v.walkouts = std::filesystem::exists(dir / b);
+    }
+    {   // ring scenes (claude/ring-venue-scenes): UFC presentation with the PRIDE ring takes, see RingSceneFile()
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_ringscenes.txt", v.id);
+      v.ring_scenes = !v.pride && std::filesystem::exists(dir / b);
+      if (v.ring_scenes) REXLOG_INFO("[venues] {}: ring scenes (PRIDE ring takes in the UFC presentation)", v.name);
+      std::snprintf(b, sizeof b, "venue_%02d_ringentrance.txt", v.id);   // claude/ring-entrance-poles
+      v.ring_entrance = v.ring_scenes && std::filesystem::exists(dir / b);
+      if (v.ring_entrance) REXLOG_INFO("[venues] {}: ring entrance (PRIDE in-ring entrance takes)", v.name);
+    }
+    {   // cage fence size (claude/wec-cage): "scale <s>", 0.5-1.2, for a cage mesh scaled by s in x/z (WEC 25 ft = 0.8229);
+        // or one limit per line: "size <u>" (stock 435), "prism <s>", "line <u>" (stock 465), each 0.5-1.2 of stock
+        // (the Strikeforce hexagon's fitted octagon: size 358, prism 0.7655, line 357.79)
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_fence.txt", v.id);
+      std::ifstream ff(dir / b);
+      std::string word;
+      float s = 0;
+      bool bad = false;
+      while (ff && (ff >> word >> s)) {
+        if (word == "take") {    // "take <scene> <dx> <dz>"
+          float dx = 0, dz = 0;
+          if (ff >> dx >> dz && s >= 0 && std::fabs(dx) <= 300 && std::fabs(dz) <= 300)
+            v.take_shift.push_back({int(s), dx, dz});
+          else bad = true;
+          continue;
+        }
+        if (word == "walls") {   // 8 = octagon, 6 = hexagon
+          if (s == 6 || s == 8) v.fence_walls = int(s);
+          else bad = true;
+          continue;
+        }
+        float r = word == "size" ? s / 435.0f : word == "line" ? s / 465.0f : s;
+        float* dst = word == "scale" ? &v.fence_scale : word == "size" ? &v.fence_size
+                   : word == "prism" ? &v.fence_prism : word == "line" ? &v.fence_line : nullptr;
+        if (dst && r >= 0.5f && r <= 1.2f) *dst = s;
+        else bad = true;
+      }
+      if (bad) {
+        REXLOG_WARN("[venues] {}: {} wants 'scale|prism <0.5-1.2>' / 'size|line <units>', stock fence kept", v.name, b);
+        v.fence_scale = v.fence_size = v.fence_prism = v.fence_line = 0;
+        v.fence_walls = 8;
+        v.take_shift.clear();
+      } else if (v.fence_scale > 0 || v.fence_size > 0 || v.fence_prism > 0 || v.fence_line > 0) {
+        REXLOG_INFO("[venues] {}: cage fence scale {:.4f} size {:.2f} prism {:.4f} line {:.2f} (0 = from scale), {} walls",
+                    v.name, v.fence_scale, v.fence_size, v.fence_prism, v.fence_line, v.fence_walls);
+      }
+    }
+    {   // fighter card record label (claude/venue-record-label): one line, plain ASCII, at most 13 characters (the
+        // stock "PRIDE RECORD:" slot); anything else is ignored and the card keeps the stock text
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_recordlabel.txt", v.id);
+      std::ifstream lf(dir / b);
+      std::string s;
+      if (lf && std::getline(lf, s)) {
+        while (!s.empty() && (s.back() == '\r' || s.back() == '\n')) s.pop_back();
+        bool ok = !s.empty() && s.size() <= 13 &&
+                  std::all_of(s.begin(), s.end(), [](char c) { return uint8_t(c) >= 0x20 && uint8_t(c) < 0x7F; });
+        if (ok) {
+          v.record_label = s;
+          REXLOG_INFO("[venues] {}: fighter card record label '{}'", v.name, s);
+        } else {
+          REXLOG_WARN("[venues] {}: {} not 1-13 plain ASCII characters, stock label kept", v.name, b);
+        }
+      }
+    }
+    REXLOG_INFO("[venues] {} = stage {} ({}){}{}{}{}{}{}", v.name, v.base, v.pride ? "PRIDE" : "UFC",
+                v.walkouts ? " + walkouts" : "", v.arena ? " + " + ArenaFile(v) : "",
                 v.octagon ? " + " + OctFile(v) : "", v.logo ? " + " + LogoFile(v) : "",
                 v.art[0] ? " + " + ArtFile(v, 0) : "", v.art[1] ? " + " + ArtFile(v, 1) : "");
     list.push_back(v);
+  }
+  for (auto [vid, ref] : default_refs) {
+    auto it = std::find_if(list.begin(), list.end(), [vid = vid](const Venue& v) { return v.id == vid; });
+    if (it == list.end() || it->pride) {
+      REXLOG_WARN("[venues] default_ref {} {}: no UFC venue {}", vid, ref, vid);
+      continue;
+    }
+    it->default_ref = ref;
+    REXLOG_INFO("[venues] {}: referee 'Any' = {}", it->name, ref);
   }
   return list;
 }
@@ -236,8 +407,28 @@ inline int g_confirm_depth = 0;
 inline bool g_pending_set = false;
 inline int g_pending = -1;   // venue picked by the confirm in progress
 inline int g_active = -1;    // venue whose cage/ring is loaded for its base stage
+inline bool g_bout_done = false;  // a BOUT intro was started for this fight (cleared by the HUD loader at fight load)
+inline int g_bout_stage = 0;      // fighter reels: 0 none yet, 1 red reel started, 2 blue reel started, 3 done
+// Career fights (career_director.h): a special fight may be staged in an extra venue. The director sets
+// g_career_pick at every career fight setup, before the game's SetStage: a venue index (its base stage must be the
+// stage set), or kCareerNone to drop a venue left from the last career fight. g_career_active marks a g_active
+// that came from the career, which lifts the exhibition-only gates for it (HUD pack, movies, transition) but
+// never forces walkouts (v1: the career keeps its own entrance flow).
+constexpr int kCareerUntouched = -1, kCareerNone = -2;
+inline int g_career_pick = kCareerUntouched;
+inline bool g_career_active = false;
+// Other modes' venue pick (tour_ow.h: PRIDE OPEN WEIGHT tournament bouts in a PRIDE GP arena): asked at a SetStage
+// outside a venue confirm and a career pick; a venue index whose base is that stage, or -1 = the game's own stage.
+// The venue counts as a career one (g_career_active: no forced walkouts, the exhibition-only gates lifted).
+inline int (*g_stage_pick)(uint8_t* base, int stage) = nullptr;
+inline int VenueIndex(int id);
 
 inline bool Trace() { return REXCVAR_GET(ufc3_trace_venues); }
+}  // namespace ufc3_venues
+inline bool ufc3_ref::VenuesPrideScreen(uint32_t m) {
+  return ufc3_venues::g_screen.m == m && ufc3_venues::g_screen.pride;
+}
+namespace ufc3_venues {
 
 inline int Mod(int a, int n) { return ((a % n) + n) % n; }
 inline int Norm9(int d) {   // slot delta -> -4..4
@@ -299,7 +490,9 @@ inline void Enter(uint8_t* base, uint32_t m) {
   const auto& venues = Venues();
   if (venues.empty()) return;
   uint32_t count = Load32(base, m + kCount);
-  if (count != 9 && count != 1) return;   // 9 = UFC list, 1 = PRIDE (Saitama only)
+  // 9 = UFC list (3 rounds), 6 = UFC list of a 5-round bout (Any + stages 3,7,0,6,5 from 0x82107C74: the stock
+  // screen drops stages 2, 1 and 30 then), 1 = PRIDE (Saitama only)
+  if (count != 9 && count != 6 && count != 1) return;
   s.m = m;
   s.pride = count == 1;
   std::memcpy(s.stock_names, base + m + kNames, sizeof s.stock_names);
@@ -312,8 +505,14 @@ inline void Enter(uint8_t* base, uint32_t m) {
     if (s.pride) {
       slot = 0;
     } else {
+      // career camp gyms 31-36 (AKA, ATT, Black House, Wolfslair, Sityodtong, Jackson's) are not on the list:
+      // they sit on the UFC Gym's slot (30); the stage comes from the venue itself (sub_8299C410 hook below)
+      const int list_stage = (v.base > 30 && v.base <= 39) ? 30 : v.base;
       for (int k = 1; k < 9; ++k)
-        if (int(Load32(base, kUfcTable + (k - 1) * 4)) == v.base) slot = k;
+        if (int(Load32(base, kUfcTable + (k - 1) * 4)) == list_stage) slot = k;
+      // 5-round list: a base arena it leaves out shows slot 1's pictures (only without own art); the stage comes
+      // from the venue itself (sub_8299C410 hook below)
+      if (slot >= int(count)) slot = 1;
     }
     if (slot < 0) {
       REXLOG_WARN("[venues] {}: stage {} is not on the UFC venue list", v.name, v.base);
@@ -331,6 +530,46 @@ inline void Enter(uint8_t* base, uint32_t m) {
   if (g_active >= 0) {
     for (int k = 0; k < int(s.list.size()); ++k)
       if (s.list[k].venue == g_active && s.list[k].slot == int(Load32(base, m + kSel)) ) s.v = k;
+  }
+  // Self-tests (--ufc3_venue_test_start): start on that extra venue once, so a script needs only A.
+  // --ufc3_venue_test_seq "51,-2,51": one entry per visit of the UFC venue screen (in-match venue changes too).
+  static bool test_start_used = false;
+  int seq_id = 0;
+  if (!s.pride) {
+    static int visit = 0;
+    std::string seq = REXCVAR_GET(ufc3_venue_test_seq);
+    int k = 0;
+    size_t a = 0;
+    while (!seq.empty() && a <= seq.size()) {
+      size_t b = seq.find(',', a);
+      if (b == std::string::npos) b = seq.size();
+      if (k == visit) { seq_id = std::atoi(seq.substr(a, b - a).c_str()); break; }
+      ++k;
+      a = b + 1;
+    }
+    if (!seq.empty()) {
+      ++visit;
+      test_start_used = false;
+    }
+  }
+  if (int id = seq_id ? seq_id : REXCVAR_GET(ufc3_venue_test_start); id > 0 && !s.pride && !test_start_used) {
+    for (int k = 0; k < int(s.list.size()); ++k)
+      if (s.list[k].venue >= 0 && venues[s.list[k].venue].id == id) {
+        s.v = k;
+        Store32(base, m + kSel, uint32_t(s.list[k].slot));
+        test_start_used = true;
+        REXLOG_INFO("[venues] test start: cursor on {}", venues[s.list[k].venue].name);
+      }
+  } else if (id < 0 && !s.pride && !test_start_used) {   // -N: the stock arena of stage N (N >= 1)
+    for (int k = 0; k < int(s.list.size()); ++k)
+      if (s.list[k].venue < 0 && s.list[k].slot >= 1 && s.list[k].slot < 9 &&
+          int(Load32(base, kUfcTable + uint32_t(s.list[k].slot - 1) * 4)) == -id) {
+        s.v = k;
+        Store32(base, m + kSel, uint32_t(s.list[k].slot));
+        test_start_used = true;
+        REXLOG_INFO("[venues] test start: cursor on stock stage {}", -id);
+        break;
+      }
   }
   if (Trace()) REXLOG_INFO("[venues] screen {:08X}: {} entries ({}), cursor {}", m, s.list.size(),
                            s.pride ? "PRIDE" : "UFC", s.v);
@@ -421,6 +660,7 @@ extern "C" REX_FUNC(sub_8299C678) {
     c.r3.u64 = m;
     sub_8299B5F0(c, base);
   }
+  ufc3_ref::Enter(ctx, base, m);
 }
 
 // --ufc3_trace_venues: every element id of the screen's scene (layer 0, object 0, as sub_828F84C8 reads
@@ -492,7 +732,12 @@ extern "C" REX_FUNC(sub_8299B9C0) {
   uint32_t m = ctx.r3.u32;
   if (Trace()) TraceInput(base, m, "pre");
   if (Trace() && Load32(base, m + 208) == 4) TraceSceneNodes(base, m);
-  if (!Ours(m)) return __imp__sub_8299B9C0(ctx, base);
+  const uint32_t ref0 = ufc3_ref::PreInput(base, m);
+  if (!Ours(m)) {
+    __imp__sub_8299B9C0(ctx, base);
+    ufc3_ref::PostInput(base, m, ref0);
+    return;
+  }
   Screen& s = g_screen;
   int g0 = int(Load32(base, m + kSel));
   Layout(base, g0, s.v);
@@ -525,6 +770,7 @@ extern "C" REX_FUNC(sub_8299B9C0) {
   }
   if (mode && Load32(base, mode) != mode_vt) Store32(base, mode, mode_vt);
   if (!Ours(m)) return;   // the screen went away inside
+  ufc3_ref::PostInput(base, m, ref0);
   int g1 = int(Load32(base, m + kSel));
   s.v = Mod(s.v + Norm9(g1 - g0), int(s.list.size()));
   s.in_input = false;
@@ -563,6 +809,7 @@ extern "C" REX_FUNC(sub_8299C188) {
   using namespace ufc3_venues;
   uint32_t m = ctx.r3.u32;
   __imp__sub_8299C188(ctx, base);
+  ufc3_ref::Restored(ctx, base, m);
   if (Ours(m) && !g_screen.in_input) {
     g_screen.v = g_screen.pride ? 0 : int(Load32(base, m + kSel));
     if (g_screen.v >= int(g_screen.list.size())) g_screen.v = 0;
@@ -590,40 +837,214 @@ inline void WithStockCursor(PPCContext& ctx, uint8_t* base, void (*fn)(PPCContex
   }
 }
 
-extern "C" REX_FUNC(sub_8299C410) { WithStockCursor(ctx, base, __imp__sub_8299C410, true); }
+extern "C" REX_FUNC(sub_8299C410) {
+  using namespace ufc3_venues;
+  const bool ours = Ours(ctx.r3.u32) && !g_screen.pride;
+  const int venue = ours ? g_screen.list[CurV(base)].venue : -1;
+  WithStockCursor(ctx, base, __imp__sub_8299C410, true);
+  // An extra UFC venue is its own base stage: on the 5-round list (table 0x82107C74) stages 2, 1 and 30 have no slot
+  if (venue >= 0 && ctx.r3.s32 != Venues()[venue].base) {
+    if (Trace()) REXLOG_INFO("[venues] {}: cursor stage {} -> {}", Venues()[venue].name, ctx.r3.s32, Venues()[venue].base);
+    ctx.r3.s64 = Venues()[venue].base;
+  }
+}
 extern "C" REX_FUNC(sub_8299B8C8) { WithStockCursor(ctx, base, __imp__sub_8299B8C8, false); }
+
+// Era venues (venues.txt default_ref): referee "Any" stands for the venue's own referee. The confirm stores the
+// pick (sub_8299B848, the referee of the cursor; "Any" = random) as id * 100 at settings +0xA1D0; when that pick
+// was "Any" and the confirmed venue has a default_ref, the field gets the default instead. A referee picked by
+// name, stock venues and PRIDE stay as they were.
+inline void DefaultRef(uint8_t* base, uint32_t picks_before, uint32_t m) {
+  using namespace ufc3_venues;
+  if (g_active < 0) return;
+  const Venue& v = Venues()[g_active];
+  if (!v.default_ref || v.pride || base[kSettings + 0x32922] == 1 || base[kSettings + 0x32922] == 2) return;
+  bool any;
+  if (ufc3_ref::g_picks != picks_before) any = ufc3_ref::g_pick_any;   // the pick ran inside this confirm
+  else if (ufc3_ref::IsScreen(base, m)) any = Load32(base, m + ufc3_ref::kCursor) == 0;
+  else return;
+  uint32_t old = Load32(base, kSettings + 0xA1D0);
+  if (!any) {
+    if (Trace()) REXLOG_INFO("[venues] {}: referee picked by name ({}), default_ref not used", v.name, old / 100);
+    return;
+  }
+  if (v.default_ref == ufc3_ref::kId && !ufc3_ref::Active()) {
+    REXLOG_INFO("[venues] {}: default_ref {} not available (no referee 502 files), 'Any' stays random", v.name,
+                v.default_ref);
+    return;
+  }
+  Store32(base, kSettings + 0xA1D0, uint32_t(v.default_ref) * 100);
+  REXLOG_INFO("[venues] {}: referee 'Any' -> {} (venue default; random pick was {})", v.name, v.default_ref, old / 100);
+}
 
 inline void VenueConfirm(PPCContext& ctx, uint8_t* base, void (*fn)(PPCContext&, uint8_t*)) {
   using namespace ufc3_venues;
   ++g_confirm_depth;
   g_pending_set = false;
+  const uint32_t picks = ufc3_ref::g_picks, m = g_screen.m;
   fn(ctx, base);
   --g_confirm_depth;
   g_pending_set = false;
+  if (g_confirm_depth == 0) DefaultRef(base, picks, m);
 }
 
-extern "C" REX_FUNC(sub_829C3180) { VenueConfirm(ctx, base, __imp__sub_829C3180); }
+namespace ufc3_venues {
+inline void (*g_before_confirm)(PPCContext&, uint8_t*) = nullptr;  // quick_fight.h (test option)
+inline void (*g_after_confirm)(PPCContext&, uint8_t*) = nullptr;
+}  // namespace ufc3_venues
+extern "C" REX_FUNC(sub_829C3180) {
+  if (ufc3_venues::g_before_confirm) ufc3_venues::g_before_confirm(ctx, base);
+  VenueConfirm(ctx, base, __imp__sub_829C3180);
+  if (ufc3_venues::g_after_confirm) ufc3_venues::g_after_confirm(ctx, base);
+}
 extern "C" REX_FUNC(sub_82A76CD8) { VenueConfirm(ctx, base, __imp__sub_82A76CD8); }
 extern "C" REX_FUNC(sub_82A1DA50) { VenueConfirm(ctx, base, __imp__sub_82A1DA50); }
 
+// ---- fight area (claude/ring-cage-swap; FINDINGS-ring-cage-swap.md) ----
+// SetStage writes four fields from the stage range: +0x32910 area type (0 cage, 2 ring, 4 small cage, 5 other),
+// +0x3291C cage/ring model index ("oct": 0 octagon_00, 1 octagon_01 small cage, 2 octagon_02 ring, 3 octagon_03
+// floor-level ring; 2/3 = "ring" for ~25 behaviour checks, the referee data sys/refd_pride and the arena models'
+// ring/octagon visibility tags) and bits 0x3C00 of +0x32980 (cage 0x3800, ring 0x3000, small cage 0x0400).
+// A venue with a fight_area (venue_<id>_area.txt) gets those three rewritten for its own cage/ring; the stage number
+// and everything keyed on it (walkouts list, sounds, the stage 20-29 helper sub_82D41BF8: forcing that one crashes
+// the walkout) stay the base arena's. The stock game does the same for the PRIDE tutorial at the UFC Gym
+// (sub_822FB750 / sub_822FBF60: stage 30-36, oct 3).
+// Applied after SetStage keyed on the final active venue, and again at the cage/ring load (whoever picked the venue:
+// venue screen, quick fight or another hook that sets g_active after SetStage).
+// A PRIDE-list venue on a non-PRIDE base: the PRIDE confirm always calls SetStage(20) (829C32B4); for such a venue
+// the call is retargeted to the venue's base stage.
+// Research/test: --ufc3_fight_area forces an area on every fight stage (no venue needed). Forcing the stage 20-29
+// helper sub_82D41BF8 as well crashes at the walkout (FINDINGS-ring-cage-swap.md), so it stays stage-keyed.
+REXCVAR_DEFINE_STRING(ufc3_fight_area, "", "ufc3",
+                      "Research: force the fight area on every fight stage: ring (octagon_02), ring_low (octagon_03), "
+                      "cage (octagon_00), cage_small (octagon_01); empty = the venue's / stage's own");
+namespace ufc3_venues {
+inline int ForcedOct() {
+  static const int o = AreaOct(REXCVAR_GET(ufc3_fight_area));
+  return o;
+}
+// The cage/ring model index wanted for this stage, -1 = the stage's own.
+inline int WantedOct(int stage) {
+  if (stage < 0 || stage > 39) return -1;
+  if (ForcedOct() >= 0) return ForcedOct();
+  if (g_active >= 0 && Venues()[g_active].base == stage) return Venues()[g_active].area;
+  return -1;
+}
+inline void WriteArea(uint8_t* base, int stage, int oct) {
+  static const uint32_t kType[4] = {0, 4, 2, 2}, kBits[4] = {0x3800, 0x0400, 0x3000, 0x3000};
+  if (oct < 0 || oct > 3) return;
+  uint32_t old_oct = Load32(base, kSettings + 0x3291C), old_type = Load32(base, kSettings + 0x32910);
+  uint32_t flags = Load32(base, kSettings + 0x32980), want = (flags & ~0x3C00u) | kBits[oct];
+  if (old_oct == uint32_t(oct) && old_type == kType[oct] && flags == want) return;
+  Store32(base, kSettings + 0x3291C, uint32_t(oct));
+  Store32(base, kSettings + 0x32910, kType[oct]);
+  Store32(base, kSettings + 0x32980, want);
+  REXLOG_INFO("[fight_area] stage {}: oct {} -> {}, type {} -> {}, flags {:08X} -> {:08X}", stage, old_oct, oct,
+              old_type, kType[oct], flags, want);
+}
+// After SetStage (oct argument "from the range" only; -1 / explicit models are the game's own choice).
+inline void ApplyFightArea(uint8_t* base, int stage, int oct_arg) {
+  if (oct_arg != 16) return;
+  WriteArea(base, stage, WantedOct(stage));
+}
+// Before SetStage: the PRIDE confirm's SetStage(20) for a PRIDE-list venue on another base arena.
+inline void RetargetPrideStage(PPCContext& ctx) {
+  if (g_confirm_depth <= 0 || !g_pending_set || g_pending < 0 || ctx.r4.s32 != 20) return;
+  const Venue& v = Venues()[g_pending];
+  if (!v.pride || v.base == 20 || v.area < 0) return;
+  REXLOG_INFO("[fight_area] {}: PRIDE confirm SetStage(20) -> SetStage({})", v.name, v.base);
+  ctx.r4.s64 = v.base;
+}
+// At the cage/ring load: make sure the fields and the model index argument match the active venue.
+inline void FightAreaAtLoad(PPCContext& ctx, uint8_t* base) {
+  int stage = int(Load32(base, kStage));
+  int o = WantedOct(stage);
+  if (o < 0) return;
+  WriteArea(base, stage, o);
+  if (ctx.r4.s32 != o) {
+    REXLOG_INFO("[fight_area] cage/ring load: stage {} oct {} -> {}", stage, ctx.r4.s32, o);
+    ctx.r4.s64 = o;
+  }
+}
+}  // namespace ufc3_venues
+// Order trace (--ufc3_trace_venues): when the fight's move tables (sub_82EB6BC0 -> sub_82B99628) and the match-load
+// position/transition lists (sub_82905C48) are built, and what +0x3291C holds then, relative to SetStage and the
+// cage/ring load (sub_82C42DB0) logged above.
+REX_EXTERN(__imp__sub_82EB6BC0);
+REX_EXTERN(__imp__sub_82905C48);
+extern "C" REX_FUNC(sub_82EB6BC0) {
+  using namespace ufc3_venues;
+  if (Trace())
+    REXLOG_INFO("[fight_area] order: move tables (sub_82EB6BC0) stage {} oct {}", int(Load32(base, kStage)),
+                int(Load32(base, kSettings + 0x3291C)));
+  __imp__sub_82EB6BC0(ctx, base);
+}
+extern "C" REX_FUNC(sub_82905C48) {
+  using namespace ufc3_venues;
+  if (Trace())
+    REXLOG_INFO("[fight_area] order: position/transition lists (sub_82905C48) stage {} oct {}",
+                int(Load32(base, kStage)), int(Load32(base, kSettings + 0x3291C)));
+  __imp__sub_82905C48(ctx, base);
+}
+// Early write for the moveset setup sub_82B9F320 (per fighter at fight load; Rules mixer reads +0x3291C at
+// 0x82B9F3DC). Mid-asm hook at 0x82B9F334, after the prologue (config/functions.toml; the function itself is
+// replaced by skip_trace_calls.h): the final active venue's area is written before the moveset reads it, which
+// covers a venue picked after SetStage (career).
+void ufc3_fight_area_moveset(PPCRegister& r3) {
+  using namespace ufc3_venues;
+  uint8_t* base = REX_KERNEL_MEMORY()->virtual_membase();
+  int stage = int(Load32(base, kStage));
+  int o = WantedOct(stage);
+  if (Trace())
+    REXLOG_INFO("[fight_area] order: moveset setup (sub_82B9F320, fighter {:08X}) stage {} oct {} wanted {}", r3.u32,
+                stage, int(Load32(base, kSettings + 0x3291C)), o);
+  if (o >= 0) WriteArea(base, stage, o);
+}
+// ---- end fight area ----
+
+namespace ufc3_venues { inline void SyncTransition(uint8_t* base); }
 extern "C" REX_FUNC(sub_82ED9C08) {
   using namespace ufc3_venues;
+  RetargetPrideStage(ctx);   // fight area: PRIDE-list venue on a non-PRIDE base arena
   int stage = ctx.r4.s32;
   const auto& venues = Venues();
   if (!venues.empty()) {
     int before = g_active;
-    if (g_confirm_depth > 0 && g_pending_set) {
+    // Career fight setup calls SetStage(0) (corner setup) before SetStage(ev+44): a venue pick waits for the call
+    // with its base stage; kCareerNone takes the first call. The director resets the pick after the setup.
+    if (g_career_pick >= 0 && g_career_pick < int(venues.size()) && venues[g_career_pick].base == stage) {
+      g_active = g_career_pick;
+      g_career_active = true;
+      g_career_pick = kCareerUntouched;
+    } else if (g_career_pick == kCareerNone) {
+      if (g_career_active) g_active = -1;
+      g_career_active = false;
+      g_career_pick = kCareerUntouched;
+    } else if (g_career_pick >= 0) {
+      // not its stage yet: keep the pick for the next call
+    } else if (g_confirm_depth > 0 && g_pending_set) {
       g_active = (g_pending >= 0 && venues[g_pending].base == stage) ? g_pending : -1;
+      g_career_active = false;
       g_pending_set = false;
+    } else if (int vi = g_stage_pick ? g_stage_pick(base, stage) : -1;
+               vi >= 0 && vi < int(venues.size()) && venues[vi].base == stage) {
+      g_active = vi;
+      g_career_active = true;
     } else if (g_active >= 0 && stage >= 0 && stage != venues[g_active].base) {
       g_active = -1;
+      g_career_active = false;
     }
     if (Trace())
       REXLOG_INFO("[venues] SetStage({}, {}, {}) lr={:08X} confirm={} active: {} -> {}", stage,
                   ctx.r5.s32, ctx.r6.s32, uint32_t(ctx.lr), g_confirm_depth,
                   before >= 0 ? venues[before].name : "-", g_active >= 0 ? venues[g_active].name : "-");
   }
+  int oct_arg = ctx.r6.s32;
   __imp__sub_82ED9C08(ctx, base);
+  ufc3_venues::ApplyFightArea(base, stage, oct_arg);
+  // every stage change (exhibition venue screen and the in-match venue change alike): the FN wipe's name and
+  // resident textures follow the venue state right away, before the wipe plays
+  if (!venues.empty()) ufc3_venues::SyncTransition(base);
 }
 
 // ---- venue screen pictures: own records (load, element redirect, teardown) + trace ----
@@ -765,6 +1186,7 @@ extern "C" REX_FUNC(sub_8299D070) {
   __imp__sub_8299D070(ctx, base);
   uint32_t b = Load32(base, m + kPhase);
   if (a == 2 && b == 3 && Ours(m)) LoadArt(ctx, base, m);
+  if (a == 2 && b == 3) ufc3_ref::LoadThumb(ctx, base, m);
   if (!Trace() || a == b) return;
   REXLOG_INFO("[venues] pics phase {}->{} {:08X} count={} pkgs={:08X} {:08X} {:08X}", a, b, m,
               Load32(base, m + kCount), Load32(base, m + 1532), Load32(base, m + 1536), Load32(base, m + 1540));
@@ -780,6 +1202,7 @@ extern "C" REX_FUNC(sub_8299CE00) {
   using namespace ufc3_venues;
   if (Trace()) REXLOG_INFO("[venues] pics teardown {:08X}", ctx.r3.u32);
   FreeArt(ctx, base, ctx.r3.u32);
+  ufc3_ref::FreeThumb(ctx, base, ctx.r3.u32);
   __imp__sub_8299CE00(ctx, base);
 }
 
@@ -812,8 +1235,17 @@ extern "C" REX_FUNC(sub_828F7C58) {
   __imp__sub_828F7C58(ctx, base);
 }
 
+namespace ufc3_venues {
+// belt_marks.h: true = the call was captured (not played), while it runs the select screen's stock mark code.
+inline bool (*g_anim_capture)(uint8_t* base, uint32_t name) = nullptr;
+}  // namespace ufc3_venues
+
 extern "C" REX_FUNC(sub_828F7930) {
   using namespace ufc3_venues;
+  if (g_anim_capture && g_anim_capture(base, ctx.r4.u32)) {
+    ctx.r3.u64 = 1;
+    return;
+  }
   if (!IsVenueScreen(base, ctx.r3.u32)) return __imp__sub_828F7930(ctx, base);
   std::string name = CStr(base, ctx.r4.u32);
   bool skip = g_hold_referee && (name == "scr_up_r" || name == "scr_dwn_r");
@@ -825,19 +1257,121 @@ extern "C" REX_FUNC(sub_828F7930) {
   __imp__sub_828F7930(ctx, base);
 }
 
+// ---- cage fence size per venue (claude/wec-cage) ----
+// The octagon's fence limits are fixed data, not read from the cage pac: 0x82154268 (435.0, boundary size),
+// 0x83333AB0 (the 16-vertex fence prism of the cage area, vec4 x y z w: x/z = +-445 / +-185, y 1 and 800; picked by
+// sub_82BC4430, the ring's +-450 and the small area's +-270 prisms sit just before it) and 0x8333B588 (465.0, entry 0
+// of a per-area float array). A venue whose cage mesh is scaled by s in x/z (octagon_00_vID.pac: meshes, the 8 wall
+// boxes of octagon.ycx and octagon_60.hkx, e.g. the WEC 25 ft cage at 0.8229) gets all of them scaled by s at its
+// cage load; every other cage/ring load puts the stock values back. Values first seen = stock (read before any write).
+#include "hex_cage.h"   // "walls 6": six-wall fence code for the hexagon cage
+REXCVAR_DEFINE_DOUBLE(ufc3_cage_fence_test, 0.0, "ufc3",
+                      "Research: cage fence scale for the venue's own cage load (0 = the venue's venue_ID_fence.txt, "
+                      "1 = stock fence with the venue's cage mesh)");
+namespace ufc3_venues {
+constexpr uint32_t kFenceSize = 0x82154268, kFencePrism = 0x83333AB0, kFenceLine = 0x8333B588;
+constexpr int kFencePrismVerts = 16;
+inline float FenceLoad(uint8_t* base, uint32_t a) {
+  uint32_t u = Load32(base, a);
+  float f;
+  std::memcpy(&f, &u, 4);
+  return f;
+}
+inline void FenceStore(uint8_t* base, uint32_t a, float f) {
+  uint32_t u;
+  std::memcpy(&u, &f, 4);
+  Store32(base, a, u);
+}
+// Factors on the stock values: boundary size, fence prism, fence line (1 = stock). venue_ID_fence.txt "scale" sets
+// all three; "size" / "prism" / "line" set one each (size and line in units, turned into factors here).
+// hex > 0: "walls 6", the prism is a hexagon of that apothem instead (corners on +-x, flat walls on +-z, the two
+// spare corners of the 8 as mid-edge points; the friend's helper: apothem 366.19 for fence line 384.03).
+struct FenceFactors {
+  float size = 1, prism = 1, line = 1, hex = 0;
+  bool operator==(const FenceFactors& o) const {
+    return size == o.size && prism == o.prism && line == o.line && hex == o.hex;
+  }
+};
+constexpr float kHexPrismPerLine = 366.19f / 384.03f;
+inline void HexPrism(float a, float out[8][2]) {
+  const float r = a / 0.8660254f, h = r / 2;   // corner radius, half wall
+  const float pts[8][2] = {{-r, 0}, {-h, a}, {h, a}, {(h + r) / 2, a / 2}, {r, 0}, {h, -a}, {-h, -a}, {-(h + r) / 2, -a / 2}};
+  std::memcpy(out, pts, sizeof pts);
+}
+inline void CageFence(uint8_t* base, FenceFactors f, const char* who) {
+  static bool have = false;
+  static float size, line, prism[kFencePrismVerts][2];
+  static FenceFactors now;
+  if (!have) {
+    size = FenceLoad(base, kFenceSize);
+    line = FenceLoad(base, kFenceLine);
+    for (int i = 0; i < kFencePrismVerts; ++i) {
+      prism[i][0] = FenceLoad(base, kFencePrism + 16 * i);
+      prism[i][1] = FenceLoad(base, kFencePrism + 16 * i + 8);
+    }
+    have = true;
+  }
+  if (f == now) return;
+  {   // 0x82154268 is .rdata: read-only on the host (a plain write faults), so open its page for the write
+    rex::memory::PageAccess old;
+    if (!rex::memory::Protect(base + kFenceSize, 4, rex::memory::PageAccess::kReadWrite, &old)) {
+      REXLOG_WARN("[venues] cage fence: cannot unprotect 0x{:08X}, stock fence kept", kFenceSize);
+      return;
+    }
+    FenceStore(base, kFenceSize, size * f.size);
+    rex::memory::Protect(base + kFenceSize, 4, old);
+  }
+  FenceStore(base, kFenceLine, line * f.line);
+  float hex[8][2];
+  if (f.hex > 0) HexPrism(f.hex, hex);
+  for (int i = 0; i < kFencePrismVerts; ++i) {   // 8 corners at y 1, the same 8 at y 800
+    FenceStore(base, kFencePrism + 16 * i, f.hex > 0 ? hex[i % 8][0] : prism[i][0] * f.prism);
+    FenceStore(base, kFencePrism + 16 * i + 8, f.hex > 0 ? hex[i % 8][1] : prism[i][1] * f.prism);
+  }
+  now = f;
+  if (f.hex > 0)
+    REXLOG_INFO("[venues] cage fence ({}): size {:.2f}, hexagon prism apothem {:.2f}, line {:.2f}", who, size * f.size,
+                f.hex, line * f.line);
+  else
+    REXLOG_INFO("[venues] cage fence ({}): size {:.2f}, prism {:.2f}/{:.2f} (x{:.4f}), line {:.2f}", who, size * f.size,
+                prism[0][0] * f.prism, prism[0][1] * f.prism, f.prism, line * f.line);
+}
+inline FenceFactors VenueFence(const Venue& v) {
+  FenceFactors f;
+  double t = REXCVAR_GET(ufc3_cage_fence_test);
+  if (t > 0) {   // research override: one scale for all three
+    f.size = f.prism = f.line = float(t);
+    return f;
+  }
+  if (v.fence_scale > 0) f.size = f.prism = f.line = v.fence_scale;
+  if (v.fence_size > 0) f.size = v.fence_size / 435.0f;
+  if (v.fence_prism > 0) f.prism = v.fence_prism;
+  if (v.fence_line > 0) f.line = v.fence_line / 465.0f;
+  if (v.fence_walls == 6) f.hex = 465.0f * f.line * kHexPrismPerLine;
+  return f;
+}
+}  // namespace ufc3_venues
+// ---- end cage fence size ----
+
 extern "C" REX_FUNC(sub_82C42DB0) {
   using namespace ufc3_venues;
+  FightAreaAtLoad(ctx, base);   // fight area: the active venue's cage/ring
   int oct = ctx.r4.s32;
   int stage = int(Load32(base, kStage));
   if (g_active < 0 || Venues()[g_active].base != stage) {
     if (Trace()) REXLOG_INFO("[venues] cage/ring load: stage {} oct {} (stock)", stage, oct);
+    CageFence(base, FenceFactors{}, "stock");
+    ufc3_hex_cage::Set(false, 0);
     return __imp__sub_82C42DB0(ctx, base);
   }
   const Venue& v = Venues()[g_active];
-  bool po = v.octagon && oct == OctOf(v.base);
+  bool po = v.octagon && oct == VenueOct(v);
   bool pl = v.logo != 0;
   uint32_t fmts = (po || pl) ? GuestFormats(base, g_active) : 0;
   if (!fmts) po = pl = false;
+  const FenceFactors ff = po && oct == 0 ? VenueFence(v) : FenceFactors{};   // only with the venue's own cage pac
+  CageFence(base, ff, v.name.c_str());
+  ufc3_hex_cage::Set(ff.hex > 0, 465.0f * ff.line);   // six-wall fence code + the cage object's tables (hex_cage.h)
   uint32_t saved[3] = {Load32(base, kFmtTable), Load32(base, kFmtTable + 4), Load32(base, kFmtTable + 8)};
   if (po) {
     Store32(base, kFmtTable, fmts);
@@ -850,3 +1384,2373 @@ extern "C" REX_FUNC(sub_82C42DB0) {
   __imp__sub_82C42DB0(ctx, base);
   for (int i = 0; i < 3; ++i) Store32(base, kFmtTable + 4 * i, saved[i]);
 }
+
+// Arena file per venue: while the arena loader (sub_82CC71D8) runs for an active venue that has its own
+// copy of the base arena (stage/<base*100>_v<id>.pac), its one format call gets "stage/%04d_v<id>.pac"
+// instead of "stage/%04d.pac". The stage number (and every key built from it) stays the base arena's.
+namespace ufc3_venues {
+inline uint32_t g_arena_fmt = 0;
+inline uint32_t ArenaFormat(uint8_t* base, int venue) {
+  static std::vector<uint32_t> made;
+  if (made.size() < Venues().size()) made.resize(Venues().size(), 0);
+  if (!made[venue]) {
+    uint32_t g = REX_KERNEL_MEMORY()->SystemHeapAlloc(kFmtRoom);
+    if (!g) return 0;
+    std::memset(base + g, 0, kFmtRoom);
+    std::snprintf(reinterpret_cast<char*>(base + g), kFmtRoom, "stage/%%04d_v%02d.pac", Venues()[venue].id);
+    made[venue] = g;
+  }
+  return made[venue];
+}
+// A stock arena with entrances (stage_<NN>_walkouts.txt) can have a copy with the crowd cleared along the walkway:
+// stage/<stage*100>_walk.pac (build_venues "stock_walkouts" ... "arena_crowd_clear"), read in exhibition only.
+inline bool StockWalkouts(uint8_t* base, int stage);
+inline std::string StockArenaFile(int stage) {
+  char b[64];
+  std::snprintf(b, sizeof b, "%04d_walk.pac", stage * 100);
+  return b;
+}
+inline uint32_t StockArenaFormat(uint8_t* base, int stage) {
+  static uint32_t fmt = 0;
+  static signed char known[100];          // 0 unknown, 1 yes, -1 no
+  if (stage < 0 || stage >= 100 || !StockWalkouts(base, stage)) return 0;
+  if (!known[stage]) known[stage] = std::filesystem::exists(StageDir() / StockArenaFile(stage)) ? 1 : -1;
+  if (known[stage] < 0) return 0;
+  if (!fmt) {
+    fmt = REX_KERNEL_MEMORY()->SystemHeapAlloc(kFmtRoom);
+    if (!fmt) return 0;
+    std::memset(base + fmt, 0, kFmtRoom);
+    std::snprintf(reinterpret_cast<char*>(base + fmt), kFmtRoom, "stage/%%04d_walk.pac");
+  }
+  return fmt;
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82CC71D8) {
+  using namespace ufc3_venues;
+  int stage = int(Load32(base, kStage));
+  std::string to;
+  if (g_active >= 0 && Venues()[g_active].base == stage && Venues()[g_active].arena) {
+    g_arena_fmt = ArenaFormat(base, g_active);
+    to = ArenaFile(Venues()[g_active]);
+  } else if (g_active < 0 && (g_arena_fmt = StockArenaFormat(base, stage)) != 0) {
+    to = StockArenaFile(stage);
+  }
+  if (Trace()) REXLOG_INFO("[venues] arena load: stage {}{}", stage, g_arena_fmt ? " -> " + to : "");
+  __imp__sub_82CC71D8(ctx, base);
+  g_arena_fmt = 0;
+}
+
+// Props per venue (the ring girl's round boards object/010..014, ...): the object loader (sub_82BF9EC8) formats
+// "object/%03d.pac" with the object number in r5 (one code reference). While a venue with media files is active
+// and <mods>/DAT/object/v<id>/<NNN>.pac exists, that call gets "object/v<id>/%03d.pac"; other objects and every
+// stock venue keep the disc file. Data: mods_src/venues/tools/era_mat/hud/make_roundcards_54.py.
+namespace ufc3_venues {
+constexpr uint32_t kObjectFmt = 0x82137274;   // "object/%03d.pac" (.rdata; one code reference, in sub_82BF9EC8)
+// Sponsor sheets per venue: the walkout corner banners and the fighters' sponsor logos come from
+// menu/Textures/Sptex.mpc / Sptex2.mpc (":CmPATH:Sptex:CmEXT:mpc:CmSDIR:Sptex/0:CmSNAME:%03d"), whose file name the
+// game builds with "menu/Textures/%s.%s" (r5 = CmPATH, r6 = CmEXT). While a venue with media files is active and
+// <mods>/DAT/menu/Textures/v<id>/<name>.mpc exists, that call gets "menu/Textures/v<id>/%s.%s" (any sheet name, so
+// a venue can replace any menu/Textures mpc this way; others and every stock venue keep the disc file).
+// Data: mods_src/venues/tools/era_mat/tapout2/make_sptex_55.py.
+constexpr uint32_t kTexturesFmt = 0x821244FC; // "menu/Textures/%s.%s"
+inline bool ModsFileExists(const std::string& rel);              // defined below (per-venue media)
+inline std::string VenueMediaDir(uint8_t* base);
+inline uint32_t GuestMovieName(uint8_t* base, const std::string& s);
+}  // namespace ufc3_venues
+
+// ---- ring girls per venue (venue 60 STRIKEFORCE: S shield / strikeforce prints on the UFC ring girls' tops) ----
+// Character models load through sub_82BCF1D8, which formats "chara/%03d/%03d.pac" (0x82135938, r5 = r6 = id) with the
+// string formatter sub_827A37A0. For the ring-girl ids only (510 / 512 / 514 / 515), while a venue with media files is
+// active and <mods>/DAT/chara/v<id>/<NNN>/<NNN>.pac exists, that call gets "chara/v<id>/%03d/%03d.pac"; fighters,
+// staff and every stock venue keep the disc files. Data: mods_src/venues/tools/era_mat/strikeforce/make_ringgirl_60.py.
+namespace ufc3_venues {
+constexpr uint32_t kCharaFmt = 0x82135938;    // "chara/%03d/%03d.pac"
+inline void RingGirlRedirect(PPCContext& ctx, uint8_t* base) {
+  if (ctx.r4.u32 != kCharaFmt) return;
+  int id = int(ctx.r5.s32);
+  if (id != 510 && id != 512 && id != 514 && id != 515) return;
+  std::string dir = VenueMediaDir(base);
+  if (dir.empty()) return;
+  char num[16];
+  std::snprintf(num, sizeof(num), "%03d", id);
+  if (!ModsFileExists("chara/" + dir + "/" + num + "/" + num + ".pac")) return;
+  uint32_t g = GuestMovieName(base, "chara/" + dir + "/%03d/%03d.pac");
+  if (g) ctx.r4.u64 = g;
+  if (Trace()) REXLOG_INFO("[venues] ring girl: chara/{}/{}.pac -> chara/{}/{}/{}.pac", num, num, dir, num, num);
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_827A37A0) {
+  using namespace ufc3_venues;
+  RingGirlRedirect(ctx, base);   // ring girls per venue (block above)
+  if (g_arena_fmt && ctx.r4.u32 == kArenaFmt) ctx.r4.u64 = g_arena_fmt;
+  if (ctx.r4.u32 == kObjectFmt) {
+    std::string dir = VenueMediaDir(base);
+    if (Trace()) REXLOG_INFO("[venues] object load {:03d} (venue dir '{}')", int(ctx.r5.s32), dir);
+    if (!dir.empty()) {
+      char num[16];
+      std::snprintf(num, sizeof(num), "%03d", int(ctx.r5.s32));
+      if (ModsFileExists("object/" + dir + "/" + num + ".pac")) {
+        uint32_t g = GuestMovieName(base, "object/" + dir + "/%03d.pac");
+        if (g) ctx.r4.u64 = g;
+        if (Trace()) REXLOG_INFO("[venues] object: {}.pac -> object/{}/{}.pac", num, dir, num);
+      }
+    }
+  }
+  if (ctx.r4.u32 == kTexturesFmt && ctx.r5.u32 && ctx.r6.u32) {
+    std::string dir = VenueMediaDir(base);
+    if (!dir.empty()) {
+      const char* n = reinterpret_cast<const char*>(base + ctx.r5.u32);
+      const char* e = reinterpret_cast<const char*>(base + ctx.r6.u32);
+      std::string name(n, strnlen(n, 64)), ext(e, strnlen(e, 8));
+      if (!name.empty() && name.find('/') == std::string::npos &&
+          ModsFileExists("menu/Textures/" + dir + "/" + name + "." + ext)) {
+        uint32_t g = GuestMovieName(base, "menu/Textures/" + dir + "/%s.%s");
+        if (g) ctx.r4.u64 = g;
+        if (Trace()) REXLOG_INFO("[venues] textures: {}.{} -> menu/Textures/{}/{}.{}", name, ext, dir, name, ext);
+      }
+    }
+  }
+  __imp__sub_827A37A0(ctx, base);
+}
+
+// Title belt strapped on the winner, per venue: the belt chooser sub_82C48198 (fighter accessory, flags bit 0x200)
+// does not use the object loader above. It hands the accessory model loader sub_82C47BA8 a literal path in r5:
+// "object/020.pac" (UFC), 305 (WFA), 400 / 410 (PRIDE) at .rdata 0x8213A4E0 / 4F0 / 500 / 510. While a venue with
+// media files is active and <mods>/DAT/object/v<id>/<NNN>.pac exists, r5 gets "object/v<id>/<NNN>.pac": the same
+// file the referee and the cornerman carry (WEC 69, STRIKEFORCE 60). Data: era_mat/hud/install_promo_belts.py.
+REX_EXTERN(__imp__sub_82C47BA8);
+namespace ufc3_venues {
+constexpr uint32_t kBeltPaths = 0x8213A4E0;   // four 16-byte "object/NNN.pac" slots, read only by sub_82C48198
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82C47BA8) {
+  using namespace ufc3_venues;
+  const uint32_t p = ctx.r5.u32;
+  if (p >= kBeltPaths && p <= kBeltPaths + 0x30 && (p & 15) == 0) {
+    const char* s = reinterpret_cast<const char*>(base + p);
+    std::string path(s, strnlen(s, 16)), dir = VenueMediaDir(base);
+    if (!dir.empty() && path.rfind("object/", 0) == 0) {
+      std::string to = "object/" + dir + "/" + path.substr(7);
+      if (ModsFileExists(to)) {
+        uint32_t g = GuestMovieName(base, to);
+        if (g) ctx.r5.u64 = g;
+        if (Trace()) REXLOG_INFO("[venues] title belt: {} -> {}", path, to);
+      }
+    }
+  }
+  __imp__sub_82C47BA8(ctx, base);
+}
+
+// ---- per-venue HUD packs (venue 51 "UFC 1999": the Dreamcast UFC look) ----
+// The HUD pack loader sub_82B4F520 picks the HUD set from the stage (1-2 = Fight Night *_fn/_ufn, PRIDE flag =
+// _pr/_pride, else PPV) and copies the file names into 256-byte slots of a name table at [r3+8]. After it runs,
+// while an extra venue is active on its base stage in exhibition, every slot whose file exists as
+// <mods>/DAT/<dir>/v<id>/<file> is rewritten to <dir>/v<id>/<file>. Missing files stay stock, so a venue can
+// replace any subset; stock Pearl at the Palms / Red Rock keep theirs. Data: mods_src/venues/tools/era_mat/hud
+// (build_venue_hud.py, make_totsp_51.py).
+REX_EXTERN(__imp__sub_82B4F520);  // HUD pack loader
+
+namespace ufc3_pride_mu {  // pride_matchup.h
+inline bool OverlayAvailable();
+}
+
+namespace ufc3_venues {
+constexpr uint32_t kHudSlots[] = {576,     // exh_*         in-fight HUD (timer badge, plates, bars)
+                                  1152,    // result        exhibition result screen
+                                  1728,    // hud_matchup_* match-up plates
+                                  2304,    // hud_tailoftape_*
+                                  2880,    // pmov_*_pre    pre-fight call plates
+                                  3456,    // pmov_intv_*   between rounds
+                                  4032,    // pmov_*_after  decision / winner
+                                  4608,    // Entrance_*    walkout name plates
+                                  29376};  // menu/Textures/tot_sp.mpc  tale-of-the-tape sponsor
+constexpr uint32_t kHudSlotBytes = 256;
+constexpr uint32_t kGameModePtr = 0x83574A00;   // [ ] -> object; byte +12 = game mode (sub_82EE8980)
+constexpr int kModeCareer = 10, kModeEvent = 11;
+// The venue list is exhibition-only; a career fight staged by the career director is the one exception.
+inline bool ModeBlocksVenue(int mode) {
+  if (mode == kModeCareer) return !g_career_active;
+  return mode == kModeEvent;
+}
+inline int VenueIndex(int id) {
+  const auto& vs = Venues();
+  for (int i = 0; i < int(vs.size()); ++i)
+    if (vs[i].id == id) return i;
+  return -1;
+}
+
+inline void RedirectHud(uint8_t* base, uint32_t obj) {
+  if (g_active < 0) return;
+  const Venue& v = Venues()[g_active];
+  if (int(Load32(base, kStage)) != v.base) return;   // PRIDE venues too (56-58 PRIDE GP 2003 / Tokyo Dome / PRIDE FC)
+  uint32_t mo = Load32(base, kGameModePtr);
+  int mode = mo ? int(base[mo + 12]) : -1;
+  if (ModeBlocksVenue(mode)) return;
+  uint32_t names = Load32(base, obj + 8);
+  if (!names) return;
+  auto dat = std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT";
+  char vdir[8];
+  std::snprintf(vdir, sizeof vdir, "v%02d", v.id);
+  for (uint32_t off : kHudSlots) {
+    char* s = reinterpret_cast<char*>(base + names + off);
+    std::string name(s, strnlen(s, kHudSlotBytes));
+    auto slash = name.rfind('/');
+    if (slash == std::string::npos || name.empty()) continue;
+    std::string dir = name.substr(0, slash), file = name.substr(slash + 1);
+    if (!std::filesystem::exists(dat / dir / vdir / file)) continue;
+    std::string sub = vdir;
+    // PRIDE venues: the match-up pack with blank plates while the host draws the lines (src/pride_matchup.h)
+    if (file == "hud_matchup_prd.pac" && ufc3_pride_mu::OverlayAvailable() &&
+        std::filesystem::exists(dat / dir / vdir / "ovl" / file))
+      sub += "/ovl";
+    std::string redirected = dir + "/" + sub + "/" + file;
+    if (redirected.size() >= kHudSlotBytes) continue;
+    std::memcpy(s, redirected.c_str(), redirected.size() + 1);
+    if (Trace()) REXLOG_INFO("[venues] HUD slot +{}: {} -> {}", off, name, redirected);
+  }
+}
+
+// ---- PRIDE ring submission wheel (PRIDE-RING-SUBWHEEL) ----
+// Under the PRIDE rules preset only (ufc3_rules=pride; the game / ufc / valetudo presets keep the stock octagon), the
+// in-fight HUD slot (+576, after any venue redirect) loads <dir>/ring/<file> when it exists: the same exh_*.pac with
+// a square ring wheel (data: mods_src/venues/tools/era_mat/hud/make_subwheel_ring.py). Picture only: the wheel's
+// gameplay is a free angle, untouched.
+inline bool g_ring_wheel = false;   // the last HUD load took the ring copy: the bar strips follow the square too
+inline bool g_pride_hud = false;    // the last HUD load was exh_pride (any PRIDE fight): vivid bar colours (owner 12-03, B)
+
+inline void RedirectRingWheel(uint8_t* base, uint32_t obj) {
+  g_ring_wheel = false;
+  g_pride_hud = false;
+  uint32_t names = Load32(base, obj + 8);
+  if (!names) return;
+  char* s = reinterpret_cast<char*>(base + names + kHudSlots[0]);
+  std::string name(s, strnlen(s, kHudSlotBytes));
+  g_pride_hud = name.find("exh_pride") != std::string::npos;
+  if (rex::cvar::GetFlagByName("ufc3_rules") != "pride") return;
+  auto slash = name.rfind('/');
+  if (slash == std::string::npos) return;
+  std::string ring = name.substr(0, slash) + "/ring" + name.substr(slash);
+  auto dat = std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT";
+  if (ring.size() >= kHudSlotBytes || !std::filesystem::exists(dat / ring)) return;
+  std::memcpy(s, ring.c_str(), ring.size() + 1);
+  g_ring_wheel = true;
+  REXLOG_INFO("[venues] PRIDE ring wheel: {} -> {}", name, ring);
+}
+
+// The submission bar strips (SUBWHEEL-BARS-EXE) are not layout data: SUB_hud's draw sub_82D158A0 -> sub_82CF8540 (one call
+// per strip) -> sub_82CF7EF0(obj, f1-f5, r9 = {centre angle, length} in degrees, r10) cuts the bar into pieces on the
+// octagon's 8 sides (45 degrees each, side k centred on 45k, rodata 0x82143D24 / 0x82143D48 / 0x8213C534) and hands each
+// to sub_82CF60E8(obj, f1-f5, r7 = side, f6/f7 = piece start/end in degrees from the side's start, stack +92 = r10,
+// +100 = {0, v start, 1, v end}), which lays it at R*tan(angle - 22.5) on side k turned by 45k, so pieces meet on rays.
+// With the ring wheel the cut is redone on 4 sides of 90 (centred on 0/90/180/270, corners at 45/135/225/315): a piece
+// on square side j at p..q degrees from its start goes to sub_82CF60E8 as side 2j with p-22.5..q-22.5 (the same
+// R*tan(p-45)), so the corners mitre on the diagonals. Same v texture coordinate rule as the stock cut
+// ((180 - bar left beyond that point) / 180). The angle the game keeps is untouched.
+//
+// Strip args (SUBWHEEL-BARS-TINT): f1/f2 = wheel centre, f3 = scale, f4 = inner edge (apothem, 720p layout units,
+// 1 unit = 1 ring texel), f5 = width outward, r10 = colour {R, G, B, A} as 4 u32. sub_82CF8540 makes 5 calls with
+// numbers from .data 0x8333BAB8.. (240 / 0 / 14 / 14 / 24): bar r9=obj (colour stack+80) is two 14-wide lines at 240 and
+// 278, drawn twice (render state 17, then 18), and bar r9=obj+52 (colour stack+160) is the 24-wide band between them
+// (254), drawn last = on top. Colours: [r4+1636]==0 -> obj red 255,0,0 / obj+52 blue 4,5,227, else blue 5,6,255 / red
+// 217,0,0. With the ring wheel both bars share one track on the middle rope at the same width: the obj bar keeps one
+// line per pass, the obj+52 bar stays on top. alpha 0 = the stock colour.
+struct RingStrip {
+  uint32_t ret;   // return address of the bl in sub_82CF8540 (one per strip)
+  bool draw;
+  float radius, width;
+  uint32_t alpha;
+};
+inline constexpr float kRingTrack = 259.0f, kRingTrackWidth = 14.0f;   // stock band 254..278 centred on 266
+inline constexpr RingStrip kRingStrips[] = {
+    {0x82CF8724, true, kRingTrack, kRingTrackWidth, 0},    // obj bar, inner line, state 17
+    {0x82CF875C, false, 0, 0, 0},                          // obj bar, outer line, state 17
+    {0x82CF87C0, true, kRingTrack, kRingTrackWidth, 0},    // obj bar, inner line, state 18
+    {0x82CF87EC, false, 0, 0, 0},                          // obj bar, outer line, state 18
+    {0x82CF8840, true, kRingTrack, kRingTrackWidth, 255},  // obj+52 bar, band, on top (SUBWHEEL-BAR-ALPHA: opaque)
+};
+inline void SquareBarStrip(PPCContext& ctx, uint8_t* base, const RingStrip* strip);
+}  // namespace ufc3_venues
+REXCVAR_DEFINE_INT32(ufc3_pride_subbar_alpha, 255, "ufc3",
+                     "PRIDE octagon submission bar alpha (1-255; 0 keeps stock colours). Owner 12-03: B = 255 + vivid");
+REXCVAR_DEFINE_BOOL(ufc3_pride_subbar_vivid, true, "ufc3",
+                    "Use pure red and blue for PRIDE octagon submission bars when alpha is overridden");
+REX_EXTERN(__imp__sub_82CF7EF0);
+REX_EXTERN(sub_82CF60E8);
+namespace ufc3_venues {
+inline void SquareBarStrip(PPCContext& ctx, uint8_t* base, const RingStrip* strip) {
+  auto loadf = [&](uint32_t a) {
+    uint32_t u = Load32(base, a);
+    float f;
+    std::memcpy(&f, &u, 4);
+    return f;
+  };
+  auto storef = [&](uint32_t a, float f) {
+    uint32_t u;
+    std::memcpy(&u, &f, 4);
+    Store32(base, a, u);
+  };
+  const uint32_t obj = ctx.r3.u32;
+  uint32_t extra = ctx.r10.u32;
+  double f[5] = {ctx.f1.f64, ctx.f2.f64, ctx.f3.f64, ctx.f4.f64, ctx.f5.f64};
+  if (strip) f[3] = strip->radius, f[4] = strip->width;
+  float a = std::fmod(loadf(ctx.r9.u32), 360.0f), len = std::fmod(loadf(ctx.r9.u32 + 4), 360.0f);
+  if (a < 0) a += 360.0f;
+  if (len < 0) len += 360.0f;
+  const float half = len * 0.5f;
+  const uint32_t sp = ctx.r1.u32, frame = sp - 288;
+  Store32(base, frame, sp);   // back chain
+  ctx.r1.u32 = frame;
+  if (strip && strip->alpha) {   // own copy of the colour at frame+128, alpha replaced
+    for (int i = 0; i < 3; ++i) Store32(base, frame + 128 + i * 4, Load32(base, extra + i * 4));
+    Store32(base, frame + 140, strip->alpha);
+    extra = frame + 128;
+  }
+  auto piece = [&](int side, float p, float q, float v0, float v1) {
+    storef(frame + 112, 0.0f);
+    storef(frame + 116, v0);
+    storef(frame + 120, 1.0f);
+    storef(frame + 124, v1);
+    Store32(base, frame + 92, extra);
+    Store32(base, frame + 100, frame + 112);
+    ctx.r3.u64 = obj;
+    ctx.f1.f64 = f[0], ctx.f2.f64 = f[1], ctx.f3.f64 = f[2], ctx.f4.f64 = f[3], ctx.f5.f64 = f[4];
+    ctx.r7.u64 = uint32_t(side * 2);
+    ctx.f6.f64 = p - 22.5f;
+    ctx.f7.f64 = q - 22.5f;
+    sub_82CF60E8(ctx, base);
+  };
+  auto v = [](float left) { return (180.0f - left) / 180.0f; };
+  float pos = std::fmod(a + 45.0f, 360.0f);
+  const int first = std::min(int(pos / 90.0f), 3);
+  pos -= first * 90.0f;
+  // Forward half: from the centre angle up.
+  float left = half;
+  int side = first;
+  float q = std::min(90.0f, pos + left);
+  piece(side, pos, q, v(left), v(left - (q - pos)));
+  left -= q - pos;
+  for (int n = 0; n < 4 && left > 0; ++n) {
+    side = (side + 1) & 3;
+    float l = std::min(90.0f, left);
+    piece(side, 0.0f, l, v(left), v(left - l));
+    left -= l;
+  }
+  // Backward half: from the centre angle down.
+  left = half;
+  side = first;
+  float p = std::max(0.0f, pos - left);
+  piece(side, p, pos, v(left - (pos - p)), v(left));
+  left -= pos - p;
+  for (int n = 0; n < 4 && left > 0; ++n) {
+    side = (side + 3) & 3;
+    float l = std::min(90.0f, left);
+    piece(side, 90.0f - l, 90.0f, v(left - l), v(left));
+    left -= l;
+  }
+  ctx.r1.u32 = sp;
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82CF7EF0) {
+  if (!ufc3_venues::g_ring_wheel) {
+    const int alpha = std::clamp<int>(REXCVAR_GET(ufc3_pride_subbar_alpha), 0, 255);
+    if (alpha == 0 || !ufc3_venues::g_pride_hud) {   // any PRIDE fight (exh_pride HUD), not only the PRIDE preset
+      __imp__sub_82CF7EF0(ctx, base);
+      return;
+    }
+
+    // Give the stock draw its own guest caller frame, with the colour above its save area.
+    const uint32_t sp = ctx.r1.u32, frame = sp - 288, colour = frame + 128;
+    const uint64_t stock_r10 = ctx.r10.u64;
+    const uint32_t stock_colour = ctx.r10.u32;
+    uint32_t red = ufc3_venues::Load32(base, stock_colour);
+    uint32_t green = ufc3_venues::Load32(base, stock_colour + 4);
+    uint32_t blue = ufc3_venues::Load32(base, stock_colour + 8);
+    if (REXCVAR_GET(ufc3_pride_subbar_vivid)) {
+      const bool is_red = red > blue;
+      red = is_red ? 255 : 0;
+      green = 0;
+      blue = is_red ? 0 : 255;
+    }
+    ufc3_venues::Store32(base, frame, sp);  // back chain
+    ufc3_venues::Store32(base, colour, red);
+    ufc3_venues::Store32(base, colour + 4, green);
+    ufc3_venues::Store32(base, colour + 8, blue);
+    ufc3_venues::Store32(base, colour + 12, uint32_t(alpha));
+    ctx.r1.u32 = frame;
+    ctx.r10.u64 = colour;
+    __imp__sub_82CF7EF0(ctx, base);
+    ctx.r10.u64 = stock_r10;
+    ctx.r1.u32 = sp;
+    return;
+  }
+  const ufc3_venues::RingStrip* strip = nullptr;
+  for (const auto& s : ufc3_venues::kRingStrips)
+    if (s.ret == ctx.lr) strip = &s;
+  if (strip && !strip->draw) return;
+  ufc3_venues::SquareBarStrip(ctx, base, strip);
+}
+namespace ufc3_venues {
+
+// ---- title-bout tale header (TALE-BOUT-IN-TITLE) ----
+// The tale's header chooser sub_82D3DE28 plays the layout animation '<cls>_bt', or '<cls>_chp' when sub_82B52258 says
+// championship. The Fight Night tale (hud_tailoftape_fn.pac) has no _chp animations, so a title bout said BOUT. For a
+// venue with <mods>/DAT/hud/v<id>/chp_<cls>/hud_tailoftape_fn.pac, a championship bout loads that copy instead: its
+// one-texture header animation is renamed '<cls>_chp' and shows '<CLASS> / CHAMPIONSHIP' (data:
+// mods_src/venues/tools/era_mat/hud/make_tale_title_fn.py). Checked at the HUD load and again at the end of match start
+// (titles.h decides the title there), so the slot is right whichever runs last.
+}  // namespace ufc3_venues
+REXCVAR_DECLARE(bool, ufc3_titles);   // titles.h
+namespace ufc3_venues {
+constexpr uint32_t kTaleSlot = 2304;
+constexpr uint32_t kRuleBlock = 0x83541FE0 + 0x32920;   // titles.h kSettings + kRules: +3 class, +4 rounds, +12 flags
+constexpr const char* kTaleClass[] = {"hvy", "lhv", "mdl", "wlt", "lgt", "fet", "ban"};   // class byte 0-6
+inline uint32_t g_tale_names = 0;      // name table of the last HUD load whose tale slot went to a venue file
+inline std::string g_tale_venue;       // that venue file (hud/v<id>/hud_tailoftape_fn.pac)
+
+// sub_82B52258's answer: title bit 0x400, or 5 rounds in modes 3 / 12 (titles.h: in exhibition with ufc3_titles on
+// only the title bit counts).
+inline bool TaleChampionship(uint8_t* base, int mode) {
+  if (((base[kRuleBlock + 12] << 8) | base[kRuleBlock + 13]) & 0x400) return true;
+  if (mode != 3 && mode != 12) return false;
+  if (mode == 3 && REXCVAR_GET(ufc3_titles)) return false;
+  return base[kRuleBlock + 4] == 5;
+}
+
+inline void SyncTaleTitle(uint8_t* base) {
+  if (!g_tale_names || g_tale_venue.empty()) return;
+  uint32_t mo = Load32(base, kGameModePtr);
+  int mode = mo ? int(base[mo + 12]) : -1;
+  uint8_t cls = base[kRuleBlock + 3];
+  std::string want = g_tale_venue;
+  if (cls < std::size(kTaleClass) && TaleChampionship(base, mode)) {
+    auto slash = g_tale_venue.rfind('/');
+    std::string chp = g_tale_venue.substr(0, slash) + "/chp_" + kTaleClass[cls] + g_tale_venue.substr(slash);
+    if (std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / chp))
+      want = chp;
+  }
+  char* s = reinterpret_cast<char*>(base + g_tale_names + kTaleSlot);
+  if (want.size() >= kHudSlotBytes || std::string(s, strnlen(s, kHudSlotBytes)) == want) return;
+  std::memcpy(s, want.c_str(), want.size() + 1);
+  REXLOG_INFO("[venues] tale of the tape: {} (class {}, mode {})", want, int(cls), mode);
+}
+}  // namespace ufc3_venues
+
+namespace ufc3_venues {
+inline void SyncTransition(uint8_t* base);   // defined with the movie hooks below
+}
+
+extern "C" REX_FUNC(sub_82B4F520) {
+  uint32_t obj = ctx.r3.u32;
+  __imp__sub_82B4F520(ctx, base);
+  if (ufc3_venues::Trace())
+    REXLOG_INFO("[venues] HUD loader: stage {} active {}", int(ufc3_venues::Load32(base, ufc3_venues::kStage)),
+                ufc3_venues::g_active);
+  ufc3_venues::RedirectHud(base, obj);
+  ufc3_venues::RedirectRingWheel(base, obj);
+  {
+    using namespace ufc3_venues;
+    uint32_t names = Load32(base, obj + 8);
+    const char* s = names ? reinterpret_cast<const char*>(base + names + kTaleSlot) : "";
+    std::string tale(s, strnlen(s, kHudSlotBytes));
+    bool venue_file = tale.find("/v") != std::string::npos;
+    g_tale_names = venue_file ? names : 0;
+    g_tale_venue = venue_file ? tale : std::string();
+    SyncTaleTitle(base);
+  }
+  ufc3_venues::SyncTransition(base);
+  ufc3_venues::g_bout_done = false;  // a fight is loading: its BOUT intro may play again
+  ufc3_venues::g_bout_stage = 0;
+}
+
+// Fight Night check (sub_82ECEA00: stage 1-2 -> 1). Pearl at the Palms / Red Rock skip the walkouts;
+// research hook: --ufc3_trace_venues logs each new caller (LR) of the check, and while a venue is active
+// the callers listed in --ufc3_venue_fn_off (hex LRs, comma separated) see "not Fight Night".
+REXCVAR_DEFINE_STRING(ufc3_venue_fn_off, "", "ufc3",
+                      "Hex return addresses whose Fight Night check (sub_82ECEA00) answers 0 for an extra venue");
+REX_EXTERN(__imp__sub_82ECEA00);
+namespace ufc3_venues {
+inline bool FnOff(uint32_t lr) {
+  static std::string parsed_from = "\x01";
+  static std::vector<uint32_t> lrs;
+  std::string s = REXCVAR_GET(ufc3_venue_fn_off);
+  if (s != parsed_from) {
+    parsed_from = s;
+    lrs.clear();
+    std::stringstream in(s);
+    std::string t;
+    while (std::getline(in, t, ','))
+      if (!t.empty()) lrs.push_back(uint32_t(std::stoul(t, nullptr, 16)));
+  }
+  for (uint32_t a : lrs)
+    if (a == lr) return true;
+  return false;
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82ECEA00) {
+  using namespace ufc3_venues;
+  uint32_t lr = uint32_t(ctx.lr);
+  int stage = ctx.r3.s32;
+  __imp__sub_82ECEA00(ctx, base);
+  if (Trace()) {
+    static std::vector<uint32_t> seen;
+    if (std::find(seen.begin(), seen.end(), lr) == seen.end()) {
+      seen.push_back(lr);
+      REXLOG_INFO("[venues] fight-night check from {:08X} (stage {}) -> {}", lr, stage, ctx.r3.u32);
+    }
+  }
+  if (ctx.r3.u32 && g_active >= 0 && FnOff(lr)) {
+    ctx.r3.u64 = 0;
+    if (Trace()) REXLOG_INFO("[venues] fight-night check from {:08X} -> 0 (venue {})", lr, Venues()[g_active].name);
+  }
+}
+
+// Scene factory (sub_82B51060(manager, scene type, arg)): --ufc3_trace_venues logs every scene type created
+// (research for the walkout: MSG creates types 22 and 101 that Pearl at the Palms never does).
+REX_EXTERN(__imp__sub_82B51060);
+extern "C" REX_FUNC(sub_82B51060) {
+  using namespace ufc3_venues;
+  if (Trace())
+    REXLOG_INFO("[venues] scene {} (arg {}) lr={:08X} stage {}", ctx.r4.s32, ctx.r5.s32, uint32_t(ctx.lr),
+                int(Load32(base, kStage)));
+  __imp__sub_82B51060(ctx, base);
+}
+
+// Game-mode flow state machine (sub_8222DE88, state at +316): --ufc3_trace_venues logs every state change
+// (research for the walkout gate).
+REX_EXTERN(__imp__sub_8222DE88);
+namespace ufc3_venues { inline int g_flow_state = -1; }   // game-mode flow state (walkout = 4..7)
+REXCVAR_DEFINE_INT32(ufc3_venue_walk_stage, -1, "ufc3",
+                     "Research: stage number the flow state machine sees during the walkout states (4-7) of a walkout venue");
+extern "C" REX_FUNC(sub_8222DE88) {
+  using namespace ufc3_venues;
+  uint32_t obj = ctx.r3.u32;
+  uint32_t before = Load32(base, obj + 316);
+  int fake = REXCVAR_GET(ufc3_venue_walk_stage);
+  int stage = int(Load32(base, kStage));
+  bool swap = fake >= 0 && g_active >= 0 && Venues()[g_active].walkouts && Venues()[g_active].base == stage &&
+              before >= 4 && before <= 7;
+  if (swap) Store32(base, kStage, uint32_t(fake));
+  g_flow_state = int(before);
+  __imp__sub_8222DE88(ctx, base);
+  g_flow_state = int(Load32(base, obj + 316));
+  if (swap) Store32(base, kStage, uint32_t(stage));
+  if (Trace()) {
+    uint32_t after = Load32(base, obj + 316);
+    if (after != before) REXLOG_INFO("[venues] flow {:08X} state {} -> {} stage {}", obj, before, after, int(Load32(base, kStage)));
+  }
+}
+
+// Entrances on a Fight Night arena: sub_82ED0C00 ("this stage has walkouts": stages 0, 3, 5, 6, 7, 20 only;
+// Pearl at the Palms 2 / Red Rock 1 / the gym go straight to the cage intros) answers for a venue with
+// venue_<id>_walkouts.txt as for MSG: the stage field is 0 while it runs (it reads nothing else of it).
+// The flow then takes the walkout states (8 -> 4 -> 5 -> 6, 12 -> 7) as on Bell Centre / MSG.
+// Stock arenas get the same entrances from DAT/stage/stage_<NN>_walkouts.txt (same lines as
+// venue_<id>_walkouts.txt; "place X Y Z DEG" for the walk-up spot): Pearl at the Palms (stage 2) as venue 51 has
+// them, keeping its own look. Exhibition only (no extra venue active, not career / event mode). A stage/<NNNN>_walk.pac
+// next to it (the arena with the crowd cleared along the walkway, as venue 51's copy) is read instead of the stock
+// arena while those entrances are on (StockArenaFormat, arena loader hook above).
+REX_EXTERN(__imp__sub_82ED0C00);
+namespace ufc3_venues {
+inline std::filesystem::path StockWalkFile(int stage) {
+  char b[64];
+  std::snprintf(b, sizeof b, "stage_%02d_walkouts.txt", stage);
+  return StageDir() / b;
+}
+inline bool StockWalkouts(uint8_t* base, int stage) {
+  static signed char known[100];          // 0 unknown, 1 yes, -1 no
+  if (g_active >= 0 || stage < 0 || stage >= 100) return false;
+  if (!known[stage]) known[stage] = std::filesystem::exists(StockWalkFile(stage)) ? 1 : -1;
+  if (known[stage] < 0) return false;
+  uint32_t mo = Load32(base, kGameModePtr);
+  int mode = mo ? int(base[mo + 12]) : -1;
+  return mode != kModeCareer && mode != kModeEvent;
+}
+// Entrances forced for this stage: an extra venue with walkouts on its base stage, or a stock arena's file.
+inline bool WalkoutsForced(uint8_t* base, int stage) {
+  if (g_active >= 0) return !g_career_active && Venues()[g_active].walkouts && Venues()[g_active].base == stage;
+  return StockWalkouts(base, stage);
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82ED0C00) {
+  using namespace ufc3_venues;
+  int stage = int(Load32(base, kStage));
+  if (g_active >= 0 && Venues()[g_active].no_walkouts && Venues()[g_active].base == stage) {
+    Store32(base, kStage, 4);   // venue_<id>_nowalk.txt: answer as stage 4 (no entrances) does
+    __imp__sub_82ED0C00(ctx, base);
+    Store32(base, kStage, uint32_t(stage));
+    if (Trace()) REXLOG_INFO("[venues] walkouts check ({}) -> {} (entrances off)", Venues()[g_active].name, ctx.r3.u32);
+    return;
+  }
+  bool force = WalkoutsForced(base, stage);
+  if (force) Store32(base, kStage, 0);
+  __imp__sub_82ED0C00(ctx, base);
+  if (force) {
+    Store32(base, kStage, uint32_t(stage));
+    if (Trace())
+      REXLOG_INFO("[venues] walkouts check ({}) -> {}",
+                  g_active >= 0 ? Venues()[g_active].name : fmt::format("stock stage {}", stage), ctx.r3.u32);
+  }
+}
+
+// PRIDE winner bar: the fight flow's state 10 (sub_8222BDF8, call returning to 0x8222C0B0) asks sub_82ED0CC8
+// ("PRIDE presentation": stage 20 and PRIDE rules) before it requests the winner's eventinterface picture and
+// flag from the HUD resource object (vtable 0x82133538 slots 5 / 13 / 8). A PRIDE venue on another base stage
+// (68 PRIDE DOJO on the gym, stage 30) answers no there, so the bar kept the HUD's stock placeholders (Rampage +
+// USA flag). The result-bar setup sub_82CEFF88 asks it too (returns 0x82CF0440 / 0x82CF0670) before it shows
+// HUD element 45 (PRD_winflag). For those calls only, the venue answers as stage 20; the rules byte is read as it is.
+REX_EXTERN(__imp__sub_82ED0CC8);
+namespace ufc3_venues {
+constexpr uint32_t kWinnerPicRet[] = {0x8222C0B0, 0x82CF0440, 0x82CF0670};
+inline bool WinnerPicCall(uint32_t lr) {
+  for (uint32_t r : kWinnerPicRet)
+    if (lr == r) return true;
+  return false;
+}
+}  // namespace ufc3_venues
+extern "C" REX_FUNC(sub_82ED0CC8) {
+  using namespace ufc3_venues;
+  int stage = int(Load32(base, kStage));
+  bool swap = WinnerPicCall(uint32_t(ctx.lr)) && g_active >= 0 && Venues()[g_active].pride &&
+              Venues()[g_active].base == stage && stage != 20;
+  if (swap) Store32(base, kStage, 20);
+  __imp__sub_82ED0CC8(ctx, base);
+  if (swap) {
+    Store32(base, kStage, uint32_t(stage));
+    if (Trace())
+      REXLOG_INFO("[venues] winner picture check {:08X} ({}) -> {}", uint32_t(ctx.lr), Venues()[g_active].name, ctx.r3.u32);
+  }
+}
+
+// ---- per-venue Bink movies + screen transitions (venue 51: no Fight Night branding) ----
+// Movies are named in a boot-time table (sub_822D5E10, 62 entries). A stream request copies the name into the
+// player channel (sub_82260D28: strncpy(chan+228, name, 127)); the channel opens "bik/" + that copy later. A
+// preloaded movie builds "bik/" + [table+idx*4] inside sub_822D5770. While an extra venue's HUD rules apply,
+// a movie with a file at <mods>/DAT/bik/v<id>/<name> plays from there. The Fight Night transition object
+// (sub_823492C0) copies "menu/mad/Trnstn_UFN[sd].pac" to [obj+184]; that name is redirected the same way.
+REX_EXTERN(__imp__sub_82260D28);  // player channel: set stream name
+REX_EXTERN(__imp__sub_822D5770);  // movie table: play by index
+REX_EXTERN(__imp__sub_823492C0);  // Fight Night transition object init
+
+namespace ufc3_venues {
+constexpr uint32_t kChanName = 228, kChanNameRoom = 127;
+constexpr int kMovieCount = 62;
+
+inline std::string VenueMediaDir(uint8_t* base) {
+  if (g_active < 0) return {};
+  const Venue& v = Venues()[g_active];
+  if (int(Load32(base, kStage)) != v.base) return {};   // PRIDE venues too (their own HUD, movies, wipe)
+  uint32_t mo = Load32(base, kGameModePtr);
+  int mode = mo ? int(base[mo + 12]) : -1;
+  if (ModeBlocksVenue(mode)) return {};
+  char d[8];
+  std::snprintf(d, sizeof d, "v%02d", v.id);
+  return d;
+}
+
+inline bool ModsFileExists(const std::string& rel) {
+  return std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / rel);
+}
+
+inline uint32_t GuestMovieName(uint8_t* base, const std::string& s) {
+  static std::vector<std::pair<std::string, uint32_t>> made;
+  for (auto& m : made)
+    if (m.first == s) return m.second;
+  uint32_t g = REX_KERNEL_MEMORY()->SystemHeapAlloc(uint32_t(s.size() + 1));
+  if (!g) return 0;
+  std::memcpy(base + g, s.c_str(), s.size() + 1);
+  made.emplace_back(s, g);
+  return g;
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82260D28) {
+  using namespace ufc3_venues;
+  uint32_t chan = ctx.r3.u32;
+  __imp__sub_82260D28(ctx, base);
+  char* s = reinterpret_cast<char*>(base + chan + kChanName);
+  std::string name(s, strnlen(s, kChanNameRoom));
+  std::string dir = VenueMediaDir(base);
+  if (Trace()) REXLOG_INFO("[venues] movie stream request: {} (venue dir '{}')", name, dir);
+  if (dir.empty() || name.empty() || name.find('/') != std::string::npos) return;
+  if (!ModsFileExists("bik/" + dir + "/" + name)) return;
+  std::string to = dir + "/" + name;
+  if (to.size() > kChanNameRoom) return;
+  std::memcpy(s, to.c_str(), to.size() + 1);
+  if (Trace()) REXLOG_INFO("[venues] movie stream: {} -> bik/{}", name, to);
+}
+
+REXCVAR_DEFINE_INT32(ufc3_venue_reel_r7, -1, "ufc3",
+                     "Research: r7 (channel +1052) for the PRIDE-venue fighter reels' play call (-1 = as called, stock 0)");
+namespace ufc3_venues {
+inline std::string g_bout_movie;   // set by the BOUT-intro hook for one play: "v<id>/f<fighter>.bik" (fighter reel)
+}
+extern "C" REX_FUNC(sub_822D5770) {
+  using namespace ufc3_venues;
+  uint32_t self = ctx.r3.u32;
+  int idx = ctx.r5.s32;
+  std::string dir = VenueMediaDir(base);
+  uint32_t slot = 0, saved = 0;
+  if (idx >= 0 && idx < kMovieCount) {
+    uint32_t np = Load32(base, self + uint32_t(idx) * 4);
+    uint32_t pre = Load32(base, self + uint32_t(idx + 62) * 4);
+    if (Trace() && np)
+      REXLOG_INFO("[venues] movie play #{} {} preload {}", idx, reinterpret_cast<char*>(base + np), pre);
+    if (!dir.empty() && np) {
+      std::string name(reinterpret_cast<char*>(base + np));
+      uint32_t g = ModsFileExists("bik/" + dir + "/" + name) ? GuestMovieName(base, dir + "/" + name) : 0;
+      if (!g_bout_movie.empty() && idx >= 16 && idx <= 22) {   // fighter reel
+        g = GuestMovieName(base, g_bout_movie);
+        if (REXCVAR_GET(ufc3_venue_reel_r7) >= 0) ctx.r7.s64 = REXCVAR_GET(ufc3_venue_reel_r7);
+      }
+      if (g) {
+        slot = self + uint32_t(idx) * 4;
+        saved = np;
+        Store32(base, slot, g);
+      }
+    }
+  }
+  __imp__sub_822D5770(ctx, base);
+  if (slot) Store32(base, slot, saved);
+}
+
+// The screen-transition (wipe) objects are built once at boot (log: init with no venue), so their file names
+// are kept and switched between the stock and the venue copy whenever the venue state is looked at (HUD
+// loader, UI movies, SetStage). Three kinds: Fight Night (sub_823492C0, menu/mad/Trnstn_UFN[sd].pac, stages 1-2),
+// PPV (sub_823491E0, menu/mad/Trnstn_PPV[sd].pac, the other UFC arenas) and PRIDE (sub_82349250,
+// menu/mad/Trnstn_PRIDE[sd].pac, string 0x82011108/0x820110EC). A venue's own copy is
+// <mods>/DAT/menu/mad/v<id>/<same name> (+ an optional Trnstn_UFN.swap / Trnstn_PPV.swap, see below).
+namespace ufc3_venues {
+struct TrswEntry {
+  std::vector<uint8_t> stock, venue;
+  std::vector<uint32_t> hits;   // physical offsets
+};
+struct Trn {
+  const char* tag;              // "FN" / "PPV" (trace)
+  const char* swap;             // resident-texture swap file name in menu/mad/v<id>/
+  uint32_t obj = 0;
+  std::string stock;            // the stock pac name the object was built with
+  std::vector<TrswEntry> trsw;
+  std::string trsw_dir;         // venue dir the table was loaded for
+  bool applied = false, scanned = false;
+  bool loaded_stock = false;    // the wipe's last pac load used the stock name
+  std::string loaded_dir;       // venue dir of that load ("" = stock name)
+  bool scan_venue = false;      // the hits are copies holding the venue bytes (pac loaded under the venue name)
+};
+inline Trn g_trn[3] = {{"FN", "Trnstn_UFN.swap"}, {"PPV", "Trnstn_PPV.swap"}, {"PRIDE", "Trnstn_PRIDE.swap"}};
+inline void SyncTransitionTextures(uint8_t* base);
+inline void SyncTransition(uint8_t* base) {
+  SyncTransitionTextures(base);
+  std::string dir = VenueMediaDir(base);
+  for (Trn& t : g_trn) {
+    if (!t.obj || t.stock.empty()) continue;
+    std::string want = t.stock;
+    auto slash = t.stock.rfind('/');
+    if (!dir.empty() && slash != std::string::npos) {
+      std::string v = t.stock.substr(0, slash) + "/" + dir + t.stock.substr(slash);
+      if (v.size() < 256 && ModsFileExists(v)) want = v;
+    }
+    char* s = reinterpret_cast<char*>(base + t.obj + 184);
+    if (want == std::string(s, strnlen(s, 256))) continue;
+    std::memcpy(s, want.c_str(), want.size() + 1);
+    if (Trace()) REXLOG_INFO("[venues] {} transition name -> {}", t.tag, want);
+  }
+}
+inline void TransitionInit(uint8_t* base, Trn& t, uint32_t obj) {
+  char* s = reinterpret_cast<char*>(base + obj + 184);
+  t.obj = obj;
+  t.stock.assign(s, strnlen(s, 256));
+  if (Trace()) REXLOG_INFO("[venues] {} transition init: {}", t.tag, t.stock);
+  SyncTransition(base);
+}
+}  // namespace ufc3_venues
+
+REX_EXTERN(__imp__sub_823491E0);  // PPV transition object init (strcpy(obj+184, "menu/mad/Trnstn_PPV[sd].pac"))
+REX_EXTERN(__imp__sub_82349250);  // PRIDE transition object init (strcpy(obj+184, "menu/mad/Trnstn_PRIDE[sd].pac"))
+extern "C" REX_FUNC(sub_823492C0) {
+  uint32_t obj = ctx.r3.u32;
+  __imp__sub_823492C0(ctx, base);
+  ufc3_venues::TransitionInit(base, ufc3_venues::g_trn[0], obj);
+}
+extern "C" REX_FUNC(sub_823491E0) {
+  uint32_t obj = ctx.r3.u32;
+  __imp__sub_823491E0(ctx, base);
+  ufc3_venues::TransitionInit(base, ufc3_venues::g_trn[1], obj);
+}
+extern "C" REX_FUNC(sub_82349250) {
+  uint32_t obj = ctx.r3.u32;
+  __imp__sub_82349250(ctx, base);
+  ufc3_venues::TransitionInit(base, ufc3_venues::g_trn[2], obj);
+}
+
+// ---- UI movies (sub_82B303D0): the tale of the tape, match-up, BOUT intros, bumper etc. ----
+// They come from a movie registry ([0x83574A40]: u16 count at +0, records of 156 bytes at [+4]: name[128],
+// hash +128, preload flag +132), looked up by hash; the player builds "bik/" + record name (preload) or hands
+// the name to the stream channel. For the call, every record with a venue copy in <mods>/DAT/bik/v<id>/ gets
+// the name "v<id>/<name>"; the stock names are put back afterwards.
+REX_EXTERN(__imp__sub_82B303D0);
+namespace ufc3_venues {
+constexpr uint32_t kMovieReg = 0x83574A40;
+constexpr uint32_t kMovieRec = 156, kMovieNameRoom = 128;
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_82B303D0) {
+  using namespace ufc3_venues;
+  SyncTransition(base);
+  std::string dir = VenueMediaDir(base);
+  uint32_t reg = Load32(base, kMovieReg);
+  std::vector<std::pair<uint32_t, std::string>> saved;
+  if (!dir.empty() && reg) {
+    uint32_t count = Load32(base, reg) & 0xFFFF, recs = Load32(base, reg + 4);
+    static std::string cached_dir;
+    static std::vector<std::string> have;           // record names with a venue copy
+    if (cached_dir != dir) {
+      cached_dir = dir;
+      have.clear();
+      for (uint32_t i = 0; i < count && recs; ++i) {
+        char* n = reinterpret_cast<char*>(base + recs + i * kMovieRec);
+        std::string name(n, strnlen(n, kMovieNameRoom));
+        if (!name.empty() && name.find('/') == std::string::npos && ModsFileExists("bik/" + dir + "/" + name))
+          have.push_back(name);
+      }
+      if (Trace()) REXLOG_INFO("[venues] UI movies: {} records, {} with a {} copy", count, have.size(), dir);
+    }
+    for (uint32_t i = 0; i < count && recs && !have.empty(); ++i) {
+      char* n = reinterpret_cast<char*>(base + recs + i * kMovieRec);
+      std::string name(n, strnlen(n, kMovieNameRoom));
+      if (std::find(have.begin(), have.end(), name) == have.end()) continue;
+      std::string to = dir + "/" + name;
+      if (to.size() >= kMovieNameRoom) continue;
+      saved.emplace_back(recs + i * kMovieRec, name);
+      std::memcpy(n, to.c_str(), to.size() + 1);
+    }
+  }
+  if (Trace()) {
+    uint32_t hash = Load32(base, ctx.r3.u32 + 376);
+    std::string name = "?";
+    if (reg) {
+      uint32_t count = Load32(base, reg) & 0xFFFF, recs = Load32(base, reg + 4);
+      for (uint32_t i = 0; i < count && recs; ++i)
+        if (Load32(base, recs + i * kMovieRec + 128) == hash) {
+          char* n = reinterpret_cast<char*>(base + recs + i * kMovieRec);
+          name.assign(n, strnlen(n, kMovieNameRoom));
+          REXLOG_INFO("[venues] UI movie play: {} preload {} (dir '{}', active {}, stage {}, {} swapped)", name,
+                      Load32(base, recs + i * kMovieRec + 132), dir, g_active, int(Load32(base, kStage)),
+                      saved.size());
+        }
+    }
+  }
+  __imp__sub_82B303D0(ctx, base);
+  for (auto& [a, name] : saved) std::memcpy(base + a, name.c_str(), name.size() + 1);
+}
+
+// Walkout cutscenes of a Fight Night base arena: the walkout's arena-keyed cutscene scripts are numbered by stage
+// (e20_<stage>, e100_<stage>, e120_<stage>, e310_<stage>, ...: camera/motion sets of that arena's walkway). Pearl
+// at the Palms has no walkway set of its own (its walkout was never played), so with walkouts forced the fighters
+// walk the default path, through the cage. Research (default off): venue_<id>_walkouts.txt "listdonor N" gives
+// every list entry whose index is the base stage, in the scene groups of --ufc3_venue_walk_scenes, the donor's
+// index; "set <scene> <index>" pins one group. These did not fix the clipping walk-up shot: that was the walk-up
+// takes' per-stage placement (sub_822BEF40 hook below, "donor N" / "place").
+REXCVAR_DEFINE_STRING(ufc3_venue_walk_scenes, "0,20,100,120,140,310", "ufc3",
+                      "Cutscene scene groups keyed by stage that a walkout venue's donor stage replaces");
+namespace ufc3_venues {
+struct WalkMap {
+  int donor = -1;        // "donor N": walk-up takes placed where stage N places them (sub_822BEF40 hook)
+  bool place = false;    // "place X Y Z DEG": walk-up takes placed there instead (take table units, see below)
+  int px = 0, py = 0, pz = 0, pang = 0;
+  int listdonor = -1;    // "listdonor N" (research): cutscene list entries of the walk scenes use index N
+  std::vector<std::pair<int, int>> set;   // "set <scene> <index>" lines: that scene group always uses index
+};
+inline WalkMap ParseWalkFile(const std::filesystem::path& path) {
+  WalkMap m;
+  std::ifstream f(path);
+  std::string line;
+  while (std::getline(f, line)) {
+    std::istringstream in(line);
+    std::string w;
+    int a = 0, c = 0;
+    if (!(in >> w)) continue;
+    int b = 0, e = 0;
+    if (w == "donor" && in >> a) m.donor = a;
+    else if (w == "place" && in >> a >> b >> c >> e) {
+      m.place = true;
+      m.px = a, m.py = b, m.pz = c, m.pang = e;
+    }
+    else if (w == "listdonor" && in >> a) m.listdonor = a;
+    else if (w == "set" && in >> a >> c) m.set.push_back({a, c});
+  }
+  return m;
+}
+inline const WalkMap& WalkFor(int venue) {
+  static std::vector<WalkMap> maps;
+  if (maps.empty()) {
+    maps.resize(Venues().size());
+    for (size_t i = 0; i < Venues().size(); ++i) {
+      char b[64];
+      std::snprintf(b, sizeof b, "venue_%02d_walkouts.txt", Venues()[i].id);
+      maps[i] = ParseWalkFile(StageDir() / b);
+    }
+  }
+  static const WalkMap none;
+  return venue >= 0 && venue < int(maps.size()) ? maps[venue] : none;
+}
+inline const WalkMap& WalkForStage(int stage) {   // stock arena: stage_<NN>_walkouts.txt
+  static std::vector<WalkMap> maps(100);
+  static std::vector<bool> read(100, false);
+  static const WalkMap none;
+  if (stage < 0 || stage >= 100) return none;
+  if (!read[stage]) maps[stage] = ParseWalkFile(StockWalkFile(stage)), read[stage] = true;
+  return maps[stage];
+}
+inline bool WalkScene(int scene) {
+  std::stringstream in(REXCVAR_GET(ufc3_venue_walk_scenes));
+  std::string t;
+  while (std::getline(in, t, ','))
+    if (!t.empty() && std::stoi(t) == scene) return true;
+  return false;
+}
+inline void RemapWalkCutscenes(uint8_t* base, uint32_t obj) {
+  if (g_active < 0) return;
+  const Venue& v = Venues()[g_active];
+  int stage = int(Load32(base, kStage));
+  const WalkMap& w = WalkFor(g_active);
+  if (!v.walkouts || v.base != stage) return;
+  uint32_t count = Load32(base, obj + 12), arr = Load32(base, obj + 24);
+  for (uint32_t i = 0; i < count && i < 64 && arr; ++i) {
+    int scene = int(Load32(base, arr + 136 * i)), index = int(Load32(base, arr + 136 * i + 4));
+    int to = (w.listdonor >= 0 && index == stage && WalkScene(scene)) ? w.listdonor : -1;
+    for (auto& [sc, ix] : w.set)
+      if (sc == scene) to = ix;
+    if (to >= 0 && to != index) {
+      Store32(base, arr + 136 * i + 4, uint32_t(to));
+      if (Trace()) REXLOG_INFO("[venues] walkout cutscene e{}_{:04} -> e{}_{:04}", scene, index, scene, to);
+    }
+  }
+}
+inline const bool g_walk_hook_set = (ufc3_skip_trace::g_cutscene_list_hook = RemapWalkCutscenes, true);
+}  // namespace ufc3_venues
+
+// Walk-up placement (the clipping walk-up shot, 2026-11-10). The walk-up takes (scene groups e10 / e110: fighter,
+// escorts, cornermen walking at the camera) carry a placement table, one 8-byte entry per stage {s16 x, s16 y,
+// s16 z, u16 (angle in degrees << 7) | stage}: where that arena's walkway is (MSG -864,2416 0 deg; Bell Centre
+// -2259,-1010 90 deg; stage 7 812,-1800 180 deg ...). sub_822BEF40(list r3, ..., target r5, scene r6, take r7)
+// looks up the entry of the current stage and writes target+2480 x, +2484 -z, +2488 y, +2496 angle (rad),
+// +2500 = 0 (1 = no entry). Stages without walkouts (1 Red Rock, 2 Pearl at the Palms, 4, 8) have an all-zero
+// entry, so with walkouts forced the take is played at the cage centre: the camera backs through the fence
+// while the group walks up. For a venue with walkouts forced, a zero entry of its base stage is replaced by the
+// donor stage's entry from the same take ("donor N" in venue_<id>_walkouts.txt; default for Pearl at the Palms:
+// stage 7, whose walkway side is the open end of the Palms floor) or by "place X Y Z DEG".
+REX_EXTERN(__imp__sub_822BEF40);
+namespace ufc3_venues {
+constexpr uint32_t kPlaceX = 2480, kPlaceZ = 2484, kPlaceY = 2488, kPlaceAngle = 2496, kPlaceMissing = 2500;
+constexpr uint32_t kDegToRad = 0x820012E0;   // .rdata float pi/180 the game uses for this angle
+inline int DefaultWalkDonor(int base_stage) { return base_stage == 2 ? 7 : -1; }
+inline float LoadF(uint8_t* base, uint32_t a) {
+  uint32_t v = Load32(base, a);
+  float f;
+  std::memcpy(&f, &v, 4);
+  return f;
+}
+inline void StoreF(uint8_t* base, uint32_t a, float f) {
+  uint32_t v;
+  std::memcpy(&v, &f, 4);
+  Store32(base, a, v);
+}
+inline bool GuestPtr(uint32_t p) { return p >= 0x10000 && p < 0xF0000000; }
+inline void PlaceWalkTake(uint8_t* base, uint32_t list, uint32_t dst, int scene, int take) {
+  int stage = int(Load32(base, kStage));
+  if (!WalkoutsForced(base, stage)) return;
+  uint32_t mode = Load32(base, kSettings + 0x3291C);
+  if (mode == 2 || mode == 3) return;            // the game takes the first entry then, not the stage's
+  if (!GuestPtr(list) || !GuestPtr(dst) || scene < 0 || take < 0 || take >= 256) return;
+  if (scene >= int(Load32(base, list + 12)) || Load32(base, dst + kPlaceMissing) != 0) return;
+  uint32_t ents = Load32(base, list + 1092);
+  if (!GuestPtr(ents)) return;
+  uint32_t takes = Load32(base, ents + uint32_t(scene) * 8 + 4);
+  if (!GuestPtr(takes)) return;
+  uint32_t rec = takes + uint32_t(take) * 64;
+  uint32_t hdr = Load32(base, rec), tbl = Load32(base, rec + 48);
+  if (!GuestPtr(hdr) || !GuestPtr(tbl)) return;
+  int n = base[hdr + 11];
+  const WalkMap& w = g_active >= 0 ? WalkFor(g_active) : WalkForStage(stage);
+  int donor = w.donor >= 0 ? w.donor : DefaultWalkDonor(stage);
+  struct Entry { int x, y, z, ang, stage; };
+  bool own_zero = false, have_donor = false;
+  Entry d{};
+  for (int i = 0; i < n && i < 64; ++i) {
+    uint32_t e = tbl + uint32_t(i) * 8;
+    uint32_t xy = Load32(base, e), zp = Load32(base, e + 4);
+    Entry t{int16_t(xy >> 16), int16_t(xy & 0xFFFF), int16_t(zp >> 16), int16_t(zp & 0xFFFF) >> 7,
+            int((zp & 0x7F) ^ 0x40) - 0x40};
+    if (t.stage == stage && !own_zero) own_zero = t.x == 0 && t.y == 0 && t.z == 0;
+    if (t.stage == stage && (t.x || t.y || t.z)) return;   // the arena has a walkway of its own: keep it
+    if (t.stage == donor && !have_donor) d = t, have_donor = true;
+  }
+  if (!own_zero) return;
+  // The game wrote the zero entry: x 0, -z 0, y 0 (nothing else picked the placement).
+  if (LoadF(base, dst + kPlaceX) != 0.0f || LoadF(base, dst + kPlaceY) != 0.0f || LoadF(base, dst + kPlaceZ) != 0.0f)
+    return;
+  if (w.place) d = Entry{w.px, w.py, w.pz, w.pang, -1}, have_donor = true;
+  if (!have_donor) return;
+  StoreF(base, dst + kPlaceX, float(d.x));
+  StoreF(base, dst + kPlaceZ, -float(d.z));
+  StoreF(base, dst + kPlaceY, float(d.y));
+  StoreF(base, dst + kPlaceAngle, float(d.ang) * LoadF(base, kDegToRad));
+  if (Trace())
+    REXLOG_INFO("[venues] walk-up take e-list {} take {}: stage {} placement 0 -> ({}, {}, {}, {} deg){}", scene, take,
+                stage, d.x, d.y, d.z, d.ang, w.place ? " (place)" : fmt::format(" (stage {})", donor));
+}
+}  // namespace ufc3_venues
+
+// In-cage takes in a smaller cage (WEC-SF-INCAGE-WARMUP). The scene loader (0x822C0C..) loads every take of every
+// scene of the list up front: sub_822BEF40(list, ., take object, slot, take). The slot's scene number is the s16 at
+// [list+1092][slot*8] (the scene template, as in sub_822C5A20). sub_822AA9B0(player r3, take object r4) starts a take
+// and builds its root from +2480.. unless +2500 (no entry) is set. With ufc3_trace_venues: one line per take load
+// (placement) and per take start, to find the takes that keep a fighter on the stock 435 fence line.
+// --ufc3_take_shift "<scene>:<dx>:<dz>,..." (research, any venue) moves every take of that scene by dx/dz (x and the
+// take table's z) on top of its placement; --ufc3_take_index "<scene>=<index>,..." forces the take index.
+REXCVAR_DEFINE_STRING(ufc3_take_shift, "", "ufc3",
+                      "Research: <scene>:<dx>:<dz>[,...] cutscene take placement offset for that scene's takes");
+REXCVAR_DEFINE_STRING(ufc3_take_index, "", "ufc3", "Research: <scene>=<index>[,...] cutscene take index for that scene");
+namespace ufc3_venues {
+struct TakeInfo { int scene, slot, take; };
+inline std::mutex g_take_mu;
+inline std::unordered_map<uint32_t, TakeInfo> g_takes;   // take object -> scene/slot/take (trace)
+inline std::unordered_map<uint32_t, std::pair<float, float>> g_take_pending;   // take object -> shift not applied yet
+// Slot -> scene: the list builder sub_822C5A20 fills one 136-byte entry per scene in slot order (+0 scene number) just
+// before the loader runs; TakeIndex below records them (a new list starts when the entry is not the next one).
+inline std::vector<int> g_slot_scenes;
+inline uint32_t g_slot_last = 0;
+inline void NoteSlotScene(uint32_t entry, int scene) {
+  if (entry != g_slot_last + 136) g_slot_scenes.clear();
+  g_slot_last = entry;
+  g_slot_scenes.push_back(scene);
+}
+inline int SlotScene(int slot) { return slot < int(g_slot_scenes.size()) ? g_slot_scenes[slot] : -1; }
+inline bool VenueTakeShift(uint8_t* base, int scene, float& dx, float& dz);   // venue_ID_fence.txt "take" lines
+inline bool TakeShift(uint8_t* base, int scene, float& dx, float& dz) {
+  if (VenueTakeShift(base, scene, dx, dz)) return true;
+  std::stringstream in(REXCVAR_GET(ufc3_take_shift));
+  std::string t;
+  while (std::getline(in, t, ',')) {
+    int sc = -1;
+    float x = 0, z = 0;
+    if (std::sscanf(t.c_str(), "%d:%f:%f", &sc, &x, &z) == 3 && sc == scene) return dx = x, dz = z, true;
+  }
+  return false;
+}
+inline void ShiftTake(uint8_t* base, uint32_t list, uint32_t dst, int slot, int take) {
+  if (!GuestPtr(list) || !GuestPtr(dst) || slot < 0) return;
+  const int scene = SlotScene(slot);
+  float dx = 0, dz = 0;
+  const bool shift = TakeShift(base, scene, dx, dz);
+  const uint32_t missing = Load32(base, dst + kPlaceMissing);
+  {
+    std::lock_guard<std::mutex> lk(g_take_mu);
+    g_takes[dst] = TakeInfo{scene, slot, take};
+    if (shift) g_take_pending[dst] = {dx, dz};   // added to the take's root matrix when it starts (TakeStart)
+    else g_take_pending.erase(dst);
+  }
+  if (!Trace()) return;
+  REXLOG_INFO("[venues] take load: e{} take {} (slot {}) obj {:08X} place ({:.0f}, {:.0f}, {:.0f}, {:.1f} rad){}{}", scene,
+              take, slot, dst, LoadF(base, dst + kPlaceX), LoadF(base, dst + kPlaceY), -LoadF(base, dst + kPlaceZ),
+              LoadF(base, dst + kPlaceAngle), missing ? " no entry" : "",
+              shift ? fmt::format(" shifted {:.0f} {:.0f}", dx, dz) : "");
+}
+// The take's root matrix: take +2080, 4x4 floats (used as is when the take has no placement entry, +2500 set; the
+// placement path composes T/R with it). A shift is added to its translation row (+48 x, +56 z) once, at the take's
+// start (sub_822AA9B0), so the whole take (actors and camera) moves together.
+constexpr uint32_t kTakeRoot = 2080;
+inline void TakeStart(uint8_t* base, uint32_t player, uint32_t obj) {
+  {
+    std::lock_guard<std::mutex> lk(g_take_mu);
+    auto p = g_take_pending.find(obj);
+    if (p != g_take_pending.end()) {
+      const uint32_t m = obj + kTakeRoot;
+      float r[16];
+      for (int i = 0; i < 16; ++i) r[i] = LoadF(base, m + 4 * i);
+      StoreF(base, m + 48, r[12] + p->second.first);
+      StoreF(base, m + 56, r[14] + p->second.second);
+      REXLOG_INFO("[venues] take {:08X} root shifted {:.0f} {:.0f} (row 3 was {:.1f} {:.1f} {:.1f} {:.1f}; rows 0-2 "
+                  "{:.2f} {:.2f} {:.2f} / {:.2f} {:.2f} {:.2f} / {:.2f} {:.2f} {:.2f}; col 3 {:.1f} {:.1f} {:.1f})", obj,
+                  p->second.first, p->second.second, r[12], r[13], r[14], r[15], r[0], r[1], r[2], r[4], r[5], r[6],
+                  r[8], r[9], r[10], r[3], r[7], r[11]);
+      g_take_pending.erase(p);
+    }
+  }
+  if (!Trace()) return;
+  TakeInfo t{-1, -1, -1};
+  {
+    static std::unordered_map<uint32_t, uint32_t> last;   // player -> take object (called again while it plays)
+    std::lock_guard<std::mutex> lk(g_take_mu);
+    if (last[player] == obj) return;
+    last[player] = obj;
+    auto it = g_takes.find(obj);
+    if (it != g_takes.end()) t = it->second;
+  }
+  if (t.scene >= 0) REXLOG_INFO("[venues] take start: e{} take {} obj {:08X} player {:08X}", t.scene, t.take, obj, player);
+}
+inline void TakeIndex(uint8_t* base, PPCContext& ctx, uint32_t entry, int scene) {
+  NoteSlotScene(entry, scene);
+  std::stringstream in(REXCVAR_GET(ufc3_take_index));
+  std::string t;
+  while (std::getline(in, t, ',')) {
+    int sc = -1, idx = -1;
+    if (std::sscanf(t.c_str(), "%d=%d", &sc, &idx) == 2 && sc == scene && idx >= 0) {
+      REXLOG_INFO("[venues] take index: scene {} {} -> {} (ufc3_take_index)", scene, ctx.r3.s32, idx);
+      ctx.r3.u64 = uint64_t(idx);
+      return;
+    }
+  }
+}
+inline bool VenueTakeShift(uint8_t* base, int scene, float& dx, float& dz) {
+  // only with the venue's own shrunk cage loaded (CageFence active), or at a ring-scenes venue (cage-staged UFC
+  // intro / referee takes 300/320/330 clip the ring ropes: PT-AFFLICTION-INTRO-CLIP), at its base stage
+  if (g_active < 0 || scene < 0) return false;
+  const Venue& v = Venues()[g_active];
+  if (int(Load32(base, kStage)) != v.base || (VenueFence(v) == FenceFactors{} && !v.ring_scenes)) return false;
+  for (const auto& t : v.take_shift)
+    if (t.scene == scene) return dx = t.dx, dz = t.dz, true;
+  return false;
+}
+inline const bool g_take_start_hook_set = (ufc3_anim_step::g_take_start_hook = TakeStart, true);
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_822BEF40) {
+  uint32_t list = ctx.r3.u32, dst = ctx.r5.u32;
+  int scene = ctx.r6.s32, take = ctx.r7.s32;
+  __imp__sub_822BEF40(ctx, base);
+  ufc3_venues::PlaceWalkTake(base, list, dst, scene, take);
+  ufc3_venues::ShiftTake(base, list, dst, scene, take);
+}
+
+// Registry preload (sub_82EF8600(registry, record index, buffer)): reads "bik/" + record name into memory ahead
+// of the screen (the match-up movies load during the loading screen this way). Same name swap for that record.
+REX_EXTERN(__imp__sub_82EF8600);
+extern "C" REX_FUNC(sub_82EF8600) {
+  using namespace ufc3_venues;
+  uint32_t reg = ctx.r3.u32, idx = ctx.r4.u32 & 0xFFFF;
+  std::string dir = VenueMediaDir(base);
+  uint32_t rec = 0;
+  std::string name;
+  uint32_t recs = reg ? Load32(base, reg + 4) : 0;
+  if (recs) {
+    rec = recs + idx * kMovieRec;
+    char* n = reinterpret_cast<char*>(base + rec);
+    name.assign(n, strnlen(n, kMovieNameRoom));
+  }
+  bool swapped = false;
+  if (!dir.empty() && rec && !name.empty() && name.find('/') == std::string::npos &&
+      ModsFileExists("bik/" + dir + "/" + name)) {
+    std::string to = dir + "/" + name;
+    if (to.size() < kMovieNameRoom) {
+      std::memcpy(base + rec, to.c_str(), to.size() + 1);
+      swapped = true;
+    }
+  }
+  if (Trace()) REXLOG_INFO("[venues] UI movie preload: {}{}", name, swapped ? " -> bik/" + dir + "/" + name : "");
+  __imp__sub_82EF8600(ctx, base);
+  if (swapped) std::memcpy(base + rec, name.c_str(), name.size() + 1);
+}
+
+// ---- the FN transition's resident textures (venue 51) ----
+// Trnstn_UFN.pac is loaded once at boot, so renaming its file does nothing later. Its textures stay in physical
+// memory, so <mods>/DAT/menu/mad/v<id>/Trnstn_UFN.swap (TRSW: per texture the stock and the venue payload, same
+// size) is applied in place: the stock payload is found in physical memory once (verified in full), overwritten
+// while the venue's rules apply, and written back otherwise.
+namespace ufc3_venues {
+
+inline void TrswLoad(Trn& T, const std::string& dir) {
+  T.trsw.clear();
+  T.scanned = false;
+  T.trsw_dir = dir;
+  auto p = std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" / dir / T.swap;
+  std::ifstream f(p, std::ios::binary);
+  if (!f) return;
+  std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  if (d.size() < 8 || std::memcmp(d.data(), "TRSW", 4) != 0) return;
+  uint32_t n, pos = 8;
+  std::memcpy(&n, d.data() + 4, 4);
+  for (uint32_t i = 0; i < n && pos + 4 <= d.size(); ++i) {
+    uint32_t len;
+    std::memcpy(&len, d.data() + pos, 4);
+    pos += 4;
+    if (pos + 2ull * len > d.size()) break;
+    TrswEntry e;
+    e.stock.assign(d.begin() + pos, d.begin() + pos + len);
+    e.venue.assign(d.begin() + pos + len, d.begin() + pos + 2 * len);
+    pos += 2 * len;
+    T.trsw.push_back(std::move(e));
+  }
+}
+
+// Committed spans of the physical heaps (guest 0xA0000000-0xFFFFFFFF), from the heaps' own page tables:
+// uncommitted physical pages fault on read (crash walk51j), so only committed regions are searched.
+inline std::vector<std::pair<uint32_t, uint32_t>> PhysCommittedSpans() {
+  std::vector<std::pair<uint32_t, uint32_t>> spans;
+  auto* mem = REX_KERNEL_MEMORY();
+  for (uint32_t start : {0xA0000000u, 0xC0000000u, 0xE0000000u}) {
+    auto* heap = mem->LookupHeap(start);
+    if (!heap) continue;
+    uint64_t a = heap->heap_base(), end = uint64_t(heap->heap_base()) + heap->heap_size();
+    while (a < end) {
+      rex::memory::HeapAllocationInfo info{};
+      if (!heap->QueryRegionInfo(uint32_t(a), &info) || info.region_size == 0) break;
+      if (info.state & rex::memory::kMemoryAllocationCommit) spans.emplace_back(uint32_t(a), info.region_size);
+      a += info.region_size;
+    }
+  }
+  return spans;
+}
+
+inline void TrswScan(Trn& T, bool venue_side = false) {
+  T.scanned = true;
+  T.scan_venue = venue_side;
+  auto* mem = REX_KERNEL_MEMORY();
+  auto spans = PhysCommittedSpans();
+  uint64_t committed = 0;
+  for (auto& s : spans) committed += s.second;
+  if (Trace()) REXLOG_INFO("[venues] transition scan: {} committed spans, {} MB", spans.size(), committed >> 20);
+  for (auto& e : T.trsw) {
+    // needle: 64 bytes from the payload middle (the edges are often all-transparent blocks)
+    e.hits.clear();
+    const std::vector<uint8_t>& src = venue_side ? e.venue : e.stock;
+    if (src.size() < 256) continue;
+    // the most varied 64-byte window (a repetitive needle made the first search take 4 s)
+    size_t at = src.size() / 2;
+    int best = -1;
+    for (size_t o = 0; o + 64 <= src.size(); o += 64) {
+      bool seen[256] = {};
+      int distinct = 0;
+      for (size_t k = 0; k < 64; ++k)
+        if (!seen[src[o + k]]) { seen[src[o + k]] = true; ++distinct; }
+      if (distinct > best) { best = distinct; at = o; }
+    }
+    const uint8_t* nb = src.data() + at;
+    std::boyer_moore_horspool_searcher srch(nb, nb + 64);
+    for (auto& [g0, glen] : spans) {
+      uint8_t* p0 = mem->TranslateVirtual<uint8_t*>(g0);
+      uint8_t* cur = p0;
+      uint8_t* end = p0 + glen;
+      while (true) {
+        auto it = std::search(cur, end, srch);
+        if (it == end) break;
+        size_t off = size_t(it - p0);
+        if (off >= at && off - at + src.size() <= glen &&
+            std::memcmp(p0 + off - at, src.data(), src.size()) == 0)
+          e.hits.push_back(g0 + uint32_t(off - at));
+        cur = it + 1;
+      }
+    }
+    // ---- max-hits guard (2026-11-13, venue 75 review) ----
+    // A swap entry must be one real texture: more than 8 copies means the needle is not unique (a flat or all-zero
+    // payload once matched 190 million places), and writing them all would corrupt memory. Such an entry is never
+    // written; logged once per scan whatever the trace setting.
+    if (e.hits.size() > 8) {
+      REXLOG_WARN("[venues] {} transition texture ({} bytes): {} matches, not unique - entry skipped", T.tag,
+                  src.size(), e.hits.size());
+      e.hits.clear();
+    }
+    if (Trace())
+      REXLOG_INFO("[venues] {} transition texture ({} bytes, {} side): {} resident copies{}{}", T.tag, src.size(),
+                  venue_side ? "venue" : "stock", e.hits.size(),
+                  e.hits.empty() ? "" : fmt::format(" at {:08X}", e.hits[0]),
+                  e.hits.size() > 1 ? fmt::format(", {:08X}", e.hits[1]) : "");
+  }
+}
+
+inline void TrswApply(Trn& T, bool on) {
+  if (on == T.applied) return;
+  auto* mem = REX_KERNEL_MEMORY();
+  int n = 0;
+  for (auto& e : T.trsw)
+    for (uint32_t h : e.hits) {
+      uint8_t* p = mem->TranslateVirtual<uint8_t*>(h);
+      const auto& want = on ? e.venue : e.stock;
+      const auto& have = on ? e.stock : e.venue;
+      if (std::memcmp(p, have.data(), have.size()) != 0) continue;   // memory changed: leave it
+      std::memcpy(p, want.data(), want.size());
+      ++n;
+    }
+  T.applied = on;
+  if (Trace()) REXLOG_INFO("[venues] {} transition textures {} ({} copies)", T.tag, on ? "-> venue" : "-> stock", n);
+}
+
+inline void SyncTransitionTextures(Trn& T, const std::string& dir) {
+  // The wipe's pac was loaded under a venue name: its resident textures are that venue's. A stage change that
+  // skips the wipe's reload (the in-match venue change: rematch -> venue select) must put the stock bytes back
+  // (user 2026-11-11: Pearl at the Palms showed the UFC 1999 logo after a UFC 1999 fight).
+  if (!T.loaded_stock && !T.loaded_dir.empty()) {
+    if (T.trsw_dir != T.loaded_dir) TrswLoad(T, T.loaded_dir);
+    if (T.trsw.empty()) return;
+    if (!T.scanned || !T.scan_venue) {
+      TrswScan(T, true);
+      T.applied = true;               // the copies found hold the venue bytes
+    }
+    TrswApply(T, dir == T.loaded_dir);
+    return;
+  }
+  if (dir.empty()) {
+    if (T.applied) TrswApply(T, false);
+    return;
+  }
+  if (dir != T.trsw_dir) {
+    if (T.applied) TrswApply(T, false);
+    TrswLoad(T, dir);
+  }
+  if (T.trsw.empty()) return;
+  // only needed when the wipe's pac was loaded under its stock name (before the venue was known)
+  if (!T.loaded_stock) return;
+  if (!T.scanned || T.scan_venue) TrswScan(T, false);
+  TrswApply(T, true);
+}
+
+inline void SyncTipBar(uint8_t* base);
+inline void SyncTransitionTextures(uint8_t* base) {
+  std::string dir = VenueMediaDir(base);
+  for (Trn& T : g_trn) SyncTransitionTextures(T, dir);
+  SyncTipBar(base);   // loading-screen tip bar logo (below)
+}
+}  // namespace ufc3_venues
+
+// The transition object loads its pac (sub_82348490: "file size + async load" of [obj+184]) when a wipe starts,
+// not only at boot (the venue screen finds no resident copy). Bring the name up to date right before that load,
+// so the venue's own Trnstn_UFN.pac is read and the in-memory swap above is only a fallback.
+REX_EXTERN(__imp__sub_82348490);
+extern "C" REX_FUNC(sub_82348490) {
+  using namespace ufc3_venues;
+  uint32_t obj = ctx.r3.u32;
+  Trn* tp = nullptr;
+  for (Trn& t : g_trn)
+    if (obj && obj == t.obj) tp = &t;
+  if (tp) {
+    Trn& T = *tp;
+    SyncTransition(base);
+    char* s = reinterpret_cast<char*>(base + obj + 184);
+    std::string loaded(s, strnlen(s, 256));
+    std::string ldir;
+    if (loaded != T.stock) {           // "menu/mad/v51/Trnstn_UFN.pac" -> "v51"
+      auto b = loaded.rfind('/');
+      auto a = b == std::string::npos ? b : loaded.rfind('/', b - 1);
+      if (a != std::string::npos) ldir = loaded.substr(a + 1, b - a - 1);
+    }
+    if (T.loaded_stock != (loaded == T.stock) || ldir != T.loaded_dir) {
+      T.loaded_stock = loaded == T.stock;
+      T.loaded_dir = ldir;
+      T.scanned = false;               // another copy of the pac: find it again when needed
+      T.applied = false;
+      for (auto& e : T.trsw) e.hits.clear();
+    }
+    if (Trace()) REXLOG_INFO("[venues] {} transition load: {}", T.tag, loaded);
+  }
+  __imp__sub_82348490(ctx, base);
+}
+
+// ---- BOUT intro movies at an era venue's exhibitions ----
+// The cutscene player's per-frame update (sub_822AA9B0) calls sub_822A6A10(player) every frame. That plays
+// movie table index [[player+16]+2336] (the "WELTERWEIGHT BOUT"-style intros UFN00..UFN06 = 16..22, set by event
+// mode) on a free movie channel once ([player+264] = channel, -1 = none yet). Exhibitions leave the index < 0, so the
+// intros never play there. While a venue with its own copies is active (exhibition, base stage), the index is set to
+// 16 + the bout's weight class for that one call (the red corner fighter's plpm record, see BoutWeight); the play goes through the index player, so sub_822D5770 above swaps in bik/v<id>/UFNnn_*.bik. Only
+// the first player of a fight (the pre-fight sequence after the match-up); the post-KO player must not replay it.
+REX_EXTERN(__imp__sub_822A6A10);
+REX_EXTERN(__imp__sub_822D42A8);  // movie manager
+REX_EXTERN(__imp__sub_822D45E8);  // movie manager: start channel r4
+extern "C" REX_FUNC(sub_822D5770);
+namespace ufc3_venues {
+constexpr uint32_t kBoutIdx = 2336;           // [player+16] + 2336: movie table index for the bout intro (-1 = none)
+constexpr uint32_t kBoutChan = 264;           // player + 264: channel of the playing intro (-1 = none)
+constexpr int kBoutFirst = 16;                // table index of UFN00_Hvy.bik
+inline const char* const kBoutNames[7] = {"UFN00_Hvy.bik", "UFN01_Lhv.bik", "UFN02_Mdd.bik", "UFN03_Wlt.bik",
+                                          "UFN04_Lgt.bik", "UFN05_Fth.bik", "UFN06_Bnt.bik"};
+inline uint32_t g_bout_last_log = 0;
+inline int BoutWeight(uint8_t* base) {
+  // Red corner fighter id (fight setup +0 = id * 100, fighter_music.h) looked up like sub_82EDA778 does: the raw
+  // 276-byte plpm records in the table at [[0x83576FC8]] (u32 count, then records; id = s16 at record +16).
+  // Weight class = plpm +0x59 high nibble (FINDINGS-open-weight.md), 0 heavy .. 6 bantam.
+  uint32_t id = Load32(base, kSettings) / 100;
+  uint32_t obj = Load32(base, 0x83576FC8);
+  uint32_t tbl = obj ? Load32(base, obj) : 0;
+  if (!id || !tbl) return -1;
+  uint32_t n = Load32(base, tbl);
+  for (uint32_t i = 0; i < n && i < 4096; ++i) {
+    uint32_t rec = tbl + i * 276 + 16;
+    if (uint32_t(int16_t(Load32(base, rec) >> 16)) == id) {
+      int w = base[rec + 0x59] >> 4;
+      return w < 7 ? w : -1;
+    }
+  }
+  return -1;
+}
+}  // namespace ufc3_venues
+
+// Fighter reels (PRIDE venues 56-58, PRIDE GP 2003 hype reels): when bik/v<id>/f<fighter id>.bik exists for the red
+// corner, the forced intro plays that file instead of UFNnn (g_bout_movie, read by sub_822D5770 above); when the red
+// reel's channel is free again, the blue corner's reel is forced the same way. No reel for a corner = that corner is
+// skipped; no reel for either = the weight-class intro as before. Stage per fight: 0 none, 1 red started, 2 blue
+// started, 3 done (cleared with g_bout_done by the HUD loader at fight load).
+namespace ufc3_venues {
+inline uint64_t g_bout_started_ms = 0;
+constexpr uint64_t kReelSwitchMs = 10800;   // reels are 330 frames at 29.97 fps (11.0 s, 0.5 s fades)
+inline std::string FighterReel(uint8_t* base, const std::string& dir, int corner) {
+  uint32_t id = Load32(base, kSettings + uint32_t(corner) * 20712) / 100;
+  if (!id) return {};
+  std::string f = dir + "/f" + std::to_string(id) + ".bik";
+  return ModsFileExists("bik/" + f) ? f : std::string();
+}
+// Red reel then blue reel as ONE movie: the pre-fight cutscene is not updated while a movie plays, so a second movie
+// can't be chained from here (test px3/px4). Both reels are Bink 1 files with the same header (1280x720, 29.97 fps, one
+// 48 kHz stereo track: make_fighter_movies.py), so they are joined into <mods>/DAT/bik/v<id>/_pair.bik at fight load:
+// header from the red reel with the frame counts / largest frame / audio packet size updated, one frame index (offsets
+// shifted, keyframe bit kept), then the red frames and the blue frames. The game's file system lists the mods folder
+// once at boot (a file made later is not found, test px5), so _pair.bik is a placeholder shipped with the reels
+// (12 MiB) and the joined movie is written into it, zero-padded to the placeholder's size.
+inline std::string PairReel(const std::string& red, const std::string& blue) {
+  namespace fs = std::filesystem;
+  fs::path dat = fs::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "bik";
+  std::string rel = red.substr(0, red.find('/')) + "/_pair.bik";
+  std::error_code ec;
+  uintmax_t room = fs::file_size(dat / rel, ec);
+  if (ec || room == 0) return {};
+  auto read = [](const fs::path& p) {
+    std::ifstream f(p, std::ios::binary);
+    return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  };
+  std::vector<uint8_t> a = read(dat / red), b = read(dat / blue);
+  auto u32 = [](const std::vector<uint8_t>& d, size_t o) {
+    return o + 4 <= d.size() ? uint32_t(d[o]) | uint32_t(d[o + 1]) << 8 | uint32_t(d[o + 2]) << 16 | uint32_t(d[o + 3]) << 24 : 0u;
+  };
+  if (a.size() < 64 || b.size() < 64 || std::memcmp(a.data(), "BIK", 3) || std::memcmp(b.data(), "BIK", 3)) return {};
+  uint32_t na = u32(a, 8), nb = u32(b, 8), nt = u32(a, 40);
+  size_t hs = 44 + 12 * size_t(nt);
+  if (nt != u32(b, 40) || nt > 8 || std::memcmp(a.data() + 20, b.data() + 20, 20) ||
+      std::memcmp(a.data() + 44 + 4 * nt, b.data() + 44 + 4 * nt, 8 * nt))
+    return {};   // different picture / rate / audio: no join
+  size_t sa = hs + 4 * (size_t(na) + 1), sb = hs + 4 * (size_t(nb) + 1);
+  if ((u32(a, hs) & ~1u) != sa || (u32(b, hs) & ~1u) != sb) return {};
+  size_t ea = u32(a, hs + 4 * na) & ~1u, eb = u32(b, hs + 4 * nb) & ~1u;
+  if (ea > a.size() || eb > b.size()) return {};
+  uint32_t n = na + nb;
+  size_t start = hs + 4 * (size_t(n) + 1), la = ea - sa, lb = eb - sb;
+  std::vector<uint8_t> out(a.begin(), a.begin() + hs);
+  auto put = [&](size_t o, uint32_t v) { for (int i = 0; i < 4; ++i) out[o + i] = uint8_t(v >> (8 * i)); };
+  auto push = [&](uint32_t v) { for (int i = 0; i < 4; ++i) out.push_back(uint8_t(v >> (8 * i))); };
+  for (uint32_t i = 0; i < na; ++i) { uint32_t x = u32(a, hs + 4 * i); push(uint32_t((x & ~1u) - sa + start) | (x & 1)); }
+  for (uint32_t i = 0; i < nb; ++i) { uint32_t x = u32(b, hs + 4 * i); push(uint32_t((x & ~1u) - sb + start + la) | (x & 1)); }
+  push(uint32_t(start + la + lb));
+  out.insert(out.end(), a.begin() + sa, a.begin() + ea);
+  out.insert(out.end(), b.begin() + sb, b.begin() + eb);
+  put(4, uint32_t(out.size() - 8));
+  put(8, n);
+  put(16, n);
+  put(12, std::max(u32(a, 12), u32(b, 12)));
+  for (uint32_t t = 0; t < nt; ++t) put(44 + 4 * t, std::max(u32(a, 44 + 4 * t), u32(b, 44 + 4 * t)));
+  if (out.size() > room) return {};
+  out.resize(size_t(room), 0);   // same size as at boot (the file system keeps the boot listing)
+  {
+    std::fstream f(dat / rel, std::ios::binary | std::ios::in | std::ios::out);
+    if (!f) return {};
+    f.write(reinterpret_cast<const char*>(out.data()), std::streamsize(out.size()));
+    if (!f) return {};
+  }
+  REXLOG_INFO("[venues] bout intro: joined {} + {} -> bik/{} ({} frames, {} bytes)", red, blue, rel, n, out.size());
+  return rel;
+}
+// How long the 3D layers stay hidden for a forced BOUT intro (native/ufc_photo.cpp ReelLayerSkip): the movie's own
+// length from its Bink header (frames * den / num) plus the stream start. Run rf-fix58b (2026-11-14, PRIDE FC 4.04 s
+// intro): a 2.6 s margin left the ring announcer hidden for ~2 s of the next (3D) shot; rf-fix58c: footage still up at
+// 3.9 s after the play call, the 3D shot at 4.2 s (announcer still hidden there with 0.4 s), so the margin is 0.1 s.
+// 0 = header unreadable (old fixed 14 s).
+REXCVAR_DEFINE_INT32(ufc3_bout_hide_extra_ms, 100, "ufc3",
+                     "Era-venue BOUT intros: ms added to the movie's length for the 3D-layer hide (stream start)");
+inline uint64_t BoutHideMs(const std::string& rel_in_bik) {
+  namespace fs = std::filesystem;
+  fs::path p = fs::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "bik" / rel_in_bik;
+  std::ifstream f(p, std::ios::binary);
+  uint8_t h[36] = {};
+  if (!f.read(reinterpret_cast<char*>(h), sizeof(h)) || std::memcmp(h, "BIK", 3)) return 0;
+  auto u32 = [&](int o) { return uint32_t(h[o]) | uint32_t(h[o + 1]) << 8 | uint32_t(h[o + 2]) << 16 | uint32_t(h[o + 3]) << 24; };
+  uint32_t frames = u32(8), num = u32(28), den = u32(32);
+  if (!frames || !num || !den) return 0;
+  return uint64_t(frames) * den * 1000 / num + uint64_t(std::max(0, int(REXCVAR_GET(ufc3_bout_hide_extra_ms))));
+}
+}  // namespace ufc3_venues
+
+// Research (fighter reels drawn over by the ring announcer's 3D model): the channel start sub_822D45E8(movies, chan,
+// r5) stores r5 at channel +1032; the BOUT intro passes 0. --ufc3_venue_reel_start=N passes N for our reels only.
+REXCVAR_DEFINE_INT32(ufc3_venue_reel_start, -1, "ufc3",
+                     "Research: r5 (channel +1032) for the PRIDE-venue fighter reels' channel start (-1 = as called, stock 0)");
+extern "C" REX_FUNC(sub_822D45E8) {
+  if (!ufc3_venues::g_bout_movie.empty() && REXCVAR_GET(ufc3_venue_reel_start) >= 0)
+    ctx.r5.s64 = REXCVAR_GET(ufc3_venue_reel_start);
+  __imp__sub_822D45E8(ctx, base);
+}
+
+extern "C" REX_FUNC(sub_822A6A10) {
+  using namespace ufc3_venues;
+  uint32_t player = ctx.r3.u32;
+  uint32_t obj = player ? Load32(base, player + 16) : 0;
+  uint32_t forced_at = 0, old = 0;
+  std::string what, dir_at_force;
+  int next = 0;
+  if (obj) {
+    int32_t idx = int32_t(Load32(base, obj + kBoutIdx));
+    int32_t chan = int32_t(Load32(base, player + kBoutChan));
+    if (Trace() && (obj ^ uint32_t(idx) ^ uint32_t(chan) ^ uint32_t(g_bout_stage << 28)) != g_bout_last_log) {
+      g_bout_last_log = obj ^ uint32_t(idx) ^ uint32_t(chan) ^ uint32_t(g_bout_stage << 28);
+      REXLOG_INFO("[venues] bout intro check: player {:08X} obj {:08X} idx {} chan {} weight {} (red id {}, blue id {}) mode {} stage {}",
+                  player, obj, idx, chan, BoutWeight(base), Load32(base, kSettings) / 100,
+                  Load32(base, kSettings + 20712) / 100,
+                  Load32(base, kGameModePtr) ? int(base[Load32(base, kGameModePtr) + 12]) : -1, g_bout_stage);
+    }
+    std::string dir = VenueMediaDir(base);
+    int w = BoutWeight(base);
+    // The cutscene waits for the channel the red reel plays on ([player+264], which keeps that number; the channel
+    // itself stays allocated until much later). So the blue reel is started on the SAME channel just before the red
+    // one ends (reels are 11.0 s; at 10.8 s after the play call, inside red's fade-out): the stock play sequence
+    // sub_822D5770(movies, chan, index, r6, 0, 0) + sub_822D45E8(movies, chan, 0) with g_bout_movie = blue.
+    // Test 2026-11-13 (px3): this player is not updated while the reel plays; the next call came 12.9 s after the
+    // play, after the cutscene had moved on to the walkout, and the blue reel then ran hidden. So the switch is only
+    // made inside red's last 0.7 s; a later first call ends the reels (red only).
+    if (g_bout_stage == 1 && GetTickCount64() - g_bout_started_ms >= kReelSwitchMs + 700) {
+      REXLOG_INFO("[venues] bout intro: no update during the red reel ({} ms): blue reel skipped",
+                  GetTickCount64() - g_bout_started_ms);
+      g_bout_stage = 3;
+    }
+    if (g_bout_stage == 1 && chan >= 0 && !dir.empty() && w >= 0 &&
+        GetTickCount64() - g_bout_started_ms >= kReelSwitchMs) {
+      std::string blue = FighterReel(base, dir, 1);
+      PPCContext c = ctx;
+      __imp__sub_822D42A8(c, base);
+      uint32_t movies = c.r3.u32;
+      if (!blue.empty() && movies) {
+        uint32_t p = Load32(base, 0x833C80B4);
+        uint32_t r6 = (p && Load32(base, p + 24) > 49) ? Load32(base, Load32(base, p + 28) + 196) : 0;
+        g_bout_movie = blue;
+        c = ctx;
+        c.r3.u64 = movies; c.r4.s64 = chan; c.r5.s64 = kBoutFirst + w; c.r6.u64 = r6; c.r7.u64 = 0; c.r8.u64 = 0;
+        sub_822D5770(c, base);   // through our hook: plays g_bout_movie
+        c = ctx;
+        c.r3.u64 = movies; c.r4.s64 = chan; c.r5.u64 = 0;
+        __imp__sub_822D45E8(c, base);
+        g_bout_movie.clear();
+        REXLOG_INFO("[venues] bout intro: red reel -> {} on channel {} after {} ms", blue, chan,
+                    GetTickCount64() - g_bout_started_ms);
+        g_bout_stage = 2;
+        g_bout_started_ms = GetTickCount64();
+        g_ufc_reel_len_ms.store(std::max<uint64_t>(BoutHideMs(blue), 14000));   // native/ufc_photo.cpp: blue reel too
+        g_ufc_reel_start_ms.store(g_bout_started_ms);
+      } else {
+        g_bout_stage = 3;
+      }
+    }
+    if (!dir.empty() && idx < 0 && chan == -1 && w >= 0 && g_bout_stage < 3) {
+      std::string red = FighterReel(base, dir, 0), blue = FighterReel(base, dir, 1);
+      if (g_bout_stage == 0) {
+        std::string pair = (!red.empty() && !blue.empty()) ? PairReel(red, blue) : std::string();
+        if (!pair.empty()) what = pair, next = 3;
+        else if (!red.empty()) what = red, next = 1;
+        else if (!blue.empty()) what = blue, next = 2;
+        else if (ModsFileExists("bik/" + dir + "/" + kBoutNames[w])) what = kBoutNames[w], next = 3;
+      } else if (g_bout_stage == 1) {
+        REXLOG_INFO("[venues] bout intro: red reel ended after {} ms", GetTickCount64() - g_bout_started_ms);
+        if (!blue.empty() && GetTickCount64() - g_bout_started_ms < 90000) what = blue, next = 2;
+        else g_bout_stage = 3;   // no blue reel, or this is a later player (post-KO): never mid-fight
+      } else {   // 2: blue reel ended
+        REXLOG_INFO("[venues] bout intro: blue reel ended after {} ms", GetTickCount64() - g_bout_started_ms);
+        g_bout_stage = 3;
+      }
+      if (!what.empty()) {
+        old = uint32_t(idx);
+        forced_at = obj;
+        dir_at_force = dir;
+        if (what.find('/') != std::string::npos) g_bout_movie = what;   // a reel (single or joined pair)
+        Store32(base, obj + kBoutIdx, uint32_t(kBoutFirst + w));
+      }
+    }
+  }
+  __imp__sub_822A6A10(ctx, base);
+  if (forced_at) {
+    Store32(base, forced_at + kBoutIdx, old);
+    g_bout_movie.clear();
+    int32_t chan = int32_t(Load32(base, player + kBoutChan));
+    if (chan != -1) {
+      g_bout_done = true;    // started: not again in this fight (post-KO player)
+      g_bout_stage = next;
+      g_bout_started_ms = GetTickCount64();
+      // native/ufc_photo.cpp: hide the 3D layers (ring announcer, fighters, items) for the length of the movie. Armed
+      // for the venue's own weight-class intro too (2026-11-14: at PRIDE FC that 4 s footage had the announcer
+      // drawn over it; only reels, with a '/' in the name, armed it before).
+      // Reels keep at least the 14 s window they were tested with (bc4faa6); the 4 s intros get their own length.
+      if (what.find('/') != std::string::npos) g_ufc_reel_len_ms.store(std::max<uint64_t>(BoutHideMs(what), 14000));
+      else g_ufc_reel_len_ms.store(BoutHideMs(dir_at_force + "/" + what));
+      g_ufc_reel_start_ms.store(g_bout_started_ms);
+      REXLOG_INFO("[venues] bout intro: 3D layers hidden for {} ms", g_ufc_reel_len_ms.load());
+    }
+    if (Trace() || next != 3)
+      REXLOG_INFO("[venues] bout intro: {} (index {}) -> channel {} stage {}", what, kBoutFirst + BoutWeight(base), chan,
+                  g_bout_stage);
+  }
+}
+
+// ---- walkout corner banners per venue ----
+// The cornermen's banners are paint/banner.mpc (stagen/red_|blue_<stage*100>: the top strip with the venue name;
+// roster/<fighter>: each fighter's sponsor block). Its one reference (0x82BFA228, in sub_82BFA1C8) passes the
+// .rdata string "paint/banner.mpc" (0x82137284, read-only: writing it faults) as r5 to the archive loader
+// sub_8224CFC0. While a venue with media files is active and <mods>/DAT/paint/bnr_<id>.mpc exists, that call gets
+// "paint/bnr_<id>.mpc"; every other call and every stock venue are untouched.
+// Data: mods_src/venues/tools/era_mat/tapout2/make_banner_55.py.
+REX_EXTERN(__imp__sub_8224CFC0);  // archive loader (r5 = file name)
+extern "C" REX_FUNC(sub_8224CFC0) {
+  using namespace ufc3_venues;
+  constexpr uint32_t kBannerName = 0x82137284;  // "paint/banner.mpc"
+  if (ctx.r5.u32 == kBannerName) {
+    std::string dir = VenueMediaDir(base);
+    if (!dir.empty()) {
+      std::string f = "paint/bnr_" + dir.substr(1) + ".mpc";
+      if (ModsFileExists(f)) {
+        uint32_t g = GuestMovieName(base, f);
+        if (g) ctx.r5.u64 = g;
+      }
+    }
+    if (Trace()) REXLOG_INFO("[venues] walkout banners: {}", reinterpret_cast<const char*>(base + ctx.r5.u32));
+  }
+  __imp__sub_8224CFC0(ctx, base);
+}
+
+// ---- race guard: walkout light update loses its model mid-update (crash px9-v56, 2026-11-13) ----
+// sub_82C4D318 (light manager update) calls sub_82C4C388(entry, ...) for each live light entry ([mgr+8] + i*128).
+// An entry can follow a bone of a model: [entry+112] = model (vfunc +8 = world matrix, +4 = sub_822488B8 bone matrix,
+// +176 bone matrices, +184 bone info (80 B), +188 bone count), [entry+116] = bone index, [entry+120] = mode.
+// sub_82C4C388 tests [entry+112] once at entry (null = stock "no model" path 82C4C5E4: the entry's own matrix at
+// +32), then RE-READS the field after each virtual call (82C4C464 after vfunc +8, 82C4C4BC after vfunc +4) and
+// dereferences it unchecked (+188, +184, +0). Neither vfunc writes it (sub_822488B8 is a 4-instruction leaf), so a
+// null there means another guest thread detached the model between two reads: px9-v56 crashed at 82C4C4C8 with
+// r3 = 0, r30 = the entry, r25 = a valid bone matrix (the model was alive one call earlier).
+// Guard: midasm hooks (config/functions.toml) right after both re-reads. When the re-read is null they jump to
+// 82C4C5E4, the same path the function's own entry test takes for a null model, so the frame is computed exactly as
+// if the detach had landed a few instructions earlier. Nothing else changes: a non-null re-read runs stock code.
+// ufc3_walkout_race_guard=false keeps the detection log but lets the stock null read happen (baseline A/B).
+REXCVAR_DEFINE_BOOL(ufc3_walkout_race_guard, true, "ufc3",
+                    "Walkout light race guard (sub_82C4C388 model re-read null -> stock no-model path); false = log only");
+REXCVAR_DEFINE_BOOL(ufc3_walkout_race_watch, false, "ufc3",
+                    "Diagnostic: hardware write watch on up to 4 light entries' model field [entry+112]; each change is "
+                    "logged with the writer's host address and guest lr (src/walkout_race_watch.cpp)");
+REXCVAR_DEFINE_INT32(ufc3_walkout_race_watch_bone, -1, "ufc3",
+                     "Diagnostic: watch only light entries following this bone index (-1 = the first 4 entries seen; "
+                     "px9-v56 crashed on bone 73)");
+bool Ufc3RaceWatchSee(uint64_t mem_base, uint32_t entry);
+bool Ufc3RaceWatchNext(char* buf, size_t size);
+bool ufc3_walkout_model_lost(PPCRegister& r3, PPCRegister& r30) {
+  if (REXCVAR_GET(ufc3_walkout_race_watch)) {
+    uint8_t* mb = REX_KERNEL_MEMORY()->virtual_membase();
+    const int32_t want = REXCVAR_GET(ufc3_walkout_race_watch_bone);
+    {  // each (entry, model) pair once, up to 256 lines: which lights follow which model / bone, and when
+      static std::mutex mu;
+      static std::vector<uint64_t> seen;
+      const uint64_t key = (uint64_t(r30.u32) << 32) | r3.u32;
+      std::lock_guard<std::mutex> lk(mu);
+      if (r3.u32 && seen.size() < 256 && std::find(seen.begin(), seen.end(), key) == seen.end()) {
+        seen.push_back(key);
+        REXLOG_INFO("[venues] walkout race watch: entry {:08X} follows model {:08X} bone {} mode {}", r30.u32, r3.u32,
+                    int32_t(ufc3_venues::Load32(mb, r30.u32 + 116)), ufc3_venues::Load32(mb, r30.u32 + 120));
+      }
+    }
+    if (r3.u32 != 0 && (want < 0 || int32_t(ufc3_venues::Load32(mb, r30.u32 + 116)) == want) &&
+        Ufc3RaceWatchSee(reinterpret_cast<uint64_t>(mb), r30.u32))
+      REXLOG_INFO("[venues] walkout race watch: watching light entry {:08X} (model {:08X} bone {})", r30.u32, r3.u32,
+                  int32_t(ufc3_venues::Load32(mb, r30.u32 + 116)));
+    char line[320];
+    while (Ufc3RaceWatchNext(line, sizeof line)) REXLOG_INFO("[venues] walkout race watch: {}", line);
+  }
+  if (r3.u32 != 0) return false;
+  static std::atomic<uint32_t> hits{0};
+  const uint32_t n = hits.fetch_add(1, std::memory_order_relaxed) + 1;
+  const bool guard = REXCVAR_GET(ufc3_walkout_race_guard);
+  if (n <= 5 || n == 10 || n == 100 || n % 1000 == 0) {
+    uint8_t* base = REX_KERNEL_MEMORY()->virtual_membase();
+    const uint32_t e = r30.u32;
+    REXLOG_WARN("[venues] walkout race: light entry {:08X} lost its model mid-update (bone {} mode {}, model now "
+                "{:08X}); {} ({} so far)",
+                e, int32_t(ufc3_venues::Load32(base, e + 116)), ufc3_venues::Load32(base, e + 120),
+                ufc3_venues::Load32(base, e + 112), guard ? "took the stock no-model path" : "GUARD OFF, stock read",
+                n);
+  }
+  return guard;
+}
+
+// ---- effect packs per venue (eff/mad/<pack>.pac -> eff/mad/v<id>/<pack>.pac) ----
+// The walkout effects (PRIDE mode: eff/mad/PRIDE.pac = LED-wall / walkway colour schemes PRIDE_hana_*, PRIDE_ce_sta_*,
+// PRIDE_vision; UFC mode: eff/mad/UFC.pac) are loaded by name in r4 through the effect object's loader, vfunc +88 of
+// the object built by sub_82C4F5D0 (vtable 0x8213A660 -> sub_82C4EC68); sub_82CC42B8 passes the .rdata names
+// 0x82142A58 / 0x82142A48. For any name "eff/mad/<pack>.pac": while a venue with media files is active and
+// <mods>/DAT/eff/mad/v<id>/<pack>.pac exists, the call gets "eff/mad/v<id>/<pack>.pac"; every other call and every
+// stock venue are untouched. Data: mods_src/venues/tools/era_mat/pridegp/extras/make_pride_extras.py.
+REX_EXTERN(__imp__sub_82C4EC68);  // effect object: load pack (r4 = file name)
+REXCVAR_DEFINE_BOOL(ufc3_venue_eff_redirect, true, "ufc3",
+                    "Per-venue effect packs (eff/mad/v<id>/<pack>.pac); false = this hook does nothing (crash soak control)");
+extern "C" REX_FUNC(sub_82C4EC68) {
+  using namespace ufc3_venues;
+  if (!REXCVAR_GET(ufc3_venue_eff_redirect)) {
+    __imp__sub_82C4EC68(ctx, base);
+    return;
+  }
+  if (ctx.r4.u32) {
+    const char* n = reinterpret_cast<const char*>(base + ctx.r4.u32);
+    std::string name(n, strnlen(n, 96));
+    constexpr const char kEff[] = "eff/mad/";
+    if (name.rfind(kEff, 0) == 0 && name.size() > 12 && name.compare(name.size() - 4, 4, ".pac") == 0 &&
+        name.find('/', sizeof(kEff) - 1) == std::string::npos) {
+      std::string dir = VenueMediaDir(base);
+      std::string to = std::string(kEff) + dir + "/" + name.substr(sizeof(kEff) - 1);
+      if (!dir.empty() && ModsFileExists(to)) {
+        uint32_t g = GuestMovieName(base, to);
+        if (g) ctx.r4.u64 = g;
+      }
+      if (Trace()) REXLOG_INFO("[venues] effects: {}", reinterpret_cast<const char*>(base + ctx.r4.u32));
+    }
+  }
+  __imp__sub_82C4EC68(ctx, base);
+}
+
+// ---- gym people per venue (claude/pride-dojo, venue 68 PRIDE DOJO) ----
+// The UFC Gym's training people come from audience/xgp_%03d.pac (string 0x82142AC0; formatted by the CRT sprintf
+// sub_82EFE788 in the gym people loader at 0x82CC57EC, number in r5). While a venue with media files is active and
+// <mods>/DAT/audience/v<id>/xgp_NNN.pac exists, that call gets "audience/v<id>/xgp_%03d.pac" (the venue's own shirts:
+// mods_src/venues/tools/era_mat/pridegp/dojo/make_dojo_brand.py --mods); every other format call and every stock venue
+// keep the disc file. The number check is cheap: one compare per sprintf call.
+REX_EXTERN(__imp__sub_82EFE788);  // CRT sprintf (dst r3, format r4, varargs from r5)
+
+extern "C" REX_FUNC(sub_82EFE788) {
+  using namespace ufc3_venues;
+  constexpr uint32_t kXgpFmt = 0x82142AC0;   // "audience/xgp_%03d.pac"
+  if (ctx.r4.u32 == kXgpFmt) {
+    std::string dir = VenueMediaDir(base);
+    if (!dir.empty()) {
+      char num[16];
+      std::snprintf(num, sizeof(num), "%03d", int(ctx.r5.s32));
+      if (ModsFileExists("audience/" + dir + "/xgp_" + num + ".pac")) {
+        uint32_t g = GuestMovieName(base, "audience/" + dir + "/xgp_%03d.pac");
+        if (g) ctx.r4.u64 = g;
+      }
+    }
+    if (Trace()) REXLOG_INFO("[venues] gym people: {}", reinterpret_cast<const char*>(base + ctx.r4.u32));
+  }
+  __imp__sub_82EFE788(ctx, base);
+}
+// ---- end gym people per venue ----
+
+// ---- loading-screen tip bar per venue (claude/tipbar-hook, venue 75 PANCRASE 1995 and 67 AFFLICTION) ----
+// The loading screen's tip bar (menu/mad/Online_ticker.pac) shows the PRIDE logo OnTckr_02_p (170x114) or the UFC 3 logo
+// OnTckr_02_2 (512x256) + its shadow OnTckr_03_2 (256x128). The pack is loaded ONCE at boot (sub_8293C810 at 0x8293C9F4
+// -> the menu layer's "load pac" sub_828F9028(layer, "menu/mad/Online_ticker.pac"), the path formatted from
+// "menu/mad/%s.pac" at 0x820FCEB0), so a venue's own logo is written into the resident texture data while that venue is
+// active and the stock bytes are put back otherwise. The textures are reached through the loaded pack's own structures
+// (found 2026-11-14, runs tipbar-r3..r7), never by searching memory:
+//   layer (r3 of sub_828F9028)  +0x10  -> scene object (vtable 0x820F9A18)
+//   scene +0x190: its texture set, held in place (vtable 0x820E8564): +0x194 = list, +0x198 = count (12 here)
+//   list: count x {u32 key, u32 record}
+//   record (vtable 0x820EB560, 0xB0 bytes): +0x10 name (lower case, NUL ended, e.g. "ontckr_02_p"), +0x20 index,
+//     +0x50 -> its D3D texture header (= record +0x6C, the pac's 52-byte "360" header, fetch constant at header +0x1C),
+//     +0x60 data size, +0x64 data address (the texture's own GPU memory, e.g. F3E35000; = fetch dword1 & ~0xFFF).
+// Each entry of <mods>/DAT/menu/mad/v<id>/Online_ticker.swap names its texture; the record must match by name, by the
+// fetch constant's format/size dwords (from the stock header in the file), by size and data address, and the bytes at
+// that address must equal the stock payload in full (or the venue payload when putting back) before anything is
+// written. Venues without the file, other packs and every stock venue are untouched.
+// Data + file layout: mods_src/venues/tools/era_mat/hud/make_tipbar.py (mods_src/venues/README.md).
+REX_EXTERN(__imp__sub_828F9028);  // menu layer: load pac (r3 layer, r4 path)
+namespace ufc3_venues {
+constexpr const char kTickerPac[] = "menu/mad/Online_ticker.pac";
+constexpr uint32_t kTickerSceneVt = 0x820F9A18, kTexSetVt = 0x820E8564, kTexRecVt = 0x820EB560;
+struct TipTex {
+  std::string name;               // lower case, as the record holds it
+  uint32_t fetch0 = 0, fetch2 = 0;  // stock header fetch constant dword 0 (type/pitch) and dword 2 (size)
+  std::vector<uint8_t> stock, venue;
+  uint32_t data = 0;              // texture data address, found when the venue is applied
+};
+struct TipBar {
+  uint32_t layer = 0;             // Online_ticker's menu layer (set by its pac load)
+  std::string dir;                // venue dir the table was loaded for
+  std::vector<TipTex> tex;
+  bool applied = false;
+};
+inline TipBar g_tipbar;
+// Other headers' menu pac redirect (path as loaded -> guest path to load instead, 0 = keep): tour_ow.h's OPEN WEIGHT
+// bracket banner.
+inline uint32_t (*g_pac_redirect)(uint8_t* base, const std::string& path) = nullptr;
+
+inline uint32_t BE32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(p[1]) << 16 | uint32_t(p[2]) << 8 | p[3]; }
+// Committed and readable guest range (unmapped pages fault on read).
+inline bool GuestReadable(uint32_t a, uint32_t len) {
+  if (a < 0x40000000u || uint64_t(a) + len > 0x100000000ull) return false;
+  auto* heap = REX_KERNEL_MEMORY()->LookupHeap(a);
+  if (!heap) return false;
+  uint32_t p = a & ~(heap->page_size() - 1);
+  while (uint64_t(p) < uint64_t(a) + len) {
+    rex::memory::HeapAllocationInfo info{};
+    if (!heap->QueryRegionInfo(p, &info) || info.region_size == 0) return false;
+    if (!(info.state & rex::memory::kMemoryAllocationCommit) || !(info.protect & rex::memory::kMemoryProtectRead))
+      return false;
+    uint64_t e = uint64_t(info.base_address) + info.region_size;
+    if (e <= p) return false;
+    if (e >= 0x100000000ull) break;
+    p = uint32_t(e);
+  }
+  return true;
+}
+
+inline void TipLoad(TipBar& T, const std::string& dir) {
+  T.tex.clear();
+  T.dir = dir;
+  if (dir.empty()) return;
+  auto p = std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" / dir /
+           "Online_ticker.swap";
+  std::ifstream f(p, std::ios::binary);
+  if (!f) return;
+  std::vector<uint8_t> d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+  uint32_t ver = 0, n = 0;
+  if (d.size() < 12 || std::memcmp(d.data(), "TBAR", 4) != 0) return;
+  std::memcpy(&ver, d.data() + 4, 4);
+  std::memcpy(&n, d.data() + 8, 4);
+  if (ver != 1) return;
+  size_t pos = 12;
+  for (uint32_t i = 0; i < n && i < 16; ++i) {
+    if (pos + 32 + 52 + 4 > d.size()) break;
+    TipTex t;
+    const char* nm = reinterpret_cast<const char*>(d.data() + pos);
+    t.name.assign(nm, strnlen(nm, 32));
+    for (char& c : t.name) c = char(std::tolower(uint8_t(c)));
+    const uint8_t* hdr = d.data() + pos + 32;
+    t.fetch0 = BE32(hdr + 0x1C);
+    t.fetch2 = BE32(hdr + 0x24);
+    uint32_t len;
+    std::memcpy(&len, d.data() + pos + 84, 4);
+    pos += 88;
+    if (len < 16 || pos + 2ull * len > d.size()) break;
+    t.stock.assign(d.begin() + pos, d.begin() + pos + len);
+    t.venue.assign(d.begin() + pos + len, d.begin() + pos + 2 * len);
+    pos += 2ull * len;
+    T.tex.push_back(std::move(t));
+  }
+  REXLOG_INFO("[venues] tip bar: {} texture(s) from menu/mad/{}/Online_ticker.swap", T.tex.size(), dir);
+}
+
+// The texture's data address through the loaded pack's own records (0 = not found / not as expected).
+inline uint32_t TipFind(uint8_t* base, const TipBar& T, const TipTex& t) {
+  if (!T.layer || !GuestReadable(T.layer, 0x20)) return 0;
+  uint32_t scene = Load32(base, T.layer + 0x10);
+  if (!GuestReadable(scene, 0x19C) || Load32(base, scene) != kTickerSceneVt || Load32(base, scene + 0x190) != kTexSetVt) {
+    REXLOG_WARN("[venues] tip bar: Online_ticker layer {:08X} scene {:08X} not as expected, left alone", T.layer, scene);
+    return 0;
+  }
+  uint32_t list = Load32(base, scene + 0x194), n = Load32(base, scene + 0x198);
+  if (n == 0 || n > 64 || !GuestReadable(list, n * 8)) return 0;
+  for (uint32_t i = 0; i < n; ++i) {
+    uint32_t rec = Load32(base, list + i * 8 + 4);
+    if (!GuestReadable(rec, 0xB0) || Load32(base, rec) != kTexRecVt) continue;
+    const char* nm = reinterpret_cast<const char*>(base + rec + 0x10);
+    if (std::string(nm, strnlen(nm, 32)) != t.name) continue;
+    uint32_t hdr = Load32(base, rec + 0x50), size = Load32(base, rec + 0x60), data = Load32(base, rec + 0x64);
+    bool ok = hdr == rec + 0x6C && Load32(base, hdr) == 0x33363000u && Load32(base, hdr + 0x1C) == t.fetch0 &&
+              Load32(base, hdr + 0x24) == t.fetch2 && (Load32(base, hdr + 0x20) & ~0xFFFu) == data &&
+              size >= t.stock.size() && GuestReadable(data, uint32_t(t.stock.size()));
+    if (Trace() || !ok)
+      REXLOG_INFO("[venues] tip bar: record {} at {:08X}: data {:08X} size {} {}", t.name, rec, data, size,
+                  ok ? "ok" : "NOT as expected, left alone");
+    return ok ? data : 0;
+  }
+  REXLOG_WARN("[venues] tip bar: no texture record '{}' in Online_ticker", t.name);
+  return 0;
+}
+
+inline void TipApply(uint8_t* base, TipBar& T, bool on) {
+  if (on == T.applied) return;
+  int n = 0;
+  for (TipTex& t : T.tex) {
+    if (on) t.data = TipFind(base, T, t);
+    if (!t.data || !GuestReadable(t.data, uint32_t(t.stock.size()))) continue;
+    uint8_t* p = REX_KERNEL_MEMORY()->TranslateVirtual<uint8_t*>(t.data);   // physical heap (E0000000: page offset)
+    const auto& want = on ? t.venue : t.stock;
+    const auto& have = on ? t.stock : t.venue;
+    if (std::memcmp(p, have.data(), have.size()) != 0) continue;   // not the bytes we expect: leave them
+    std::memcpy(p, want.data(), want.size());
+    ++n;
+  }
+  T.applied = on;
+  REXLOG_INFO("[venues] tip bar {} ({}): {} of {} texture(s) written", on ? "-> venue" : "-> stock", T.dir, n,
+              T.tex.size());
+}
+
+inline void SyncTipBar(uint8_t* base) {
+  TipBar& T = g_tipbar;
+  if (!T.layer) return;
+  std::string dir = VenueMediaDir(base);
+  if (dir != T.dir) {
+    if (T.applied) TipApply(base, T, false);
+    TipLoad(T, dir);
+  }
+  if (!T.tex.empty()) TipApply(base, T, true);
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_828F9028) {
+  using namespace ufc3_venues;
+  uint32_t layer = ctx.r3.u32;
+  bool ticker = false;
+  if (ctx.r4.u32) {
+    const char* n = reinterpret_cast<const char*>(base + ctx.r4.u32);
+    const std::string path(n, strnlen(n, 64));
+    ticker = path == kTickerPac;
+    if (g_pac_redirect)
+      if (uint32_t to = g_pac_redirect(base, path)) ctx.r4.u64 = to;
+  }
+  __imp__sub_828F9028(ctx, base);
+  if (ticker) {
+    if (g_tipbar.applied && g_tipbar.layer && g_tipbar.layer != layer) TipApply(base, g_tipbar, false);
+    g_tipbar.layer = layer;
+    if (Trace()) REXLOG_INFO("[venues] tip bar: Online_ticker layer {:08X}", layer);
+  }
+}
+
+// ---- ring scenes per venue (claude/ring-venue-scenes; FINDINGS-ring-cage-swap.md) ----
+// A UFC-rules venue that fights in a ring (fight_area ring) still runs the UFC presentation flow, whose cutscene
+// scripts (e<scene>_<index>.pms in static_x.mpc /root/sys/cutscene) are staged for the cage: the fighters' corner
+// spots, intro poses and celebrations stand at cage-corner distance, so in the ring they clip into the ropes. The PRIDE
+// flow has the same scene groups staged for the ring, numbered +2000 with the same index sets (e360_0101 ->
+// e2360_0101, e440_0034 -> e2440_0034). The PRIDE flow itself can't be used on a UFC base (it crashes at the PRIDE
+// intro), so for a venue with venue_<id>_ringscenes.txt the cutscene list loader (sub_822C0D48) gets the PRIDE
+// script FILE for each UFC scene of the groups below: only the pac lookup by name (sub_827A7C68, called from
+// 0x822C0F18/0x822C0F24 with the "e%02d_%04d.pms" name) is redirected, the list itself (scene numbers the flow plays
+// by) stays UFC. A missing PRIDE file keeps the UFC one; "fallback" entries try another PRIDE index first.
+// --ufc3_ring_scenes=force applies it to every UFC-flow fight in a ring (research), =off disables it.
+REX_EXTERN(__imp__sub_827A7C68);   // pac entry lookup by name (r3 pac reader, r4 name) -> data or 0
+REXCVAR_DEFINE_STRING(ufc3_ring_scenes, "", "ufc3",
+                      "Ring scenes: '' = venues with venue_<id>_ringscenes.txt, force = every UFC-flow ring fight, "
+                      "off = never");
+// Intro groups 300/320 are NOT swapped: the PRIDE intro takes run out of step with Buffer's audio
+// (FINDINGS-ring-cage-swap.md, "Intro timing at ring-scenes venues").
+// Post-fight line-up and celebration (RING-SCENES-KO-GROUPS, 2026-11-15): exhibition plays 430 (line-up) + 440
+// (decision) / 450 (finish) celebrations, career 431 + 441 / 451. PRIDE has one celebration group for all of them
+// (e2441, rule 60) and line-ups only for decisions (e2430_0200-0203, no 2431/2450/2451). A finish line-up
+// (430/431 index 0000-0004, and 0400-0403 = same content as 02xx) takes the PRIDE decision line-up (referee raises
+// the winner's hand) via ufc3_ring_scene_fallback, with Buffer's UFC result cue (s4) and, for 431, the career
+// sections s7/s10 spliced in. 430/431 01xx/03xx/05xx and 0005 (other line-ups, no winner pair) stay UFC.
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_groups,
+                      "331,360,410,411,420,430,431:2430,440,441,450:2441,451:2441", "ufc3",
+                      "UFC cutscene groups whose script file comes from the PRIDE group (+2000, or <ufc>:<pride>) in a "
+                      "ring-scenes venue");
+// Ring entrance (claude/ring-entrance-poles): with venue_<id>_ringentrance.txt as well, the full UFC entrance runs in
+// the ring. Entrance scenes carry a step number (shot info +8): UFC e00-e50 = steps 3-8 (red), e100-e150 = 9-14 (blue);
+// PRIDE e2010-e2060 = 3-8, e2100-e2160 = 9-15. The "poles" (one side's ropes pulled upright at a corner) come from the
+// UFC in-cage takes e50/e150 (steps 8/14): staged for the cage, they walk the fighter in from the cage-door spot across
+// the ring's rope line, and the ropes he walks through are dragged up (in-game A/B 2026-11-14: e50/e150 UFC = poles,
+// e50/e150 PRIDE = none; e30/e40/e130/e140, the cutman and commission checks outside the door, are clean in a ring).
+// So those two groups take the PRIDE in-ring takes e2060/e2160 (the fighter in his ring corner after climbing in) with
+// the PRIDE take rules 55/56. Not the PRIDE walk / ring-entry takes (e2010-e2040, e2110-e2150): they are staged on
+// Saitama's ramp and screens and show black void or empty crowd shots in a UFC arena.
+REXCVAR_DEFINE_STRING(ufc3_ring_entrance, "", "ufc3",
+                      "Ring entrance: '' = venues with venue_<id>_ringentrance.txt, force = every UFC-flow ring fight "
+                      "with ring scenes, off = never");
+REXCVAR_DEFINE_STRING(ufc3_ring_entrance_groups, "50:2060,150:2160", "ufc3",
+                      "Ring entrance: UFC entrance groups <ufc>:<pride> whose script comes from the PRIDE group");
+REXCVAR_DEFINE_STRING(ufc3_ring_entrance_rules, "50=55,150=56", "ufc3",
+                      "Ring entrance: <ufc scene>=<PRIDE take rule> for the swapped entrance groups");
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_fallback,
+                      "430=+200:0-3,430=200:4-4,430=-200:400-403,431=+200:0-3,431=200:4-4,431=-200:400-403", "ufc3",
+                      "Ring scenes: <group>=<index>|+N|-N[:lo-hi][,...]: PRIDE index tried when the PRIDE file of the "
+                      "UFC index is missing (+N/-N relative; lo-hi = only for those UFC indices)");
+namespace ufc3_venues {
+constexpr uint32_t kCutLookupRet = 0x822C0F24;   // return address of the lookup call in the cutscene list loader
+inline bool RingScenesActive(uint8_t* base) {
+  const std::string& mode = REXCVAR_GET(ufc3_ring_scenes);
+  if (mode == "off") return false;
+  uint32_t oct = Load32(base, kSettings + 0x3291C);
+  if (mode == "force") return oct == 2 || oct == 3;
+  if (g_active < 0) return false;
+  const Venue& v = Venues()[g_active];
+  return v.ring_scenes && int(Load32(base, kStage)) == v.base;
+}
+inline bool RingEntranceActive(uint8_t* base) {
+  if (!RingScenesActive(base)) return false;
+  const std::string& mode = REXCVAR_GET(ufc3_ring_entrance);
+  if (mode == "off") return false;
+  if (mode == "force") return true;
+  return g_active >= 0 && Venues()[g_active].ring_entrance;
+}
+// The PRIDE file names to try for a UFC scene file name, best first ("" list = keep the UFC file).
+inline std::vector<std::string> RingSceneFiles(const std::string& name, bool entrance) {
+  int scene = -1, index = -1;
+  if (std::sscanf(name.c_str(), "e%d_%d.pms", &scene, &index) != 2 || scene < 0 || scene >= 1000) return {};
+  int to_scene = -1;   // "440" = e2440, "450:2441" = e2441 (the list builder turns 440 into 450 where the PRIDE
+                       // one turns 2440 into 2441)
+  for (int list = 0; list < (entrance ? 2 : 1); ++list) {
+    std::stringstream g(list ? REXCVAR_GET(ufc3_ring_entrance_groups) : REXCVAR_GET(ufc3_ring_scene_groups));
+    std::string t;
+    while (std::getline(g, t, ',')) {
+      int a = -1, b = -1;
+      int n = std::sscanf(t.c_str(), "%d:%d", &a, &b);
+      if (n >= 1 && a == scene) to_scene = n == 2 ? b : a + 2000;
+    }
+  }
+  if (to_scene < 0) return {};
+  std::vector<int> idx{index};
+  std::stringstream in(REXCVAR_GET(ufc3_ring_scene_fallback));
+  std::string t;
+  while (std::getline(in, t, ',')) {
+    // <group>=<index> | <group>=+N / -N (relative to the UFC index), optional :lo-hi = only for UFC indices lo..hi
+    int g = -1, i = -1, lo = -1, hi = -1;
+    const auto eq = t.find('=');
+    if (eq == std::string::npos) continue;
+    const bool rel = eq + 1 < t.size() && (t[eq + 1] == '+' || t[eq + 1] == '-');
+    const int n = std::sscanf(t.c_str(), "%d=%d:%d-%d", &g, &i, &lo, &hi);
+    if (n < 2 || g != scene) continue;
+    if (n == 4 && (index < lo || index > hi)) continue;
+    if (rel) i += index;
+    if (i >= 0 && i != index) idx.push_back(i);
+  }
+  std::vector<std::string> out;
+  for (int i : idx) {
+    char b[32];
+    std::snprintf(b, sizeof b, "e%02d_%04d.pms", to_scene, i);
+    out.push_back(b);
+  }
+  return out;
+}
+}  // namespace ufc3_venues
+
+// Spliced takes (the red intro). A script (parser sub_822BDBC8) is u16 0x013B, u16 shot count, then per shot a
+// 16-byte header whose bytes 1-13 count 13 sections, 32 bytes of shot info, and the sections (sizes per count: 2
+// [even], 16, 2 [even], 8, 8, 4, 8, 8, 8, 4, 8, 4, 4). The UFC red intro (e300) has, in shot 0, sections the PRIDE
+// one lacks: s1, the s3 entry 000A (a dialogue track), s4 (cue hash 03BFE8D3), s8, s9, s10 (an event on that cue): they hold the take until Buffer's
+// red call-out ends and bring up the name plate. Without them the PRIDE take ends after ~2 s, the camera sits on the
+// crowd and the presentation is ~18 s short. --ufc3_ring_scene_splice "<scene>:<sections>" (sections '/'-separated,
+// "4u" = union with the PRIDE entries) builds the PRIDE script with those shot-0 sections taken from the UFC script.
+// The loader keeps the returned buffer (the parse points into it): the result goes into a new buffer from the
+// game's allocator (sub_827A9DF0, as the pac get uses) and both source scripts are freed. e360 (corners before the
+// bell): its UFC takes list Buffer's closing cues in s4 (43DAC4C2 / DB6E8695), and the PRIDE corner take is ~1.5 s
+// where the UFC one is ~4 s, so the round started ~5 s early and "It's time" (61CCFAE8, 0EE9D48F) played into the
+// live round: "x3" plays the PRIDE take's shot three times (same idle loop; ~4 s per fighter, the lines then end
+// before the bell as on a stock arena). 300 (red intro) is no longer spliced: it stays the stock UFC take (see
+// ufc3_ring_scene_groups). "x3" goes BEFORE "4u" so the repeats do not copy Buffer's closing cue 3 times (doubled
+// "gentlemen" + camera twitch, FINDINGS-ring-cage-swap.md "Intro timing at ring-scenes venues").
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_splice, "360:x3/4u,430:4,431:4/7/10", "ufc3",
+                      "Ring scenes: <ufc scene>:<shot-0 sections from the UFC script>[,...] spliced into the PRIDE "
+                      "script ('4u' = union)");
+// Shot flags. Shot info +28 (u32) differs between the UFC and PRIDE takes of a group: UFC red intros (e300) and
+// celebrations (e440/441/450) carry 0x00040000, UFC blue intros mostly 0x10000000; their PRIDE takes do not. With the
+// PRIDE flags the take does not wait for Buffer's line (red intro ~2 s instead of ~18 s, blue 6 s short, the whole
+// presentation ~25 s short). --ufc3_ring_scene_flags (hex mask): those bits come from the UFC take of the same
+// index (shot k from UFC shot min(k, last)).
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_flags, "00040000", "ufc3",
+                      "Ring scenes: hex mask of shot-info flag bits (+28) taken from the UFC take (0 = none)");
+REX_EXTERN(__imp__sub_8279DFD0);   // free(ptr r3, heap r4 = 2): pairs with sub_827A9DF0, the pac get's allocation
+REX_EXTERN(__imp__sub_827A9DF0);   // alloc(size r3) -> ptr: what the pac get (sub_827A7FE8) allocates the script with
+namespace ufc3_venues {
+struct PmsShot {
+  uint8_t hdr[16];
+  uint8_t info[32];
+  std::vector<uint8_t> sec[13];   // raw entries (without the even-count padding)
+};
+constexpr int kPmsSecSize[13] = {2, 16, 2, 8, 8, 4, 8, 8, 8, 4, 8, 4, 4};
+constexpr bool kPmsSecEven[13] = {true, false, true, false, false, false, false, false, false, false, false, false,
+                                  false};
+inline bool PmsParse(const uint8_t* d, size_t room, std::vector<PmsShot>& out, size_t& len) {
+  if (room < 4 || d[0] != 0x01 || d[1] != 0x3B) return false;
+  int n = (d[2] << 8) | d[3];
+  if (n < 1 || n > 32) return false;
+  size_t p = 4;
+  out.clear();
+  for (int k = 0; k < n; ++k) {
+    if (p + 48 > room) return false;
+    PmsShot s;
+    std::memcpy(s.hdr, d + p, 16);
+    std::memcpy(s.info, d + p + 16, 32);
+    p += 48;
+    for (int i = 0; i < 13; ++i) {
+      size_t c = s.hdr[i + 1], c2 = kPmsSecEven[i] ? c + (c & 1) : c;
+      if (p + c2 * kPmsSecSize[i] > room) return false;
+      s.sec[i].assign(d + p, d + p + c * kPmsSecSize[i]);
+      p += c2 * kPmsSecSize[i];
+    }
+    out.push_back(std::move(s));
+  }
+  len = p;
+  return true;
+}
+inline std::vector<uint8_t> PmsWrite(const std::vector<PmsShot>& shots) {
+  std::vector<uint8_t> o{0x01, 0x3B, uint8_t(shots.size() >> 8), uint8_t(shots.size())};
+  for (const PmsShot& s : shots) {
+    uint8_t hdr[16];
+    std::memcpy(hdr, s.hdr, 16);
+    for (int i = 0; i < 13; ++i) hdr[i + 1] = uint8_t(s.sec[i].size() / kPmsSecSize[i]);
+    o.insert(o.end(), hdr, hdr + 16);
+    o.insert(o.end(), s.info, s.info + 32);
+    for (int i = 0; i < 13; ++i) {
+      o.insert(o.end(), s.sec[i].begin(), s.sec[i].end());
+      if (kPmsSecEven[i] && (s.sec[i].size() / kPmsSecSize[i]) & 1) o.insert(o.end(), kPmsSecSize[i], 0);
+    }
+  }
+  return o;
+}
+// The splice rule of a UFC scene: per section (header count byte 1-13 -> sec[n-1]) "n" = copy the UFC entries,
+// "nu" = union with the PRIDE entries, "n+HHHH" = add that one entry (hex, section entry size) if missing.
+struct SpliceOp {
+  int sec = 0;
+  char mode = 'c';            // 'c' copy, 'u' union, '+' add entry
+  std::vector<uint8_t> entry;
+};
+inline std::vector<SpliceOp> SpliceRule(int scene) {
+  std::vector<SpliceOp> r;
+  std::stringstream in(REXCVAR_GET(ufc3_ring_scene_splice));
+  std::string t;
+  while (std::getline(in, t, ',')) {
+    auto c = t.find(':');
+    if (c == std::string::npos) continue;
+    int sc = -1;
+    try { sc = std::stoi(t.substr(0, c)); } catch (...) { continue; }
+    if (sc != scene) continue;
+    std::stringstream s2(t.substr(c + 1));
+    std::string w;
+    while (std::getline(s2, w, '/')) {
+      SpliceOp op;
+      if (w.size() >= 2 && w[0] == 'x') {   // "xN": the PRIDE take's shots played N times (a short PRIDE take)
+        op.mode = 'x';
+        try { op.sec = std::stoi(w.substr(1)); } catch (...) { continue; }
+        if (op.sec >= 2 && op.sec <= 4) r.push_back(op);
+        continue;
+      }
+      size_t k = 0;
+      while (k < w.size() && std::isdigit(uint8_t(w[k]))) ++k;
+      if (!k) continue;
+      op.sec = std::stoi(w.substr(0, k)) - 1;
+      if (op.sec < 0 || op.sec >= 13) continue;
+      if (k < w.size() && w[k] == 'u') op.mode = 'u';
+      if (k < w.size() && w[k] == '+') {
+        op.mode = '+';
+        std::string h = w.substr(k + 1);
+        for (size_t j = 0; j + 1 < h.size(); j += 2) op.entry.push_back(uint8_t(std::stoul(h.substr(j, 2), nullptr, 16)));
+      }
+      r.push_back(op);
+    }
+  }
+  return r;
+}
+// Called with the UFC script (ufc, its buffer) and the PRIDE one; true = ufc's buffer now holds the spliced script.
+inline uint32_t RingFlagMask() {
+  try { return uint32_t(std::stoul(REXCVAR_GET(ufc3_ring_scene_flags), nullptr, 16)); } catch (...) { return 0; }
+}
+inline void MergeFlags(std::vector<PmsShot>& p, const std::vector<PmsShot>& u) {
+  const uint32_t mask = RingFlagMask();
+  if (!mask || u.empty()) return;
+  for (size_t k = 0; k < p.size(); ++k) {
+    const uint8_t* uf = u[std::min(k, u.size() - 1)].info + 28;
+    uint8_t* pf = p[k].info + 28;
+    for (int b = 0; b < 4; ++b) {
+      uint8_t m = uint8_t(mask >> (24 - 8 * b));
+      pf[b] = uint8_t((pf[b] & ~m) | (uf[b] & m));
+    }
+  }
+}
+// PRIDE script at pride gets the UFC flag bits in place (same size).
+inline void FlagsInPlace(uint8_t* base, uint32_t ufc, uint32_t pride, const std::string& what) {
+  std::vector<PmsShot> u, p;
+  size_t ulen = 0, plen = 0;
+  if (!RingFlagMask() || !PmsParse(base + ufc, 4096, u, ulen) || !PmsParse(base + pride, 4096, p, plen)) return;
+  MergeFlags(p, u);
+  size_t at = 4;
+  for (size_t k = 0; k < p.size(); ++k) {   // shot info sits 16 bytes into each shot
+    const uint32_t before = Load32(base, pride + uint32_t(at) + 16 + 28);
+    std::memcpy(base + pride + at + 16 + 28, p[k].info + 28, 4);
+    if (Trace() && before != Load32(base, pride + uint32_t(at) + 16 + 28))
+      REXLOG_INFO("[ring_scenes] {} shot {} flags {:08X} -> {:08X}", what, k, before,
+                  Load32(base, pride + uint32_t(at) + 16 + 28));
+    at += 48;
+    for (int i = 0; i < 13; ++i) {
+      size_t c = p[k].sec[i].size() / kPmsSecSize[i];
+      at += (kPmsSecEven[i] ? c + (c & 1) : c) * kPmsSecSize[i];
+    }
+  }
+}
+inline void GuestFree(PPCContext& ctx, uint8_t* base, uint32_t p) {
+  if (!p) return;
+  const uint64_t r3 = ctx.r3.u64, r4 = ctx.r4.u64, lr = ctx.lr;
+  ctx.r3.u64 = p;
+  ctx.r4.u64 = 2;
+  __imp__sub_8279DFD0(ctx, base);
+  ctx.r3.u64 = r3;
+  ctx.r4.u64 = r4;
+  ctx.lr = lr;
+}
+// Called with the UFC script (ufc, its buffer) and the PRIDE one; true = ufc's buffer now holds the spliced script.
+// Builds the spliced script in out (the caller puts it in a new game allocation); false = parse failed.
+inline bool SpliceInto(uint8_t* base, uint32_t ufc, uint32_t pride, const std::vector<SpliceOp>& rule,
+                       const std::string& what, std::vector<uint8_t>& out) {
+  std::vector<PmsShot> u, p;
+  size_t ulen = 0, plen = 0;
+  if (!PmsParse(base + ufc, 4096, u, ulen) || !PmsParse(base + pride, 4096, p, plen)) return false;
+  auto has = [](const std::vector<uint8_t>& v, const uint8_t* e, int n) {
+    for (size_t j = 0; j + n <= v.size(); j += n)
+      if (std::memcmp(v.data() + j, e, n) == 0) return true;
+    return false;
+  };
+  for (const SpliceOp& op : rule) {
+    if (op.mode == 'x') {
+      const std::vector<PmsShot> once = p;
+      for (int k = 1; k < op.sec; ++k) p.insert(p.end(), once.begin(), once.end());
+      continue;
+    }
+    const int i = op.sec, n = kPmsSecSize[i];
+    std::vector<uint8_t>& v = p[0].sec[i];
+    if (op.mode == 'c') {
+      v = u[0].sec[i];
+    } else if (op.mode == 'u') {
+      for (size_t k = 0; k + n <= u[0].sec[i].size(); k += n)
+        if (!has(v, u[0].sec[i].data() + k, n)) v.insert(v.end(), u[0].sec[i].begin() + k, u[0].sec[i].begin() + k + n);
+    } else if (int(op.entry.size()) == n && !has(v, op.entry.data(), n)) {
+      v.insert(v.end(), op.entry.begin(), op.entry.end());
+    }
+  }
+  MergeFlags(p, u);
+  out = PmsWrite(p);
+  if (Trace()) REXLOG_INFO("[ring_scenes] splice {}: PRIDE {} + UFC sections = {} bytes (UFC {})", what, plen,
+                           out.size(), ulen);
+  return true;
+}
+inline uint32_t GuestAlloc(PPCContext& ctx, uint8_t* base, uint32_t size) {
+  const uint64_t r3 = ctx.r3.u64, lr = ctx.lr;
+  ctx.r3.u64 = size;
+  __imp__sub_827A9DF0(ctx, base);
+  const uint32_t p = ctx.r3.u32;
+  ctx.r3.u64 = r3;
+  ctx.lr = lr;
+  return p;
+}
+}  // namespace ufc3_venues
+
+extern "C" REX_FUNC(sub_827A7C68) {
+  using namespace ufc3_venues;
+  if (uint32_t(ctx.lr) != kCutLookupRet || !RingScenesActive(base)) {
+    __imp__sub_827A7C68(ctx, base);
+    return;
+  }
+  const uint64_t r3 = ctx.r3.u64, lr = ctx.lr;
+  const char* n = reinterpret_cast<const char*>(base + ctx.r4.u32);
+  std::string name(n, strnlen(n, 64));
+  const std::vector<std::string> tries = RingSceneFiles(name, RingEntranceActive(base));
+  __imp__sub_827A7C68(ctx, base);   // the UFC script (kept when no PRIDE file; else the flag/splice source)
+  uint32_t ufc = ctx.r3.u32;   // 0 when the take only exists in PRIDE (e440_0303 from the PRIDE take rule)
+  if (tries.empty()) return;
+  int scene = -1, index = -1;
+  std::sscanf(name.c_str(), "e%d_%d.pms", &scene, &index);
+  bool donor = false;   // ufc is take 0 of the group, loaded only as the flag source
+  if (!ufc && scene >= 0) {   // flag source for a PRIDE-only take: the group's take 0 (UFC flags are per group)
+    char b[32];
+    std::snprintf(b, sizeof b, "e%02d_%04d.pms", scene, 0);
+    const uint32_t g0 = GuestMovieName(base, b);
+    if (g0) {
+      ctx.r3.u64 = r3;
+      ctx.r4.u64 = g0;
+      ctx.lr = lr;
+      __imp__sub_827A7C68(ctx, base);
+      ufc = ctx.r3.u32;
+      donor = ufc != 0;
+    }
+  }
+  const std::vector<SpliceOp> rule = SpliceRule(scene);
+  for (const std::string& to : tries) {
+    uint32_t g = GuestMovieName(base, to);   // cached guest copy of the name
+    if (!g) break;
+    ctx.r3.u64 = r3;
+    ctx.r4.u64 = g;
+    ctx.lr = lr;
+    __imp__sub_827A7C68(ctx, base);
+    const uint32_t pride = ctx.r3.u32;
+    ctx.lr = lr;
+    if (!pride) {
+      if (Trace()) REXLOG_INFO("[ring_scenes] {}: no {}", name, to);
+      continue;
+    }
+    if (Trace()) REXLOG_INFO("[ring_scenes] {} -> {}", name, to);
+    std::vector<uint8_t> out;
+    if (!ufc) {   // nothing to take flags/sections from
+      ctx.r3.u64 = pride;
+      return;
+    }
+    if (!donor && !rule.empty() && SpliceInto(base, ufc, pride, rule, to, out)) {
+      const uint32_t mixed = GuestAlloc(ctx, base, uint32_t(out.size()));
+      if (mixed) {
+        std::memcpy(base + mixed, out.data(), out.size());
+        GuestFree(ctx, base, pride);
+        GuestFree(ctx, base, ufc);
+        ctx.r3.u64 = mixed;
+        ctx.lr = lr;
+        return;
+      }
+    }
+    FlagsInPlace(base, ufc, pride, to);
+    GuestFree(ctx, base, ufc);
+    ctx.r3.u64 = pride;
+    return;
+  }
+  if (donor) {
+    GuestFree(ctx, base, ufc);
+    ufc = 0;
+  }
+  ctx.r3.u64 = ufc;
+  ctx.lr = lr;
+  if (Trace()) REXLOG_INFO("[ring_scenes] {} kept", name);
+}
+// Take choice. A scene template's index rule (template +2, a 65-way switch in sub_822C5050) picks the take: for
+// some groups the PRIDE template uses a rule of its own (the fighter's PRIDE intro / PRIDE celebration, e.g.
+// e2440_0303 where the UFC rule gives e440_0034 for the same fighter, and the PRIDE files of the UFC take keep the
+// UFC motion). --ufc3_ring_scene_rules "<ufc scene>=<rule>,..." gives those UFC scenes the PRIDE template's rule in
+// a ring-scenes venue; the rule numbers come from the trace ([ring_scenes] take: lines, any flow). Defaults
+// (2026-11-14 trace, UFC flow at 67 vs PRIDE flow at Saitama, same fighters): 410 rule 17 -> 59 (post-fight),
+// 440 rule 22 -> 60 (winner's
+// celebration: e2440_03xx PRIDE ring celebration instead of the UFC motion), 450 (the 440 variant) -> 60, and the
+// career groups 441/451 (same rule 22) -> 60 too (2026-11-15; the UFC index of a blue-corner win, 01xx, has no PRIDE
+// file, so without the PRIDE rule those wins played the UFC take). 330/350/360
+// share their rules; 340 has one PRIDE take (index 0, ufc3_ring_scene_fallback); 430 (decision line-up) has no
+// PRIDE scene and stays UFC. NOT 300/320 (PRIDE rules 57/58): the PRIDE intro takes e2300/e2320 end ~1 s after
+// each name line starts while the UFC takes hold until Buffer's whole list has played, so the referee and ring-girl
+// takes run 3-6 s ahead of the audio. The stock UFC intro takes are clean in the ring (FINDINGS-ring-cage-swap.md,
+// "Intro timing at ring-scenes venues").
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_rules, "410=59,440=60,441=60,450=60,451=60", "ufc3",
+                      "Ring scenes: <ufc scene>=<index rule>[,...]: take-index rule (sub_822C5050) used for that UFC "
+                      "scene in a ring-scenes venue (the PRIDE template's rule for scene+2000)");
+namespace ufc3_venues {
+constexpr uint32_t kTakeRuleRet = 0x822C5B24;   // return address of the rule call in the list builder sub_822C5A20
+inline void RingSceneRule(uint8_t* base, PPCContext& ctx, bool after) {
+  if (uint32_t(ctx.lr) != kTakeRuleRet) return;
+  const uint32_t entry = ctx.r31.u32, tmpl = ctx.r30.u32;
+  if (!GuestPtr(entry) || !GuestPtr(tmpl)) return;
+  const int scene = int(Load32(base, entry));
+  const int stock_rule = int(int16_t(Load32(base, tmpl) & 0xFFFF));
+  if (after) {
+    if (Trace())
+      REXLOG_INFO("[ring_scenes] take: scene {} rule {} -> index {}", scene, stock_rule, ctx.r3.s32);
+    TakeIndex(base, ctx, entry, scene);
+    return;
+  }
+  if (!RingScenesActive(base) || scene < 0 || scene >= 1000) return;
+  const bool entrance = RingEntranceActive(base);
+  for (int list = 0; list < (entrance ? 2 : 1); ++list) {
+    std::stringstream in(list ? REXCVAR_GET(ufc3_ring_entrance_rules) : REXCVAR_GET(ufc3_ring_scene_rules));
+    std::string t;
+    while (std::getline(in, t, ',')) {
+      int sc = -1, rule = -1;
+      if (std::sscanf(t.c_str(), "%d=%d", &sc, &rule) == 2 && sc == scene && rule >= 0 && rule <= 64) {
+        if (Trace()) REXLOG_INFO("[ring_scenes] take: scene {} rule {} -> {} (PRIDE rule)", scene, ctx.r4.s32, rule);
+        ctx.r4.u64 = uint64_t(rule);
+        return;
+      }
+    }
+  }
+}
+inline const bool g_take_rule_hook_set = (ufc3_legacy_roster::g_scene_rule_hook = RingSceneRule, true);
+}  // namespace ufc3_venues
+// ---- end ring scenes per venue ----

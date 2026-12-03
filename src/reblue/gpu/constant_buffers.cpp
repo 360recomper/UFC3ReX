@@ -7,6 +7,7 @@
  */
 #include "gpu/constant_buffers.h"
 
+#include "ufc_blood_dried.h"
 #include "ufc_frame_diag.h"
 
 #include <algorithm>
@@ -21,6 +22,9 @@
 #include <mutex>
 #include <thread>
 #include <vector>
+#include <cmath>
+#include <unordered_set>
+#include <rex/logging.h>
 
 #include <plume_render_interface_builders.h>
 #include <rex/cvar.h>
@@ -50,6 +54,7 @@ REXCVAR_DEFINE_BOOL(ufc3_native_check_constants, false, "ufc3",
 REXCVAR_DEFINE_INT32(ufc3_native_skin_black_slots, 0, "ufc3",
                      "Native renderer dev switch: mask of texture slots that read black in the fighter "
                      "skin pixel shaders that use the liquid map (16384 = t14), for bisecting");
+REXCVAR_DEFINE_BOOL(ufc3_dried_trace, false, "ufc3", "Debug: log the pixel shaders whose c222 holds the blood tint while the dried look is on ([dried] lines)");
 REXCVAR_DEFINE_BOOL(ufc3_native_skin_no_hdlig, false, "ufc3",
                     "Native renderer dev switch: fighter skin pixel shaders read g_f4HdLig (c156) as "
                     "30,30, which turns the overbright term off, for bisecting");
@@ -517,9 +522,52 @@ ConstantAllocation UploadPixelShaderConstants(u32 device_guest) {
                         (skin_hash == 0xE3E6BFE1E3027967ull || skin_hash == 0x9AAE805CC82A2634ull ||
                          skin_hash == 0x8F1C444E64B0346Aull || skin_hash == 0x3C773B6F2734378Full ||
                          skin_hash == 0x2F2A0C6C63D67480ull);
-  auto alloc = UploadStageConstants(s, s.psConstants, va, use, pinned || no_hdlig);
+  // Dried blood after the fight (ufc_blood_dried.h): the fighter skin shaders' blood tint and wet target. Pinned like
+  // no_hdlig, so a binding made with or without it is never kept for the other state.
+  const u32 skin_bit = skin_hash == 0xE3E6BFE1E3027967ull   ? 1u
+                       : skin_hash == 0x9AAE805CC82A2634ull ? 2u
+                       : skin_hash == 0x8F1C444E64B0346Aull ? 4u
+                       : skin_hash == 0x3C773B6F2734378Full ? 8u
+                       : skin_hash == 0x2F2A0C6C63D67480ull ? 16u
+                                                            : 0u;
+  const bool is_skin = (skin_bit & ufc3_dried::g_mask.load(std::memory_order_relaxed)) != 0;
+  if (ufc3_dried::g_on.load(std::memory_order_relaxed) && REXCVAR_GET(ufc3_dried_trace) && skin_hash) {
+    // Which pixel shaders carry the blood tint (guest c222 = red, 0, 0, 1), once per shader while dried is on.
+    static std::mutex s_m;
+    static std::unordered_set<u64> s_seen;
+    std::lock_guard lk(s_m);
+    if (s_seen.size() < 512 && s_seen.insert(skin_hash).second) {
+      const auto *g = bd::mem::at<const u32>(va + 222 * 16);
+      float c[4] = {};
+      for (int i = 0; g && i < 4; ++i) {
+        const u32 w = __builtin_bswap32(g[i]);
+        std::memcpy(&c[i], &w, 4);
+      }
+      if (skin_bit || (c[0] > 0.3f && c[0] < 0.9f && c[1] == 0.0f && c[2] == 0.0f))
+        REXLOG_INFO("[dried] ps {:016X} skin bit {} reg end {} c222 {:.3f},{:.3f},{:.3f},{:.3f}", skin_hash, skin_bit,
+                    use.registerEnd, c[0], c[1], c[2], c[3]);
+    }
+  }
+  const float dry = is_skin && use.registerEnd > 222 ? ufc3_dried::Amount() : 0.0f;
+  const bool dried = dry > 0.0f;
+  if (dried && dry < 1.0f)
+    s.psConstants.valid = false;  // still darkening: the same guest values need a new blend
+  auto alloc = UploadStageConstants(s, s.psConstants, va, use, pinned || no_hdlig || dried);
   if (alloc.memory)
     PinScreenUVScaleReg(alloc.memory);
+  if (alloc.memory && dried) {
+    // Only over the values the skin material holds (tint = red, 0, 0; wet target 0.3 over 0), never other data.
+    auto *tint = reinterpret_cast<float *>(alloc.memory + 222 * 16);
+    const bool marked = std::abs(tint[3] - ufc3_dried::kHandMark) < 0.0015f;
+    const bool hands_only = ufc3_dried::g_hands_only.load(std::memory_order_relaxed);
+    if (tint[0] > 0.3f && tint[0] < 0.9f && tint[1] == 0.0f && tint[2] == 0.0f && (marked || !hands_only)) {
+      for (int i = 0; i < 3; ++i)
+        tint[i] += (ufc3_dried::g_tint[i].load(std::memory_order_relaxed) - tint[i]) * dry;
+    }
+    auto *wet = reinterpret_cast<float *>(alloc.memory + 142 * 16);
+    if (wet[1] > 0.2f && wet[1] < 0.4f && wet[2] == 0.0f && (marked || !hands_only))
+      wet[1] *= 1.0f + (ufc3_dried::g_wet.load(std::memory_order_relaxed) - 1.0f) * dry;
+  }
   if (alloc.memory && no_hdlig) {
     auto *hd_lig = reinterpret_cast<float *>(alloc.memory + 156 * 16);
     hd_lig[0] = 30.0f;

@@ -6,8 +6,6 @@ public class PlayTab : ILauncherTab
 {
     readonly Panel root = new() { Dock = DockStyle.Fill, BackColor = Theme.Bg };
     readonly Button play;
-    readonly CheckBox dlss = new DarkCheck { Text = "Start with DLSS 5", AutoSize = true };
-    readonly Label dlssHint = Ui.Text("");
     readonly Label info = Ui.Text("");
     readonly Label header = Ui.Text("");
     readonly FlowLayoutPanel updRow = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(8), 0, 0), Visible = false };
@@ -35,9 +33,6 @@ public class PlayTab : ILauncherTab
         play = new FlatButton { Kind = BtnKind.Play, Text = "Play", Width = Theme.S(320), Height = Theme.S(82), Margin = new Padding(-Theme.S(7), Theme.S(6), 0, Theme.S(8)) };
         play.Click += (_, _) => Launch();
         col.Controls.Add(play);
-        dlss.CheckedChanged += (_, _) => { if (!loading) { var c = Config.Load(); c.PlayWithDlss5 = dlss.Checked; c.Save(); UpdatePlayText(); } };
-        col.Controls.Add(dlss);
-        col.Controls.Add(dlssHint);
         col.Controls.Add(info);
         checkUpd.CheckedChanged += (_, _) => { if (!loading) { var c = Config.Load(); c.CheckForUpdates = checkUpd.Checked; c.Save(); } };
         updBtn = Ui.Primary(Ui.AutoBtn("Update", async (_, _) => await RunUpdate()));
@@ -49,8 +44,7 @@ public class PlayTab : ILauncherTab
         col.Controls.Add(Ui.Head("Updates"));
         col.Controls.Add(checkUpd);
         col.Controls.Add(Ui.AutoBtn("Check for updates now", async (_, _) => await CheckForUpdates(true)));
-        col.Controls.Add(Ui.Text("Normal Play uses your settings in ufc3.toml (F4 in game). DLSS 5 runs use the same exe, settings and saves, " +
-            "with Vulkan and the DLSS 5 resolution scale for that run only."));
+        col.Controls.Add(Ui.Text("Play uses your settings in ufc3.toml (Settings tab, or F4 in game)."));
         root.Controls.Add(col);
         root.Controls.Add(new PlayBanner());
     }
@@ -68,23 +62,14 @@ public class PlayTab : ILauncherTab
     {
         loading = true;
         var cfg = Config.Load();
-        dlss.Checked = cfg.PlayWithDlss5;
         checkUpd.Checked = cfg.CheckForUpdates;
         loading = false;
-        dlss.Enabled = Dlss5.IsSetUp;
-        dlssHint.Text = Dlss5.IsSetUp ? "4K at 60 fps with NVIDIA DLSS 5. Its look is set in the DLSS 5 tab. In game: F9 = DLSS 5 on/off."
-            : "DLSS 5 is not set up yet: see the DLSS 5 tab.";
         play.Enabled = Paths.IsInstalled && Paths.AssetsReady && !updating && !buildingCache;
         if (!buildingCache)
             info.Text = !Paths.IsInstalled ? "ufc3.exe is not next to this launcher. Put the launcher in the play folder."
                 : !Paths.AssetsReady ? "The game files are not set up yet. Open the Setup tab and choose your UFC Undisputed 3 .iso."
                 : "";
-        UpdatePlayText();
     }
-
-    void UpdatePlayText() => play.Text = UseDlss5 ? "Play (DLSS 5)" : "Play";
-
-    static bool UseDlss5 => Config.Load().PlayWithDlss5 && Dlss5.IsSetUp;
 
     /// <summary>Asks GitHub for the latest release; shows the update row when it is newer. Quiet on errors unless asked.</summary>
     public async Task CheckForUpdates(bool manual)
@@ -144,31 +129,35 @@ public class PlayTab : ILauncherTab
     {
         try
         {
-            if (Dlss5.GameRunning()) { info.Text = "The game is already running."; return; }
-            if (UseDlss5) { Dlss5.PlayFrom(root, Config.Load()); return; }
-            if (NativeRenderer.Selected)
+            if (Updater.GameRunning()) { info.Text = "The game is already running."; return; }
+            NativeRenderer.MigrateToml();
+            NativeRenderer.DisableLeftoverReShade();
+            if (!NativeRenderer.Available)
             {
-                if (!ShaderCache.Current)
-                {
-                    buildingCache = true; play.Enabled = false;
-                    info.Text = "Building the native renderer's shader cache from your game files. This only happens once...";
-                    string? failed;
-                    try { failed = await Task.Run(NativeRenderer.PrepareCache); }
-                    finally { buildingCache = false; }
-                    info.Text = "";
-                    if (failed != null)
-                    {
-                        DarkBox.Show(NativeRenderer.FallbackText(failed), "Undisputed Launcher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        NativeRenderer.LaunchEmulated();
-                        Application.Exit();
-                        return;
-                    }
-                }
-                NativeRenderer.PlayFrom(root);
+                // A dev build without the native renderer compiled in: nothing to prepare.
+                Process.Start(new ProcessStartInfo(Cpu.GameExeForThisCpu()) { WorkingDirectory = Paths.Root, UseShellExecute = false });
+                Application.Exit();
                 return;
             }
-            Process.Start(new ProcessStartInfo(Paths.GameExe) { WorkingDirectory = Paths.Root, UseShellExecute = false });
-            Application.Exit();
+            // Native-only: no fallback. A failed build shows what failed and what to do; the game is not started.
+            bool force = false;
+            while (force || !ShaderCache.Current)
+            {
+                buildingCache = true; play.Enabled = false;
+                info.Text = "Building the shader cache from your game files. This only happens once...";
+                ShaderCache.Result? failed;
+                try { bool f = force; failed = await Task.Run(() => NativeRenderer.PrepareCache(f)); }
+                finally { buildingCache = false; play.Enabled = Paths.IsInstalled && Paths.AssetsReady && !updating; }
+                info.Text = "";
+                if (failed == null) break;
+                if (RendererError.ShowCacheFailure(failed) != DialogResult.Retry)
+                {
+                    info.Text = "The game was not started: the shader cache could not be built (details: launcher-native.log).";
+                    return;
+                }
+                force = true;
+            }
+            NativeRenderer.PlayFrom(root);
         }
         catch (Exception ex)
         {

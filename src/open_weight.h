@@ -1,0 +1,805 @@
+// ufc3 - open weight on SELECT FIGHTER (QUEUE OPEN-WEIGHT-EXHIBITION, FINDINGS-open-weight.md).
+//
+// Each player flips through the weight classes with LB / RB, one class list at a time, and keeps his own cursor.
+// No merged bins: the select screen already has one list slot per side. The side's list index is
+// [select + side*1612 + 1816] into the list slots at select + 3456 + 4*i (sub_829A80C8: online modes 3/4/5 build
+// list 0 for side 0 and list 1 for side 1; offline both sides share list [+208]). A list (sub_82EF6038 builds it:
+// list, db [0x83576FC8], class, flags 63) has +0 the 416-byte entries (id at +396), +4 its class (u16), +8 flags,
+// +12..+36 counts, +40 the rule set (PRIDE). The builder clears +4..+36 and refills, so a list can be rebuilt in place.
+//
+// Open weight on (exhibition, offline): at the select init side 1 gets the other list slot, built for the same class;
+// LB / RB rebuild that side's list for the previous / next class (UFC: HW..BW, PRIDE: HW MW WW LW), put its cursor on
+// the first entry of the category it was in, and re-run the cursor landing (sub_829A8EE8(select, &slot, side): entries =
+// [[r4]]) so the 3D preview and 2D render follow. The side object (select +224 / +1836) +1592 is its slot index. Each fighter keeps his own class in the fight (sub_822F4B60 copies each fighter's class).
+//
+// The switch: OPEN WEIGHT on MATCH OPTIONS' WEIGHT CLASS row (g_menu_on, game_menus.h); ufc3_open_weight forces it on
+// for every exhibition (test switch). ufc3_open_weight_trace logs the screen's list slots and side fields ([openweight]
+// lines).
+
+#pragma once
+
+#include <algorithm>
+#include <atomic>
+#include <cstdint>
+#include <cstdlib>
+#include <cstring>
+#include <string>
+#include <vector>
+
+#include <rex/cvar.h>
+#include <rex/logging.h>
+#include <rex/ppc/context.h>
+#include <rex/ppc/func.h>
+
+#include "ow_plate.h"
+
+REXCVAR_DEFINE_BOOL(ufc3_open_weight, false, "ufc3",
+                    "Exhibition SELECT FIGHTER: LB / RB flip each player's weight class list in every exhibition (test "
+                    "switch; players pick OPEN WEIGHT on MATCH OPTIONS' WEIGHT CLASS row)");
+REXCVAR_DEFINE_BOOL(ufc3_open_weight_trace, false, "ufc3", "Open weight: log the select screen's lists and side fields");
+REXCVAR_DEFINE_BOOL(ufc3_tour_ow_trace_sel, false, "ufc3", "Tournament open weight: log the select setup calls only");
+REXCVAR_DEFINE_STRING(ufc3_tour_ow_test_ids, "", "ufc3",
+                      "Test only: fighter ids (comma list) the tournament's random picks take in order, while free "
+                      "(e.g. 8,146 = a HW vs BW first bout); empty = random");
+
+REX_EXTERN(sub_82EF6038);  // list builder (list, db, class, flags)
+REX_EXTERN(sub_82EF5488);  // list: entry count of a category
+REX_EXTERN(sub_82EF54E8);  // list: first index of a category
+REX_EXTERN(__imp__sub_829A8EE8);  // cursor landing (select, &slot, side): 3D preview + 2D render
+REX_EXTERN(sub_829AADF0);  // side's portrait column redraw (select, side, 0)
+REX_EXTERN(sub_829A19D8);  // side's category tabs (select, side)
+REX_EXTERN(sub_829A7B18);  // side's name bar / rating / text at a list index (select, side, index)
+REX_EXTERN(sub_829A13C8);  // side's category (+40) from its cursor (select, side)
+REX_EXTERN(sub_829A1268);  // list slot flag (select, slot, 1), as the stock class refresh sub_8298C0A0
+REX_EXTERN(__imp__sub_829A0EA8);  // address of list slot x (select, x; -1 = the shared slot [+208])
+REX_EXTERN(__imp__sub_829ABC00);  // tournament setup: a block's fighter (select, block, id)
+REX_EXTERN(sub_82AA5180);  // portrait manager fill (mgr, entries, list + 4)
+REX_EXTERN(sub_827A9DF0);  // alloc (size)
+REX_EXTERN(sub_8279DFD0);  // free (p, 2)
+
+namespace ufc3_ow {
+
+constexpr uint32_t kDbPtr = 0x83576FC8;
+constexpr uint32_t kModePtr = 0x83574A00;  // [ ] +12 = game mode (3 = exhibition)
+constexpr uint32_t kSettings = 0x83541FE0, kCorner = 20712, kPrideByte = 0x32922, kClassByte = 0x32923;
+constexpr uint32_t kSideList = 1816, kSideStride = 1612;  // side's list index
+constexpr uint32_t kSlots = 3456, kClass = 3484, kMode = 3504;
+constexpr uint32_t kSideObj[2] = {3448, 3452};  // +20 = cursor (list index), +28 = 0 browsing / 3 READY, +1592 = slot
+constexpr int kMaxSlots = 7;                     // 3456..3480
+constexpr int kCats = 5;
+constexpr const char* kClassName[7] = {"HW", "LHW", "MW", "WW", "LW", "FW", "BW"};
+
+inline uint32_t L32(uint8_t* base, uint32_t a) {
+  uint32_t v;
+  std::memcpy(&v, base + a, 4);
+  return _byteswap_ulong(v);
+}
+inline void S32(uint8_t* base, uint32_t a, uint32_t v) {
+  v = _byteswap_ulong(v);
+  std::memcpy(base + a, &v, 4);
+}
+inline uint16_t L16(uint8_t* base, uint32_t a) {
+  uint16_t v;
+  std::memcpy(&v, base + a, 2);
+  return _byteswap_ushort(v);
+}
+inline bool Trace() { return REXCVAR_GET(ufc3_open_weight_trace); }
+
+inline bool Exhibition(uint8_t* base) {
+  uint32_t m = L32(base, kModePtr);
+  return m && base[m + 12] == 3;
+}
+inline bool Online(uint8_t* base, uint32_t select) {
+  uint32_t m = L32(base, select + kMode);
+  return m == 3 || m == 4 || m == 5;
+}
+// OPEN WEIGHT picked on MATCH OPTIONS' WEIGHT CLASS row (game_menus.h; cleared on a fresh MATCH OPTIONS and the main
+// menu). That screen is exhibition only, so career / title modes never see it.
+inline std::atomic<bool> g_menu_on{false};
+// Tournament Mode (game mode 8): OPEN WEIGHT picked on TOURNAMENT OPTIONS (tour_ow.h's g_on is this flag). Its SELECT
+// FIGHTER (FIGHTER AUTO SELECT OFF) is driven by sub_8294D700: one side picks (its side object +0 = the pad), the other
+// shows the slot's opponent.
+constexpr uint32_t kTourPtr = 0x8335D5B8;  // tournament object: +20 PRIDE flag
+inline std::atomic<bool> g_tour_on{false};
+inline bool Tournament(uint8_t* base) {
+  uint32_t m = L32(base, kModePtr);
+  return m && base[m + 12] == 8;
+}
+inline bool On(uint8_t* base, uint32_t select) {
+  return (((g_menu_on || REXCVAR_GET(ufc3_open_weight)) && Exhibition(base)) || (g_tour_on && Tournament(base))) &&
+         !Online(base, select);
+}
+// The rule set: exhibition = the match settings' byte; a tournament sets that byte only at match start, so its select
+// screen reads the tournament object's flag.
+inline bool Pride(uint8_t* base) {
+  if (Tournament(base)) {
+    uint32_t tour = L32(base, kTourPtr);
+    return tour && L32(base, tour + 20) == 1;
+  }
+  return base[kSettings + kPrideByte] != 0;
+}
+
+// "Side" here = screen position: side object [select + 3448 + 4*side], as the column / tabs / landing / name bar take it.
+// The objects are the two blocks select + 224 + b*1612 (+1588 = b, +1592 = b's list slot = select + 1816 + b*1612), but
+// PRIDE rules swap them on screen ([+3448] = block 1): only sub_829A13C8 takes the block index b.
+inline uint32_t SideSlot(uint8_t* base, uint32_t select, int side) {
+  uint32_t obj = L32(base, select + kSideObj[side & 1]);
+  return obj ? L32(base, obj + 1592) : L32(base, select + side * kSideStride + kSideList);
+}
+inline uint32_t SideBlock(uint8_t* base, uint32_t select, int side) {
+  uint32_t obj = L32(base, select + kSideObj[side & 1]);
+  return obj ? L32(base, obj + 1588) & 1 : uint32_t(side);
+}
+inline uint32_t SlotList(uint8_t* base, uint32_t select, uint32_t slot) {
+  return slot < kMaxSlots ? L32(base, select + kSlots + slot * 4) : 0;
+}
+inline int32_t CatCall(PPCContext& ctx, uint8_t* base, uint32_t list, uint32_t cat, bool first) {
+  PPCContext c = ctx;
+  c.r3.u64 = list;
+  c.r4.u64 = cat;
+  if (first) sub_82EF54E8(c, base); else sub_82EF5488(c, base);
+  return c.r3.s32;
+}
+
+inline void Dump(PPCContext& ctx, uint8_t* base, uint32_t select, const char* tag) {
+  if (!Trace()) return;
+  std::string slots;
+  for (uint32_t i = 0; i < kMaxSlots; ++i) {
+    uint32_t list = SlotList(base, select, i);
+    slots += fmt::format(" [{}]{:08X}", i, list);
+    if (list < 0x40000000) continue;
+    slots += fmt::format(" cls {} fl {} rs {} n", L16(base, list + 4), L32(base, list + 8), L32(base, list + 40));
+    for (uint32_t cat = 0; cat < kCats; ++cat)
+      slots += fmt::format("{}{}@{}", cat ? "/" : "", CatCall(ctx, base, list, cat, false), CatCall(ctx, base, list, cat, true));
+  }
+  std::string sides;
+  for (int sd = 0; sd < 2; ++sd) {
+    uint32_t obj = L32(base, select + kSideObj[sd]);
+    sides += fmt::format(" | side {} slot {} landing {:08X} blk+36 {} obj {:08X} idx {} +28 {} +32 {} +64 {} +24 {} +1588 {} +1592 {} ctl {}", sd,
+                         int32_t(SideSlot(base, select, sd)), ufc3_attire::g_landing[sd].entry, int32_t(L32(base, select + sd * kSideStride + 244)), obj,
+                         obj ? int32_t(L32(base, obj + 20)) : -9, obj ? int32_t(L32(base, obj + 28)) : -9,
+                         obj ? int32_t(L32(base, obj + 32)) : -9, obj ? int32_t(L32(base, obj + 64)) : -9, obj ? int32_t(L32(base, obj + 24)) : -9,
+                         obj ? int32_t(L32(base, obj + 1588)) : -9, obj ? int32_t(L32(base, obj + 1592)) : -9,
+                         int32_t(L32(base, kSettings + sd * kCorner + 4)));
+  }
+  REXLOG_INFO("[openweight] {} sel {:08X} +208 {} class {} mode {} pride {}{}{}", tag, select,
+              int32_t(L32(base, select + 208)), L16(base, select + kClass), L32(base, select + kMode), Pride(base), slots,
+              sides);
+}
+
+// Per side: the class its list holds (-1 = not split yet / screen gone).
+inline int g_class[2] = {-1, -1};
+inline uint32_t g_select = 0;
+inline std::atomic<int> g_flip[2] = {};    // queued LB (-1) / RB (+1) steps per side
+inline std::atomic<uint64_t> g_select_tick{0};
+
+// The last SELECT FIGHTER ran split (open weight): the class each side's pick came from, kept through the fight and a
+// rematch; the next select init clears it. -1 = not an open-weight bout.
+inline bool CrossClass() { return g_class[0] >= 0 && g_class[1] >= 0 && g_class[0] != g_class[1]; }
+inline int SameClass() { return g_class[0] >= 0 && g_class[0] == g_class[1] ? g_class[0] : -1; }
+// Match start (titles.h, before the stock code): an open-weight exhibition bout is billed at the heavier pick's class
+// (class byte 0 HW .. 6 BW: the lower one), so the tale of the tape / announcer say LIGHT HEAVYWEIGHT BOUT for Liddell vs
+// Royce, not the HW the OPEN WEIGHT row leaves in the byte. Each fighter still fights at his own class.
+inline void BillBout(uint8_t* base) {
+  if (g_class[0] < 0 || g_class[1] < 0 || !Exhibition(base)) return;
+  const uint8_t c = uint8_t(g_class[0] < g_class[1] ? g_class[0] : g_class[1]);
+  if (base[kSettings + kClassByte] == c) return;
+  REXLOG_INFO("[openweight] bout billed at {} (picks {} / {}, class byte was {})", kClassName[c % 7],
+              kClassName[g_class[0] % 7], kClassName[g_class[1] % 7], base[kSettings + kClassByte]);
+  base[kSettings + kClassByte] = c;
+}
+// Test aid (quick fight): the fighter id a flip lands on per block (= corner) when the new class list has him, else the
+// category's first entry as for a player. -1 = none.
+inline int g_land_id[2] = {-1, -1};
+
+// The select screen's portraits come from one portrait manager ([0x8344A5D0], made by sub_82997090). The init fills it
+// once from the shared list (sub_82AA5180: ids from entry +404 into per-category arrays, allocated on that first fill,
+// counts never reset); its per-frame update (sub_82AA6AA0: +4 state, +8 load step) then loads every id's portrait.
+// Re-creating it mid-screen crashed (FINDINGS 'OW-SELECT-PATHS'), so with open weight on the init fill gets every class
+// the player can reach instead: arrays sized for all of them, one stock fill per class written at the running count,
+// duplicates dropped (the DLC category's load handles live in a fixed 80-slot block at +52, one per distinct id).
+constexpr uint32_t kPortraitMgr = 0x8344A5D0;
+constexpr uint32_t kMgrCount[4] = {16, 20, 40, 372}, kMgrIds[4] = {24, 28, 44, 380};
+constexpr uint32_t kListCount[4] = {16, 20, 24, 32};  // the fill's header (list + 4) +12 / +16 / +20 / +28
+
+// pride: -1 = the match settings' rule byte (exhibition); tournaments pass their own flag (tour_ow.h).
+inline void FillAllPortraits(PPCContext& ctx, uint8_t* base, uint32_t scratch, uint32_t flags, int pride_in = -1) {
+  uint32_t mgr = L32(base, kPortraitMgr);
+  if (!mgr) return;
+  uint32_t st = L32(base, mgr + 4), step = L32(base, mgr + 8);
+  if (!(st == 0 || (st == 1 && step == 0))) {
+    REXLOG_INFO("[openweight] portrait manager already loading (state {} step {}): portraits stay init-class only", st, step);
+    return;
+  }
+  static const int kUfc[] = {0, 1, 2, 3, 4, 5, 6}, kPride[] = {0, 2, 3, 4};
+  const bool pride = pride_in < 0 ? Pride(base) : pride_in != 0;
+  const int* order = pride ? kPride : kUfc;
+  const int n = pride ? 4 : 7;
+  auto build = [&](int cls) {
+    PPCContext c = ctx;
+    c.r3.u64 = scratch;
+    c.r4.u64 = L32(base, kDbPtr);
+    c.r5.u64 = uint32_t(cls);
+    c.r6.u64 = flags;
+    c.r7.u64 = 0;
+    sub_82EF6038(c, base);
+  };
+  uint32_t total[4] = {};
+  for (int i = 0; i < n; ++i) {
+    build(order[i]);
+    for (int k = 0; k < 4; ++k) total[k] += L32(base, scratch + kListCount[k]);
+  }
+  uint32_t arr[4] = {};
+  for (int k = 0; k < 4; ++k) {
+    if (total[k]) {
+      PPCContext c = ctx;
+      c.r3.u64 = total[k] * 4;
+      sub_827A9DF0(c, base);
+      arr[k] = c.r3.u32;
+      if (!arr[k]) {
+        REXLOG_INFO("[openweight] portrait ids: alloc of {} failed, portraits stay init-class only", total[k] * 4);
+        for (int j = 0; j < k; ++j)
+          if (arr[j]) {
+            PPCContext f = ctx;
+            f.r3.u64 = arr[j];
+            f.r4.u64 = 2;
+            sub_8279DFD0(f, base);
+          }
+        return;
+      }
+    }
+    uint32_t old = L32(base, mgr + kMgrIds[k]);
+    if (old) {
+      PPCContext f = ctx;
+      f.r3.u64 = old;
+      f.r4.u64 = 2;
+      sub_8279DFD0(f, base);
+    }
+    S32(base, mgr + kMgrIds[k], arr[k]);
+    S32(base, mgr + kMgrCount[k], 0);
+  }
+  for (int i = 0; i < n; ++i) {
+    build(order[i]);
+    for (int k = 0; k < 4; ++k)  // the fill writes from index 0 and counts on: point it at the running count
+      if (arr[k]) S32(base, mgr + kMgrIds[k], arr[k] + 4 * L32(base, mgr + kMgrCount[k]));
+    PPCContext c = ctx;
+    c.r3.u64 = mgr;
+    c.r4.u64 = L32(base, scratch);
+    c.r5.u64 = scratch + 4;
+    sub_82AA5180(c, base);
+    for (int k = 0; k < 4; ++k) S32(base, mgr + kMgrIds[k], arr[k]);
+  }
+  std::string counts;
+  for (int k = 0; k < 4; ++k) {  // drop duplicate ids (a fighter in two classes, shared DLC / CAF entries)
+    uint32_t cnt = L32(base, mgr + kMgrCount[k]), out = 0;
+    for (uint32_t i = 0; i < cnt; ++i) {
+      uint32_t id = L32(base, arr[k] + 4 * i);
+      bool dup = false;
+      for (uint32_t j = 0; j < out && !dup; ++j) dup = L32(base, arr[k] + 4 * j) == id;
+      if (!dup) S32(base, arr[k] + 4 * out++, id);
+    }
+    S32(base, mgr + kMgrCount[k], out);
+    counts += fmt::format(" {}/{}", out, cnt);
+  }
+  REXLOG_INFO("[openweight] portrait manager {:08X} filled with {} classes: ids per category (kept/filled){}", mgr, n, counts);
+}
+
+// Where the portrait manager keeps a fighter id (category, index) and that slot's load handle (made by load step 0).
+inline void PortraitCheck(uint8_t* base, uint32_t id) {
+  uint32_t mgr = L32(base, kPortraitMgr);
+  if (!mgr || !id) return;
+  static const uint32_t kHandles[4] = {32, 36, 48, 384};
+  for (int k = 0; k < 4; ++k) {
+    uint32_t arr = L32(base, mgr + kMgrIds[k]), cnt = L32(base, mgr + kMgrCount[k]);
+    for (uint32_t i = 0; arr && i < cnt; ++i)
+      if (L32(base, arr + 4 * i) == id) {
+        uint32_t h = L32(base, mgr + kHandles[k]);  // 8 bytes per id (lookup sub_82AA4F10 returns h + 8 * i)
+        REXLOG_INFO("[openweight] portrait id {}: category {} index {}/{} handle array {:08X} [{}] = {:08X} {:08X} (mgr state {} step {})",
+                    id, k, i, cnt, h, i, h ? L32(base, h + 8 * i) : 0, h ? L32(base, h + 8 * i + 4) : 0, L32(base, mgr + 4),
+                    L32(base, mgr + 8));
+        return;
+      }
+  }
+  REXLOG_INFO("[openweight] portrait id {}: NOT in the portrait manager", id);
+}
+
+inline void Build(PPCContext& ctx, uint8_t* base, uint32_t list, int cls, uint32_t flags) {
+  PPCContext c = ctx;
+  c.r3.u64 = list;
+  c.r4.u64 = L32(base, kDbPtr);
+  c.r5.u64 = uint32_t(cls);
+  c.r6.u64 = flags;
+  c.r7.u64 = 0;
+  sub_82EF6038(c, base);
+}
+
+// ---- Tournament (TOU-OW-MANUAL) ----
+// The driver sub_8294D700 (state 0) sets up the screen BEFORE its init (sub_829A80C8) runs: class (sub_829A0EA0),
+// shared list (sub_829A1F30, flags 63), each block's fighter sub_829ABC00(select, block, id) (the picker's own earlier
+// pick or -1, the opponent's id or 9999) and the used ids sub_829A5E78 (-> select +3508 pids). Offline those look ids up
+// in the shared one-class list, where an id from another class is entry -1 (garbage on screen). So the setup calls only
+// record their ids (g_want, g_used_ids); after the init (AfterInit) block 1 gets its own list slot, an all-class pool is
+// built (id, pid, class), a block whose fighter is from another class gets its list rebuilt for that class and the stock
+// sub_829ABC00 runs again with every shared-slot lookup sent to that block's slot (g_force_slot), then the side is
+// redrawn as after a flip; the used pids come from the pool. Random (9999) at the pick draws from the pool
+// (TourRandom, tour_ow.h's sub_829A0F38 hook).
+struct PoolEntry {
+  int32_t id;
+  uint32_t pid;  // entry +404 (the grey-out and random compare these)
+  int cls;
+};
+inline std::vector<PoolEntry> g_pool;
+inline int32_t g_want[2] = {-1, -1};  // per block: the id the setup showed
+inline uint32_t g_used_ids = 0;       // the setup's used-id array (16 ids, -1 = none)
+inline int32_t g_force_slot = -1;
+inline const PoolEntry* PoolFind(int32_t id) {
+  for (auto& p : g_pool)
+    if (p.id == id) return &p;
+  return nullptr;
+}
+
+// One side's redraw after its list changed (the stock class refresh order, sub_8298C0A0): category, landing (3D
+// preview + 2D render), slot flag, portrait column, category tabs, name bar.
+inline void Refresh(PPCContext& ctx, uint8_t* base, uint32_t select, int side, int32_t pick) {
+  PPCContext c = ctx;
+  c.r3.u64 = select;
+  c.r4.u64 = SideBlock(base, select, side);  // block index, not the screen side
+  sub_829A13C8(c, base);
+  c = ctx;
+  c.r3.u64 = select;
+  c.r4.u64 = select + kSlots + SideSlot(base, select, side) * 4;  // the slot's address: entries = [[r4]]
+  c.r5.u64 = uint32_t(side);
+  ufc3_attire::g_landing[side] = {select, c.r4.u32};
+  __imp__sub_829A8EE8(c, base);
+  c = ctx;
+  c.r3.u64 = select;
+  c.r4.u64 = SideSlot(base, select, side);
+  c.r5.u64 = 1;
+  sub_829A1268(c, base);
+  c = ctx;  // portrait column (the init filled the portrait manager with every class: FillAllPortraits)
+  c.r3.u64 = select;
+  c.r4.u64 = uint32_t(side);
+  c.r5.u64 = 0;
+  sub_829AADF0(c, base);
+  c = ctx;
+  c.r3.u64 = select;
+  c.r4.u64 = uint32_t(side);
+  sub_829A19D8(c, base);
+  c = ctx;
+  c.r3.u64 = select;
+  c.r4.u64 = uint32_t(side);
+  c.r5.u64 = uint32_t(pick);
+  sub_829A7B18(c, base);
+}
+
+inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
+  const uint32_t s0 = L32(base, select + kSideList), s1 = L32(base, select + kSideStride + kSideList);  // block slots
+  const uint32_t own = s0 != s1 ? s1 : (s0 == 0 ? 1 : 0);
+  const uint32_t l0 = SlotList(base, select, s0), l1 = SlotList(base, select, own);
+  const uint32_t mgr = L32(base, kPortraitMgr);
+  REXLOG_INFO("[openweight] tournament select init {:08X}: block slots {} / {}, lists {:08X} / {:08X}, portrait manager {:08X} "
+              "state {}, setup ids {} / {}", select, s0, s1, l0, l1, mgr, mgr ? int32_t(L32(base, mgr + 4)) : -1, g_want[0],
+              g_want[1]);
+  if (l0 < 0x40000000 || l1 < 0x40000000) {
+    REXLOG_INFO("[openweight] tournament: no free list slot: open weight off this screen");
+    return;
+  }
+  FillAllPortraits(ctx, base, l1, 63, Pride(base) ? 1 : 0);
+  S32(base, l1 + 40, L32(base, l0 + 40));
+  static const int kUfc[] = {0, 1, 2, 3, 4, 5, 6}, kPride[] = {0, 2, 3, 4};
+  const bool pride = Pride(base);
+  g_pool.clear();
+  int bins[7] = {};
+  for (int k = 0; k < (pride ? 4 : 7); ++k) {
+    const int c = pride ? kPride[k] : kUfc[k];
+    Build(ctx, base, l1, c, 63);
+    int cnt = int32_t(L32(base, l1 + 12));
+    if (L32(base, l1 + 8) & 0x20) --cnt;  // the 9999 placeholder
+    const uint32_t arr = L32(base, l1);
+    for (int e = 0; arr && e < cnt && e < 1024; ++e) {
+      const int32_t id = int32_t(L32(base, arr + e * 416 + 396));
+      if (id <= 0 || id == 9999 || PoolFind(id)) continue;
+      g_pool.push_back({id, L32(base, arr + e * 416 + 404), c});
+      ++bins[c];
+    }
+  }
+  S32(base, select + kSideStride + kSideList, own);
+  const int cls = L16(base, select + kClass);
+  Build(ctx, base, l1, cls, 63);
+  g_class[0] = g_class[1] = cls;
+  g_select = select;
+  REXLOG_INFO("[openweight] tournament select: block 1 list slot {} -> {}, class {}, pool {} (HW {} LHW {} MW {} WW {} LW {} "
+              "FW {} BW {})", s0, own, kClassName[cls % 7], g_pool.size(), bins[0], bins[1], bins[2], bins[3], bins[4],
+              bins[5], bins[6]);
+  // The used ids: pids from the pool (the stock lookup read entry -1 for other classes).
+  if (g_used_ids) {
+    std::string used;
+    for (uint32_t i = 0; i < 16; ++i) {
+      const int32_t id = int32_t(L32(base, g_used_ids + 4 * i));
+      if (id == -1) continue;
+      const PoolEntry* p = PoolFind(id);
+      if (p) S32(base, select + 3508 + 4 * i, p->pid);
+      used += fmt::format(" {}({})", id, p ? kClassName[p->cls % 7] : "?");
+    }
+    REXLOG_INFO("[openweight] tournament used ids:{}", used);
+  }
+  // Each block's fighter from another class: its list for that class, the stock setter again, then the redraw.
+  bool drawn[2] = {};
+  for (uint32_t block = 0; block < 2; ++block) {
+    const PoolEntry* p = PoolFind(g_want[block]);
+    const int side = SideBlock(base, select, 0) == block ? 0 : 1;
+    if (!p || p->cls == cls) continue;
+    drawn[side] = true;
+    const uint32_t slot = L32(base, select + block * kSideStride + kSideList);
+    const uint32_t list = SlotList(base, select, slot);
+    if (list < 0x40000000) continue;
+    Build(ctx, base, list, p->cls, 63);
+    g_class[side] = p->cls;
+    PPCContext c = ctx;
+    c.r3.u64 = select;
+    c.r4.u64 = block;
+    c.r5.u64 = uint32_t(g_want[block]);
+    g_force_slot = int32_t(slot);
+    __imp__sub_829ABC00(c, base);
+    g_force_slot = -1;
+    const uint32_t obj = L32(base, select + kSideObj[side]);
+    const int32_t idx = obj ? int32_t(L32(base, obj + 20)) : -1;
+    if (idx >= 0) Refresh(ctx, base, select, side, idx);
+    REXLOG_INFO("[openweight] tournament block {} (screen side {}) id {} -> class {} list slot {}: side id {} index {} pad {}",
+                block, side, g_want[block], kClassName[p->cls % 7], slot, obj ? int32_t(L32(base, obj + 16)) : -9, idx,
+                obj ? int32_t(L32(base, obj)) : -9);
+  }
+  // The picking side (its object +0 = the pad) on its own new list: the init drew it from another list (tou-man-6:
+  // block 1 picking showed a stale Jon Fitch name bar under a HEAVYWEIGHT plate).
+  for (int side = 0; side < 2; ++side) {
+    const uint32_t obj = L32(base, select + kSideObj[side]);
+    if (drawn[side] || !obj || int32_t(L32(base, obj)) == -1) continue;
+    const int32_t idx = int32_t(L32(base, obj + 20));
+    if (idx >= 0) Refresh(ctx, base, select, side, idx);
+  }
+}
+
+// The select init sets +3468 = 1; the next frame (sub_829ABD80, or sub_829AA830 for both sides) lands BOTH screen sides
+// from the shared slot [+208]. Split, each side lands from its own slot: with PRIDE rules screen side 0 is block 1, whose
+// cross-class index (LW 63) read past the 44-entry HW list -> id 0x20000000, null read (tou-fight-p2 / -p4 crash).
+inline uint32_t LandingSlot(uint8_t* base, uint32_t select, uint32_t side, uint32_t lr, uint32_t addr) {
+  if (!g_select || select != g_select || g_class[1] < 0) return addr;
+  if (lr != 0x829ABEF0 && lr != 0x829ABF00 && lr != 0x829AA8A8 && lr != 0x829AA8B8) return addr;
+  const uint32_t slot = SideSlot(base, select, int(side));
+  const uint32_t own = slot < kMaxSlots ? select + kSlots + slot * 4 : addr;
+  if (own != addr && Trace()) REXLOG_INFO("[openweight] re-land side {} (lr {:08X}): shared slot -> slot {}", side, lr, slot);
+  return own;
+}
+
+// Select init, after the original (quick_fight.h's hook): side 1 gets its own list slot for the same class.
+inline void AfterInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
+  g_class[0] = g_class[1] = -1;
+  g_select = 0;
+  g_flip[0] = g_flip[1] = 0;
+  ufc3_ow_plate::Hide();
+  Dump(ctx, base, select, "init");
+  if (!On(base, select)) return;
+  if (Tournament(base)) {
+    TourInit(ctx, base, select);
+    return;
+  }
+  uint32_t s0 = SideSlot(base, select, 0), s1 = SideSlot(base, select, 1);
+  uint32_t own = s0 == 0 ? 1 : 0;
+  uint32_t l0 = SlotList(base, select, s0), l1 = SlotList(base, select, own);
+  if (s0 != s1) {
+    REXLOG_INFO("[openweight] sides already apart (slots {} / {}): left alone", s0, s1);
+    return;
+  }
+  if (l0 < 0x40000000 || l1 < 0x40000000) {
+    REXLOG_INFO("[openweight] no free list slot (slot {} = {:08X}, slot {} = {:08X}): open weight off this screen", s0, l0,
+                own, l1);
+    return;
+  }
+  int cls = L16(base, select + kClass);
+  S32(base, l1 + 40, L32(base, l0 + 40));  // the rule set (UFC / PRIDE class field) of the shared list
+  FillAllPortraits(ctx, base, l1, L32(base, l0 + 8));  // l1 is rebuilt for the init class right below
+  PPCContext c = ctx;
+  c.r3.u64 = l1;
+  c.r4.u64 = L32(base, kDbPtr);
+  c.r5.u64 = uint32_t(cls);
+  c.r6.u64 = L32(base, l0 + 8);
+  c.r7.u64 = 0;
+  sub_82EF6038(c, base);
+  S32(base, select + kSideStride + kSideList, own);
+  g_class[0] = g_class[1] = cls;
+  g_select = select;
+  REXLOG_INFO("[openweight] on: block 1 list slot {} -> {} (class {}, screen side {}), LB / RB flip each side's class", s0,
+              own, kClassName[cls % 7], SideBlock(base, select, 0) == 1 ? 0 : 1);
+  Dump(ctx, base, select, "split");
+}
+
+// Pad hook (bare_knuckle.h): LB / RB while the select screen runs.
+inline void OnPad(uint8_t* base, uint32_t user, uint16_t buttons) {
+  static bool held[4][2] = {};
+  bool lb = (buttons & 0x0100) != 0, rb = (buttons & 0x0200) != 0;
+  bool plb = lb && !held[user & 3][0], prb = rb && !held[user & 3][1];
+  held[user & 3][0] = lb;
+  held[user & 3][1] = rb;
+  if (!(plb || prb) || !g_select || GetTickCount64() - g_select_tick.load(std::memory_order_relaxed) > 1500)
+    return;  // select frames stall while a 3D preview loads (a 500 ms window dropped an RB in ow-plate-ufc2)
+  // The screen side this press is for (see below).
+  int side = -1;
+  if (Tournament(base)) {  // one side picks: its side object +0 = the pad (sub_829A0E08 / E20), the other has -1
+    for (int sd = 0; sd < 2; ++sd)
+      if (uint32_t obj = L32(base, g_select + kSideObj[sd]); obj && L32(base, obj) == user) side = sd;
+    if (side < 0) return;
+    g_flip[side] += prb ? 1 : -1;
+    if (Trace()) REXLOG_INFO("[openweight] pad {} {} -> tournament side {}", user, prb ? "RB" : "LB", side);
+    return;
+  }
+  // The stock input handler sub_829AA268 decides it the same way: side object +0 = the pad driving that screen side
+  // (-1 = COM / none). Both sides with a pad: each pad moves its own side. One pad: select +3480 is the screen side
+  // that pad moves now (0 = its own, 1 = the COM opponent's pick after a confirm: sub_829A9038(select, 1, pad of side
+  // 0)). Owner play test 11-29: we used the corner records instead, so LB/RB on the opponent's pick flipped HIS side.
+  uint32_t o0 = L32(base, g_select + kSideObj[0]), o1 = L32(base, g_select + kSideObj[1]);
+  int32_t p0 = o0 ? int32_t(L32(base, o0)) : -1, p1 = o1 ? int32_t(L32(base, o1)) : -1;
+  int32_t cur = int32_t(L32(base, g_select + 3480));
+  const char* why;
+  if (p0 >= 0 && p1 >= 0 && p0 != p1) {
+    side = p0 == int32_t(user) ? 0 : p1 == int32_t(user) ? 1 : -1;
+    why = "two pads: the side this pad owns";
+  } else if (p0 >= 0 || p1 >= 0) {
+    if (cur == 0 || cur == 1) {
+      side = cur;
+      why = "one pad: select +3480 (stock active side)";
+    } else {
+      side = p0 >= 0 ? 0 : 1;
+      why = "one pad, +3480 not 0/1: the pad's own side";
+    }
+  } else {  // no side has a pad (CPU vs CPU test runs): the side moved last, or the other once that is READY
+    side = ufc3_attire::g_last_side.load() & 1;
+    uint32_t obj = side ? o1 : o0, other = side ? o0 : o1;
+    if (obj && L32(base, obj + 24) == 3 && other && L32(base, other + 24) != 3) side ^= 1;
+    why = "no side pad: last moved side";
+  }
+  REXLOG_INFO("[openweight] pad {} {} -> side {} ({}; side pads {} / {}, +3480 {}, +24 {} / {}, +64 {} / {})", user,
+              prb ? "RB" : "LB", side, why, p0, p1, cur, o0 ? int32_t(L32(base, o0 + 24)) : -9,
+              o1 ? int32_t(L32(base, o1 + 24)) : -9, o0 ? int32_t(L32(base, o0 + 64)) : -9,
+              o1 ? int32_t(L32(base, o1 + 64)) : -9);
+  if (side < 0) return;
+  g_flip[side] += prb ? 1 : -1;
+}
+
+inline int StepClass(int cls, int dir, bool pride) {
+  static const int kUfc[] = {0, 1, 2, 3, 4, 5, 6}, kPride[] = {0, 2, 3, 4};
+  const int* order = pride ? kPride : kUfc;
+  int n = pride ? 4 : 7, at = 0;
+  for (int i = 0; i < n; ++i)
+    if (order[i] == cls) at = i;
+  return order[((at + dir) % n + n) % n];
+}
+
+// Select frame (attire_pick.h's sub_829ABD80 hook): apply queued flips once that side's 3D preview is idle.
+inline void OnFrame(PPCContext& ctx, uint8_t* base, uint32_t select) {
+  g_select_tick.store(GetTickCount64(), std::memory_order_relaxed);
+  if (select != g_select) {
+    g_flip[0] = g_flip[1] = 0;
+    return;
+  }
+  ufc3_ow_plate::Publish(g_class[0], g_class[1], Pride(base));
+  if (Trace()) {  // who changes the corner records (fighter id*100 + attire) while the screen runs
+    static uint32_t prev[2] = {};
+    for (int sd = 0; sd < 2; ++sd) {
+      uint32_t v = L32(base, kSettings + sd * kCorner);
+      if (v != prev[sd]) REXLOG_INFO("[openweight] corner {} record {} -> {}", sd, prev[sd], v);
+      prev[sd] = v;
+    }
+  }
+  for (int side = 0; side < 2; ++side) {
+    int steps = g_flip[side].exchange(0);
+    if (!steps || g_class[side] < 0) continue;
+    uint32_t pv = L32(base, select + 4536);
+    uint32_t sb = pv ? pv + side * 96 + 52 : 0;
+    uint32_t st = sb ? L32(base, sb) : 0;
+    uint32_t rel = sb ? L32(base, sb + 4) : 0;
+    uint32_t pend = sb ? L32(base, sb + 12) : 0;
+    uint32_t qv = pv ? L32(base, pv + side * 24 + 4) : 0;
+    if (qv != 0 || rel != 0 || (st != 6 && (st != 0 || pend != 0))) {  // still loading or queued: keep it queued
+      g_flip[side] += steps;
+      continue;
+    }
+    uint32_t list = SlotList(base, select, SideSlot(base, select, side));
+    uint32_t obj = L32(base, select + kSideObj[side]);
+    if (list < 0x40000000 || !obj) continue;
+    // CONFIRMED = side object +24 == 3 (the stock frame sub_829ABD80 ends the screen when both read 3; the owner's
+    // log 11-29: P1 +24 0 -> 3 at his A, the COM pick +24 0 while browsing). +28 is NOT a ready flag: it reads 3 / 1
+    // while a side is still choosing (preview / cursor state), which blocked 27 of his 34 presses.
+    if (L32(base, obj + 24) == 3) {  // confirmed: the pick is made, its list stays
+      REXLOG_INFO("[openweight] side {} is confirmed (+24 3, +28 {}): no flip", side, L32(base, obj + 28));
+      continue;
+    }
+    // The category the cursor is in (UFC / PRIDE / DLC / CAF page).
+    int32_t idx = int32_t(L32(base, obj + 20)), cat_now = 0;
+    for (uint32_t cat = 0; cat < kCats; ++cat) {
+      int32_t first = CatCall(ctx, base, list, cat, true), n = CatCall(ctx, base, list, cat, false);
+      if (n > 0 && idx >= first && idx < first + n) cat_now = int32_t(cat);
+    }
+    bool pride = Pride(base);
+    int cls = g_class[side];
+    int32_t pick = -1, pick_cat = -1;
+    for (int tries = 0; tries < 7 && pick < 0; ++tries) {
+      for (int s = 0; s < (steps < 0 ? -steps : steps); ++s) cls = StepClass(cls, steps < 0 ? -1 : 1, pride);
+      PPCContext c = ctx;
+      c.r3.u64 = list;
+      c.r4.u64 = L32(base, kDbPtr);
+      c.r5.u64 = uint32_t(cls);
+      c.r6.u64 = L32(base, list + 8);
+      c.r7.u64 = 0;
+      sub_82EF6038(c, base);
+      // Same category if it has fighters in this class, else the first one that does.
+      for (int k = -1; k < kCats && pick < 0; ++k) {
+        uint32_t cat = k < 0 ? uint32_t(cat_now) : uint32_t(k);
+        if (CatCall(ctx, base, list, cat, false) > 0) {
+          pick = CatCall(ctx, base, list, cat, true);
+          pick_cat = int32_t(cat);
+        }
+      }
+      steps = steps < 0 ? -1 : 1;  // an empty class: one more step the same way
+    }
+    if (pick < 0) continue;
+    if (int want = g_land_id[SideBlock(base, select, side)]; want >= 0 && L32(base, list))
+      for (uint32_t cat = 0; cat < kCats; ++cat) {
+        int32_t first = CatCall(ctx, base, list, cat, true), n = CatCall(ctx, base, list, cat, false);
+        for (int32_t i = first; n > 0 && i < first + n; ++i)
+          if (int32_t(L32(base, L32(base, list) + uint32_t(i) * 416 + 396)) == want) {
+            pick = i;
+            pick_cat = int32_t(cat);
+            cat = kCats;
+            break;
+          }
+      }
+    g_class[side] = cls;
+    S32(base, obj + 20, uint32_t(pick));
+    Refresh(ctx, base, select, side, pick);
+    uint32_t arr = L32(base, list);
+    REXLOG_INFO("[openweight] side {} class -> {} ({}), category {} entry {} = id {}", side, kClassName[cls], cls, pick_cat,
+                pick, arr ? int32_t(L32(base, arr + uint32_t(pick) * 416 + 396)) : -1);
+    if (arr) PortraitCheck(base, L32(base, arr + uint32_t(pick) * 416 + 404));  // the fill takes ids from entry +404
+    Dump(ctx, base, select, "flip");
+  }
+}
+
+// sub_829A0EA8(select, -1) = the shared slot [+208] (= side 0's). Offline, three side callers still ask for it; with
+// open weight on, side 1 gets its own slot instead. Return address -> side (register the caller keeps it in):
+// 0x829A7BAC sub_829A7B18 name bar / text (r27 = side; the cursor move sub_829A9038 calls it: side 1's DOWN read
+// side 0's list), 0x829A1A64 sub_829A19D8 category tabs (r25 = side object), 0x829A24EC sub_829A24B0 side 1's
+// random pick. Every other -1 caller works for side object [+3448]. The slot is that object's own (+1592): with PRIDE
+// rules [+3448] is block 1, so its callers need block 1's list, not the shared slot.
+inline uint32_t CallerSlot(PPCContext& ctx, uint8_t* base, uint32_t select) {
+  if (g_force_slot >= 0) return uint32_t(g_force_slot);  // tournament: sub_829ABC00 run for one block
+  switch (uint32_t(ctx.lr)) {
+    case 0x829A7BAC: return SideSlot(base, select, ctx.r27.s32 == 1 ? 1 : 0);
+    case 0x829A1A64: return ctx.r25.u32 ? L32(base, ctx.r25.u32 + 1592) : SideSlot(base, select, 0);
+    case 0x829A24EC:  // these three load block 1's slot [+3428] when online, -1 offline
+    case 0x829A2674:
+    case 0x829A27FC: return L32(base, select + kSideStride + kSideList);
+    case 0x829A243C:  // their block-0 twins load [+1816] when online (0x829A2754 = block 0's pick at the select exit:
+    case 0x829A259C:  // sent to [+3448] it gave red the PRIDE LW list's entry, ow-pfp-2 red=39)
+    case 0x829A2754: return L32(base, select + kSideList);
+    default: return SideSlot(base, select, 0);
+  }
+}
+
+}  // namespace ufc3_ow
+
+extern "C" REX_FUNC(sub_829A0EA8) {
+  using namespace ufc3_ow;
+  uint32_t select = ctx.r3.u32;
+  if (ctx.r4.s32 == -1 && g_select && select == g_select && Trace()) {
+    static uint32_t seen[32] = {};
+    uint32_t lr = uint32_t(ctx.lr);
+    for (auto& s : seen) {
+      if (s == lr) break;
+      if (!s) {
+        s = lr;
+        REXLOG_INFO("[openweight] shared-slot caller {:08X} -> slot {}", lr, CallerSlot(ctx, base, select));
+        break;
+      }
+    }
+  }
+  if (ctx.r4.s32 == -1 && g_select && select == g_select && g_class[1] >= 0) {
+    uint32_t slot = CallerSlot(ctx, base, select);
+    if (slot < kMaxSlots && slot != L32(base, select + 208)) {  // the shared slot itself: the original
+      ctx.r3.u64 = select + kSlots + slot * 4;
+      return;
+    }
+  }
+  __imp__sub_829A0EA8(ctx, base);
+}
+
+// Tournament SELECT FIGHTER setup (sub_8294D700 state 0, before the screen's init): record each block's id and the
+// used-id array; TourInit (after the init) applies them (see the Tournament section above).
+extern "C" REX_FUNC(sub_829ABC00) {
+  using namespace ufc3_ow;
+  if (ctx.r4.u32 < 2 && Tournament(base)) {
+    g_want[ctx.r4.u32] = ctx.r5.s32;
+    if (Trace() || REXCVAR_GET(ufc3_tour_ow_trace_sel))
+      REXLOG_INFO("[openweight] tournament setup: block {} id {}", ctx.r4.u32, ctx.r5.s32);
+  }
+  __imp__sub_829ABC00(ctx, base);
+}
+REX_EXTERN(__imp__sub_829A5E78);
+extern "C" REX_FUNC(sub_829A5E78) {
+  if (ufc3_ow::Tournament(base)) ufc3_ow::g_used_ids = ctx.r4.u32;
+  __imp__sub_829A5E78(ctx, base);
+}
+namespace ufc3_ow {
+// Random (9999) at the pick (tour_ow.h's sub_829A0F38 hook): one fighter of the all-class pool that is not used yet.
+// Returns the id, or -1 to leave it to the stock code.
+inline int32_t TourRandom(uint8_t* base, uint32_t select, uint32_t side) {
+  if (g_select != select || g_pool.empty() || !Tournament(base) || side > 1) return -1;
+  const uint32_t obj = L32(base, select + kSideObj[side]);
+  if (!obj || int32_t(L32(base, obj + 16)) != 9999) return -1;
+  std::vector<const PoolEntry*> avail;
+  for (auto& p : g_pool) {
+    bool used = false;
+    for (uint32_t i = 0; i < 16 && !used; ++i) used = L32(base, select + 3508 + 4 * i) == p.pid;
+    if (!used) avail.push_back(&p);
+  }
+  if (avail.empty()) return -1;
+  const PoolEntry* p = avail[(GetTickCount64() * 2654435761ull >> 7) % avail.size()];
+  static size_t test_next = 0;  // test aid: the next id of ufc3_tour_ow_test_ids
+  {
+    std::vector<int32_t> ids;
+    const std::string list = REXCVAR_GET(ufc3_tour_ow_test_ids);
+    for (const char* s = list.c_str(); *s;) {
+      char* end = nullptr;
+      const long v = std::strtol(s, &end, 10);
+      if (end == s) break;
+      ids.push_back(int32_t(v));
+      for (s = end; *s == ',' || *s == ' '; ++s) {}
+    }
+    while (test_next < ids.size()) {
+      const int32_t want = ids[test_next++];
+      auto it = std::find_if(avail.begin(), avail.end(), [&](const PoolEntry* e) { return e->id == want; });
+      if (it != avail.end()) {
+        p = *it;
+        break;
+      }
+    }
+  }
+  S32(base, select + (side ? 4512 : 4508), 1);  // as the stock random: the side's 'random' flag
+  S32(base, obj + 16, uint32_t(p->id));
+  S32(base, obj + 12, p->pid);
+  REXLOG_INFO("[openweight] tournament random: side {} -> id {} ({}) from {} free", side, p->id, kClassName[p->cls % 7],
+              avail.size());
+  return p->id;
+}
+}  // namespace ufc3_ow
+
+// Trace (ufc3_open_weight_trace): what the portrait column redraw (select, side, r5) looks up for each slot.
+namespace ufc3_ow {
+inline int g_col_trace = 0;
+}
+REX_EXTERN(__imp__sub_829AADF0);
+REX_EXTERN(__imp__sub_82AA50B8);
+extern "C" REX_FUNC(sub_829AADF0) {
+  using namespace ufc3_ow;
+  uint32_t select = ctx.r3.u32;
+  bool tr = Trace() && g_select && select == g_select;
+  if (tr) {
+    uint32_t obj = L32(base, select + kSideObj[ctx.r4.u32 & 1]);
+    REXLOG_INFO("[openweight] column redraw side {} r5 {} from {:08X}: idx {} cat {} rows {} {} {} {} {} slot-setter {:08X}",
+                ctx.r4.s32, ctx.r5.s32, uint32_t(ctx.lr), int32_t(L32(base, obj + 20)), int32_t(L32(base, obj + 40)),
+                int32_t(L32(base, obj + 44)), int32_t(L32(base, obj + 48)), int32_t(L32(base, obj + 52)),
+                int32_t(L32(base, obj + 56)), int32_t(L32(base, obj + 60)), L32(base, L32(base, select) + 232));
+    ++g_col_trace;
+  }
+  __imp__sub_829AADF0(ctx, base);
+  if (tr) --g_col_trace;
+}
+extern "C" REX_FUNC(sub_82AA50B8) {
+  using namespace ufc3_ow;
+  uint32_t pid = ctx.r4.u32, fid = ctx.r5.u32;
+  __imp__sub_82AA50B8(ctx, base);
+  if (g_col_trace > 0) {
+    uint32_t h = ctx.r3.u32;
+    REXLOG_INFO("[openweight]   portrait lookup fighter {} pid {} -> {:08X} = {:08X} {:08X}", int32_t(fid), int32_t(pid), h,
+                h ? L32(base, h) : 0, h ? L32(base, h + 4) : 0);
+  }
+}

@@ -12,14 +12,23 @@
 #if defined(SVR_NATIVE_RENDERER)
 #include "ufc_command_stream.h"
 #include "ufc_frame_diag.h"
+#include "ufc_photo.h"
 #endif
 #include "gpu/frame.h"
 
 #include <algorithm>
 #include <atomic>
 #include <chrono>
+#include <cstdio>
+#include <cstring>
 #include <mutex>
+#include <string>
 #include <thread>
+#include <vector>
+
+#include <direct.h>
+
+#include "gpu/device.h"
 
 #include <plume_render_interface.h>
 
@@ -35,6 +44,24 @@
 #include <rex/cvar.h>
 
 #if defined(SVR_NATIVE_RENDERER)
+REXCVAR_DEFINE_INT32(ufc3_fps_limit, 60, "ufc3",
+                     "Native renderer: host frame cap (NR-F1 test; above 60 also needs "
+                     "video_mode_refresh_rate and a matching ufc3_adaptive_step_test_ticks); 0 = none");
+REXCVAR_DEFINE_BOOL(ufc3_async_present, true, "ufc3",
+                    "NR-F1: with threaded recording on, the recording worker ends, submits and "
+                    "presents the frame, so the game thread goes straight on to the next one");
+REXCVAR_DEFINE_DOUBLE(ufc3_frame_grab_at, 0.0, "ufc3",
+                      "Test (NR-F1): seconds after launch to start saving presented frames as BMP "
+                      "(frame_grab beside the log file); 0 = off");
+REXCVAR_DEFINE_DOUBLE(ufc3_frame_grab_secs, 4.0, "ufc3", "Test (NR-F1): how long to save frames");
+REXCVAR_DEFINE_BOOL(ufc3_frame_grab_on_fight, false, "ufc3",
+                    "Test (NR-F1): start the grab at the first switch from the game's 30 fps rate to 60 "
+                    "after ufc3_frame_grab_at seconds (the round start after the intro), not at that time");
+REXCVAR_DEFINE_BOOL(ufc3_frame_grab_on_scene, false, "ufc3",
+                    "Test (NR-F1): start the frame grab when a 30 fps scene follows a long 60 run after "
+                    "ufc3_frame_grab_at seconds (fight end -> post-fight recap)");
+REXCVAR_DEFINE_INT32(ufc3_frame_grab_every, 2, "ufc3",
+                     "Test (NR-F1): save every Nth presented frame while grabbing");
 REXCVAR_DEFINE_STRING(ufc3_native_upscale, "bilinear", "ufc3",
                       "Native renderer (NR-13): how the picture is scaled to the window. auto = AMD "
                       "FSR 1 when the picture is smaller than the window area, bilinear otherwise; "
@@ -56,7 +83,253 @@ void ApplyVsync(VideoState &s) {
   }
 }
 
+// NR-F1 async present. The worker presents frame N while the game thread records N+1, so the game
+// thread cannot ask DXGI for N+1's back buffer (it would still be N's). A flip-model chain hands out
+// its buffers in order, one step per Present, so the index is predicted; the worker checks it
+// against DXGI before presenting and turns async present off for good on a mismatch.
+bool g_async_index_valid = false;
+u32 g_async_next_index = 0;
+std::atomic<bool> g_async_broken{false};
+
+struct AsyncFinish {
+  plume::RenderCommandList *list = nullptr;
+  plume::RenderCommandFence *fence = nullptr;
+  plume::RenderCommandSemaphore *wait = nullptr;
+  plume::RenderCommandSemaphore *signal = nullptr;
+  u32 texture_index = 0;
+  bool vsync = false;
+};
+AsyncFinish g_async_finish[kNumFrames];
+
+bool AsyncPresentOn() {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  return REXCVAR_GET(ufc3_async_present) && SvrThreadedRecordingOn() &&
+         !g_async_broken.load(std::memory_order_relaxed);
+#else
+  return false;
+#endif
+}
+
+// Runs on the recording worker, in stream order after the frame's last command.
+void AsyncFinishTask(void *arg) {
+  const auto &f = *static_cast<const AsyncFinish *>(arg);
+  auto &s = state();
+  f.list->end();
+  const plume::RenderCommandList *lists[] = {f.list};
+  plume::RenderCommandSemaphore *waits[] = {f.wait};
+  plume::RenderCommandSemaphore *signals[] = {f.signal};
+  s.queue->executeCommandLists(lists, 1, waits, 1, signals, 1, f.fence);
+  s.swap_chain->setVsyncEnabled(f.vsync);
+  u32 actual = f.texture_index;
+  s.swap_chain->acquireTexture(f.wait, &actual);
+  if (actual != f.texture_index) {
+    BD_ERROR("async present: back buffer {} predicted, DXGI has {}; async present off",
+             f.texture_index, actual);
+    g_async_broken.store(true, std::memory_order_relaxed);
+  }
+  if (!s.swap_chain->present(f.texture_index, signals, 1))
+    s.resize_requested.store(true, std::memory_order_release);
+}
+
 constexpr i32 kIdleFPS = 30;
+
+// NR-F1 frame grab: copies the present source of chosen frames into a per-slot readback buffer
+// and writes it as a half-size 24-bit BMP once that slot's fence has passed (the next time the
+// slot records, after AdvanceAndWaitReused). Frame-exact, unlike window screenshots.
+struct FrameGrab {
+  std::unique_ptr<plume::RenderBuffer> buffer;
+  u64 bytes = 0;
+  bool pending = false;
+  u32 w = 0, h = 0, row_pitch = 0;
+  plume::RenderFormat format = plume::RenderFormat::UNKNOWN;
+  u64 present_no = 0;
+  double secs = 0;
+};
+FrameGrab g_grab[kNumFrames];
+const auto g_launch = std::chrono::steady_clock::now();
+u64 g_present_no = 0;
+u32 g_grab_saved = 0;
+std::atomic<double> g_grab_armed_at{-1.0};  // ufc3_frame_grab_on_fight: when the 30 -> 60 switch came
+
+float HalfToFloat(u16 h) {
+  const u32 sign = u32(h >> 15) << 31, exp = (h >> 10) & 31, man = h & 1023;
+  u32 bits;
+  if (exp == 0) {
+    if (man == 0) {
+      bits = sign;
+    } else {
+      float f = float(man) / 1024.0f / 16384.0f;
+      return sign ? -f : f;
+    }
+  } else if (exp == 31) {
+    bits = sign | 0x7F800000u | (man << 13);
+  } else {
+    bits = sign | ((exp + 112) << 23) | (man << 13);
+  }
+  float f;
+  std::memcpy(&f, &bits, 4);
+  return f;
+}
+
+std::string FrameGrabDir() {
+  static const std::string dir = [] {
+    std::string d = rex::cvar::GetFlagByName("log_file");
+    const size_t slash = d.find_last_of("\\/");
+    d = slash == std::string::npos ? std::string(".") : d.substr(0, slash);
+    d += "\\frame_grab";
+    _mkdir(d.c_str());
+    return d;
+  }();
+  return dir;
+}
+
+void SaveGrab(FrameGrab &g) {
+  g.pending = false;
+  const u8 *src = static_cast<const u8 *>(g.buffer->map());
+  if (!src)
+    return;
+  const u32 ow = g.w / 2, oh = g.h / 2, out_pitch = (ow * 3 + 3) & ~3u;
+  std::vector<u8> out(size_t(out_pitch) * oh);
+  bool known = true;
+  for (u32 y = 0; y < oh; ++y) {
+    const u8 *row = src + size_t(g.row_pitch) * (y * 2);
+    u8 *dst = out.data() + size_t(out_pitch) * (oh - 1 - y);  // BMP rows go bottom-up
+    for (u32 x = 0; x < ow; ++x) {
+      float r = 0, gg = 0, b = 0;
+      switch (g.format) {
+      case plume::RenderFormat::R8G8B8A8_UNORM: {
+        const u8 *p = row + x * 2 * 4;
+        r = p[0] / 255.0f, gg = p[1] / 255.0f, b = p[2] / 255.0f;
+        break;
+      }
+      case plume::RenderFormat::B8G8R8A8_UNORM: {
+        const u8 *p = row + x * 2 * 4;
+        b = p[0] / 255.0f, gg = p[1] / 255.0f, r = p[2] / 255.0f;
+        break;
+      }
+      case plume::RenderFormat::R16G16B16A16_FLOAT: {
+        const u16 *p = reinterpret_cast<const u16 *>(row + x * 2 * 8);
+        r = HalfToFloat(p[0]), gg = HalfToFloat(p[1]), b = HalfToFloat(p[2]);
+        break;
+      }
+      default:
+        known = false;
+        break;
+      }
+      dst[x * 3 + 0] = u8(std::clamp(b, 0.0f, 1.0f) * 255.0f + 0.5f);
+      dst[x * 3 + 1] = u8(std::clamp(gg, 0.0f, 1.0f) * 255.0f + 0.5f);
+      dst[x * 3 + 2] = u8(std::clamp(r, 0.0f, 1.0f) * 255.0f + 0.5f);
+    }
+  }
+  g.buffer->unmap();
+  if (!known) {
+    BD_WARN("[frame-grab] format {} not handled, frame {} not saved", int(g.format), g.present_no);
+    return;
+  }
+  const std::string path =
+      fmt::format("{}\\f{:06}_{:08.3f}s.bmp", FrameGrabDir(), g.present_no, g.secs);
+  if (FILE *f = std::fopen(path.c_str(), "wb")) {
+    const u32 data_size = u32(out.size()), file_size = 54 + data_size;
+    u8 hdr[54] = {'B', 'M'};
+    auto put32 = [&](int at, u32 v) { std::memcpy(hdr + at, &v, 4); };
+    put32(2, file_size);
+    put32(10, 54);
+    put32(14, 40);
+    put32(18, ow);
+    put32(22, oh);
+    hdr[26] = 1;
+    hdr[28] = 24;
+    put32(34, data_size);
+    std::fwrite(hdr, 1, 54, f);
+    std::fwrite(out.data(), 1, out.size(), f);
+    std::fclose(f);
+    ++g_grab_saved;
+  }
+}
+
+}  // namespace
+
+// Called by the frame-rate step (adaptive_step.h) when the game's rate goes 30 -> 60.
+void UfcFrameGrabRateSwitch() {
+  if (!REXCVAR_GET(ufc3_frame_grab_on_fight) || g_grab_armed_at.load() >= 0)
+    return;
+  const double secs =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - g_launch).count();
+  if (secs < REXCVAR_GET(ufc3_frame_grab_at))
+    return;
+  g_grab_armed_at.store(secs);
+  BD_INFO("[frame-grab] armed at {:.2f}s (rate 30 -> 60)", secs);
+}
+
+// Called when a 30 fps scene follows a long 60 run (fight end -> post-fight recap): ufc3_frame_grab_on_scene.
+void UfcFrameGrabSceneSwitch() {
+  if (!REXCVAR_GET(ufc3_frame_grab_on_scene) || g_grab_armed_at.load() >= 0)
+    return;
+  const double secs =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - g_launch).count();
+  if (secs < REXCVAR_GET(ufc3_frame_grab_at))
+    return;
+  g_grab_armed_at.store(secs);
+  BD_INFO("[frame-grab] armed at {:.2f}s (rate 60 -> 30 after a long 60 run)", secs);
+}
+
+namespace {
+
+// Before recording into `slot`: its previous frame's fence has passed, so a pending grab is done.
+void FlushGrab(u32 slot) {
+  if (g_grab[slot].pending)
+    SaveGrab(g_grab[slot]);
+}
+
+void RecordGrab(VideoState &s, GuestTexture *rt, u32 slot) {
+  ++g_present_no;
+  const double at = REXCVAR_GET(ufc3_frame_grab_at);
+  if (at <= 0)
+    return;
+  const double secs =
+      std::chrono::duration<double>(std::chrono::steady_clock::now() - g_launch).count();
+  const i32 every = std::max(1, REXCVAR_GET(ufc3_frame_grab_every));
+  double start = at;
+  if (REXCVAR_GET(ufc3_frame_grab_on_fight) || REXCVAR_GET(ufc3_frame_grab_on_scene)) {
+    start = g_grab_armed_at.load(std::memory_order_relaxed);
+    if (start < 0)
+      return;
+  }
+  if (secs < start || secs > start + REXCVAR_GET(ufc3_frame_grab_secs) || g_present_no % every != 0)
+    return;
+  FrameGrab &g = g_grab[slot];
+  const u32 bpp = plume::RenderFormatSize(rt->format);
+  if (bpp == 0 || rt->width == 0 || rt->height == 0)
+    return;
+  const u32 row_pitch = (rt->width * bpp + 255u) & ~255u;
+  const u64 bytes = u64(row_pitch) * rt->height;
+  if (!g.buffer || g.bytes < bytes) {
+    g.buffer = CreateHostBuffer(s.device.get(), plume::RenderBufferDesc::ReadbackBuffer(bytes),
+                                "frame-grab");
+    g.bytes = g.buffer ? bytes : 0;
+    if (!g.buffer)
+      return;
+  }
+  const plume::RenderTextureLayout back_to = rt->layout;
+  s.command_list->barriers(plume::RenderBarrierStage::COPY,
+                           plume::RenderTextureBarrier(rt->texture,
+                                                       plume::RenderTextureLayout::COPY_SOURCE));
+  s.command_list->copyTextureRegion(
+      plume::RenderTextureCopyLocation::PlacedFootprint(g.buffer.get(), rt->format, rt->width,
+                                                        rt->height, 1, row_pitch / bpp, 0),
+      plume::RenderTextureCopyLocation::Subresource(rt->texture, 0, 0), 0, 0, 0, nullptr);
+  s.command_list->barriers(plume::RenderBarrierStage::GRAPHICS,
+                           plume::RenderTextureBarrier(rt->texture, back_to));
+  g.pending = true;
+  g.w = rt->width, g.h = rt->height, g.row_pitch = row_pitch, g.format = rt->format;
+  g.present_no = g_present_no, g.secs = secs;
+  static bool announced = false;
+  if (!announced) {
+    announced = true;
+    BD_INFO("[frame-grab] grabbing {}x{} format {} from {:.2f}s to {}", rt->width, rt->height,
+            int(rt->format), secs, FrameGrabDir());
+  }
+}
 
 void PaceFrame(bool idle = false) {
   using Clock = std::chrono::steady_clock;
@@ -94,6 +367,8 @@ void AbandonFrame(VideoState &s, std::unique_lock<VideoMutex> &lock) {
 
 void RebuildSwapChain(VideoState &s) {
   SubmitOpenListLocked(s);
+  SvrWaitAsyncSubmits();
+  g_async_index_valid = false;
   for (u32 i = 0; i < kNumFrames; ++i) {
     if (s.command_list_submitted[i]) {
       s.queue->waitForCommandFence(s.fences[i].get());
@@ -232,6 +507,115 @@ void RecordFsrPassLocked(VideoState &s, FsrSurface &f, plume::RenderPipeline *pi
 }
 #endif
 
+#if defined(SVR_NATIVE_RENDERER)
+// Photo mode screenshot (src/native/ufc_photo.cpp): the presented picture at its own (internal) size, copied
+// before the present pass, so neither the ImGui overlays nor the letterbox are in it. One request at a time:
+// recorded into the present list, then that list's fence is waited for right after the present (one frame's
+// stall, taken while the photo-mode match is frozen) and the rows go to the callback.
+struct PhotoShot {
+  std::mutex mutex;
+  UfcShotCallback requested;  // waiting for the next present
+  UfcShotCallback recorded;   // copy recorded into this frame's list
+  std::unique_ptr<plume::RenderBuffer> buffer;
+  u32 w = 0, h = 0, pitch = 0, bpp = 0;
+  int format = -1;
+};
+PhotoShot &Shot() {
+  static PhotoShot shot;
+  return shot;
+}
+
+int ShotFormat(plume::RenderFormat f) {
+  switch (f) {
+  case plume::RenderFormat::B8G8R8A8_UNORM: return 0;
+  case plume::RenderFormat::R8G8B8A8_UNORM: return 1;
+  case plume::RenderFormat::R16G16B16A16_FLOAT: return 2;
+  case plume::RenderFormat::R16G16B16A16_UNORM: return 3;
+  default: return -1;
+  }
+}
+
+void RecordShotCopyLocked(VideoState &s, GuestTexture *rt) {
+  PhotoShot &shot = Shot();
+  UfcShotCallback cb;
+  {
+    std::lock_guard lock(shot.mutex);
+    if (!shot.requested || shot.recorded)
+      return;
+    cb = std::move(shot.requested);
+    shot.requested = nullptr;
+  }
+  const int format = ShotFormat(rt->format);
+  const u32 bpp = plume::RenderFormatSize(rt->format);
+  if (format < 0 || !bpp || !rt->width || !rt->height) {
+    BD_WARN("[photo] screenshot: picture format {} not supported", int(rt->format));
+    cb(0, 0, -1, {});
+    return;
+  }
+  const u32 pitch = (rt->width * bpp + 255u) & ~255u;
+  auto buffer = CreateHostBuffer(s.device.get(), plume::RenderBufferDesc::ReadbackBuffer(u64(pitch) * rt->height),
+                                 "photo-shot");
+  if (!buffer) {
+    BD_WARN("[photo] screenshot: no readback buffer ({}x{})", rt->width, rt->height);
+    cb(0, 0, -1, {});
+    return;
+  }
+  s.draw_framebuffer_bound = false;
+  s.command_list->barriers(plume::RenderBarrierStage::COPY,
+                           plume::RenderTextureBarrier(rt->texture, plume::RenderTextureLayout::COPY_SOURCE));
+  s.command_list->copyTextureRegion(
+      plume::RenderTextureCopyLocation::PlacedFootprint(buffer.get(), rt->format, rt->width, rt->height, 1,
+                                                        pitch / bpp, 0),
+      plume::RenderTextureCopyLocation::Subresource(rt->texture, 0, 0));
+  s.command_list->barriers(plume::RenderBarrierStage::GRAPHICS,
+                           plume::RenderTextureBarrier(rt->texture, plume::RenderTextureLayout::SHADER_READ));
+  rt->layout = plume::RenderTextureLayout::SHADER_READ;
+  std::lock_guard lock(shot.mutex);
+  shot.recorded = std::move(cb);
+  shot.buffer = std::move(buffer);
+  shot.w = rt->width;
+  shot.h = rt->height;
+  shot.pitch = pitch;
+  shot.bpp = bpp;
+  shot.format = format;
+}
+
+// After the present list went to the GPU: wait for it (the slot is then free, so the next reuse does not wait
+// on the auto-reset fence event again) and hand the rows over.
+void FinishShotLocked(VideoState &s, u32 slot) {
+  PhotoShot &shot = Shot();
+  UfcShotCallback cb;
+  std::unique_ptr<plume::RenderBuffer> buffer;
+  u32 w, h, pitch, bpp;
+  int format;
+  {
+    std::lock_guard lock(shot.mutex);
+    if (!shot.recorded)
+      return;
+    cb = std::move(shot.recorded);
+    shot.recorded = nullptr;
+    buffer = std::move(shot.buffer);
+    w = shot.w, h = shot.h, pitch = shot.pitch, bpp = shot.bpp, format = shot.format;
+  }
+  if (s.command_list_submitted[slot]) {
+    s.queue->waitForCommandFence(s.fences[slot].get());
+    s.command_list_submitted[slot] = false;
+  }
+  std::vector<u8> rows;
+  if (const auto *mapped = static_cast<const u8 *>(buffer->map())) {
+    rows.resize(size_t(w) * bpp * h);
+    for (u32 y = 0; y < h; ++y)
+      std::memcpy(rows.data() + size_t(y) * w * bpp, mapped + size_t(y) * pitch, size_t(w) * bpp);
+    buffer->unmap();
+  }
+  buffer.reset();
+  if (rows.empty())
+    cb(0, 0, -1, {});
+  else
+    cb(w, h, format, std::move(rows));
+}
+#endif
+
 void RecordPresentPass(VideoState &s, GuestTexture *rt,
                        plume::RenderTexture *back,
                        plume::RenderFramebuffer *back_fb) {
@@ -252,6 +636,9 @@ void RecordPresentPass(VideoState &s, GuestTexture *rt,
                                     plume::RenderTextureLayout::SHADER_READ));
     rt->layout = plume::RenderTextureLayout::SHADER_READ;
   }
+#if defined(SVR_NATIVE_RENDERER)
+  RecordShotCopyLocked(s, rt);
+#endif
 
   const u32 swap_w = s.swap_chain->getWidth();
   const u32 swap_h = s.swap_chain->getHeight();
@@ -395,6 +782,8 @@ void Video::Clear(u32 flags, u32 color_argb, float depth, u32 stencil,
   }
 }
 
+bool SvrAsyncPresentOn() { return AsyncPresentOn(); }
+
 void Video::RequestResize() {
   state().resize_requested.store(true, std::memory_order_release);
 }
@@ -427,7 +816,17 @@ void Video::Present(GuestTexture *frontBuffer) {
   }
 
   u32 texture_index = 0;
-  {
+  const bool async_present = AsyncPresentOn();
+  if (!async_present && g_async_index_valid) {
+    // Leaving async present: the worker's presents must land before DXGI is asked.
+    SvrWaitAsyncSubmits();
+    g_async_index_valid = false;
+  }
+  if (async_present && g_async_index_valid) {
+    texture_index = g_async_next_index;
+  } else {
+    if (async_present)
+      SvrWaitAsyncSubmits();
     BD_CPU_ZONE("AcquireTexture");
 #if defined(SVR_NATIVE_RENDERER)
     SvrDiagTimer acquire(SvrDiag::kAcquire);
@@ -446,6 +845,12 @@ void Video::Present(GuestTexture *frontBuffer) {
         return;
       }
     }
+  }
+  if (async_present && texture_index >= s.framebuffers.size()) {
+    // Cannot happen with a sane chain; never index past it.
+    g_async_broken.store(true, std::memory_order_relaxed);
+    AbandonFrame(s, lock);
+    return;
   }
 
   plume::RenderTexture *back = s.swap_chain->getTexture(texture_index);
@@ -467,11 +872,30 @@ void Video::Present(GuestTexture *frontBuffer) {
   }
 
   BeginCommandList(s);
+  FlushGrab(s.frame.load(std::memory_order_relaxed));
   RecordPresentPass(s, rt, back, back_fb);
+  RecordGrab(s, rt, s.frame.load(std::memory_order_relaxed));
 
   const u32 cur = s.frame.load(std::memory_order_relaxed);
   SvrGpuTimeEnd(cur);
 #if defined(SVR_NATIVE_RENDERER)
+  if (async_present) {
+    s.command_list_open = false;
+    auto &f = g_async_finish[cur];
+    f.list = s.command_lists[cur].get();
+    f.fence = s.fences[cur].get();
+    f.wait = s.acquire_semaphores[cur].get();
+    f.signal = s.render_semaphores[texture_index].get();
+    f.texture_index = texture_index;
+    f.vsync = Settings::Get().Vsync();
+    {
+      SvrZone zone_submit(SvrZoneId::kSubmit);
+      SvrAsyncSubmitPos(cur) = SvrCommandStreamTask(&AsyncFinishTask, &f);
+    }
+    s.command_list_submitted[cur] = true;
+    g_async_next_index = (texture_index + 1) % static_cast<u32>(s.framebuffers.size());
+    g_async_index_valid = true;
+  } else {
   SvrRecordingList(cur, s.command_lists[cur].get())->end();  // waits for threaded recording
 #else
   s.command_lists[cur]->end();
@@ -498,6 +922,12 @@ void Video::Present(GuestTexture *frontBuffer) {
         s.resize_requested.store(true, std::memory_order_release);
     }
   }
+#if defined(SVR_NATIVE_RENDERER)
+  }  // !async_present
+  // photo-mode shot (main): with async present the list is submitted on the worker; wait for it first
+  SvrWaitAsyncSubmit(cur);
+  FinishShotLocked(s, cur);
+#endif
   {
     BD_CPU_ZONE("WaitFence");
     AdvanceAndWaitReused(s);
@@ -518,6 +948,17 @@ void Video::Present(GuestTexture *frontBuffer) {
     PaceFrame();
   }
 }
+
+#if defined(SVR_NATIVE_RENDERER)
+bool UfcRequestScreenshot(UfcShotCallback cb) {
+  PhotoShot &shot = Shot();
+  std::lock_guard lock(shot.mutex);
+  if (shot.requested || shot.recorded)
+    return false;
+  shot.requested = std::move(cb);
+  return true;
+}
+#endif
 
 void Video::SkipPresent() {
   auto &s = state();
@@ -542,6 +983,8 @@ void Video::PresentOverlayFrame() {
   const bool resize_requested =
       s.resize_requested.exchange(false, std::memory_order_acq_rel);
   if (s.swap_chain->needsResize() || resize_requested) {
+    SvrWaitAsyncSubmits();
+    g_async_index_valid = false;
     for (u32 i = 0; i < kNumFrames; ++i) {
       if (s.command_list_submitted[i]) {
         s.queue->waitForCommandFence(s.fences[i].get());

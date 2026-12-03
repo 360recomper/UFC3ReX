@@ -962,6 +962,83 @@ bool NativeTextureReplace(u32 guest_va, const u8 *blob, size_t size) {
   return GetOrCreateNativeMirror(guest_va) != nullptr;
 }
 
+// Photo mode (src/native/ufc_photo.cpp): one level of a 2D texture as tight rows of blocks in the
+// byte order a PC DDS stores them (the guest's endian swap undone), read or written in place.
+bool NativeTextureInfo(u32 guest_va, NativeTextureLevelInfo &out) {
+  xe::xe_gpu_texture_fetch_t fetch;
+  if (!ReadFetch(guest_va, fetch) || fetch.type != xe::FetchConstantType::kTexture ||
+      fetch.dimension != xe::DataDimension::k2DOrStacked || !rg::FormatInfo::Get(fetch.format))
+    return false;
+  out.width = FetchWidth(fetch);
+  out.height = FetchHeight(fetch);
+  out.format = u32(fetch.format);
+  out.levels = 1u + std::min<u32>(fetch.mip_max_level,
+                                  rex::log2_floor(std::max(out.width, out.height)));
+  if (!fetch.mip_address)
+    out.levels = 1;
+  out.base_physical = (fetch.base_address << 12) & 0x1FFFFFFFu;
+  out.mips_physical = fetch.mip_address ? ((fetch.mip_address << 12) & 0x1FFFFFFFu) : 0u;
+  return true;
+}
+
+bool NativeTextureAccessLevel(u32 guest_va, u32 level, u8 *linear, size_t size, bool write) {
+  xe::xe_gpu_texture_fetch_t fetch;
+  NativeTextureLevelInfo info;
+  if (!NativeTextureInfo(guest_va, info) || level >= info.levels || !ReadFetch(guest_va, fetch))
+    return false;
+  const MirrorLayout L = MakeLayout(fetch);
+  const u32 bpb = L.bytes_per_block;
+  const u32 lw = std::max(L.width >> level, 1u), lh = std::max(L.height >> level, 1u);
+  const u32 lwb = rex::align(lw, L.texels_per_edge) / L.texels_per_edge;
+  const u32 lhb = rex::align(lh, L.texels_per_edge) / L.texels_per_edge;
+  if (size != size_t(lwb) * lhb * bpb)
+    return false;
+  u8 *src = nullptr;
+  u32 extent = 0, pitch_blocks = 0, px = 0, py = 0, pz = 0, row_pitch = 0;
+  if (level == 0) {
+    src = const_cast<u8 *>(FetchMemory<u8>(fetch.base_address << 12));
+    extent = L.source_bytes;
+    pitch_blocks = L.aligned_w;
+    px = u32(L.pack_off_x);
+    py = u32(L.pack_off_y);
+    row_pitch = L.linear_row_pitch;
+  } else {
+    const tu::TextureGuestLayout layout = tu::GetGuestTextureLayout(
+        xe::DataDimension::k2DOrStacked, fetch.pitch, L.width, L.height, 1u, L.tiled, L.format,
+        fetch.packed_mips != 0u, true, info.levels - 1u);
+    if (layout.packed_level == 0u)
+      return false;
+    const bool packed = layout.packed_level != UINT32_MAX && level >= layout.packed_level;
+    const u32 storage_level = packed ? layout.packed_level : level;
+    const tu::TextureGuestLayout::Level &sl = layout.mips[storage_level];
+    auto *mips = const_cast<u8 *>(FetchMemory<u8>(fetch.mip_address << 12));
+    if (!mips)
+      return false;
+    src = mips + layout.mip_offsets_bytes[storage_level];
+    extent = sl.level_data_extent_bytes;
+    pitch_blocks = sl.row_pitch_bytes / bpb;
+    row_pitch = sl.row_pitch_bytes;
+    if (packed)
+      tu::GetPackedMipOffset(L.width, L.height, 1u, L.format, level, px, py, pz);
+  }
+  if (!src)
+    return false;
+  for (u32 by = 0; by < lhb; ++by) {
+    for (u32 bx = 0; bx < lwb; ++bx) {
+      const i32 so = L.tiled ? tu::GetTiledOffset2D(i32(px + bx), i32(py + by), pitch_blocks, L.bpb_log2)
+                             : i32((py + by) * row_pitch + (px + bx) * bpb);
+      if (so < 0 || u32(so) + bpb > extent)
+        return false;
+      u8 *lin = linear + (size_t(by) * lwb + bx) * bpb;
+      if (write)
+        tc::CopySwapBlock(L.endian, src + so, lin, bpb);
+      else
+        tc::CopySwapBlock(L.endian, lin, src + so, bpb);
+    }
+  }
+  return true;
+}
+
 void DrainEvictedNativeTextures(u32 slot) {
   std::vector<std::unique_ptr<GuestTexture>> dead;
   {

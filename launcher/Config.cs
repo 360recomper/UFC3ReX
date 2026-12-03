@@ -8,6 +8,8 @@ public static class Paths
     public static readonly string Root =
         Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
     public static string GameExe => Path.Combine(Root, "ufc3.exe");
+    /// <summary>The plain x86-64 build in releases that ship two exes (Cpu.GameExeForThisCpu picks one).</summary>
+    public static string CompatExe => Path.Combine(Root, "ufc3_compat.exe");
     public static string Config => Path.Combine(Root, "launcher.json");
 
     public static string Toml => Path.Combine(Root, "ufc3.toml");
@@ -42,15 +44,8 @@ public static class Paths
 /// <summary>launcher.json next to the exe: launcher-only state (the game's own settings live in ufc3.toml).</summary>
 public class Config
 {
-    /// <summary>Play starts the game with DLSS 5 while DLSS 5 is set up.</summary>
-    public bool PlayWithDlss5 { get; set; }
-    /// <summary>resolution_scale for DLSS 5 runs (2 = 2560x1440 in, 4K out: what holds 60 fps).</summary>
-    public int Dlss5Scale { get; set; } = 2;
-    /// <summary>ReShade's fps counter in DLSS 5 runs.</summary>
-    public bool Dlss5ShowFps { get; set; }
-    /// <summary>F10 live panel in DLSS 5 runs (OptiScaler's window put over the game while it is open). Off by
-    /// default: the look is set in the launcher's DLSS 5 tab, and the game stays the only window.</summary>
-    public bool Dlss5LivePanel { get; set; }
+    // DLSS 5 was dropped with the emulated renderer (FINDINGS-native-only.md step 1b); its old launcher.json keys
+    // (PlayWithDlss5, Dlss5Scale, ...) are ignored when read and dropped on the next save.
 
     /// <summary>Ask GitHub for a newer release when the launcher starts.</summary>
     public bool CheckForUpdates { get; set; } = true;

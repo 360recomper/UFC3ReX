@@ -88,6 +88,9 @@ void SvrDiagAddTicks(SvrDiag what, uint64_t ticks) {
 
 std::atomic<bool> g_svr_perf_on{false};
 
+REXCVAR_DEFINE_DOUBLE(ufc3_spike_factor, 2.0, "ufc3",
+                      "NR-F1: [nspike] logs frames over this many times the running average (with ufc3_native_perf)");
+
 namespace {
 
 constexpr size_t kZones = size_t(SvrZoneId::kCount);
@@ -349,6 +352,9 @@ void SvrTestGpuClocks(unsigned int gpu_mhz, unsigned int mem_mhz) {
 
 namespace {
 
+uint64_t g_spike_prev[kZones] = {};
+void SvrSpikeResetPrev() { std::fill(std::begin(g_spike_prev), std::end(g_spike_prev), uint64_t(0)); }
+
 // Once per frame, on the frame thread.
 void SvrPerfTick(Clock::time_point now, double frame_ms, uint32_t draws) {
   if (!REXCVAR_GET(ufc3_native_perf))
@@ -367,6 +373,38 @@ void SvrPerfTick(Clock::time_point now, double frame_ms, uint32_t draws) {
   }
   frames.push_back(float(frame_ms));
   window_draws += draws;
+  // NR-F1 spikes: per-frame zone deltas; a frame over twice the running average (and over 5 ms)
+  // logs where its time went. ms_per_tick comes from the last full window.
+  {
+    uint64_t (&prev)[kZones] = g_spike_prev;
+    static double avg_ms = 0.0;
+    static double ms_per_tick_last = 0.0;
+    static uint32_t logged = 0;
+    const uint64_t tick_now = SvrDiagTicks();
+    t_zone_ticks[t_zone] += tick_now - t_zone_last;
+    t_zone_last = tick_now;
+    if (ms_per_tick_last > 0.0 && avg_ms > 0.0 && frame_ms > REXCVAR_GET(ufc3_spike_factor) * avg_ms && frame_ms > 3.0 &&
+        draws >= kPerfMinDraws && logged < 4000) {
+      ++logged;
+      std::pair<double, size_t> top[kZones];
+      for (size_t i = 0; i < kZones; ++i)
+        top[i] = {double(t_zone_ticks[i] - prev[i]) * ms_per_tick_last, i};
+      std::sort(std::begin(top), std::end(top), [](auto a, auto b) { return a.first > b.first; });
+      std::string line = fmt::format("[nspike] {:.2f} ms (avg {:.2f}) draws {} |", frame_ms, avg_ms, draws);
+      for (size_t i = 0; i < 6; ++i)
+        fmt::format_to(std::back_inserter(line), " {} {:.2f}", kZoneNames[top[i].second], top[i].first);
+      BD_INFO("{}", line);
+    }
+    avg_ms = avg_ms > 0.0 ? avg_ms + (frame_ms - avg_ms) * 0.05 : frame_ms;
+    std::copy(std::begin(t_zone_ticks), std::end(t_zone_ticks), std::begin(prev));
+    if (now - start >= std::chrono::seconds(1)) {
+      uint64_t total = 0;
+      for (uint64_t t : t_zone_ticks)
+        total += t;
+      if (total)
+        ms_per_tick_last = std::chrono::duration<double, std::milli>(now - start).count() / double(total);
+    }
+  }
   if (now - start < std::chrono::seconds(1))
     return;
 
@@ -411,6 +449,7 @@ void SvrPerfTick(Clock::time_point now, double frame_ms, uint32_t draws) {
   }
 
   std::fill(std::begin(t_zone_ticks), std::end(t_zone_ticks), uint64_t(0));
+  SvrSpikeResetPrev();
   frames.clear();
   window_draws = 0;
   start = now;

@@ -45,7 +45,9 @@
 #include "ufc_cb_mirror.h"
 #include "ufc_draw_log.h"
 #include "ufc_geometry.h"
+#include "ufc_lid_blend.h"
 #include "ufc_nr10_probe.h"
+#include "ufc_photo.h"
 #include "ufc_resolve_writeback.h"
 
 #if defined(SVR_NATIVE_RENDERER)
@@ -79,7 +81,9 @@ REXCVAR_DEFINE_INT32(ufc3_native_off, 0, "ufc3",
 REXCVAR_DEFINE_INT32(ufc3_native_off2, 0, "ufc3",
                      "Native renderer dev switch, more bits of ufc3_native_off (set = the old path): "
                      "1 filling the half-pixel gap at the left/top of scaled colour resolves (the "
-                     "first covered host column/row copied over the uncovered ones, NR-CE1)");
+                     "first covered host column/row copied over the uncovered ones, NR-CE1), "
+                     "2 retired surfaces kept instead of handed back to the registry (VR-1), "
+                     "4 idle surfaces kept (VR-2), 8 idle resolve targets kept (VR-3)");
 REXCVAR_DEFINE_INT32(ufc3_native_list_split_us, 2000, "ufc3",
                      "Native renderer (NR-14c): the frame's command list goes to the GPU, with no "
                      "wait, at the first draw this many microseconds after it was opened (at most 8 "
@@ -248,6 +252,25 @@ void DispatchDraw(u32 device_guest, u32 primitive_type, const char *name,
                           args.vertexOrIndexCount,
                           args.indexed ? args.startIndex : args.startVertex,
                           args.baseVertexIndex);
+  // Photo mode dev extras (src/native/ufc_photo.cpp): face-bone log, hide, neutral face. Off in normal play.
+  if (bd::gpu::UfcPhotoDrawHook()) {
+    bool skinned = false;
+    if (const auto *decl = s.pipelineState.vertexDeclaration) {
+      for (u32 i = 0; i < decl->inputElementCount && !skinned; ++i) {
+        const auto &e = decl->inputElements[i];
+        skinned = e.slotIndex != 15 && e.semanticName &&
+                  std::strcmp(e.semanticName, "BLENDINDICES") == 0;
+      }
+    }
+    const auto hash_of = [](const auto *shader) -> u64 {
+      return shader && shader->shaderCacheEntry ? shader->shaderCacheEntry->hash : 0u;
+    };
+    if (bd::gpu::UfcPhotoOnDraw(device_guest, args.vertexOrIndexCount,
+                            args.indexed ? args.startIndex : args.startVertex,
+                            args.baseVertexIndex, args.indexed, skinned,
+                            hash_of(s.vertex_shader), hash_of(s.pixel_shader)))
+      return;  // photo mode 'hide'
+  }
   // Dev bisection switch: SVR_SKIP_DRAWS bitmask, 1 indexed, 2 DrawVertices, 4 BeginVertices (UP),
   // 8 any draw into a render target other than R8G8B8A8, 16 indexed with DHEN3N normals (lit
   // meshes), 32 indexed without, 64 unlit indexed skinned (real BLENDINDICES), 128 unlit indexed
@@ -959,7 +982,7 @@ u32 D3DDevice_DrawVerticesUP_hook(u32 device_guest, u32 primitiveType,
 }
 
 // The streaming draw-up pair. Their recompiled bodies drive the PM4 ring buffer
-// reblue stubs out, so an unhooked BeginVertices spins forever in
+// reblue stubs out, so an unhooked BeginVertices spins endlessly in
 // D3DDevice_RingBufferFlush. EndVertices copies synchronously, so the grow-only
 // scratch is free again for the next BeginVertices.
 struct {
@@ -1105,6 +1128,13 @@ u32 D3DDevice_DrawIndexedVertices_hook(u32 device_guest, u32 primitiveType,
 #if defined(SVR_NATIVE_RENDERER)
   if (UfcCbCaptureDraw(device_guest, true, primitiveType, baseVertexIndex, startIndex, indexCount))
     return 0;
+  // Blink proof (ufc3_lid_blend): lid vertices and lid-bone slots of one fighter's head meshes, before the
+  // vertex buffer is bound.
+  bd::gpu::UfcLidBlendBeforeDraw(device_guest, indexCount);
+  struct LidSlotsRestore {
+    u32 device;
+    ~LidSlotsRestore() { bd::gpu::UfcLidBlendAfterDraw(device); }
+  } lid_slots_restore{device_guest};
   // Streams and indices exactly as SvR's D3D left them in the device for this draw (its own
   // SetStreamSource/SetIndices are not observed any more).
   bd::gpu::SvrBindDrawGeometry(device_guest, /*indexed=*/true);

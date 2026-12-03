@@ -184,10 +184,25 @@ inline void SamplerMain(DWORD target_tid) {
     samples.push_back(st);
     if (NowNs() - window_start < 5000000000ull) continue;
     window_start = NowNs();
-    std::unordered_map<std::string, int> leaf, incl;
+    std::unordered_map<std::string, int> leaf, incl, via;
     for (auto& s : samples) {
       if (!s[0]) continue;
       leaf[name_of(s[0])]++;
+      // NR-F1: a sample that sits in Windows (waits, locks, sleeps) is charged to the first
+      // frame outside the system DLLs, so "ntdll+0x..." becomes who is waiting.
+      {
+        auto is_system = [](const std::string& n) {
+          return n.rfind("ntdll", 0) == 0 || n.rfind("KERNEL", 0) == 0 || n.rfind("win32u", 0) == 0 ||
+                 n.rfind("VCRUNTIME", 0) == 0 || n.rfind("MSVCP", 0) == 0 || n.rfind("std::", 0) == 0;
+        };
+        if (is_system(name_of(s[0]))) {
+          for (auto a : s) {
+            if (!a) break;
+            const std::string& n = name_of(a);
+            if (!is_system(n)) { via[n]++; break; }
+          }
+        }
+      }
       std::unordered_map<std::string, bool> seen;
       for (auto a : s) {
         if (!a) break;
@@ -207,6 +222,7 @@ inline void SamplerMain(DWORD target_tid) {
     REXLOG_INFO("[perf] ---- {} samples", samples.size());
     dump("leaf", leaf);
     dump("incl", incl);
+    dump("wait-via", via);
     samples.clear();
   }
 }

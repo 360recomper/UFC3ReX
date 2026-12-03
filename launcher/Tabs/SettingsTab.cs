@@ -5,12 +5,9 @@ public class SettingsTab : ILauncherTab
 {
     readonly FlowLayoutPanel col = Ui.Column();
     readonly Label status = Ui.Text("");
-    bool loading, buildingCache;
+    bool loading;
 
     readonly DarkCombo scale = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = Theme.S(260) };
-    readonly DarkCombo backend = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = Theme.S(260) };
-    readonly DarkCombo renderer = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = Theme.S(260) };
-    readonly Label rendererHint = Ui.Text("");
     // NR-12c: graphics card. gpuValues[i] is what item i writes ("" = Automatic).
     readonly DarkCombo gpu = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = Theme.S(260) };
     readonly List<string> gpuValues = new();
@@ -39,22 +36,7 @@ public class SettingsTab : ILauncherTab
         scale.Items.AddRange(ScaleNames);
         scale.SelectedIndexChanged += (_, _) => { if (!loading) Write(t => t.Set("resolution_scale", scale.SelectedIndex + 1)); };
         col.Controls.Add(Row("Render scale", scale));
-        backend.Items.AddRange(new object[] { "Direct3D 12", "Vulkan (default)" });
-        backend.SelectedIndexChanged += (_, _) =>
-        {
-            if (!loading) Write(t => t.SetStr("gpu_backend", backend.SelectedIndex == 1 ? "vulkan" : "d3d12"));
-        };
-        col.Controls.Add(Row("Graphics backend", backend));
-        renderer.Items.AddRange(new object[] { "Emulated (fallback)", "Native (default)" });
-        renderer.SelectedIndexChanged += (_, _) =>
-        {
-            if (loading) return;
-            Write(t => t.SetStr("ufc3_renderer", renderer.SelectedIndex == 1 ? "native" : "emulated"));
-            if (renderer.SelectedIndex == 1) _ = BuildCacheIfNeeded();
-        };
-        col.Controls.Add(Row("Renderer", renderer));
-        rendererHint.ForeColor = Theme.Muted;
-        col.Controls.Add(rendererHint);
+        // Native-only (FINDINGS-native-only.md): no Renderer or Graphics backend rows; the game always draws with Direct3D 12.
         gpu.SelectedIndexChanged += (_, _) =>
         {
             if (loading || gpu.SelectedIndex < 0) return;
@@ -62,13 +44,13 @@ public class SettingsTab : ILauncherTab
             Write(t => t.SetStr(Gpu.TomlKey, v));
         };
         col.Controls.Add(Row("Graphics card", gpu));
-        var gpuHint = Ui.Text("Native renderer only. Automatic picks the dedicated (high-performance) graphics card on laptops that also have built-in graphics. Pick a card by name to override it; Windows' own per-app graphics setting can override Automatic too.");
+        var gpuHint = Ui.Text("Automatic picks the dedicated (high-performance) graphics card on laptops that also have built-in graphics. Pick a card by name to override it; Windows' own per-app graphics setting can override Automatic too.");
         gpuHint.ForeColor = Theme.Muted;
         col.Controls.Add(gpuHint);
         // NR-13: present pass (ufc3_native_upscale); a picture as big as the window is never changed.
         col.Controls.Add(Choice("ufc3_native_upscale", "Upscaling", new[] { "Bilinear (default)", "AMD FSR 1" },
             new[] { "bilinear", "auto" }, "bilinear", raw: false));
-        var upscaleHint = Ui.Text("Native renderer only. Bilinear is the plain scaling. AMD FSR 1 is optional: when the render scale gives a picture smaller than the window (1x on a 1080p or bigger screen), it scales it up sharper than bilinear. A picture as big as the window or bigger looks the same either way.");
+        var upscaleHint = Ui.Text("Bilinear is the plain scaling. AMD FSR 1 is optional: when the render scale gives a picture smaller than the window (1x on a 1080p or bigger screen), it scales it up sharper than bilinear. A picture as big as the window or bigger looks the same either way.");
         upscaleHint.ForeColor = Theme.Muted;
         col.Controls.Add(upscaleHint);
         col.Controls.Add(Check("fullscreen", "Fullscreen (borderless)", true, "Also F11 in game. Alt-tab is instant: the picture stays while another window has focus."));
@@ -77,6 +59,10 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(Check("ufc3_no_dof", "Depth of field off", false, "Removes the background blur."));
         col.Controls.Add(Check("ufc3_cutscene_60", "60 fps walkouts, intros and replays", false, "The game runs these at 30 fps. Experimental."));
         col.Controls.Add(Check("ufc3_steady_skin_light", "Steady skin lighting", true, "Skin keeps its stand-up tone on clinch and ground cameras. Off = the original game's darker top-down look."));
+
+        col.Controls.Add(Ui.Head("Photo mode"));
+        col.Controls.Add(Check("ufc3_photo_mode", "Photo mode", false,
+            "In a fight, click both sticks (L3 + R3) or press F6: the fight freezes, the HUD hides and you fly a free camera. A or F12 saves a full-resolution PNG to Pictures\\Undisputed Ultimate Edition. B, L3 + R3 or Esc goes back to the fight. The controls are shown on screen (X or F1 hides them)."));
 
         col.Controls.Add(Ui.Head("Gameplay"));
         col.Controls.Add(Ui.Text("These change how fights play out, not only how they look. Stock = the original game."));
@@ -92,6 +78,7 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(Check("ufc3_unlock_all", "Unlock everything", false, "Every fighter and unlock-shop item counts as unlocked. Your save is not changed."));
         col.Controls.Add(Check("ufc3_free_unlock_points", "Unlock shop items are free", false, "Buying does not spend unlock points."));
         col.Controls.Add(Check("ufc3_caf_max_points", "Max stats for created fighters", false, "Create-A-Fighter: raising attributes and skills costs no points, so every stat can go up to its limit for the weight class. Not in career mode. Your save stays valid."));
+        col.Controls.Add(Check("ufc3_career_auto_training", "Career: AUTO training gets the top grade", false, "Career training sessions played on AUTO give the same stat rises as the best manual result, so you don't have to play every drill and sparring session."));
 
         col.Controls.Add(Ui.Head("Mods"));
         cap.ValueChanged += (_, _) => { if (!loading) Write(t => t.Set("ufc3_roster_cap", (int)cap.Value)); };
@@ -103,31 +90,6 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(music);
 
         col.Controls.Add(status);
-    }
-
-    /// <summary>Native was just picked. Without game files there's nothing to build from yet: Setup builds the cache
-    /// after extracting them. A failed build puts the dropdown back on Emulated.</summary>
-    async Task BuildCacheIfNeeded()
-    {
-        if (ShaderCache.Current) return;
-        if (!Paths.AssetsReady) { status.Text = "Saved. The native renderer's shader cache gets built when you set up the game files (Setup tab)."; return; }
-        buildingCache = true;
-        renderer.Enabled = false;
-        rendererHint.Text = "Building the native renderer's shader cache from your game files. This only happens once...";
-        ShaderCache.Result r;
-        try { r = await Task.Run(() => ShaderCache.EnsurePresent(Paths.Assets)); }
-        catch (Exception ex) { r = new ShaderCache.Result(false, ex.Message); }
-        buildingCache = false;
-        if (r.Ok) status.Text = "Saved. Shader cache built.";
-        else
-        {
-            NativeRenderer.UseEmulated();
-            DarkBox.Show(NativeRenderer.FallbackText(r.Message), "Undisputed Launcher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-            status.Text = "Renderer set back to Emulated: the shader cache could not be built.";
-        }
-        var keep = status.Text;
-        OnShown();
-        status.Text = keep;
     }
 
     /// <summary>Automatic, then every card Windows lists. A saved name that isn't listed (another PC, a
@@ -188,9 +150,9 @@ public class SettingsTab : ILauncherTab
     {
         try
         {
-            if (Dlss5.GameRunning()) { status.Text = "The game is running: changes apply at the next start."; }
+            if (Updater.GameRunning()) { status.Text = "The game is running: changes apply at the next start."; }
             var t = new Toml(); edit(t); t.Save();
-            if (!Dlss5.GameRunning()) status.Text = "Saved.";
+            if (!Updater.GameRunning()) status.Text = "Saved.";
         }
         catch (Exception ex) { status.Text = "Could not save ufc3.toml: " + ex.Message; }
     }
@@ -201,14 +163,6 @@ public class SettingsTab : ILauncherTab
         var t = new Toml();
         foreach (var (k, cb) in checks) cb.Checked = t.GetBool(k, (bool)cb.Tag!);
         scale.SelectedIndex = Math.Clamp(t.GetInt("resolution_scale", 1), 1, 4) - 1;
-        backend.SelectedIndex = t.GetStr("gpu_backend", "vulkan").Equals("vulkan", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-        bool native = NativeRenderer.Available;
-        renderer.Enabled = native && !buildingCache;
-        renderer.SelectedIndex = native && t.GetStr("ufc3_renderer", "native").Equals("native", StringComparison.OrdinalIgnoreCase) ? 1 : 0;
-        if (!buildingCache)
-            rendererHint.Text = native
-                ? "Native draws the game directly with Direct3D 12 (ignores Graphics backend). Picking it builds a shader cache from your game files once. If it can't start, the game restarts on Emulated. Not used in DLSS 5 runs."
-                : "This build has no native renderer.";
         LoadGpus(t);
         foreach (var (k, c) in choices)
         {

@@ -12,7 +12,11 @@
 #include "config_check.h"
 #include "ufc3_paths.h"
 #include "mod_pack.h"
+#include "career_reveal.h"
 #include "native/ufc_native.h"
+namespace ufc3_pride_mu {
+inline void ConfigureFonts(ImFontAtlas* atlas);  // src/pride_matchup.h
+}
 #include <algorithm>
 #include <atomic>
 #include <thread>
@@ -21,6 +25,8 @@
 #include <cstdlib>
 #include "gpu/device.h"
 #include "gpu/imgui_overlay_drawer.h"
+#include "native/ufc_settings_menu.h"
+#include "native/renderer_fail.h"
 void SvrInstallCrashTrace(const char* trace_dir);  // src/native/crash_trace.cpp
 uint64_t SvrSetTestCpuMask(uint64_t mask);          // src/native/display_size.cpp
 bool SvrCpuName(char* name, uint32_t size, uint32_t& logical);  // src/native/display_size.cpp
@@ -29,10 +35,12 @@ void SvrTestGpuClocks(unsigned int gpu_mhz, unsigned int mem_mhz);  // src/nativ
 }
 #endif
 
-// merge7 (user 2026-11-08): native is the default; emulated stays as the fallback.
+// merge7 (user 2026-11-08): native is the default. Native-only (step 1): players always run native;
+// "emulated" is honoured only from the command line (developer A/B), never from ufc3.toml.
 REXCVAR_DEFINE_STRING(ufc3_renderer, "native", "ufc3",
-                      "Renderer: native (plume D3D12, default) or emulated (Xenos GPU emulation, "
-                      "the fallback; read once at startup)");
+                      "DEVELOPER ONLY: --ufc3_renderer=emulated on the command line runs the old Xenos GPU "
+                      "emulation for A/B tests. Players always run native (plume D3D12); a value in "
+                      "ufc3.toml is ignored");
 // NR-8b-5 self-tests: the launcher sets the renderer only in ufc3.toml next to the exe, which a
 // self-test copy doesn't have. This loads a second toml the same way (command line still wins).
 REXCVAR_DEFINE_STRING(ufc3_test_config, "", "ufc3",
@@ -154,21 +162,32 @@ class Ufc3App : public rex::ReXApp {
   void OnPostInitLogging() override { ufc3_config_check::LogConfigCheck(); }
 
   // ufc3_renderer is read once, here; nothing switches renderers later (src/native/ufc_native.h).
+  // Native-only (FINDINGS-native-only.md step 1): players always get native. The emulated renderer is a
+  // developer A/B switch: only --ufc3_renderer=emulated on the command line selects it; a value in
+  // ufc3.toml (older launchers wrote ufc3_renderer = "emulated") is ignored. No silent fallback: a
+  // missing shader cache is an error box + exit code 4 (src/native/renderer_fail.h).
   static void LatchRenderer() {
+#if defined(UFC3_NATIVE_HOOKS)
+    if (REXCVAR_GET(ufc3_renderer) != "native" && !ufc3_renderer_fail::RendererOnCommandLine()) {
+      REXLOG_WARN("ufc3_renderer = '{}' from ufc3.toml ignored: players always run native "
+                  "(developers: --ufc3_renderer=emulated on the command line)",
+                  REXCVAR_GET(ufc3_renderer));
+      rex::cvar::SetFlagByName("ufc3_renderer", "native");
+    }
+#endif
     const std::string& renderer = REXCVAR_GET(ufc3_renderer);
     g_ufc3_native = false;
     if (renderer == "native") {
 #if defined(UFC3_NATIVE_HOOKS)
       // No shader cache beside the exe (ufc3_shader_cache, relative = beside the exe): native would
-      // draw nothing, so a plain double-click before the launcher built the cache runs emulated.
+      // draw nothing. The launcher builds it before every Play; a plain double-click without one gets told.
       std::filesystem::path cache = rex::to_path(rex::cvar::GetFlagByName("ufc3_shader_cache"));
       if (cache.empty()) cache = "shader_cache.bin";
       if (cache.is_relative()) cache = rex::filesystem::GetExecutableFolder() / cache;
       std::error_code ec;
       if (!std::filesystem::is_regular_file(cache, ec)) {
-        REXLOG_WARN("native: no shader cache at {} (the launcher builds it, or run ufc3_shader_cache.exe), "
-                    "using the emulated renderer", rex::path_to_utf8(cache));
-        return;
+        ufc3_renderer_fail::Fail(ufc3_renderer_fail::kCacheMissing,
+                                 "the shader cache is missing (" + rex::path_to_utf8(cache) + ")");
       }
       g_ufc3_native = true;
       REXLOG_INFO("native: renderer on (experimental, plume D3D12)");
@@ -178,9 +197,50 @@ class Ufc3App : public rex::ReXApp {
 #else
       REXLOG_WARN("native: this build has no native renderer, using the emulated renderer");
 #endif
-    } else if (renderer != "emulated") {
+    } else if (renderer == "emulated") {
+      REXLOG_WARN("ufc3_renderer = emulated from the command line: DEVELOPER-ONLY emulated renderer (A/B)");
+    } else {
       REXLOG_WARN("ufc3_renderer '{}' unknown, using the emulated renderer", renderer);
     }
+  }
+
+  // ufc3_frame_rate (launcher / F4, ufc3.toml): 120 / 144 / 240 set the guest vblank rate and the high-fps game step
+  // (only the live round runs at that rate, src/adaptive_step.h). Online (ufc3_online_mode) always runs 60. A developer
+  // --ufc3_high_fps_hz on the command line wins. Both SDK cvars are read later (video mode query, vblank thread).
+  static inline bool g_want_vblank_precise = false;
+  static void ApplyVblankPrecise() {
+    if (!g_want_vblank_precise) return;
+    if (!rex::cvar::SetFlagByName("vblank_precise", "true"))
+      REXLOG_WARN("frame rate: this SDK has no vblank_precise (frame pacing may be uneven)");
+  }
+  static void ApplyFrameRate() {
+    // By name: the cvars live in src/adaptive_step.h, src/native/ufc_resources.cpp and the SDK.
+    auto num = [](const char* name) { return std::atof(rex::cvar::GetFlagByName(name).c_str()); };
+    const int want = int(num("ufc3_frame_rate"));
+    if (num("ufc3_high_fps_hz") > 60) {
+      REXLOG_INFO("frame rate: --ufc3_high_fps_hz {} given, ufc3_frame_rate {} not applied",
+                  rex::cvar::GetFlagByName("ufc3_high_fps_hz"), want);
+      return;
+    }
+    if (want <= 60) return;
+    // Ultimate Dream Battle ships at 60: the launcher / F4 rows are gone and an old toml's 120/144/240 is ignored.
+    // ufc3_dev_allow_high_fps (hidden, command line / dev toml) re-enables it for the later fps release.
+    if (rex::cvar::GetFlagByName("ufc3_dev_allow_high_fps") != "true") {
+      REXLOG_INFO("frame rate: ufc3_frame_rate {} ignored, this release runs at 60", want);
+      return;
+    }
+    if (rex::cvar::GetFlagByName("ufc3_online_mode") == "true") {
+      REXLOG_INFO("frame rate: online match, ufc3_frame_rate {} ignored (60, the original game)", want);
+      return;
+    }
+    const int hz = want >= 240 ? 240 : want >= 144 ? 144 : 120;
+    const std::string v = std::to_string(hz);
+    rex::cvar::SetFlagByName("video_mode_refresh_rate", v);
+    rex::cvar::SetFlagByName("ufc3_high_fps_hz", v);
+    g_want_vblank_precise = true;  // its cvar lives in the GPU plugin: set after the plugin loads (ApplyVblankPrecise)
+    if (num("ufc3_native_check_ms") <= 0) rex::cvar::SetFlagByName("ufc3_native_check_ms", "12");
+    REXLOG_INFO("frame rate: live rounds at {} fps{} (menus and scenes at the console rate)", hz,
+                hz >= 240 ? " (experimental)" : "");
   }
 
   void OnPreSetup(rex::RuntimeConfig& config) override {
@@ -191,6 +251,7 @@ class Ufc3App : public rex::ReXApp {
                   REXCVAR_GET(ufc3_renderer));
     }
     LatchRenderer();
+    ApplyFrameRate();
     ufc3_pack::Latch();  // mod pack marker: stock or pack mode, before any gated cvar is read (src/mod_pack.h)
 #if defined(UFC3_NATIVE_RENDERER)
     if (g_ufc3_native) {
@@ -202,6 +263,7 @@ class Ufc3App : public rex::ReXApp {
         config.gpu_plugin = "xenos";
         REXLOG_INFO("native: guest GPU {}", config.graphics ? "null (sync only)" : "MISSING");
       }
+      ApplyVblankPrecise();
       return;
     }
 #endif
@@ -217,6 +279,7 @@ class Ufc3App : public rex::ReXApp {
     // the 360 samples them anyway, the emulator default treats them as unbound,
     // which leaves the 3D fight scene black under the 2D overlay. The flag lives
     // in the GPU plugin, so set it after the plugin is loaded.
+    ApplyVblankPrecise();
     if (!rex::cvar::SetFlagByName("gpu_allow_invalid_fetch_constants", "true")) {
       REXLOG_WARN("could not enable gpu_allow_invalid_fetch_constants");
     }
@@ -231,10 +294,14 @@ class Ufc3App : public rex::ReXApp {
     }
   }
 
+  // Career special-encounter cards (src/career_reveal.h): fonts for the ImGui atlas, and the drawer + a UI-thread
+  // poster so the game thread can put a card up.
+  void OnCreateDialogs(rex::ui::ImGuiDrawer* drawer) override {
+    ufc3_reveal::Init(
+        drawer, [this](std::function<void()> fn) { app_context().CallInUIThread(std::move(fn)); }, immediate_drawer());
+  }
+
 #if defined(UFC3_NATIVE_HOOKS)
-  // Exit code when the native device can't be created: the launcher restarts the game with
-  // --ufc3_renderer=emulated (nothing is written to ufc3.toml).
-  static constexpr int kNativeDeviceFailedExitCode = 3;
 
   // Both return the SDK defaults on the emulated renderer. Native (from SvR's svr2010_app.h): the
   // plume device draws the ImGui overlays (FPS, settings) at present time.
@@ -273,10 +340,16 @@ class Ufc3App : public rex::ReXApp {
     }
     bd::gpu::SvrTestGpuClocks(uint32_t(REXCVAR_GET(ufc3_test_gpu_mhz)),
                               uint32_t(REXCVAR_GET(ufc3_test_gpu_mem_mhz)));
-    if (REXCVAR_GET(ufc3_native_test_device_fail) || !bd::gpu::Video::CreateHostDevice(window())) {
-      REXLOG_ERROR("native: host device creation failed; restart with --ufc3_renderer=emulated");
-      rex::FlushLogging();
-      std::_Exit(kNativeDeviceFailedExitCode);
+    // No fallback: the player is told what failed (GPU, feature level) and what to do; exit code 3 +
+    // native-error.txt for the launcher (src/native/renderer_fail.h).
+    if (REXCVAR_GET(ufc3_native_test_device_fail)) {
+      ufc3_renderer_fail::Fail(ufc3_renderer_fail::kDeviceFailed,
+                               "test: ufc3_native_test_device_fail is set");
+    }
+    if (!bd::gpu::Video::CreateHostDevice(window())) {
+      const std::string why = bd::gpu::Video::LastError();
+      ufc3_renderer_fail::Fail(ufc3_renderer_fail::kDeviceFailed,
+                               "Direct3D 12 device creation failed" + (why.empty() ? std::string() : ": " + why));
     }
     // Present runs on the guest thread and ImGui on the UI thread: the UI thread records the
     // overlay in the background and Present replays the latest recording; only the first frame,
@@ -315,7 +388,23 @@ class Ufc3App : public rex::ReXApp {
     bd::gpu::Video::RequestResize();
   }
 
-  void OnShutdown() override { overlay_drawer_ = nullptr; }
+  // F4 / pad Back + Start: our settings menu instead of the SDK's, whose SaveConfig rewrote ufc3.toml
+  // (src/native/ufc_settings_menu.cpp). Runs after the SDK set its bind and pad hook. Emulated keeps the SDK menu.
+  void OnPostSetup() override {
+    if (g_ufc3_native) ufc3_settings_menu::Install(window());
+  }
+  // Runs before the renderer is latched (fonts are set up with the overlays), so both renderers bake them;
+  // only the native menu uses the settings fonts. The career cards (src/career_reveal.h) add theirs here too.
+  void OnConfigureFonts(ImFontAtlas* atlas) override {
+    ufc3_settings_menu::ConfigureFonts(atlas);
+    ufc3_reveal::ConfigureFonts(atlas);
+    ufc3_pride_mu::ConfigureFonts(atlas);  // PRIDE matchup lines (src/pride_matchup.h, defined later in main.cpp)
+  }
+
+  void OnShutdown() override {
+    ufc3_reveal::Shutdown();
+    overlay_drawer_ = nullptr;
+  }
 
  private:
   bd::gpu::ImGuiOverlayDrawer* overlay_drawer_ = nullptr;  // owned by ReXApp's immediate drawer

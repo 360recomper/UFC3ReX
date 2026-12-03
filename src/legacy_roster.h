@@ -541,10 +541,26 @@ extern "C" REX_FUNC(sub_82EDA778) {
 // Fighter stat getter (field index in r4), from a UI field-descriptor builder.
 // Not the tale of the tape's height: that is plpm +0x48 (sub_829A3520), see
 // kHeightFtInOff. Kept as a trace of which fields a screen asks for.
+// It is also the cutscene take chooser: the list builder sub_822C5A20 calls it (return 0x822C5B24) with a scene
+// template's index rule (template +2) and stores the result as the take index. g_scene_rule_hook (venues.h, ring
+// scenes) may change the rule before the call and sees the result after it.
+namespace ufc3_legacy_roster {
+inline void (*g_scene_rule_hook)(uint8_t* base, PPCContext& ctx, bool after) = nullptr;
+}
 extern "C" REX_FUNC(sub_822C5050) {
   static uint32_t n = 0;
+  if (ufc3_legacy_roster::g_scene_rule_hook) ufc3_legacy_roster::g_scene_rule_hook(base, ctx, false);
+  const uint64_t r30 = ctx.r30.u64, r31 = ctx.r31.u64, lr0 = ctx.lr;
   uint32_t obj = ctx.r3.u32, field = ctx.r4.u32 & 0xFFFF, lr = uint32_t(ctx.lr);
   __imp__sub_822C5050(ctx, base);
+  if (ufc3_legacy_roster::g_scene_rule_hook) {   // callee-saved r30/r31 are restored by the callee; lr is not
+    const uint64_t ret = ctx.lr;
+    ctx.lr = lr0;
+    ctx.r30.u64 = r30;
+    ctx.r31.u64 = r31;
+    ufc3_legacy_roster::g_scene_rule_hook(base, ctx, true);
+    ctx.lr = ret;
+  }
   if (ufc3_legacy_roster::Trace(n)) {
     REXLOG_INFO("[roster] stat {} of {:08X} = {} (lr {:08X})", field, obj, ctx.r3.s32, lr);
   }

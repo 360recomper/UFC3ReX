@@ -20,7 +20,7 @@
 namespace bd::gpu {
 
 // Outstanding compiles for one load batch. Decremented after every build
-// attempt, success OR failure, so a failed compile cannot gate a load forever.
+// attempt, success OR failure, so a failed compile cannot gate a load indefinitely.
 class CompileToken {
 public:
   u32 Total() const { return total_.load(std::memory_order_acquire); }

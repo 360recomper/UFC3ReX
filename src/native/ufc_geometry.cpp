@@ -523,6 +523,16 @@ void IndexBufferUnlocked(u32 ib_va) {
 
 }  // namespace
 
+// Photo mode's face-bone log: stream n's fetch (address | 3, size words) and stride.
+bool SvrStreamInfo(u32 device_guest, u32 n, u32 &dword0, u32 &dword1, u32 &stride) {
+  const auto *device = bd::mem::at<const D3DDevice>(device_guest);
+  if (!device || n >= 16 || !u32(device->streamSource[n]))
+    return false;
+  StreamFetch(*device, n, dword0, dword1);
+  stride = u32(device->streamStrideDiv4[n]) * 4u;
+  return true;
+}
+
 void SvrDrawLogStream0(u32 device_guest) {
   const auto *device = bd::mem::at<const D3DDevice>(device_guest);
   if (!device)

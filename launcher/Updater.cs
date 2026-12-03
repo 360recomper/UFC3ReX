@@ -23,7 +23,7 @@ public static class Updater
     static string DownloadDir => Path.Combine(Paths.Root, "update-download");
 
     public record Asset(string Name, long Size, string Url, string? Sha256);
-    public record Release(string Tag, string Name, string Page, Asset? Game, Asset? Dlss5Addon)
+    public record Release(string Tag, string Name, string Page, Asset? Game)
     {
         public string Version => Tag.TrimStart('v', 'V');
         public bool IsNewer => AppVersion.Newer(Tag, AppVersion.Installed);
@@ -39,7 +39,6 @@ public static class Updater
     }
 
     static readonly Regex GameZip = new(@"^UFC3-Recomp-[\w.\-]+\.zip$", RegexOptions.IgnoreCase);
-    static readonly Regex AddonZip = new(@"^UFC3-DLSS5-Addon-[\w.\-]+\.zip$", RegexOptions.IgnoreCase);
 
     static HttpClient Http(TimeSpan timeout)
     {
@@ -54,7 +53,7 @@ public static class Updater
         http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         using var doc = JsonDocument.Parse(await http.GetStringAsync(Api, ct));
         var r = doc.RootElement;
-        Asset? game = null, addon = null;
+        Asset? game = null;
         foreach (var a in r.GetProperty("assets").EnumerateArray())
         {
             var name = a.GetProperty("name").GetString() ?? "";
@@ -62,10 +61,9 @@ public static class Updater
             var sha = digest != null && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) ? digest[7..].ToLowerInvariant() : null;
             var asset = new Asset(name, a.GetProperty("size").GetInt64(), a.GetProperty("browser_download_url").GetString() ?? "", sha);
             if (GameZip.IsMatch(name)) game = asset;
-            else if (AddonZip.IsMatch(name)) addon = asset;
         }
         return new Release(r.GetProperty("tag_name").GetString() ?? "", r.GetProperty("name").GetString() ?? "",
-            r.GetProperty("html_url").GetString() ?? ReleasesPage, game, addon);
+            r.GetProperty("html_url").GetString() ?? ReleasesPage, game);
     }
 
     /// <summary>Downloads an asset into update-download\ and checks it against the release's SHA-256 digest.</summary>
@@ -118,7 +116,9 @@ public static class Updater
         || Regex.IsMatch(rel, @"^licenses/[^/]+$", RegexOptions.IgnoreCase);
 
     /// <summary>ufc3.exe from this install is running.</summary>
-    public static bool GameRunning() => Dlss5.GameRunning();
+    public static bool GameRunning() =>
+        System.Diagnostics.Process.GetProcessesByName("ufc3").Length > 0 ||
+        System.Diagnostics.Process.GetProcessesByName("ufc3_compat").Length > 0;
 
     static Version FileVer(string exe)
     {
@@ -242,7 +242,7 @@ public static class Updater
             else
             {
                 var rel = FetchLatest().GetAwaiter().GetResult();
-                log.Add($"latest {rel.Tag} '{rel.Name}', game zip {rel.Game?.Name} {rel.Game?.Sha256}, add-on {rel.Dlss5Addon?.Name}");
+                log.Add($"latest {rel.Tag} '{rel.Name}', game zip {rel.Game?.Name} {rel.Game?.Sha256}");
                 log.Add(rel.IsNewer ? $"Update available v{rel.Version}" : "Up to date");
                 if (args.Contains("--check-only") || (!rel.IsNewer && !args.Contains("--force"))) goto end;
                 var g = rel.Game ?? throw new InvalidDataException("release has no game zip");

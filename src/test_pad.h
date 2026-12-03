@@ -4,6 +4,8 @@
 //   <wait s> <BUTTON...>        wait <s> after the previous step ended, then press the buttons
 //   <wait s> mark <text>        log "[testpad] mark <text>" (for ufc_selftest.py --on-log captures)
 // Buttons: A B X Y START BACK LB RB UP DOWN LEFT RIGHT. "hold=<s>" on a press line holds it longer (menus repeat).
+// "until=select" on a line: its wait starts only once SELECT FIGHTER is up (pair with quick fight's hold_select);
+// "until=options" the same for MATCH OPTIONS (quick fight's hold_options).
 // The input_script pads (sdk_patches 0029) run on wall time, so a press could fall inside one long frame (menu
 // picture loads) and never be seen: here a press stays down until the game has polled pad 0 at least twice AND
 // the hold time (default 0.05 s, short so menus do not auto-repeat) has passed, then stays up for 4 polls
@@ -32,6 +34,8 @@ namespace ufc3_test_pad {
 
 struct Step {
   double wait = 0, hold = 0.05;
+  bool until_select = false;  // the wait counts only once SELECT FIGHTER's frames run
+  bool until_options = false; // ... once MATCH OPTIONS is the flow scene
   uint16_t buttons = 0;
   std::string mark;
 };
@@ -88,6 +92,14 @@ inline void Load() {
         s.hold = std::atof(w.c_str() + 5);
         continue;
       }
+      if (w == "until=select") {
+        s.until_select = true;
+        continue;
+      }
+      if (w == "until=options") {
+        s.until_options = true;
+        continue;
+      }
       std::transform(w.begin(), w.end(), w.begin(), [](unsigned char c) { return char(std::toupper(c)); });
       if (uint16_t b = Button(w)) s.buttons |= b;
       else REXLOG_ERROR("[testpad] unknown button '{}'", w);
@@ -98,11 +110,27 @@ inline void Load() {
   REXLOG_INFO("[testpad] {} steps from {}", g.steps.size(), path);
 }
 
-inline uint16_t Tick() {
+// MATCH OPTIONS = the menu flow's ([0x834458F8]) scene object (+16) with vtable 0x8210D6D0.
+inline bool OnMatchOptions(uint8_t* base) {
+  auto l32 = [base](uint32_t a) { return _byteswap_ulong(*reinterpret_cast<uint32_t*>(base + a)); };
+  uint32_t flow = l32(0x834458F8);
+  uint32_t sc = flow >= 0x10000 ? l32(flow + 16) : 0;
+  return sc >= 0x10000 && l32(sc) == 0x8210D6D0;
+}
+
+inline uint16_t Tick(uint8_t* base) {
   if (!g.loaded) Load();
   while (g.next < g.steps.size()) {
     Step& s = g.steps[g.next];
     if (g.phase == 0) {
+      if (s.until_select && GetTickCount64() - ufc3_attire::g_select_tick.load(std::memory_order_relaxed) > 500) {
+        g.since = std::chrono::steady_clock::now();
+        return 0;
+      }
+      if (s.until_options && !OnMatchOptions(base)) {
+        g.since = std::chrono::steady_clock::now();
+        return 0;
+      }
       if (Secs(g.since) < s.wait) return 0;
       if (!s.mark.empty()) {
         REXLOG_INFO("[testpad] mark {}", s.mark);
@@ -136,7 +164,7 @@ inline void (*g_prev_pad)(uint8_t*, uint32_t, uint32_t) = nullptr;
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   if (g_prev_pad) g_prev_pad(base, user, state);
   if (user != 0 || REXCVAR_GET(ufc3_test_pad_script).empty()) return;
-  uint16_t add = Tick();
+  uint16_t add = Tick(base);
   uint16_t b = uint16_t(base[state + 4] << 8 | base[state + 5]) | add;
   base[state + 4] = uint8_t(b >> 8);
   base[state + 5] = uint8_t(b);

@@ -10,7 +10,8 @@
 // Two rates each (user 2026-11-05: gloved slightly above the original, bare knuckle is the
 // bloody mode): ufc3_cut_rate / ufc3_bleed_rate for gloves, ufc3_bk_cut_rate /
 // ufc3_bk_bleed_rate for bare hands and wraps.
-// Cut rate (0.25-5, 1 = stock): cut chance x k; forehead meter x k.
+// Cut rate (0.25-5, 1 = stock): cut chance x k (bare: cheeks / bridge x their boost on top).
+// Forehead rate (0.25-5): forehead meter x k (ufc3_forehead_rate / ufc3_bk_forehead_rate).
 // Bleed rate (0.25-5, 1 = stock): points per interval x k, delay / k, per-hit
 // bleed x k. The interval stays stock.
 // sub_82B3FA48 is no online check (DMG5 thought so): it returns 1 in offline fights.
@@ -29,6 +30,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -52,6 +54,20 @@ REXCVAR_DEFINE_BOOL(ufc3_cut_force, false, "ufc3", "Debug: every head hit that c
 REXCVAR_DEFINE_INT32(ufc3_doctor_left, 0, "ufc3", "Debug: after a doctor visit, cap the damage left until the stoppage (0 = stock)");
 REXCVAR_DEFINE_BOOL(ufc3_cut_ramp, true, "ufc3", "Cut chance boost follows the strike's value: light strikes little, heavy ones more (off = flat)");
 REXCVAR_DEFINE_BOOL(ufc3_cut_trace, false, "ufc3", "Log cuts, bleed points and doctor checks ([cut] lines; debug)");
+// Forehead (blood-cuts-1114, advisor review B2a): the forehead has no roll, only its meter (first cut at 600 points), so
+// it used the cut rate as the meter gain. When the defaults went from 5 to bare 3 / gloves 1.5 the forehead needed 200 /
+// 400 raw damage instead of 120 and forehead cuts became rare. Own rates now; forehead cuts never reach the doctor
+// (eye slots only).
+REXCVAR_DEFINE_DOUBLE(ufc3_forehead_rate, 2.5, "ufc3", "Gameplay, gloves: how fast the forehead cuts open, 1 = stock (0.25-5)");
+REXCVAR_DEFINE_DOUBLE(ufc3_bk_forehead_rate, 5.0, "ufc3",
+                      "Gameplay, bare knuckle: how fast the forehead cuts open, 1 = stock (0.25-5)");
+// Cheek and bridge cuts are rare by stock design (rule block: cheeks 0.005 / 0.001 vs eyes 0.02 / 0.015). Bare knuckle
+// multiplies their chance on top of the cut rate, so cuts land in more places than the eyes.
+REXCVAR_DEFINE_DOUBLE(ufc3_bk_cheek_boost, 3.0, "ufc3", "Gameplay, bare knuckle: cheek cut chance x this on top of the cut rate (1 = off)");
+REXCVAR_DEFINE_BOOL(ufc3_cut_alternate, true, "ufc3",
+                    "Gameplay, bare knuckle: once an eye's brow (or lid, or one lip corner) is fully cut, the next cuts there "
+                    "go to the other one (stock: the same one all fight)");
+REXCVAR_DEFINE_DOUBLE(ufc3_bk_bridge_boost, 2.0, "ufc3", "Gameplay, bare knuckle: nose-bridge cut chance x this on top of the cut rate (1 = off)");
 
 namespace ufc3_cuts {
 
@@ -88,6 +104,18 @@ inline double BleedK() {
   if (!ufc3_pack::Active()) return 1.0;
   bool bare = ufc3_bk::Hands() == ufc3_bk::kBare;
   return std::clamp(bare ? REXCVAR_GET(ufc3_bk_bleed_rate) : REXCVAR_GET(ufc3_bleed_rate), 0.25, 5.0);
+}
+inline double ForeheadK() {
+  if (!ufc3_pack::Active()) return 1.0;
+  bool bare = ufc3_bk::Hands() == ufc3_bk::kBare;
+  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_forehead_rate) : REXCVAR_GET(ufc3_forehead_rate), 0.25, 5.0);
+}
+// Extra chance factor for a face slot (0 fore, 1-4 eyes, 5 nose, 6 bridge, 7-8 mouth, 9-10 cheeks): bare knuckle only.
+inline double SlotBoost(int slot) {
+  if (!ufc3_pack::Active() || ufc3_bk::Hands() != ufc3_bk::kBare) return 1.0;
+  if (slot == 9 || slot == 10) return std::clamp(REXCVAR_GET(ufc3_bk_cheek_boost), 1.0, 10.0);
+  if (slot == 6) return std::clamp(REXCVAR_GET(ufc3_bk_bridge_boost), 1.0, 10.0);
+  return 1.0;
 }
 inline bool DoctorOn() { return ufc3_pack::Active() && REXCVAR_GET(ufc3_doctor_stoppage) == "on"; }
 
@@ -161,20 +189,92 @@ inline void TraceChange(uint8_t* base, uint32_t dmg, int zone) {
 REX_EXTERN(__imp__sub_82C73028);
 REX_EXTERN(__imp__sub_82B47BD0);
 
+REXCVAR_DEFINE_BOOL(ufc3_hit_log, false, "ufc3",
+                    "Test (NR-F1 damage at high fps): log every head hit OnHit sees: damage int (hit+0x60), blocked "
+                    "(hit+0x64), zone, and the hit record's words +0x00..+0x5C (floats) to compare 60 vs 240");
+
+// Test (ufc3_hit_log): the damage formula in sub_82C7A2C8 is int(82EDB768(f27, f29, f31, f30, f28) * f26 * share),
+// f27 = attacker+29772 * 82EDB748(...), f26 = 82F9CA20(...). Log their inputs/results to see which one depends on fps.
+// (82EDB768 is hooked by src/gameplay_sliders.h since main 5725723; the fps damage logger for it was dropped.)
+REX_EXTERN(__imp__sub_82F9CA20);
+extern "C" REX_FUNC(sub_82F9CA20) {
+  const uint32_t lr = uint32_t(ctx.lr), r3 = ctx.r3.u32;
+  const double a1 = ctx.f1.f64, a2 = ctx.f2.f64;
+  __imp__sub_82F9CA20(ctx, base);
+  if (REXCVAR_GET(ufc3_hit_log)) {
+    auto F = [&](uint32_t a) {
+      const uint32_t w = ufc3_cuts::Load32(base, a);
+      float f;
+      std::memcpy(&f, &w, 4);
+      return f;
+    };
+    REXLOG_INFO("[dmgf] 82F9CA20 lr {:08X} f1 {:.4f} f2 {:.4f} -> {:.4f} | r3 {:08X} +29768 {:.4f} +29772 {:.4f} "
+                "+11424 {:.4f} +11428 {:.4f}", lr, a1, a2, ctx.f1.f64, r3, F(r3 + 29768), F(r3 + 29772),
+                F(r3 + 11424), F(r3 + 11428));
+  }
+}
+REX_EXTERN(__imp__sub_82EDB748);
+extern "C" REX_FUNC(sub_82EDB748) {
+  const uint32_t lr = uint32_t(ctx.lr);
+  const double a1 = ctx.f1.f64, a2 = ctx.f2.f64;
+  __imp__sub_82EDB748(ctx, base);
+  if (REXCVAR_GET(ufc3_hit_log))
+    REXLOG_INFO("[dmgf] 82EDB748 lr {:08X} f1 {:.4f} f2 {:.4f} -> {:.4f}", lr, a1, a2, ctx.f1.f64);
+}
+
 // OnHit(dmg, attacker, hit, zone): trace.
 extern "C" REX_FUNC(sub_82C73028) {
   namespace cu = ufc3_cuts;
   uint32_t dmg = ctx.r3.u32;
   int zone = static_cast<int>(ctx.r6.s32);
   uint32_t fighter = cu::Load32(base, dmg);
+  if (REXCVAR_GET(ufc3_hit_log)) {
+    const uint32_t hit = ctx.r5.u32;
+    std::string words;
+    for (uint32_t o = 0; o < 0x60; o += 4) {
+      const uint32_t w = cu::Load32(base, hit + o);
+      float f;
+      std::memcpy(&f, &w, 4);
+      if (std::isfinite(f) && std::fabs(f) > 1e-6f && std::fabs(f) < 1e7f)
+        words += fmt::format(" +{:02X}={:.4g}", o, f);
+      else
+        words += fmt::format(" +{:02X}=#{:08X}", o, w);
+    }
+    REXLOG_INFO("[hit] dmg {:08X} fighter {:08X} zone {} damage {} blocked {} lr {:08X}:{}", dmg, fighter, zone,
+                static_cast<int32_t>(cu::Load32(base, hit + 0x60)), static_cast<int32_t>(cu::Load32(base, hit + 0x64)),
+                uint32_t(ctx.lr), words);
+  }
   bool trace = REXCVAR_GET(ufc3_cut_trace);
   if (trace && fighter) cu::TraceRules(base, dmg);
   int left = ufc3_pack::Active() ? REXCVAR_GET(ufc3_doctor_left) : 0;
   if (left > 0 && fighter && static_cast<int32_t>(cu::Load32(base, fighter + 0xF80)) >= 1 &&
       static_cast<int32_t>(cu::Load32(base, fighter + 0xF90)) > left)
     cu::Store32(base, fighter + 0xF90, left);
+  // B2c: each eye zone cuts its top or its bottom slot, the mouth its left or right, picked once per fight by
+  // sub_82C6EE68 (random flags dmg+0x16C / +0x170 / +0x174). Once the picked slot is fully open (severity 2), later cuts
+  // on that zone go to the other slot, so both brow and lid, both lip corners get used (bare knuckle, pack only).
+  if (fighter && zone >= 1 && zone <= 5 && REXCVAR_GET(ufc3_cut_alternate) && ufc3_pack::Active() &&
+      ufc3_bk::Hands() == ufc3_bk::kBare) {
+    struct Pair { int zone; uint32_t flag; int if_zero, if_set; };
+    static const Pair kPairs[] = {{1, 0x16C, 1, 3}, {2, 0x170, 2, 4}, {5, 0x174, 7, 8}};
+    for (const auto& p : kPairs) {
+      if (p.zone != zone) continue;
+      const uint32_t f = cu::Load32(base, dmg + p.flag);
+      const int now = f ? p.if_set : p.if_zero, other = f ? p.if_zero : p.if_set;
+      if (static_cast<int32_t>(cu::Load32(base, dmg + 0x60 + 4 * now)) >= 2 &&
+          static_cast<int32_t>(cu::Load32(base, dmg + 0x60 + 4 * other)) < 2) {
+        cu::Store32(base, dmg + p.flag, f ? 0 : 1);
+        if (trace) REXLOG_INFO("[cut] dmg {:08X} zone {}: slot {} fully open, next cuts go to slot {}", dmg, zone, now, other);
+      }
+    }
+  }
+  const float fore_before = trace && zone == 0 ? cu::LoadF(base, dmg + 4) : 0.0f;
   __imp__sub_82C73028(ctx, base);
   if (trace && fighter) cu::TraceChange(base, dmg, zone);
+  // Forehead: no roll; the stamp shows from meter 240 (level 1), the cut opens at 600 (FINDINGS-damage DMG5).
+  if (trace && fighter && zone == 0)
+    REXLOG_INFO("[cut] forehead dmg {:08X} meter {:.0f} -> {:.0f} (k {:.2f})", dmg, fore_before, cu::LoadF(base, dmg + 4),
+                cu::ForeheadK());
 }
 
 // The doctor gate: open it for "on", count the checks for the trace.
@@ -208,13 +308,16 @@ void ufc3_doctor_stop(PPCRegister& r11) {
   if (REXCVAR_GET(ufc3_cut_trace)) REXLOG_INFO("[cut] DOCTOR STOPPAGE fighter {:08X}", r11.u32);
 }
 
-// 0x82C70658, inside sub_82C70588(dmg, zone, class, value): r4 = the attack's class, r5 = the integer value the game hands
-// to the slot's chance function, r21 = the caller's hit (sub_82C72858's third argument, untouched by this function).
+// 0x82C70658, inside sub_82C70588(dmg, slot, class, value): r4 = the attack's class, r5 = the integer value the game hands
+// to the slot's chance function, r21 = the caller's hit and r24 = the slot (sub_82C72858's own registers, untouched by
+// this function; it is the only caller).
 inline thread_local uint32_t g_roll_class = 0, g_roll_value = 0, g_roll_hit = 0;
-void ufc3_cut_hit(PPCRegister& r4, PPCRegister& r5, PPCRegister& r21) {
+inline thread_local int g_roll_slot = -1;
+void ufc3_cut_hit(PPCRegister& r4, PPCRegister& r5, PPCRegister& r21, PPCRegister& r24) {
   g_roll_class = r4.u32;
   g_roll_value = r5.u32;
   g_roll_hit = r21.u32;
+  g_roll_slot = r24.s32;
 }
 
 // 0x82C70660: r3 = cut chance in percent, just returned by the slot's function.
@@ -224,34 +327,64 @@ void ufc3_cut_chance(PPCRegister& r3) {
   if (in <= 0) return;  // this attack can't cut
   double k = cu::CutK();
   bool force = REXCVAR_GET(ufc3_cut_force) && ufc3_pack::Active();
-  if (k == 1.0 && !force && !REXCVAR_GET(ufc3_cut_trace)) return;
+  const double boost = cu::SlotBoost(g_roll_slot);
+  if (k == 1.0 && boost == 1.0 && !force && !REXCVAR_GET(ufc3_cut_trace)) return;
   // The game's chance is already value x a rate (about 1.2 or 0.1): a flat k makes every strike from about 28 a sure cut.
   // Ramp: value <= 12 gets 1 + (k-1)/8, value >= 40 gets 1 + (k-1)*1.25 (bare k 3: 1.25 ... 3.5). User: jabs rarely cut, heavy shots do.
   double t = 1.0;
   if (REXCVAR_GET(ufc3_cut_ramp)) t = 0.125 + 1.125 * std::clamp((static_cast<int32_t>(g_roll_value) - 12) / 28.0, 0.0, 1.0);
-  k = 1.0 + (k - 1.0) * t;
+  k = (1.0 + (k - 1.0) * t) * boost;
   int out = force ? 100 : std::min(100, static_cast<int>(in * k + 0.5));
   if (REXCVAR_GET(ufc3_cut_trace) && cu::TraceBudget()) {
     uint8_t* mem = REX_KERNEL_MEMORY()->virtual_membase();
     uint32_t hit = g_roll_hit;
     bool ok = hit >= 0x10000 && hit < 0xE0000000u;  // a guest pointer: never fault in a trace
-    REXLOG_INFO("[cut] chance {} -> {} (k {:.2f}) class {} value {} hit {:08X} +60 {:.2f} [{:08X}]", in, out, k, g_roll_class,
+    REXLOG_INFO("[cut] chance {} -> {} (k {:.2f}) slot {} class {} value {} hit {:08X} +60 {:.2f} [{:08X}]", in, out, k, g_roll_slot,
+                g_roll_class,
                 static_cast<int32_t>(g_roll_value), hit, ok ? cu::LoadF(mem, hit + 0x60) : 0.0f, ok ? cu::Load32(mem, hit + 0x60) : 0u);
   }
   r3.s64 = out;
 }
 
-// 0x82C73088: f0 = meter gain factor, r30 = zone. The forehead has no roll, only this.
+// 0x82C73088: f0 = meter gain factor, r30 = zone. The forehead has no roll, only this (its own rate, ForeheadK).
 void ufc3_cut_meter(PPCRegister& f0, PPCRegister& r30) {
   if (r30.s32 != 0) return;
-  double k = ufc3_cuts::CutK();
+  double k = ufc3_cuts::ForeheadK();
   if (k != 1.0) f0.f64 = static_cast<float>(f0.f64 * k);
 }
 
-// 0x82C7237C: r3 = bleed points per interval.
-void ufc3_bleed_step(PPCRegister& r3) {
+// 0x82C7237C: r3 = bleed points per interval, r26 = damage object, r27 = slot (sub_82C722C0's loop).
+// The stock step is 1 point, so int(1 * k + 0.5) made the rate a staircase (1.25 = stock, 1.5 = 2x, < 0.5 = no timed
+// bleeding at all; advisor review bug 1). The fraction is carried per fighter and slot instead, so k 1.5 adds 1, 2, 1, 2.
+namespace ufc3_cuts {
+struct BleedCarry {
+  uint32_t dmg = 0;
+  float carry[kSlots] = {};
+};
+inline BleedCarry g_carry[4];
+inline int g_carry_next = 0;
+inline float& CarryFor(uint32_t dmg, int slot) {
+  for (auto& c : g_carry)
+    if (c.dmg == dmg) return c.carry[slot];
+  BleedCarry& c = g_carry[g_carry_next++ & 3];
+  c = BleedCarry{};
+  c.dmg = dmg;
+  return c.carry[slot];
+}
+}  // namespace ufc3_cuts
+void ufc3_bleed_step(PPCRegister& r3, PPCRegister& r26, PPCRegister& r27) {
   double k = ufc3_cuts::BleedK();
-  if (k != 1.0) r3.s64 = static_cast<int>(r3.s32 * k + 0.5);
+  if (k == 1.0) return;
+  const int slot = r27.s32;
+  if (slot < 0 || slot >= ufc3_cuts::kSlots) {
+    r3.s64 = static_cast<int>(r3.s32 * k + 0.5);
+    return;
+  }
+  float& carry = ufc3_cuts::CarryFor(r26.u32, slot);
+  double want = r3.s32 * k + carry;
+  int out = static_cast<int>(std::floor(want));
+  carry = static_cast<float>(want - out);
+  r3.s64 = out;
 }
 
 // 0x82C6F748: r3 = frames until a new cut starts bleeding, r30 = slot.

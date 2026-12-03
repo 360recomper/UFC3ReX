@@ -93,6 +93,16 @@ struct TextureContent {
   static TextureContent Scan(u32 guest_va);
 };
 
+// Photo mode live reload (src/native/ufc_photo.cpp). 2D textures only.
+struct NativeTextureLevelInfo {
+  u32 width = 0, height = 0, format = 0, levels = 0;
+  u32 base_physical = 0, mips_physical = 0;
+};
+bool NativeTextureInfo(u32 guest_va, NativeTextureLevelInfo &out);
+// Level `level` as tight rows of blocks (DDS byte order); write = put them into guest memory.
+// size must be exactly blocks_w * blocks_h * bytes_per_block of that level.
+bool NativeTextureAccessLevel(u32 guest_va, u32 level, u8 *linear, size_t size, bool write);
+
 // Free mirrors evicted while frame slot 'slot' was recording. Drained
 // post-fence so the descriptor write + free cannot race an in-flight command
 // list.

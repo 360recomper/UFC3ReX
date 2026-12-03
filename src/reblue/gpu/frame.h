@@ -24,6 +24,15 @@ void DrainSlot(VideoState &s, u32 slot);
 
 void AdvanceAndWaitReused(VideoState &s);
 
+// NR-F1 async present: the stream position of the worker task that submits slot `slot`'s frame
+// (0 = submitted on this thread). Fence waits on a slot first wait for that task, so the fence was
+// really signalled-to. SvrWaitAsyncSubmits waits for every slot's (resize, shutdown).
+size_t &SvrAsyncSubmitPos(u32 slot);
+void SvrWaitAsyncSubmit(u32 slot);
+void SvrWaitAsyncSubmits();
+// Whether async present is on now (ufc3_async_present, threaded recording, no index mismatch).
+bool SvrAsyncPresentOn();
+
 void SubmitOpenListLocked(VideoState &s);
 
 // NR-10b: submits what is recorded, waits for it and reopens the same slot, so what the list copied

@@ -34,6 +34,8 @@
 #include <rex/ppc/func.h>
 
 #include "adaptive_step.h"
+#include "anim_probe.h"
+#include "anim_step_trace.h"
 #include "blood_light.h"
 #include "blood_wet.h"
 #include "no_bloom.h"
@@ -45,6 +47,7 @@ REXCVAR_DEFINE_BOOL(ufc3_cs60_trace, false, "ufc3",
                     "Log call counts of candidate 30 fps stepping functions per scene");
 
 #include "cs60_trace.h"
+#include "fps_timer_trace.h"
 
 #if defined(UFC3_NATIVE_HOOKS)
 #include "ufc_frame_diag.h"
@@ -57,7 +60,8 @@ REX_EXTERN(__imp__sub_8273BBE0);  // render loop: present once per frame
 namespace ufc3_cs60 {
 
 inline std::mutex g_mutex;
-inline bool g_halved = false;  // a halve was requested and not restored yet
+inline bool g_halved = false;
+inline std::chrono::steady_clock::time_point g_full_start{};  // NR-F1: full-rate cutscene start
 inline auto g_period_start = std::chrono::steady_clock::now();
 
 // Logs the calls counted since the last dump, highest first, and resets them.
@@ -101,6 +105,22 @@ inline void SetHalved(bool halved, uint32_t lr) {
 
 extern "C" REX_FUNC(sub_82748D38) {
   ufc3_cs60::SetHalved(true, ctx.lr);
+  // NR-F1: in high-fps mode the scene stays at the full rate; Frame() puts the real rate in the
+  // game's frame-rate field while it lasts, so its 60/rate per-frame steps come out right.
+  if (REXCVAR_GET(ufc3_high_fps_hz) > 60 && REXCVAR_GET(ufc3_cutscene_full_rate) && !ufc3_adaptive::FightOnly()) {
+    if (!ufc3_adaptive::g_cutscene_full.exchange(true)) ufc3_cs60::g_full_start = std::chrono::steady_clock::now();
+    static std::atomic<uint32_t> kept{0};
+    if (++kept <= 20)
+      REXLOG_INFO("[cutscene-full] 30 fps request from {:08X} kept at the full rate", uint32_t(ctx.lr));
+    // ufc3_cutscene_rate30: the game's frame-rate field says 30 as on the console (its shot lengths and fades
+    // are seconds x that field); the present interval stays 1 (sub_8237B6D0 below) and Frame() writes the
+    // real step values over the 30 fps ones every frame.
+    if (REXCVAR_GET(ufc3_cutscene_rate30) && !REXCVAR_GET(ufc3_cutscene_rate_field)) {
+      auto block_lock = ufc3_adaptive::LockForSetter();
+      __imp__sub_82748D38(ctx, base);
+    }
+    return;
+  }
   if (!REXCVAR_GET(ufc3_cutscene_60)) {
     auto block_lock = ufc3_adaptive::LockForSetter();
     __imp__sub_82748D38(ctx, base);
@@ -113,9 +133,55 @@ extern "C" REX_FUNC(sub_82748D38) {
   }
 }
 
+// NR-F1: the present-interval setter (device+13872 = r4). The game asks for 2 vblanks per flip in
+// its 30 fps scenes (walkouts, intros, replays). With the guest vblank above 60 Hz (ufc3_high_fps_hz)
+// that became 60 presents/s, and walkout animation that steps once per frame ran 2x (user saw the
+// entrance sped up on run d2). Scale the interval by hz/60 so those scenes stay at a true 30 fps,
+// exactly as on the console; interval 1 (the fight, menus) is left alone and runs at hz.
+// Scaled where the swap interrupt reads it, not at the setter (run cs30-c: scaling the setter gave
+// alternating 2/4-vblank flips = 40 fps, so some swaps are built without it): sub_8237B6D0 takes
+// the interval from bits 8-11 of its argument (r3).
+REX_EXTERN(__imp__sub_8237B6D0);
+extern "C" REX_FUNC(sub_8237B6D0) {
+  const double hz = REXCVAR_GET(ufc3_high_fps_hz);
+  if (hz > 60) {
+    const uint32_t arg = ctx.r3.u32;
+    const uint32_t interval = (arg >> 8) & 0xFu;
+    const uint32_t rate = ufc3_adaptive::Load32(base, ufc3_adaptive::kRate);
+    if (interval >= 2 && (ufc3_adaptive::g_cutscene_full.load(std::memory_order_relaxed) ||
+                          (REXCVAR_GET(ufc3_cutscene_rate30) && rate != 30 && rate != 25))) {
+      // Full-rate cutscene whose frame-rate field says 30 (ufc3_cutscene_rate30): present every vblank. Also the
+      // swaps right after it ends, built before the game set its interval back to 1 (rate already 60).
+      ctx.r3.u64 = (arg & ~0xF00u) | (1u << 8);
+    } else if (interval >= 2 ||
+               (interval == 1 && ufc3_adaptive::FightOnly() &&
+                !ufc3_adaptive::g_fight_live.load(std::memory_order_relaxed))) {
+      // 30 fps scenes: a true 30. Fight-only mode: interval 1 outside the live round = the console's 60.
+      // hz/60 is not whole at 144 (2.4): rounding gave 2 vblanks = 72/36 fps, so every scene outside the
+      // live round ran 1.2x fast (run s39d-144). Carry the fraction: 2,2,3,2,3... averages exactly 60/30.
+      // 120/240 are whole multiples, so the carry stays 0 and they are unchanged.
+      static double carry = 0.0;
+      const double want = std::max(1.0, interval * hz / 60.0) + carry;
+      const uint32_t whole = std::max<uint32_t>(1u, uint32_t(want + 1e-6));
+      carry = std::clamp(want - whole, 0.0, 0.999);
+      const uint32_t scaled = std::min<uint32_t>(15u, whole);
+      ctx.r3.u64 = (arg & ~0xF00u) | (scaled << 8);
+    }
+  }
+  __imp__sub_8237B6D0(ctx, base);
+}
+
 extern "C" REX_FUNC(sub_82748DC8) {
   ufc3_cs60::SetHalved(false, ctx.lr);
   auto block_lock = ufc3_adaptive::LockForSetter();
+  if (ufc3_adaptive::g_cutscene_full.exchange(false)) {
+    REXLOG_INFO("[cutscene-full] back to 60 from {:08X} after {:.2f} s", uint32_t(ctx.lr),
+                std::chrono::duration<double>(std::chrono::steady_clock::now() - ufc3_cs60::g_full_start).count());
+    // Back to the game's 60 (it only restores from 30/25 itself); Frame() rewrites the step next frame.
+    const uint32_t rate = ufc3_adaptive::Load32(base, ufc3_adaptive::kRate);
+    if (rate != 60 && rate != 50 && rate != 30 && rate != 25)
+      ufc3_adaptive::Store32(base, ufc3_adaptive::kRate, 60);
+  }
   __imp__sub_82748DC8(ctx, base);
 }
 
@@ -127,6 +193,8 @@ extern "C" REX_FUNC(sub_8273BBE0) {
       ufc3_cs60::DumpLocked("tick");
     }
   }
+  ufc3_fps_timers::Tick(base);
+  ufc3_anim_probe::Frame(base);
   ufc3_adaptive::Frame(base, ctx.r3.u32, REXCVAR_GET(ufc3_cutscene_60) && ufc3_cs60::g_halved);
 #if defined(UFC3_NATIVE_HOOKS)
   const uint64_t perf_start = bd::gpu::SvrDiagTicks();

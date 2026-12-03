@@ -67,6 +67,7 @@
 
 #include "bare_knuckle.h"
 #include "mod_pack.h"
+#include "native/ufc_blood_dried.h"  // dried look after the fight (native renderer reads it)
 
 REXCVAR_DEFINE_STRING(ufc3_blood, "max", "ufc3",
                       "Bare knuckle blood amount, visual only: normal, more or max (normal = stock everywhere)");
@@ -77,6 +78,19 @@ REXCVAR_DEFINE_DOUBLE(ufc3_blood_max_gain, 2.0, "ufc3", "Heavy blood: how much a
 REXCVAR_DEFINE_DOUBLE(ufc3_blood_max_floor, 0.25, "ufc3", "Heavy blood: lowest on-screen level of an open cut, 0..1");
 REXCVAR_DEFINE_DOUBLE(ufc3_blood_max_rise, 0.0, "ufc3", "Heavy blood: most a zone's bleed level can rise per minute (0 = no limit)");
 REXCVAR_DEFINE_BOOL(ufc3_blood_trace, false, "ufc3", "Log face blood levels ([blood] lines; debug)");
+REXCVAR_DEFINE_BOOL(ufc3_round_wash_both, true, "ufc3",
+                    "Round break: when the first fighter sits and is washed, wash the other one too (both come out clean together)");
+REXCVAR_DEFINE_INT32(ufc3_bk_hands_wipes, 1, "ufc3",
+                     "Bare knuckle, after the fight: wipe passes over the hand blood: 0 none, 1 one soft wipe, 2 plus a smaller "
+                     "offset one (patchier)");
+REXCVAR_DEFINE_STRING(ufc3_bk_hands_dried, "0.40,0.04,0.03,0.1", "ufc3",
+                      "Bare knuckle, after the fight: the hands' blood looks dried (native renderer, hands only): tint r,g,b + "
+                      "wet shine scale; empty = stays wet");
+REXCVAR_DEFINE_STRING(ufc3_blood_dried, "", "ufc3",
+                      "Blood kept after the fight looks dried (native renderer): tint r,g,b + wet shine scale, e.g. 0.40,0.06,0.03,0.4; empty (default) = stays wet");
+REXCVAR_DEFINE_BOOL(ufc3_rematch_clear, true, "ufc3",
+                    "Rematch / restart: the last fight's blood map and cuts are cleared at the match reset and never shown "
+                    "before the first bell (false = they stay until the bell)");
 REXCVAR_DEFINE_STRING(ufc3_blood_force, "", "ufc3",
                       "Debug: face zones that always bleed, e.g. 4,1 (4 = nose, 1 = left eye); empty = off");
 REXCVAR_DEFINE_DOUBLE(ufc3_blood_force_level, 0.3, "ufc3", "Debug: blood level 0..1 that ufc3_blood_force keeps");
@@ -99,6 +113,10 @@ REXCVAR_DEFINE_STRING(ufc3_knuckle_rect, "", "ufc3",
 REXCVAR_DEFINE_STRING(ufc3_knuckle_zone, "all", "ufc3",
                       "Debug: draw hand meshes with the liquid-map skin shader (zone 2): off, all or one fighter id, e.g. 091");
 REXCVAR_DECLARE(bool, ufc3_knuckle_trace);  // src/reblue/gpu/hooks/state.cpp
+// src/shorts_blood.h (proof, ufc3_shorts_blood): shorts painted as the chest bleeds, put back at the clears.
+void ufc3_shorts_OnChest(PPCContext& ctx, uint8_t* base, uint32_t fighter, int chest_layers);
+void ufc3_shorts_Restore(uint8_t* base, const char* why);
+void ufc3_shorts_NoteModel(uint8_t* base, uint32_t m);  // the shorts' front waist from each shorts model
 
 namespace ufc3_blood {
 
@@ -194,6 +212,9 @@ struct State {
   uint32_t bled = 0;       // face regions that bled this round (dmg4z3)
   float raw_held = 0;      // last non-zero worst raw level (dmg4z2)
   uint32_t raw_zero = 0;   // frames the raw level has read zero in a row
+  int plateau_key = -1;     // face_added * 64 + thick_added when the build-up last had nothing new to paste
+  uint32_t plateau_since = 0;  // frame it got there
+  uint64_t seen_ms = 0;        // tick of this fighter's last face update (round-break partner wash)
 };
 
 constexpr float kMaxChestDelay = 10.0f;  // max: chest timer cap (region table delay 30)
@@ -257,6 +278,13 @@ inline void ThickRect(const float in[4], int layer, float out[4]) {
 // is_2009 = its skin carries UFC 2009's blood colour.
 inline std::string g_last_id;
 inline bool g_last_2009 = false;
+// Review bug 7 (seen with Kimbo 075, blood-cuts-1114): a port's pac also carries its body donor's own model (075_g is
+// 084's model with 084_* textures), parsed after the fighter's main model and before his liquid is built, so "the
+// model parsed last" labelled Kimbo's liquid '084' (and both liquids of a Kimbo fight '084'). The first model parsed
+// since the last liquid build is the fighter's main one: that one names the liquid.
+inline bool g_id_taken = true;  // the last id went to a liquid: the next model starts a new fighter
+inline uint64_t g_id_time = 0;  // when it was noted: menu previews parse models without building liquids, so an id
+                                // older than 2 s is no longer the pending fighter's
 inline std::unordered_set<std::string> g_ids_2009;
 
 // Chest blood rects the port tool left on the donor's layout (head_bone took the chest fat bones
@@ -314,19 +342,26 @@ constexpr const char* kSoftSlots[kThickSrc] = {"00_rback_bb1",  "00_lshoul_bb0",
 constexpr const char* kSoftSlotsAlt[kThickSrc] = {"00_lshoul_bb0", "00_rback_bb1",  "00_lback_bb1",  "00_rback_bb1",  "00_lback_bb1",
                                                   "00_rback_bb0",  "00_lback_bb0",  "00_lback_bb0",  "00_lback_bb1",  "00_rback_bb0",
                                                   "00_lback_bb0",  "00_rshoul_bb1", "00_rshoul_bb0", "00_rback_bb0",  "00_lshoul_bb0"};
-// The post-fight wipe (user: corner clean stays, dried look on hands and face after the fight only): one low soft brush over the
-// face and both hands, pasted once at the fight end. The paste blend fades what's under it and tints the skin.
+// The post-fight wipe (bare knuckle, hands only since 2026-11-14): a low soft brush over both hands, pasted once at the
+// fight end. The paste blend fades what's under it and tints the skin.
 constexpr const char* kWipeSlot = "00_lshoul_bb1";
-constexpr int kNumWipe = 3;
-constexpr float kWipeRects[kNumWipe][4] = {{0.38f, 0.015f, 0.62f, 0.27f}, {0.82f, 0.63f, 0.99f, 0.80f}, {0.01f, 0.63f, 0.18f, 0.80f}};
-constexpr const char* kWipeNames[kNumWipe] = {"00_wipe_face", "00_wipe_lhand", "00_wipe_rhand"};
+// User 2026-11-15: no blood on the face after the fight at all: the fight end runs the stock clear (PasteHandsAfterClear).
+// Bare knuckle only: the hands get one soft wipe, plus a second, smaller and offset pair when ufc3_bk_hands_wipes = 2,
+// so the wiped blood reads patchy, not even.
+constexpr int kNumWipe = 4;
+constexpr float kWipeRects[kNumWipe][4] = {{0.82f, 0.63f, 0.99f, 0.80f}, {0.01f, 0.63f, 0.18f, 0.80f},
+                                           {0.86f, 0.66f, 0.95f, 0.745f}, {0.05f, 0.69f, 0.14f, 0.775f}};
+constexpr const char* kWipeNames[kNumWipe] = {"00_wipe_lhand", "00_wipe_rhand", "00_wipe_lhand2", "00_wipe_rhand2"};
 inline std::atomic<uint32_t> g_wipe_names{0};
 inline bool SoftBrushesInstalled() {
   static const bool found = [] {
     std::string mods = rex::cvar::GetFlagByName("mods_root");
     if (mods.empty()) return false;
     std::error_code ec;
-    return std::filesystem::exists(rex::to_path(mods) / "DAT" / "chara" / "fighter_cmn.pac", ec);
+    bool ok = std::filesystem::exists(rex::to_path(mods) / "DAT" / "chara" / "fighter_cmn.pac", ec);
+    // advisor review bug 8: say it once, the look changes a lot without the file (no thick layers, no post-fight smudge).
+    REXLOG_INFO("[blood] soft brushes (mods DAT/chara/fighter_cmn.pac): {}", ok ? "found" : "MISSING: thin flows only, no smudge");
+    return ok;
   }();
   return found;
 }
@@ -427,6 +462,7 @@ inline uint32_t ExtendMap(uint8_t* base, uint32_t liquid, uint32_t map) {
   }
   int fixed = 0;
   std::string model_id = g_last_id;
+  g_id_taken = true;
   // 061 kept its donor's texture names, so its models say 027 (no fighter 027 exists on the disc or in the mod).
   mc.is_2009 = g_last_2009;
   const std::string rect_key = model_id == "027" ? "061" : model_id;
@@ -597,6 +633,40 @@ REX_EXTERN(sub_8310C8E0);  // liquid paste(this, name, only if not running)
 REX_EXTERN(sub_8310B620);  // liquid: move an entry from the waiting list to idle
 
 namespace ufc3_blood {
+// Before round 1's clock has ever run in the loaded match (match [0x83574A08]: phase +15632 = -1, round +732 = 0,
+// elapsed +15832 = 0): walkouts, tale of the tape, intros. The damage look already runs there (traced, blood-cuts-1114),
+// so a damage object still holding the last fight's points (a rematch path whose reset comes at the bell) would show
+// that fight's blood and cuts; nobody has been hit in this match yet, so the look is shown clean (ufc3_rematch_clear).
+inline bool PreFight(uint8_t* base) {
+  uint32_t m = Load32(base, 0x83574A08);
+  if (!m) return false;
+  uint32_t t = Load32(base, m + 15832);
+  float el;
+  std::memcpy(&el, &t, 4);
+  return static_cast<int32_t>(Load32(base, m + 15632)) == -1 && Load32(base, m + 732) == 0 && el <= 0.0f;
+}
+// Forehead cut side per cut object (cut_look.h ufc3_forehead_sides picks it): -1 none, 0 fore_l, 1 fore_r. The blood
+// follows it: the game sets forehead blood on region 0 (fore_l) only; with the cut on the right, region 18 (fore_r).
+inline uint32_t g_fore_obj[8] = {};
+inline int g_fore_side[8] = {-1, -1, -1, -1, -1, -1, -1, -1};
+inline int& ForeSide(uint32_t cut) {
+  for (int i = 0; i < 8; ++i)
+    if (g_fore_obj[i] == cut) return g_fore_side[i];
+  static int next = 0;
+  int i = next++ & 7;
+  g_fore_obj[i] = cut;
+  g_fore_side[i] = -1;
+  return g_fore_side[i];
+}
+// The forehead side of the fighter owning a blood component (fighter = [blood+4], cut object at fighter+3780); -1 none.
+inline int ForeSideOfBlood(uint8_t* base, uint32_t blood) {
+  uint32_t owner = blood ? Load32(base, blood + 4) : 0;
+  uint32_t cut = owner ? Load32(base, owner + 3780) : 0;
+  if (!cut) return -1;
+  for (int i = 0; i < 8; ++i)
+    if (g_fore_obj[i] == cut) return g_fore_side[i];
+  return -1;
+}
 // Liquid map of a fighter the way sub_82D50840 finds it: blood component
 // [fighter+0xEC8], its owner [blood+4], liquid [[owner+0x68C]+0x910].
 inline uint32_t LiquidOf(uint8_t* base, uint32_t fighter) {
@@ -663,6 +733,10 @@ inline void NoteModel(uint8_t* base, uint32_t m) {
   }
   std::lock_guard<std::mutex> lock(g_map_mutex);
   if (found) g_ids_2009.insert(id);
+  const uint64_t now = GetTickCount64();
+  if (!g_id_taken && now - g_id_time < 2000) return;  // this fighter's main model already named his liquid-to-be
+  g_id_taken = false;
+  g_id_time = now;
   g_last_id = id;
   g_last_2009 = g_ids_2009.count(id) != 0;
 }
@@ -670,6 +744,7 @@ inline void NoteModel(uint8_t* base, uint32_t m) {
 inline void ZoneHands(uint8_t* base, uint32_t m) {
   if (!ufc3_pack::Active()) return;  // stock mode: models as on the disc
   NoteModel(base, m);
+  ufc3_shorts_NoteModel(base, m);
   const std::string& want = REXCVAR_GET(ufc3_knuckle_zone);
   // Not gated on bare hands: the R3 toggle comes after the select screen has loaded the fighters, so a model
   // loaded with gloves on would never get its liquid map on the hands (blood painted, none shown).
@@ -750,6 +825,25 @@ inline void ZoneHands(uint8_t* base, uint32_t m) {
     if (IsSkin(base, h) && Load32(base, h + 144) == 4 && std::find(tags, tags + ntags, Load32(base, h + 0x78)) != tags + ntags)
       Store32(base, h + 144, 2), ++moved;
   }
+  // Mark the hand material's blood tint (alpha -> kHandMark) so the native renderer can dry the hands alone after the
+  // fight (ufc_blood_dried.h). Moved runs only: zone 2 now, and a hand by UV or the same material as one.
+  int marked = 0;
+  for (uint32_t k = 0; k < mc; ++k) {
+    uint32_t h = mesh(k);
+    // zone 2 is also the head's own zone (bc5-hdry-green2 turned the face): hands and their material only
+    if (!IsSkin(base, h) || Load32(base, h + 144) != 2) continue;
+    if (!is_hand(h) && std::find(tags, tags + ntags, Load32(base, h + 0x78)) == tags + ntags) continue;
+    uint32_t count = Load32(base, h + 148), mats = Load32(base, h + 152);
+    if (count > 64 || mats >= size || size - mats < count * 4) continue;
+    for (uint32_t t = 0; t < count; ++t) {
+      uint32_t e = Load32(base, m + 8 + mats + t * 4);
+      if (e >= size || size - e < 36) continue;
+      if (std::strncmp(reinterpret_cast<const char*>(base + m + 8 + e), "g_f4BSSBldClr", 16) != 0) continue;
+      if (std::abs(LoadF(base, m + 8 + e + 32) - 1.0f) < 0.01f) StoreF(base, m + 8 + e + 32, ufc3_dried::kHandMark), ++marked;
+    }
+  }
+  if (marked && REXCVAR_GET(ufc3_blood_trace))
+    REXLOG_INFO("[blood] model {:08X} fighter '{}': hand blood tint marked on {} material entries", m, id, marked);
   if (REXCVAR_GET(ufc3_knuckle_trace)) {
     REXLOG_INFO("[knuckle] model {:08X}-{:08X} fighter '{}': {} meshes", m, m + 8 + size, id, mc);
     for (uint32_t k = 0; k < mc; ++k) {
@@ -781,6 +875,34 @@ inline bool Built(uint32_t liquid) {
 // it), so the layers are what makes knuckles grow. Returns false if no room yet.
 constexpr int kKnuckleLayersPerPaste = 2;
 constexpr uint32_t kKnuckleMaxRunning = 8;
+// Knuckle layers each fighter's hands got this fight (user 2026-11-15: after the fight only the hands keep blood, so the
+// fight end clears the whole map like stock and pastes these layers back on the hands). Cleared with the kept map.
+struct HandLayers {
+  uint32_t fighter = 0;
+  int layers = 0;
+};
+inline HandLayers g_hand_layers[4];
+inline void SetHandLayers(uint32_t fighter, int layers) {
+  HandLayers* free_slot = nullptr;
+  for (auto& h : g_hand_layers) {
+    if (h.fighter == fighter) {
+      h.layers = layers;
+      return;
+    }
+    if (!h.fighter && !free_slot) free_slot = &h;
+  }
+  if (!free_slot) free_slot = &g_hand_layers[0];
+  *free_slot = {fighter, layers};
+}
+inline int TakeHandLayers(uint32_t fighter, bool clear) {
+  for (auto& h : g_hand_layers)
+    if (h.fighter == fighter) {
+      int n = h.layers;
+      if (clear) h = {};
+      return n;
+    }
+  return 0;
+}
 inline bool PasteKnuckles(PPCContext& ctx, uint8_t* base, uint32_t fighter, int& layers) {
   uint32_t names = g_names.load();
   uint32_t liquid = LiquidOf(base, fighter);
@@ -799,6 +921,7 @@ inline bool PasteKnuckles(PPCContext& ctx, uint8_t* base, uint32_t fighter, int&
     c.r5.u64 = 1;
     sub_8310C8E0(c, base);
   }
+  SetHandLayers(fighter, layers);
   return true;
 }
 
@@ -837,20 +960,127 @@ inline void PasteName(PPCContext& ctx, uint8_t* base, uint32_t liquid, uint32_t 
   c.r4.u64 = name;
   sub_8310BF48(c, base);
 }
+// Renewals past max (QUEUE BLOOD-GUTS-MORE (b), advisor review B1 steps 1-5): once the face has every flow, stamp and
+// soft layer, nothing new paints until the corner wash (every entry plays once per round), so the look froze. Now every
+// kRenewFrames one finished ba0 flow under an open cut (a bleeding region or the region its blood runs down into,
+// kSpread) is re-armed and runs again on a moved rect: the entry's UV rect (+0x50, copied at build; sub_8310C508
+// recomputes the quad/pixel rects from it every advance) slides sideways and down and gets a little longer, never
+// wider, and its time (+0x38) goes back to 0 so the paste's only-if-idle gate takes it (FINDINGS-liquid fix order 5:
+// only an entry that is inactive and on neither the running nor the waiting list). Thin released flows only, at most
+// kRenewMax per region per round, regions in turn: new runs on new skin, never a thicker layer (no goop).
+REXCVAR_DEFINE_BOOL(ufc3_blood_renew, true, "ufc3", "Heavy blood (bare knuckle): past max, re-run thin flows under open cuts on moved rects");
+constexpr uint32_t kRenewFrames = 420;  // ~7 s at 60 fps
+constexpr int kRenewMax = 4;
+constexpr uint32_t kPlateauFrames = 1800;  // ~30 s with nothing new before renewals start below max
+struct RenewRect {
+  uint32_t dmg, entry;
+  float rect[4];
+};
+inline std::vector<RenewRect> g_renew_orig;  // original rects of entries we moved (game thread only)
+inline uint32_t g_renew_tick[4] = {}, g_renew_dmg[4] = {};
+inline int g_renew_count[4][kRegions] = {};
+inline int g_renew_next[4] = {};
+inline int RenewSlot(uint32_t dmg) {
+  for (int i = 0; i < 4; ++i)
+    if (g_renew_dmg[i] == dmg) return i;
+  static int next = 0;
+  int i = next++ & 3;
+  g_renew_dmg[i] = dmg;
+  g_renew_tick[i] = 0;
+  g_renew_next[i] = 0;
+  std::fill(std::begin(g_renew_count[i]), std::end(g_renew_count[i]), 0);
+  return i;
+}
+inline bool OnList(uint8_t* base, uint32_t head, uint32_t e) {
+  int guard = 0;
+  for (uint32_t x = head; x && guard < 4096; x = Load32(base, x + 8), ++guard)
+    if (x == e) return true;
+  return false;
+}
+// A round wash (stock clear) or a new fight: put every moved rect back, counts start over.
+inline void RenewReset(uint8_t* base, uint32_t dmg) {
+  for (const auto& r : g_renew_orig)
+    if (r.dmg == dmg)
+      for (int k = 0; k < 4; ++k) StoreF(base, r.entry + 0x50 + 4 * k, r.rect[k]);
+  g_renew_orig.erase(std::remove_if(g_renew_orig.begin(), g_renew_orig.end(), [dmg](const RenewRect& r) { return r.dmg == dmg; }),
+                     g_renew_orig.end());
+  for (int i = 0; i < 4; ++i)
+    if (g_renew_dmg[i] == dmg) std::fill(std::begin(g_renew_count[i]), std::end(g_renew_count[i]), 0);
+}
+inline void Renew(PPCContext& ctx, uint8_t* base, State& st, uint32_t liquid) {
+  if (!REXCVAR_GET(ufc3_blood_renew) || ufc3_bk::Hands() != ufc3_bk::kBare || !liquid) return;
+  const int slot = RenewSlot(st.dmg);
+  if (st.frame - g_renew_tick[slot] < kRenewFrames) return;
+  if (Load32(base, liquid + 48) > 0 || Load32(base, liquid + 36) >= 12) return;  // leave room for the game's own flows
+  bool open[kRegions] = {};
+  for (int r = 0; r < kRegions; ++r)
+    if (st.raw[r] >= 0.1f) open[r] = true;
+  bool cand[kRegions] = {};
+  for (int r = 0; r < kRegions; ++r) cand[r] = open[r];
+  for (const auto& sp : kSpread)
+    if (open[sp.from]) cand[sp.to] = true;
+  const uint32_t entries = Load32(base, liquid + 0x20), count = Load32(base, liquid + 4);
+  if (!entries || count > 4096) return;
+  for (int tries = 0; tries < 12; ++tries) {
+    const int r = kFaceOrder[st.face_side < 0 ? 0 : st.face_side][(g_renew_next[slot]++) % 12];
+    if (!cand[r] || g_renew_count[slot][r] >= kRenewMax) continue;
+    const uint32_t name = Load32(base, kRegionTable + 0x38 * r + 4);
+    if (!name) continue;
+    const char* nm = reinterpret_cast<const char*>(base + name);
+    const size_t len = strnlen(nm, 31);
+    const int n = g_renew_count[slot][r];
+    const float side = (n & 1) ? -1.0f : 1.0f, frac = n < 2 ? 0.25f : 0.15f;
+    int moved = 0;
+    for (uint32_t i = 0; i < count; ++i) {
+      const uint32_t e = entries + 0x90 * i;
+      if (std::memcmp(base + e + 0x18, nm, len) || base[e + 0x18 + len] != 0) continue;
+      if ((Load32(base, e + 60) & 0x80000000u) || !(LoadF(base, e + 56) > 0.0f)) continue;  // running, or never played yet
+      if (OnList(base, Load32(base, liquid + 40), e) || OnList(base, Load32(base, liquid + 52), e)) continue;
+      auto it = std::find_if(g_renew_orig.begin(), g_renew_orig.end(), [e](const RenewRect& x) { return x.entry == e; });
+      if (it == g_renew_orig.end()) {
+        RenewRect rr{st.dmg, e, {}};
+        for (int k = 0; k < 4; ++k) rr.rect[k] = LoadF(base, e + 0x50 + 4 * k);
+        g_renew_orig.push_back(rr);
+        it = g_renew_orig.end() - 1;
+      }
+      const float* o = it->rect;
+      const float w = o[2] - o[0], h = o[3] - o[1];  // w < 0 on mirrored rects: the shift follows the rect's own u
+      const float du = side * frac * w, dv = 0.06f * (n + 1) * h;  // sideways, and down (v grows down the face)
+      StoreF(base, e + 0x50, o[0] + du);
+      StoreF(base, e + 0x54, o[1] + dv);
+      StoreF(base, e + 0x58, o[2] + du);
+      StoreF(base, e + 0x5C, o[3] + dv + 0.12f * h);  // a little longer
+      StoreF(base, e + 56, 0.0f);
+      ++moved;
+    }
+    if (!moved) continue;
+    PasteName(ctx, base, liquid, name, true);
+    ++g_renew_count[slot][r];
+    g_renew_tick[slot] = st.frame;
+    if (REXCVAR_GET(ufc3_blood_trace))
+      REXLOG_INFO("[blood] renew liquid {:08X} region {} '{}' #{}: {} entries re-armed on a moved rect (running {})", liquid, r, nm,
+                  g_renew_count[slot][r], moved, Load32(base, liquid + 36));
+    return;
+  }
+}
 inline void BuildFace(PPCContext& ctx, uint8_t* base, State& st, uint32_t liquid, float raw_worst) {
   if (!liquid || st.frame - st.face_tick < 180) return;
   // dmg4z33: was >= 12: the game's re-flows kept it there and the face stopped building (chi3x-z32-ufc 2:30-5:00, no chest).
   if (Load32(base, liquid + 48) > 0 || Load32(base, liquid + 36) >= 15) return;
   st.face_tick = st.frame;
-  int worst = 0;
-  for (int r = 0; r <= 10; ++r)
-    if (st.raw[r] > st.raw[worst]) worst = r;
-  if (st.face_side < 0) st.face_side = (worst == 1 || worst == 3 || worst == 7 || worst == 9 || worst == 0) ? 0 : 1;
+  // The bleeding side goes first. Was: the worst single region, with ties going to region 0 (fore_l) = left, and the
+  // forehead (stock zone 0 -> region 0, always fore_l) counted as left, so faces built from the left (KIMBO-ONE-SIDED,
+  // blood-cuts-1114). Now the summed levels of each side's regions; a tie (centre-only bleeding) waits for one side.
+  const bool fore_right = ForeSideOfBlood(base, st.blood) == 1;  // region 0's level belongs to fore_r then
+  const float left = (fore_right ? 0.0f : st.raw[0]) + st.raw[1] + st.raw[3] + st.raw[7] + st.raw[9];
+  const float right = (fore_right ? st.raw[0] : 0.0f) + st.raw[18] + st.raw[2] + st.raw[4] + st.raw[8] + st.raw[10];
+  if (st.face_side < 0 && left != right) st.face_side = left > right ? 0 : 1;
+  const int side = st.face_side >= 0 ? st.face_side : (st.face_added & 1);  // no side yet: alternate
   for (int r = 0; r <= 10; ++r) {
     if (st.raw[r] >= 0.1f) st.bled |= 1u << r;
     if (st.raw[r] < 0.1f || (st.face_stamped & (1u << r))) continue;
     st.face_stamped |= 1u << r;
-    PasteName(ctx, base, liquid, Load32(base, kRegionTable + 0x38 * r + 20), false);
+    PasteName(ctx, base, liquid, Load32(base, kRegionTable + 0x38 * (r == 0 && fore_right ? 18 : r) + 20), false);
   }
   // dmg4z3: cuts late in a fight stayed light (first cut to heavy took 92 s, dmg4z2 fight 3):
   // the face grows from a lower level. The chest keeps its own heavy gate.
@@ -865,14 +1095,26 @@ inline void BuildFace(PPCContext& ctx, uint8_t* base, State& st, uint32_t liquid
     int layers = !soft ? kThickLayers : raw_worst >= 0.85f ? 2 : 1;
     int thick_limit = raw_worst >= 0.5f ? limit * layers : 0;
     for (int n = 0; names && limit && n < 2 && st.thick_added < thick_limit; ++n, ++st.thick_added) {
-      int reg = kFaceOrder[st.face_side][st.thick_added % limit];
-      const bool far_side = st.face_side == 0 ? (reg == 8 || reg == 10 || reg == 2 || reg == 4) : (reg == 7 || reg == 9 || reg == 1 || reg == 3);
-      if (soft && far_side && raw_worst < 0.7f) break;
+      int reg = kFaceOrder[side][st.thick_added % limit];
+      const bool far_side = side == 0 ? (reg == 8 || reg == 10 || reg == 2 || reg == 4) : (reg == 7 || reg == 9 || reg == 1 || reg == 3);
+      // The far side waits for a heavy bleed, unless it bleeds itself (cuts on both sides: both sides get their runs).
+      if (soft && far_side && raw_worst < 0.7f && (side == 0 ? right : left) < 0.1f) break;
       PasteName(ctx, base, liquid, names + 16 * (ThickSource(reg) * kThickLayers + st.thick_added / limit), true);
+    }
+    // Nothing new to paste at this level: renewals keep it going. At max at once; below max (unforced fights mostly sit at
+    // raw 0.1-0.4, where the face is "done" for its level: bc1114-kimbo-a*/kongo-a*, 0 renewals in 9-minute fights) after
+    // 30 s on the same plateau, so the build-up pace the user approved stays as it was.
+    if (thick_limit == 0 || st.thick_added >= thick_limit) {
+      const int key = st.face_added * 64 + st.thick_added;
+      if (key != st.plateau_key) {
+        st.plateau_key = key;
+        st.plateau_since = st.frame;
+      }
+      if ((limit >= 12 && thick_limit > 0) || (limit > 0 && st.frame - st.plateau_since >= kPlateauFrames)) Renew(ctx, base, st, liquid);
     }
     return;
   }
-  int r = kFaceOrder[st.face_side][st.face_added++];
+  int r = kFaceOrder[side][st.face_added++];
   PasteName(ctx, base, liquid, Load32(base, kRegionTable + 0x38 * r + 4), true);
   if (!(st.face_stamped & (1u << r))) {
     st.face_stamped |= 1u << r;
@@ -946,13 +1188,35 @@ inline void PasteChest(PPCContext& ctx, uint8_t* base, uint32_t fighter, int& la
 // Blood Reset (vtable slot 0x20): clears the liquid map and zeroes the blood state.
 // The fight-end flow calls it for every fighter at phases 214/314 (0x82CF0E14) and
 // 216/316 (0x82CEAF74), so blood was gone by the verdict scene, although that scene
-// uses the same fighters and liquid (FINDINGS-liquid.md). dmg4x: at those two calls zero the
-// state as stock but keep the map, and clear it at the fighter's next face update (a
-// rematch must start clean). Round clears (phases 105/107/114) stay stock.
+// uses the same fighters and liquid (FINDINGS-liquid.md). dmg4x kept the map there; since
+// 2026-11-15 the stock clear runs again (no blood on faces after the fight) and bare knuckle
+// pastes only the hand blood back. The next face update still clears the map (a rematch must
+// start clean). Round clears (phases 105/107/114) stay stock.
 REX_EXTERN(sub_8310BD08);
 REX_EXTERN(__imp__sub_82D50490);
 namespace ufc3_blood {
+// Dried look after the fight (src/native/ufc_blood_dried.h): on at the fight end with the kept map, off when the next fight's
+// blood starts over (its first face update, the pre-fight clear, a match reset). Pack mode, heavy blood only.
+// Bare knuckle (user 2026-11-14/15): only the hands keep blood after the fight, dried; faces are cleared. ufc3_blood_dried (all
+// skin, off by default) is the older whole-body look and wins when set.
+inline void SetDried(bool on) {
+  if (on) {
+    float t[4];
+    const bool all = !REXCVAR_GET(ufc3_blood_dried).empty();
+    const bool hands = !all && ufc3_bk::Hands() != ufc3_bk::kGloves && !REXCVAR_GET(ufc3_bk_hands_dried).empty();
+    const std::string& want = all ? REXCVAR_GET(ufc3_blood_dried) : REXCVAR_GET(ufc3_bk_hands_dried);
+    if ((!all && !hands) || std::sscanf(want.c_str(), "%f,%f,%f,%f", &t[0], &t[1], &t[2], &t[3]) != 4) return;
+    ufc3_dried::g_hands_only.store(!all);
+    for (int i = 0; i < 3; ++i) ufc3_dried::g_tint[i].store(std::clamp(t[i], 0.0f, 1.0f));
+    ufc3_dried::g_wet.store(std::clamp(t[3], 0.0f, 1.0f));
+    if (!ufc3_dried::g_on.load()) ufc3_dried::g_since.store(ufc3_dried::NowMs());
+  }
+  if (ufc3_dried::g_on.exchange(on) != on && REXCVAR_GET(ufc3_blood_trace))
+    REXLOG_INFO("[blood] dried look {}", !on ? "off" : ufc3_dried::g_hands_only.load() ? "on, hands only (fight end)" : "on, all skin (fight end)");
+}
+
 inline uint32_t g_kept[10] = {};  // fighters whose map survived the fight end
+inline int g_kept_next = 0;
 inline void MarkKept(uint32_t fighter) {
   for (uint32_t& k : g_kept)
     if (k == fighter) return;
@@ -961,6 +1225,9 @@ inline void MarkKept(uint32_t fighter) {
       k = fighter;
       return;
     }
+  // Full (fighters freed by an exit to the menu never get the face update that takes them out): the oldest goes,
+  // instead of the new one silently not being cleared (advisor review bug 4).
+  g_kept[g_kept_next++ % 10] = fighter;
 }
 inline bool TakeKept(uint32_t fighter) {
   for (uint32_t& k : g_kept)
@@ -971,11 +1238,13 @@ inline bool TakeKept(uint32_t fighter) {
   return false;
 }
 inline void ResetProgress(State& st) {
+  RenewReset(REX_KERNEL_MEMORY()->virtual_membase(), st.dmg);  // moved flow rects back, renew counts start over
   std::fill(std::begin(st.ramp), std::end(st.ramp), 0.0f);
   st.knuckle_layers = 0;
   st.knuckle_step = 0;
   st.face_added = 0;
   st.face_stamped = 0;
+  st.plateau_key = -1;
   st.face_side = -1;
   st.chest_frame = 0;
   st.thick_added = 0;
@@ -985,41 +1254,64 @@ inline void ResetProgress(State& st) {
 // dmg4z: the game washes a fighter at the corner (0x822ABC78, per fighter as they sit) and
 // again as the next round starts (0x82CF0E18 r27 114, then 0x82C6F6F0). Stock leaves them
 // spotless. Leave what bled showing faded: the pale bb1 stamps of the regions that had blood.
-inline void PasteWipe(PPCContext& ctx, uint8_t* base, uint32_t liquid) {
-  uint32_t names = g_wipe_names.load();
-  if (!liquid || !names || !REXCVAR_GET(ufc3_blood_soft) || !SoftBrushesInstalled()) return;
-  // z49-z50 (user: only the winner looked wiped): at the verdict the 16 slots can be full and 100+ entries queued (FIFO, no cap, one
-  // promoted per update as slots free), held and lying-wait flows never advance, and flows still running paint over the wipe. So the
-  // wipe goes first: queued entries (never drew) back to idle, every running entry ended (the map keeps what it drew, the next update
-  // moves it to idle, then promotes the wipe from the waiting list: sub_8310CB00 retires before it promotes).
-  uint32_t running = Load32(base, liquid + 36), waiting = Load32(base, liquid + 48);
-  int blood = 0, sweat = 0, held = 0, lying_wait = 0, guard = 0;
-  for (uint32_t e = Load32(base, liquid + 40); e && guard < 32; e = Load32(base, e + 8), ++guard) {
-    uint32_t f = Load32(base, e + 60);
-    (Load32(base, e + 0x14) == 0 ? blood : sweat)++;
-    if (f & 0x40000000) ++held;
-    if (f & 0x20000000) ++lying_wait;
-    Store32(base, e + 60, f & 0x7FFFFFFF);
-  }
-  guard = 0;
-  for (uint32_t e = Load32(base, liquid + 52); e && guard < 4096; ++guard) {
-    uint32_t next = Load32(base, e + 8);
-    Store32(base, e + 60, Load32(base, e + 60) & 0x7FFFFFFF);
-    PPCContext c = ctx;
-    c.r3.u64 = liquid;
-    c.r4.u64 = e;
-    sub_8310B620(c, base);
-    e = next;
-  }
+// User 2026-11-15 ("no post fight blood on face"): the fight end now runs the stock clear (face and body clean in the
+// post-fight scenes); bare knuckle then pastes the hand layers back on the clean map, followed by the hand wipes so they
+// fade them (same running list, drawn after the stamps every frame). Nothing else is running after the clear.
+inline void PasteHandsAfterClear(PPCContext& ctx, uint8_t* base, uint32_t fighter, int layers) {
+  uint32_t liquid = LiquidOf(base, fighter), names = g_names.load(), wipes = g_wipe_names.load();
+  if (!liquid || !names || !Built(liquid) || layers <= 0) return;
+  layers = std::min(layers, kNumKnuckles);
+  for (int k = 0; k < layers; ++k) PasteName(ctx, base, liquid, names + 16 * k, false);
+  const int hands = REXCVAR_GET(ufc3_bk_hands_wipes);
+  if (wipes && REXCVAR_GET(ufc3_blood_soft) && SoftBrushesInstalled())
+    for (int w = 0; w < kNumWipe; ++w) {
+      if (w < 2 ? hands < 1 : hands < 2) continue;
+      PasteName(ctx, base, liquid, wipes + 16 * w, false);
+    }
   if (REXCVAR_GET(ufc3_blood_trace))
-    REXLOG_INFO("[blood] wipe liquid {:08X}: running {} (blood {} sweat {} held {} lying-wait {}) waiting {} -> {} lying {}", liquid, running, blood,
-                sweat, held, lying_wait, waiting, Load32(base, liquid + 48), Load32(base, liquid + 84));
-  for (int w = 0; w < kNumWipe; ++w) PasteName(ctx, base, liquid, names + 16 * w, false);
+    REXLOG_INFO("[blood] fighter {:08X}: fight end, stock clear, {} hand layers pasted back on liquid {:08X} (wipes {})", fighter, layers,
+                liquid, hands);
 }
 inline void PasteResidue(PPCContext& ctx, uint8_t* base, uint32_t liquid, uint32_t mask) {
   if (!liquid) return;
   for (int r = 0; r <= 13; ++r)
     if (mask & (1u << r)) PasteName(ctx, base, liquid, Load32(base, kRegionTable + 0x38 * r + 24), false);
+}
+}  // namespace ufc3_blood
+// Round break (user 2026-11-15: "in between rounds I saw ... someone bloody ... and the other person clean"): the game
+// washes each fighter at 0x822ABC78 as THAT fighter sits (rw1: 5.4 s apart), so the corner camera showed the second one
+// still bloody while the first was clean. Stock does the same (same per-fighter call), it just had less blood to show.
+// Now the first sit washes the other fighter too, through the same corner path (residue, progress, shorts); the game's
+// own wash of the second fighter still runs when they sit (harmless: a clean map cleared again). Cuts are their own
+// layer and stay. Pack mode only, like the rest of this hook.
+REX_EXTERN(sub_82D50490);
+namespace ufc3_blood {
+inline void WashPartner(PPCContext& ctx, uint8_t* base, uint32_t blood, uint32_t fighter) {
+  static bool busy = false;
+  if (busy || !REXCVAR_GET(ufc3_round_wash_both)) return;
+  // Face updates stop at the round end (rw2: none from the bell until the next round), so "recent" is relative to
+  // the newest update of any fighter, not to now: a fighter in the fight was updated in the same frames.
+  uint64_t newest = 0;
+  for (const auto& st : g_states) newest = std::max(newest, st.seen_ms);
+  uint32_t other = 0;
+  uint64_t best = 0;
+  for (const auto& st : g_states) {
+    if (!st.blood || st.blood == blood || !st.seen_ms || newest - st.seen_ms > 2000 || st.seen_ms <= best) continue;
+    if (Load32(base, st.blood) != kBloodVtable) continue;
+    uint32_t f = Load32(base, st.blood + 4);
+    if (!f || f == fighter || Load32(base, f + 0xEC8) != st.blood || !LiquidOf(base, f)) continue;
+    other = st.blood;
+    best = st.seen_ms;
+  }
+  if (REXCVAR_GET(ufc3_blood_trace))
+    REXLOG_INFO("[blood] fighter {:08X} sat: round-break wash of the other fighter's blood {:08X}{}", fighter, other, other ? "" : " (none found)");
+  if (!other) return;
+  busy = true;
+  PPCContext c = ctx;
+  c.r3.u64 = other;
+  c.lr = 0x822ABC78;  // the corner path of the hook below
+  sub_82D50490(c, base);
+  busy = false;
 }
 }  // namespace ufc3_blood
 extern "C" REX_FUNC(sub_82D50490) {
@@ -1054,18 +1346,28 @@ extern "C" REX_FUNC(sub_82D50490) {
         }
         bl::ResetProgress(st);
       }
+    if (corner) ufc3_shorts_Restore(base, "round break");
     PPCContext saved = ctx;
     __imp__sub_82D50490(ctx, base);
     if (residue && REXCVAR_GET(ufc3_blood_stain) && bl::GetMode() != bl::kNormal) {
       if (REXCVAR_GET(ufc3_blood_trace)) REXLOG_INFO("[blood] fighter {:08X}: corner wash, residue mask {:05X}", fighter, residue);
       bl::PasteResidue(saved, base, bl::LiquidOf(base, fighter), residue);
     }
+    if (lr == 0x822ABC78) bl::WashPartner(saved, base, blood, fighter);
     return;
   }
-  std::memset(base + blood + 8, 0, 76);
-  std::memset(base + blood + 84, 0, 152);
+  // User 2026-11-15 ("i literally said no post fight blood on face"): the stock clear runs at the fight end, so the
+  // face and body are clean in the post-fight scenes. Bare knuckle only: the hand blood goes back on (dried, wiped).
+  // Our progress is left alone here (the other fighter's hand layers live in it); the next fight's first face update
+  // clears the map again and starts over (MarkKept / TakeKept), as before.
+  ufc3_shorts_Restore(base, "fight end");
+  PPCContext saved = ctx;
+  __imp__sub_82D50490(ctx, base);
   bl::MarkKept(fighter);
-  if (bl::GetMode() != bl::kNormal) bl::PasteWipe(ctx, base, bl::LiquidOf(base, fighter));  // only-if-idle: one paste per fight
+  if (ufc3_bk::Hands() != ufc3_bk::kGloves) {  // gloves hide the hands: plain stock clear
+    bl::PasteHandsAfterClear(saved, base, fighter, bl::TakeHandLayers(fighter, false));
+    if (bl::GetMode() != bl::kNormal) bl::SetDried(true);
+  }
 }
 
 // Every blood SetLevel (trace): who sets which region (chest flows: who starts them).
@@ -1081,6 +1383,10 @@ extern "C" REX_FUNC(sub_82D50230) {
   // once. User: chest only after a lot of face bleeding -> hold those calls back
   // until this fighter's unscaled face level is heavy. Stock (normal) untouched.
   uint32_t reg = ctx.r4.u32;
+  if (reg == 0 && bl::ForeSideOfBlood(base, ctx.r3.u32) == 1) {  // forehead cut on the right: its blood too
+    ctx.r4.u64 = 18;
+    reg = 18;
+  }
   int mode = bl::GetMode();
   if (mode != bl::kNormal && reg >= 11 && reg <= 17 && static_cast<uint32_t>(ctx.lr) == 0x82D50820) {
     // dmg4u: same gate as our own chest paste: heavy AND the face built up (the run-down
@@ -1250,6 +1556,8 @@ extern "C" REX_FUNC(sub_8310E2F8) {
 void ufc3_blood_level(PPCRegister& f1, PPCRegister& r26, PPCRegister& r31) {
   if (!ufc3_pack::Active()) return;  // stock mode: stock level
   namespace bl = ufc3_blood;
+  if (REXCVAR_GET(ufc3_rematch_clear) && bl::PreFight(REX_KERNEL_MEMORY()->virtual_membase()))
+    f1.f64 = 0.0;  // the last fight's points before the first bell (rematch paths that reset at the bell)
   int mode = bl::GetMode();
   bl::State* s = bl::g_cur;
   int region = static_cast<int>(r31.u32);
@@ -1313,6 +1621,8 @@ extern "C" REX_FUNC(sub_82C722C0) {
   {
     uint32_t kept_fighter = bl::Load32(base, dmg);
     if (kept_fighter && bl::TakeKept(kept_fighter)) {
+      bl::SetDried(false);
+      bl::TakeHandLayers(kept_fighter, true);
       uint32_t lq = bl::LiquidOf(base, kept_fighter);
       if (trace) REXLOG_INFO("[blood] fighter {:08X}: first face update after the fight end, clearing kept map {:08X}", kept_fighter, lq);
       if (lq) {
@@ -1346,6 +1656,7 @@ extern "C" REX_FUNC(sub_82C722C0) {
   float raw_worst = 0;
   for (int r = 0; r <= 10; ++r) raw_worst = std::max(raw_worst, s.raw[r]);
   s.blood = blood;
+  s.seen_ms = GetTickCount64();
   // dmg4z2: in a real fight the raw level reads zero for single frames about once a second
   // (dmg4z-defaults: 360 "new fight" resets in 7 minutes, so the face never built past its
   // first region). Only a long zero counts as zero.
@@ -1395,6 +1706,7 @@ extern "C" REX_FUNC(sub_82C722C0) {
       }
       bl::PasteChest(ctx, base, fighter, s.chest_layers);
     }
+    ufc3_shorts_OnChest(ctx, base, fighter, s.chest_layers);
   } else {
     s.chest_frame = 0;
   }

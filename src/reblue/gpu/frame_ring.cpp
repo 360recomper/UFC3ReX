@@ -293,6 +293,23 @@ void DrainSlot(VideoState &s, u32 slot) {
   }
 }
 
+size_t g_async_submit_pos[kNumFrames] = {};
+size_t &SvrAsyncSubmitPos(u32 slot) { return g_async_submit_pos[slot]; }
+
+void SvrWaitAsyncSubmit(u32 slot) {
+#if defined(SVR_NATIVE_RENDERER)
+  if (g_async_submit_pos[slot]) {
+    SvrCommandStreamWait(g_async_submit_pos[slot]);
+    g_async_submit_pos[slot] = 0;
+  }
+#endif
+}
+
+void SvrWaitAsyncSubmits() {
+  for (u32 i = 0; i < kNumFrames; ++i)
+    SvrWaitAsyncSubmit(i);
+}
+
 void AdvanceAndWaitReused(VideoState &s) {
   const u32 slot = s.next_frame;
   s.reclaiming_slot.store(static_cast<i32>(slot), std::memory_order_relaxed);
@@ -308,8 +325,11 @@ void AdvanceAndWaitReused(VideoState &s) {
     {
 #if defined(SVR_NATIVE_RENDERER)
       SvrDiagTimer gpu_wait(SvrDiag::kGpuWait);
+      // The worker's submit + present for this slot (async present) counts as the fence wait too: a
+      // present DXGI holds back (display back-pressure, monitors asleep) shows up here, not in rec.
       SvrZone zone_fence(SvrZoneId::kFenceWait);
 #endif
+      SvrWaitAsyncSubmit(slot);
       s.queue->waitForCommandFence(s.fences[slot].get());
     }
     s.command_list_submitted[slot] = false;
@@ -363,6 +383,18 @@ bool SvrFlushAndWaitLocked(VideoState &s) {
   return s.command_list_open;
 }
 
+#if defined(SVR_NATIVE_RENDERER)
+// Same switch as async present (present.cpp).
+bool SvrAsyncSplitOn() { return SvrAsyncPresentOn(); }
+
+void SplitSubmitTask(void *arg) {
+  auto *list = static_cast<plume::RenderCommandList *>(arg);
+  list->end();
+  const plume::RenderCommandList *lists[] = {list};
+  state().queue->executeCommandLists(lists, 1, nullptr, 0, nullptr, 0, nullptr);
+}
+#endif
+
 void SvrSplitListIfDueLocked(VideoState &s, i32 interval_us) {
   if (interval_us <= 0 || !s.command_list_open || s.occlusion_counting)
     return;
@@ -377,13 +409,22 @@ void SvrSplitListIfDueLocked(VideoState &s, i32 interval_us) {
   SvrGpuTimeEnd(cur);
 #if defined(SVR_NATIVE_RENDERER)
   SvrZone zone_submit(SvrZoneId::kSubmit);
-  SvrRecordingList(cur, s.command_lists[cur].get())->end();
+  if (SvrAsyncSplitOn()) {
+    // NR-F1: the worker ends and submits it in stream order; the list stays in g_split_busy until
+    // the slot's fence, which comes after this submit (one queue, the frame's task runs later).
+    SvrCommandStreamTask(&SplitSubmitTask, s.command_lists[cur].get());
+  } else {
+    SvrRecordingList(cur, s.command_lists[cur].get())->end();
+    const plume::RenderCommandList *lists[] = {s.command_lists[cur].get()};
+    s.queue->executeCommandLists(lists, 1, nullptr, 0, nullptr, 0, nullptr);
+  }
+  s.command_list_open = false;
 #else
   s.command_lists[cur]->end();
-#endif
   s.command_list_open = false;
   const plume::RenderCommandList *lists[] = {s.command_lists[cur].get()};
   s.queue->executeCommandLists(lists, 1, nullptr, 0, nullptr, 0, nullptr);
+#endif
   g_split_busy[cur].push_back(std::move(s.command_lists[cur]));
   if (!g_split_spare[cur].empty()) {
     s.command_lists[cur] = std::move(g_split_spare[cur].back());

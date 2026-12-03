@@ -2008,7 +2008,7 @@ index 11b83be..0652ff6 100644
 +  // carry_frame_. Emit it, padded with silence, as one last frame. Without
 +  // this every stream ends a frame short, and games that wait for a voice to
 +  // play out all of its samples (UFC 3's announcer chains its lines that way)
-+  // wait forever.
++  // wait indefinitely.
 +  if (!carry_valid_ || current_frame_remaining_subframes_ > 0) {
 +    return false;
 +  }
@@ -7426,7 +7426,7 @@ index 305380e..bb35b96 100644
 +  if (!REXCVAR_GET(integer_fetch_log)) {
 +    return;
 +  }
-+  // Bounded so a game cycling through texture sizes can't grow this forever.
++  // Bounded so a game cycling through texture sizes can't grow this without limit.
 +  constexpr size_t kMaxLogged = 512;
 +  static std::mutex logged_mutex;
 +  static std::unordered_set<std::string> logged;
@@ -12696,6 +12696,112 @@ index 306118e..dca5213 100644
        return PaintResult::kGpuLostResponsible;
      default:
        return SUCCEEDED(present_result) ? PaintResult::kPresented : PaintResult::kNotPresented;
+diff --git a/src/ui/d3d12/d3d12_provider.cpp b/src/ui/d3d12/d3d12_provider.cpp
+index bf8252b..91b426a 100644
+--- a/src/ui/d3d12/d3d12_provider.cpp
++++ b/src/ui/d3d12/d3d12_provider.cpp
+@@ -18,7 +18,9 @@
+ #include <rex/ui/d3d12/d3d12_presenter.h>
+ #include <rex/ui/d3d12/d3d12_provider.h>
+ 
++#include <dxgi1_6.h>
+ #include <malloc.h>
++#include <string>
+ 
+ REXCVAR_DEFINE_BOOL(d3d12_debug, false, "UI/D3D12", "Enable Direct3D 12 and DXGI debug layer")
+     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+@@ -33,6 +35,11 @@ REXCVAR_DEFINE_INT32(d3d12_adapter, -1, "UI/D3D12",
+                      "Index of the DXGI adapter to use (-1 for any physical, -2 for WARP)")
+     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+ 
++REXCVAR_DEFINE_BOOL(d3d12_prefer_discrete, true, "UI/D3D12",
++                    "With d3d12_adapter -1, pick the high-performance (discrete) GPU first on "
++                    "hybrid laptops; false = first adapter in DXGI order")
++    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
++
+ REXCVAR_DEFINE_INT32(d3d12_queue_priority, 1, "UI/D3D12",
+                      "Graphics command queue priority (0=normal, 1=high, 2=realtime)")
+     .range(0, 2);
+@@ -250,10 +257,50 @@ bool D3D12Provider::Initialize() {
+     return false;
+   }
+ 
+-  // Choose the adapter.
++  // Choose the adapter. Hybrid laptops list the integrated GPU first in plain DXGI order, so with
++  // automatic selection ask DXGI 1.6 for high-performance order instead (single-GPU machines get
++  // the same adapter either way). d3d12_adapter >= 0 keeps the plain EnumAdapters1 index.
++  IDXGIFactory6* dxgi_factory6 = nullptr;
++  if (REXCVAR_GET(d3d12_adapter) == -1 && REXCVAR_GET(d3d12_prefer_discrete)) {
++    if (FAILED(dxgi_factory->QueryInterface(IID_PPV_ARGS(&dxgi_factory6)))) {
++      dxgi_factory6 = nullptr;
++      REXGPU_INFO("DXGI 1.6 not available, using plain adapter order");
++    }
++  }
++  auto enum_adapter = [&](uint32_t index, IDXGIAdapter1** out) -> HRESULT {
++    if (dxgi_factory6) {
++      return dxgi_factory6->EnumAdapterByGpuPreference(
++          index, DXGI_GPU_PREFERENCE_HIGH_PERFORMANCE, IID_PPV_ARGS(out));
++    }
++    return dxgi_factory->EnumAdapters1(index, out);
++  };
++  auto adapter_name = [](const WCHAR* description) {
++    std::string name;
++    int size = WideCharToMultiByte(CP_UTF8, 0, description, -1, nullptr, 0, nullptr, nullptr);
++    if (size > 1) {
++      name.resize(size_t(size));
++      WideCharToMultiByte(CP_UTF8, 0, description, -1, name.data(), size, nullptr, nullptr);
++      name.resize(size_t(size - 1));
++    }
++    return name;
++  };
++  for (uint32_t i = 0;; ++i) {
++    IDXGIAdapter1* listed = nullptr;
++    if (enum_adapter(i, &listed) != S_OK) {
++      break;
++    }
++    DXGI_ADAPTER_DESC1 listed_desc;
++    if (SUCCEEDED(listed->GetDesc1(&listed_desc))) {
++      REXGPU_INFO("DXGI adapter {} ({} order): {}, {} MB VRAM{}", i,
++                  dxgi_factory6 ? "high-performance" : "DXGI", adapter_name(listed_desc.Description),
++                  listed_desc.DedicatedVideoMemory >> 20,
++                  (listed_desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE) ? ", software" : "");
++    }
++    listed->Release();
++  }
+   uint32_t adapter_index = 0;
+   IDXGIAdapter1* adapter = nullptr;
+-  while (dxgi_factory->EnumAdapters1(adapter_index, &adapter) == S_OK) {
++  while (enum_adapter(adapter_index, &adapter) == S_OK) {
+     DXGI_ADAPTER_DESC1 adapter_desc;
+     if (SUCCEEDED(adapter->GetDesc1(&adapter_desc))) {
+       if (SUCCEEDED(pfn_d3d12_create_device_(adapter, D3D_FEATURE_LEVEL_11_0, _uuidof(ID3D12Device),
+@@ -277,6 +324,11 @@ bool D3D12Provider::Initialize() {
+     adapter = nullptr;
+     ++adapter_index;
+   }
++  const bool adapter_by_preference = dxgi_factory6 != nullptr;
++  if (dxgi_factory6) {
++    dxgi_factory6->Release();
++    dxgi_factory6 = nullptr;
++  }
+   if (adapter == nullptr) {
+     REXLOG_ERROR(
+         "Failed to get an adapter supporting Direct3D 12 with the feature "
+@@ -298,8 +350,12 @@ bool D3D12Provider::Initialize() {
+     char* adapter_name_mb = reinterpret_cast<char*>(alloca(adapter_name_mb_size));
+     if (WideCharToMultiByte(CP_UTF8, 0, adapter_desc.Description, -1, adapter_name_mb,
+                             adapter_name_mb_size, nullptr, nullptr) != 0) {
+-      REXGPU_INFO("DXGI adapter: {} (vendor 0x{:04X}, device 0x{:04X})", adapter_name_mb,
+-                  adapter_desc.VendorId, adapter_desc.DeviceId);
++      REXGPU_INFO("DXGI adapter: {} (vendor 0x{:04X}, device 0x{:04X}; picked by {})",
++                  adapter_name_mb, adapter_desc.VendorId, adapter_desc.DeviceId,
++                  REXCVAR_GET(d3d12_adapter) >= 0   ? "d3d12_adapter index"
++                  : REXCVAR_GET(d3d12_adapter) == -2 ? "d3d12_adapter -2 (WARP)"
++                  : adapter_by_preference            ? "high-performance preference"
++                                                     : "first hardware adapter");
+     }
+   }
+ 
 diff --git a/src/ui/imgui_drawer.cpp b/src/ui/imgui_drawer.cpp
 index f270f3c..0f48dc6 100644
 --- a/src/ui/imgui_drawer.cpp
@@ -13491,6 +13597,82 @@ index 23645ef..39a4b31 100644
  
    present_queue_family_out = queue_family_index_present;
    image_format_out = swapchain_create_info.imageFormat;
+diff --git a/src/ui/vulkan/vulkan_provider.cpp b/src/ui/vulkan/vulkan_provider.cpp
+index 9eeb902..222093c 100644
+--- a/src/ui/vulkan/vulkan_provider.cpp
++++ b/src/ui/vulkan/vulkan_provider.cpp
+@@ -25,6 +25,11 @@ REXCVAR_DEFINE_BOOL(vulkan_validation_enabled, false, "UI/Vulkan",
+ REXCVAR_DEFINE_INT32(vulkan_device, -1, "UI/Vulkan", "Vulkan device index (-1 for auto selection)")
+     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+ 
++REXCVAR_DEFINE_BOOL(vulkan_prefer_discrete, true, "UI/Vulkan",
++                    "Prefer discrete GPUs when auto-selecting (hybrid laptops list the "
++                    "integrated GPU first)")
++    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
++
+ REXCVAR_DEFINE_BOOL(vulkan_prefer_geometry_shader, true, "UI/Vulkan",
+                     "Prefer physical devices supporting geometryShader when auto-selecting")
+     .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+@@ -72,7 +77,12 @@ std::unique_ptr<VulkanProvider> VulkanProvider::Create(const bool with_gpu_emula
+     VkPhysicalDeviceProperties physical_device_properties;
+     ifn.vkGetPhysicalDeviceProperties(physical_devices[physical_device_index],
+                                       &physical_device_properties);
+-    REXLOG_WARN("* {}: {}", physical_device_index, physical_device_properties.deviceName);
++    REXLOG_WARN("* {}: {} ({})", physical_device_index, physical_device_properties.deviceName,
++                physical_device_properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
++                    ? "discrete"
++                : physical_device_properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU
++                    ? "integrated"
++                    : "other");
+   }
+ 
+   if (REXCVAR_GET(vulkan_device) >= 0 &&
+@@ -88,9 +98,10 @@ std::unique_ptr<VulkanProvider> VulkanProvider::Create(const bool with_gpu_emula
+     bool prefer_fragment_stores = REXCVAR_GET(vulkan_prefer_fragment_stores_and_atomics);
+     bool prefer_vertex_stores = REXCVAR_GET(vulkan_prefer_vertex_pipeline_stores_and_atomics);
+     bool prefer_fill_mode_non_solid = REXCVAR_GET(vulkan_prefer_fill_mode_non_solid);
++    bool prefer_discrete = REXCVAR_GET(vulkan_prefer_discrete);
+     if (with_gpu_emulation && physical_devices.size() > 1 &&
+-        (prefer_geometry_shader || prefer_fragment_stores || prefer_vertex_stores ||
+-         prefer_fill_mode_non_solid)) {
++        (prefer_discrete || prefer_geometry_shader || prefer_fragment_stores ||
++         prefer_vertex_stores || prefer_fill_mode_non_solid)) {
+       struct PhysicalDeviceScore {
+         VkPhysicalDevice physical_device;
+         uint32_t score;
+@@ -101,6 +112,15 @@ std::unique_ptr<VulkanProvider> VulkanProvider::Create(const bool with_gpu_emula
+         VkPhysicalDeviceFeatures supported_features = {};
+         ifn.vkGetPhysicalDeviceFeatures(physical_device, &supported_features);
+         uint32_t score = 0;
++        if (prefer_discrete) {
++          // Outranks every feature point below, so a discrete GPU wins whenever it
++          // supports the same features or more.
++          VkPhysicalDeviceProperties properties;
++          ifn.vkGetPhysicalDeviceProperties(physical_device, &properties);
++          if (properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU) {
++            score += 8;
++          }
++        }
+         if (prefer_geometry_shader && supported_features.geometryShader) {
+           ++score;
+         }
+@@ -146,6 +166,16 @@ std::unique_ptr<VulkanProvider> VulkanProvider::Create(const bool with_gpu_emula
+     }
+   }
+ 
++  {
++    VkPhysicalDeviceProperties chosen_properties;
++    ifn.vkGetPhysicalDeviceProperties(provider->vulkan_device_->physical_device(),
++                                      &chosen_properties);
++    REXLOG_INFO("Vulkan device picked: {} (by {})", chosen_properties.deviceName,
++                REXCVAR_GET(vulkan_device) >= 0 ? "vulkan_device index"
++                : REXCVAR_GET(vulkan_prefer_discrete) ? "discrete preference + features"
++                                                      : "features");
++  }
++
+   if (with_presentation) {
+     provider->ui_samplers_ = UISamplers::Create(provider->vulkan_device_.get());
+     if (!provider->ui_samplers_) {
 diff --git a/src/ui/window.cpp b/src/ui/window.cpp
 index 7795c1e..895ac5c 100644
 --- a/src/ui/window.cpp

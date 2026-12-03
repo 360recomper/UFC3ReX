@@ -84,6 +84,10 @@ inline void Unresolved(uint32_t lr, uint32_t owner, uint32_t event) {
 
 }  // namespace ufc3_dialogue_trace
 
+namespace ufc3_pride_crowd {  // pride_crowd.h: crowd reactions duck under dialogue
+inline void OnTalk();
+}  // namespace ufc3_pride_crowd
+
 extern "C" REX_FUNC(sub_82F18A78) {
   namespace dt = ufc3_dialogue_trace;
   const uint32_t event = ctx.r3.u32, args = ctx.r4.u32, n = ctx.r5.u32, r6 = ctx.r6.u32;
@@ -132,6 +136,7 @@ extern "C" REX_FUNC(sub_82F1AE28) {
   const uint32_t seq = ctx.r3.u32;
   const uint32_t lr = static_cast<uint32_t>(ctx.lr);
   __imp__sub_82F1AE28(ctx, base);
+  if (ctx.r3.u32) ufc3_pride_crowd::OnTalk();
   const bool full = REXCVAR_GET(ufc3_dialogue_no_skip);
   if (full || REXCVAR_GET(ufc3_pride_dead_lines)) {
     const uint32_t real = ctx.r3.u32;

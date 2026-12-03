@@ -15,7 +15,7 @@ public static class ShaderCache
     // What makes the cache: an update that changes any of these changes the shaders (the bloom / DOF patterns are
     // built into the first one).
     static readonly string[] Makers = { ToolName, "XenosRecomp.exe", "ufc3_prelink.exe" };
-    // Takes seconds on the machines tried. This only stops a stuck tool from holding up Play forever.
+    // Takes seconds on the machines tried. This only stops a stuck tool from holding up Play indefinitely.
     static readonly TimeSpan Limit = TimeSpan.FromMinutes(15);
 
     static readonly object gate = new();
@@ -30,7 +30,8 @@ public static class ShaderCache
         };
     }
 
-    public sealed record Result(bool Ok, string Message);
+    /// <summary>ExitCode: the tool's exit code when it ran and failed (null otherwise).</summary>
+    public sealed record Result(bool Ok, string Message, int? ExitCode = null);
 
     public static string Tool => Path.Combine(Paths.Root, ToolName);
 
@@ -183,7 +184,7 @@ public static class ShaderCache
         lock (err) errLines = err.ToArray();
         foreach (var l in errLines.Where(l => l.Contains(": error: ", StringComparison.Ordinal))) NativeRenderer.Log("  " + l);
 
-        if (p.ExitCode != 0) return new Result(false, Explain(p.ExitCode, errLines, gameData));
+        if (p.ExitCode != 0) return new Result(false, Explain(p.ExitCode, errLines, gameData), p.ExitCode);
         if (!Present) return new Result(false, $"{ToolName} finished, but {Path.GetFileName(CacheFile)} and its linked file are not in {Path.GetDirectoryName(CacheFile)}.");
         // Without a stamp the next Play only builds it again.
         try { File.WriteAllText(StampFile, ToolStamp()); }

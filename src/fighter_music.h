@@ -237,6 +237,26 @@ inline std::optional<std::filesystem::path> TrackFor(Config& cfg, uint32_t fight
   return path;
 }
 
+// A fighter in his second weight class walks out as an alternate record (1000-1023; 1100-1199 in the title
+// mode), e.g. Wanderlei: UFC 20 / PRIDE 319, alts 1003 (UFC look, UFC LHW) and 1021 (PRIDE look, UFC MW / PRIDE
+// WW). The launcher maps a song to the 20 or 319 slot only, so an unmapped alt borrows the song of the record
+// whose model it wears: plpm +4 high half = model id = that record's own id on the disc (1021 -> 319, 1003 -> 20).
+// Roster table as in venues.h BoutWeight: [[0x83576FC8]] = u32 count, records of 276 bytes from +16.
+inline uint32_t SongKey(uint8_t* base, const Config& cfg, uint32_t fighter) {
+  if (cfg.tracks.count(fighter) || fighter < 1000 || fighter >= 1200) return fighter;
+  uint32_t obj = Load32(base, 0x83576FC8);
+  uint32_t tbl = obj ? Load32(base, obj) : 0;
+  if (!tbl) return fighter;
+  uint32_t n = Load32(base, tbl);
+  for (uint32_t i = 0; i < n && i < 4096; ++i) {
+    uint32_t rec = tbl + 16 + i * 276;
+    if ((Load32(base, rec) >> 16) != fighter) continue;
+    uint32_t look = Load32(base, rec + 4) >> 16;
+    return look && look != fighter && cfg.tracks.count(look) ? look : fighter;
+  }
+  return fighter;
+}
+
 inline void TraceEvent(PPCContext& ctx, uint8_t* base, uint32_t id, uint32_t obj, uint32_t flags,
                        uint32_t lr, uint32_t result) {
   // Saved LRs up the guest stack: each frame's back chain at [sp], the
@@ -255,11 +275,34 @@ inline void TraceEvent(PPCContext& ctx, uint8_t* base, uint32_t id, uint32_t obj
 
 }  // namespace ufc3_fighter_music
 
+namespace ufc3_pride_crowd {  // pride_crowd.h (included after venues.h)
+inline bool OnEvent(uint8_t* base, uint32_t id, uint32_t r24);
+inline void OnState(uint32_t group, uint32_t state);
+inline void TraceCommand(uint8_t* base, uint32_t id, uint32_t r24);
+}  // namespace ufc3_pride_crowd
+
 extern "C" REX_FUNC(sub_82F19390) {
   namespace fm = ufc3_fighter_music;
   const uint32_t id = ctx.r3.u32, obj = ctx.r4.u32, flags = ctx.r5.u32;
   const uint32_t lr = static_cast<uint32_t>(ctx.lr);
   const uint32_t sp = ctx.r1.u32;
+  // The crowd director's command (r24) when it is the poster: PostEvent wrapper 827D6920 called from 82BDF6D8
+  // (pride_crowd.h). Other callers' r24 can be anything (an unmapped guest address crashed pvcr-56b).
+  uint32_t r24 = 0;
+  if (lr == 0x827D6920) {
+    const uint32_t back = fm::Load32(base, sp);
+    if (back > sp && back - sp <= 0x100000 && fm::Load32(base, back - 8) == 0x82BDF6D8) r24 = ctx.r24.u32;
+  }
+
+  // PRIDE crowd layer: plays its own sound in place of this event (0 = AK_INVALID_PLAYING_ID, as for a missing event).
+  if (ufc3_pride_crowd::OnEvent(base, id, r24)) {
+    ctx.r3.u64 = 0;
+    if (REXCVAR_GET(ufc3_trace_sound)) {
+      PPCContext t = ctx;
+      fm::TraceEvent(t, base, id, obj, flags, lr, 0);
+    }
+    return;
+  }
 
   int corner = -1;
   if (REXCVAR_GET(ufc3_fighter_music)) {
@@ -289,9 +332,11 @@ extern "C" REX_FUNC(sub_82F19390) {
     st.fade_out.store(st.cfg.fade_out);
     uint32_t raw = fm::Load32(base, fm::kCornerBase + corner * fm::kCornerStride);
     uint32_t fighter = raw / 100;
-    track = fm::TrackFor(st.cfg, fighter);
-    REXLOG_INFO("[fighter_music] {} corner walkout: fighter {} (raw {}): {}",
+    uint32_t key = fm::SongKey(base, st.cfg, fighter);
+    track = fm::TrackFor(st.cfg, key);
+    REXLOG_INFO("[fighter_music] {} corner walkout: fighter {} (raw {}{}): {}",
                 corner ? "blue" : "red", fighter, raw,
+                key != fighter ? ", song of look " + std::to_string(key) : std::string(),
                 track ? track->filename().string() : std::string("game track"));
     // A new walkout always ends the previous one's music.
     st.playing_id.store(0);
@@ -316,6 +361,7 @@ extern "C" REX_FUNC(sub_82F19390) {
                                 st.cfg.fade_out);
   }
   if (REXCVAR_GET(ufc3_trace_sound)) {
+    ufc3_pride_crowd::TraceCommand(base, id, r24);
     PPCContext t = ctx;
     t.r1.u64 = sp;
     fm::TraceEvent(t, base, id, obj, flags, lr, ctx.r3.u32);
@@ -323,6 +369,7 @@ extern "C" REX_FUNC(sub_82F19390) {
 }
 
 extern "C" REX_FUNC(sub_82F16520) {
+  ufc3_pride_crowd::OnState(ctx.r3.u32, ctx.r4.u32);
   if (REXCVAR_GET(ufc3_trace_sound)) {
     // Some groups are set every frame: log changes only.
     static std::mutex m;

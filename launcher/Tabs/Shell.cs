@@ -350,6 +350,30 @@ public static class DarkBox
 
     public static Form Create(string text, string caption, MessageBoxButtons buttons, MessageBoxIcon icon, bool hasOwner = true)
     {
+        var spec = buttons switch
+        {
+            MessageBoxButtons.OKCancel => new[] { ("OK", DialogResult.OK), ("Cancel", DialogResult.Cancel) },
+            MessageBoxButtons.YesNo => new[] { ("Yes", DialogResult.Yes), ("No", DialogResult.No) },
+            MessageBoxButtons.YesNoCancel => new[] { ("Yes", DialogResult.Yes), ("No", DialogResult.No), ("Cancel", DialogResult.Cancel) },
+            MessageBoxButtons.RetryCancel => new[] { ("Retry", DialogResult.Retry), ("Cancel", DialogResult.Cancel) },
+            _ => new[] { ("OK", DialogResult.OK) },
+        };
+        return Create(text, caption, icon, spec.Select(b => new BoxButton(b.Item1, b.Item2)).ToArray(), hasOwner);
+    }
+
+    /// <summary>A footer button. <paramref name="Click"/> set and Result = None: runs it and keeps the box open
+    /// (open a web page, a folder); otherwise the box closes with Result. The first button is the primary one.</summary>
+    public sealed record BoxButton(string Label, DialogResult Result, Action? Click = null);
+
+    public static DialogResult Show(string text, string caption, MessageBoxIcon icon, params BoxButton[] buttons)
+    {
+        var owner = Form.ActiveForm is { Visible: true } a ? a : Application.OpenForms.Cast<Form>().FirstOrDefault(f => f.Visible);
+        using var f = Create(text, caption, icon, buttons, owner != null);
+        return f.ShowDialog(owner);
+    }
+
+    public static Form Create(string text, string caption, MessageBoxIcon icon, BoxButton[] spec, bool hasOwner = true)
+    {
         var f = new Form
         {
             Text = caption, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
@@ -392,22 +416,17 @@ public static class DarkBox
         var foot = new Panel { Dock = DockStyle.Bottom, Height = Theme.S(62), BackColor = Theme.Side };
         var row = new FlowLayoutPanel { Dock = DockStyle.Right, FlowDirection = FlowDirection.RightToLeft, AutoSize = true, WrapContents = false,
                                         Padding = new Padding(0, Theme.S(13), Theme.S(16), 0), BackColor = Theme.Side };
-        var spec = buttons switch
-        {
-            MessageBoxButtons.OKCancel => new[] { ("OK", DialogResult.OK), ("Cancel", DialogResult.Cancel) },
-            MessageBoxButtons.YesNo => new[] { ("Yes", DialogResult.Yes), ("No", DialogResult.No) },
-            MessageBoxButtons.YesNoCancel => new[] { ("Yes", DialogResult.Yes), ("No", DialogResult.No), ("Cancel", DialogResult.Cancel) },
-            MessageBoxButtons.RetryCancel => new[] { ("Retry", DialogResult.Retry), ("Cancel", DialogResult.Cancel) },
-            _ => new[] { ("OK", DialogResult.OK) },
-        };
         var made = new List<FlatButton>();
-        foreach (var (label, res) in spec)
+        foreach (var bs in spec)
         {
+            int w = Math.Max(Theme.S(96), TextRenderer.MeasureText(bs.Label, Theme.Semi).Width + Theme.S(28));
             var b = new FlatButton
             {
-                Text = label, DialogResult = res, Kind = made.Count == 0 ? BtnKind.Primary : BtnKind.Normal,
-                Size = new Size(Theme.S(96), Theme.S(36)), Margin = new Padding(Theme.S(8), 0, 0, 0),
+                Text = bs.Label, DialogResult = bs.Click != null && bs.Result == DialogResult.None ? DialogResult.None : bs.Result,
+                Kind = made.Count == 0 ? BtnKind.Primary : BtnKind.Normal,
+                Size = new Size(w, Theme.S(36)), Margin = new Padding(Theme.S(8), 0, 0, 0),
             };
+            if (bs.Click is { } act) b.Click += (_, _) => { try { act(); } catch { } };
             made.Add(b);
         }
         for (int i = made.Count - 1; i >= 0; i--) row.Controls.Add(made[i]);   // RightToLeft: last added = leftmost
@@ -416,7 +435,7 @@ public static class DarkBox
         f.AcceptButton = made[0];
         f.CancelButton = made.Count > 1 ? made[^1] : made[0];
         f.ActiveControl = made[0];
-        int btnW = made.Count * Theme.S(104) + Theme.S(32);
+        int btnW = made.Sum(b => b.Width + Theme.S(8)) + Theme.S(32);
         f.ClientSize = new Size(Math.Max(pad + iconW + gap + msgHost.Width + pad, btnW), bodyH + foot.Height);
         f.KeyDown += (_, e) =>
         {

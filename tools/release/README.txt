@@ -34,12 +34,15 @@ GRAPHICS
   the picture is drawn, and how hard your GPU works.
   Window / output size is separate: the game window, or your screen in borderless fullscreen (F11).
   The picture is scaled to fit it, so a higher render scale on a smaller screen still looks sharper.
-  Renderer: Native (default) draws the game directly with Direct3D 12. Emulated is the fallback: if
-  the native renderer can't start, the game runs on Emulated. Graphics backend (Vulkan / Direct3D 12)
-  applies to Emulated only. DLSS 5 runs use Emulated.
-  Upscaling (native only): Bilinear by default. AMD FSR 1 is optional: it sharpens a picture smaller
+  The game draws with its own Direct3D 12 renderer (a graphics card with Direct3D 12 feature level
+  12_0 or newer). If it can't start, the launcher says what failed and what to do (rebuild the shader
+  cache, update the graphics driver, report it).
+  Upscaling: Bilinear by default. AMD FSR 1 is optional: it sharpens a picture smaller
   than the window (for example 1x on a 1080p or bigger screen); a picture as big as the window is
   not changed.
+
+WHAT'S NEW IN 1.2.0 (Ultimate Dream Battle, alpha)
+  - The Ultimate Dream Battle release: see the release notes for the full list of fighters, arenas, rules and fixes.
 
 WHAT'S NEW IN 1.1.10
   - Fix: careers could fail to load ("Career data loading failed") after a career save in 1.1.9 when using the
@@ -140,7 +143,6 @@ CONTROLS
 An Xbox controller is recommended. F4 in game: quick settings and Quit.
 With the mod pack installed, on SELECT FIGHTER: right stick click (R3) = gloves or bare fists,
 left stick click (L3) = next attire.
-DLSS 5 (optional, needs an NVIDIA RTX card) is set up in the launcher's DLSS 5 tab.
 
 LICENCE
   GNU GPL v3.0 (LICENSE.txt). Parts come from other projects under their own licences (the native

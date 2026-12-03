@@ -1,14 +1,20 @@
 using System.Diagnostics;
 using System.Text;
+using UFC3Launcher.Tabs;
 
 namespace UFC3Launcher;
 
-/// <summary>The experimental native renderer (ufc3_renderer in ufc3.toml). Only builds made with
-/// `build.bat native` have it; the launcher looks for its startup log line in ufc3.exe.</summary>
+/// <summary>The game's renderer. Native-only (FINDINGS-native-only.md step 1): every Play runs the native D3D12 renderer.
+/// There is no Renderer choice and no fallback to the emulated GPU: when the shader cache can't be built or the native
+/// device can't be created, the player gets <see cref="RendererError"/> (what failed + what to do). The emulated renderer
+/// is a developer-only switch on ufc3.exe's command line (--ufc3_renderer=emulated); no launcher path passes it (DLSS 5, its
+/// last user, was dropped in step 1b).</summary>
 public static class NativeRenderer
 {
-    /// <summary>ufc3.exe exits with this when the native device can't be created (src/ufc3_app.h).</summary>
+    /// <summary>ufc3.exe exit codes (src/native/renderer_fail.h): the native device can't be created / no shader cache.
+    /// The details are in native-error.txt beside the exe.</summary>
     public const int DeviceFailedExitCode = 3;
+    public const int CacheMissingExitCode = 4;
 
     // Logged only by builds with the native hooks (UFC3_NATIVE_HOOKS, src/ufc3_app.h LatchRenderer).
     static readonly byte[] Marker = Encoding.ASCII.GetBytes("native: renderer on (experimental");
@@ -16,7 +22,7 @@ public static class NativeRenderer
     static string? stamp;
     static bool available;
 
-    /// <summary>True when ufc3.exe has the native renderer compiled in. Scans the exe once per size + date.</summary>
+    /// <summary>True when ufc3.exe has the native renderer compiled in (every release build). Scans the exe once per size + date.</summary>
     public static bool Available
     {
         get
@@ -49,44 +55,62 @@ public static class NativeRenderer
         return false;
     }
 
-    /// <summary>Renderer = Native in ufc3.toml and this exe has it.</summary>
-    public static bool Selected =>
-        new Toml().GetStr("ufc3_renderer", "native").Equals("native", StringComparison.OrdinalIgnoreCase) && Available;
-
-    /// <summary>Makes sure the shader cache is there for a native run (builds it if not). On failure the renderer goes
-    /// back to Emulated in ufc3.toml and the reason comes back; null = ready. Blocks: call off the UI thread.</summary>
-    public static string? PrepareCache()
+    /// <summary>Older launchers wrote ufc3_renderer = "emulated" (Settings > Renderer, or a failed cache build). The game
+    /// ignores it now; this puts the line back to native so the file says what runs. No file = nothing written.</summary>
+    public static void MigrateToml()
     {
-        var r = ShaderCache.EnsurePresent(Paths.Assets);
-        if (r.Ok) return null;
-        UseEmulated();
-        return r.Message;
+        try
+        {
+            if (!File.Exists(Paths.Toml)) return;
+            var t = new Toml();
+            var v = t.Get("ufc3_renderer");
+            if (v == null || v.Equals("native", StringComparison.OrdinalIgnoreCase)) return;
+            t.SetStr("ufc3_renderer", "native");
+            t.Save();
+            Log($"ufc3.toml: ufc3_renderer \"{v}\" -> \"native\" (the emulated renderer is no longer a player option)");
+        }
+        catch (Exception ex) { Log("ERROR: could not update ufc3.toml: " + ex.Message); }
     }
 
-    /// <summary>ufc3_renderer = emulated in ufc3.toml. A file that can't be written only matters to later runs: this
-    /// run gets the renderer on its command line (<see cref="LaunchEmulated"/>).</summary>
-    public static void UseEmulated()
+    /// <summary>DLSS 5 (dropped, step 1b) put a ReShade.ini beside ufc3.exe; ReShade starts in any exe whose folder has one,
+    /// so a leftover could inject into native runs. Renamed to ReShade.ini.disabled (a numbered name if that exists), logged.
+    /// The player's dlss5\ folder is left alone.</summary>
+    public static void DisableLeftoverReShade()
     {
-        try { var t = new Toml(); t.SetStr("ufc3_renderer", "emulated"); t.Save(); Log("renderer set back to emulated in ufc3.toml"); }
-        catch (Exception ex) { Log("ERROR: could not write ufc3.toml: " + ex.Message); }
+        try
+        {
+            var ini = Path.Combine(Paths.Root, "ReShade.ini");
+            if (!File.Exists(ini)) return;
+            var to = ini + ".disabled";
+            for (int i = 2; File.Exists(to); i++) to = ini + $".disabled{i}";
+            File.Move(ini, to);
+            Log($"ReShade.ini beside ufc3.exe renamed to {Path.GetFileName(to)} (DLSS 5 was removed; it could inject ReShade into native runs)");
+        }
+        catch (Exception ex) { Log("ERROR: could not rename ReShade.ini: " + ex.Message); }
     }
 
-    /// <summary>What the player reads when a cache build failed and the game falls back.</summary>
-    public static string FallbackText(string reason) =>
-        "The native renderer's shader cache could not be built, so the renderer is set back to Emulated.\n\n" +
-        reason + "\n\nThe game still runs normally on Emulated. Details: launcher-native.log";
-
-    /// <summary>Starts a build that has native code on the emulated renderer, whatever ufc3.toml says.</summary>
-    public static Process LaunchEmulated()
+    /// <summary>Makes sure the shader cache is there (builds it if not). Null = ready, else the failed result.
+    /// Blocks: call off the UI thread.</summary>
+    public static ShaderCache.Result? PrepareCache(bool force = false)
     {
-        var psi = new ProcessStartInfo(Paths.GameExe) { WorkingDirectory = Paths.Root, UseShellExecute = false };
-        psi.ArgumentList.Add("--ufc3_renderer=emulated");
+        var r = force ? ShaderCache.Build(Paths.Assets) : ShaderCache.EnsurePresent(Paths.Assets);
+        return r.Ok ? null : r;
+    }
+
+    /// <summary>Starts ufc3.exe (native). UFC3_LAUNCHER=1 tells the game the launcher shows any startup error itself.</summary>
+    public static Process Launch()
+    {
+        try { File.Delete(ErrorFile); } catch { }
+        var exe = Cpu.GameExeForThisCpu();
+        Log($"start: {Cpu.Describe()}");
+        var psi = new ProcessStartInfo(exe) { WorkingDirectory = Paths.Root, UseShellExecute = false };
+        psi.Environment["UFC3_LAUNCHER"] = "1";
         return Process.Start(psi) ?? throw new InvalidOperationException("ufc3.exe did not start");
     }
 
-    /// <summary>Starts the game on the native renderer and waits for it with the launcher hidden. When the native
-    /// device can't be created the game exits with <see cref="DeviceFailedExitCode"/> and is started again on the
-    /// emulated renderer for that run only (ufc3.toml is not changed). Logged to launcher-native.log.</summary>
+    /// <summary>Starts the game and waits for it with the launcher hidden. If the native renderer can't start (exit code
+    /// 3 or 4) the launcher comes back with <see cref="RendererError"/>; "Rebuild shader cache" rebuilds and starts again.
+    /// Any other exit closes the launcher. Logged to launcher-native.log.</summary>
     public static void PlayFrom(Control from)
     {
         var game = Launch();
@@ -94,32 +118,61 @@ public static class NativeRenderer
         form?.Hide();
         new Thread(() =>
         {
-            WaitAndFallBack(game);
-            if (form != null && form.IsHandleCreated) form.BeginInvoke(Application.Exit); else Application.Exit();
+            int code = Wait(game);
+            if (code != DeviceFailedExitCode && code != CacheMissingExitCode || form == null || !form.IsHandleCreated)
+            {
+                if (form != null && form.IsHandleCreated) form.BeginInvoke(Application.Exit); else Application.Exit();
+                return;
+            }
+            form.BeginInvoke(new Action(async () =>
+            {
+                form.Show();
+                if (RendererError.ShowGameFailure(code) != DialogResult.Retry) return;
+                var failed = await Task.Run(() => PrepareCache(force: true));
+                if (failed != null) { RendererError.ShowCacheFailure(failed); return; }
+                PlayFrom(from);
+            }));
         }) { IsBackground = false, Name = "native-wait" }.Start();
     }
 
-    public static Process Launch() =>
-        Process.Start(new ProcessStartInfo(Paths.GameExe) { WorkingDirectory = Paths.Root, UseShellExecute = false })
-        ?? throw new InvalidOperationException("ufc3.exe did not start");
-
-    /// <summary>Waits for a native run; on <see cref="DeviceFailedExitCode"/> starts the game on the emulated renderer
-    /// (not waited for).</summary>
-    public static void WaitAndFallBack(Process game)
+    /// <summary>Waits for the game; returns its exit code (-1 if unknown). A renderer failure is logged.</summary>
+    public static int Wait(Process game)
     {
         try
         {
             game.WaitForExit();
-            if (game.ExitCode != DeviceFailedExitCode) return;
-            Log("native device failed (exit code 3): restarted on the emulated renderer");
-            LaunchEmulated();
+            int code = game.ExitCode;
+            if (code == DeviceFailedExitCode || code == CacheMissingExitCode)
+                Log($"game exit code {code}: the native renderer could not start ({ReadError().GetValueOrDefault("what", "no native-error.txt")})");
+            return code;
         }
-        catch (Exception ex) { Log("ERROR: " + ex.Message); }
+        catch (Exception ex) { Log("ERROR: " + ex.Message); return -1; }
     }
+
+    /// <summary>native-error.txt beside the exe, written by the game when the renderer can't start.</summary>
+    public static string ErrorFile => Path.Combine(Paths.Root, "native-error.txt");
+
+    /// <summary>The "key: value" lines of <see cref="ErrorFile"/> (code, what, gpu, feature_level, log); empty when missing.</summary>
+    public static Dictionary<string, string> ReadError()
+    {
+        var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            foreach (var l in File.ReadAllLines(ErrorFile))
+            {
+                int i = l.IndexOf(": ", StringComparison.Ordinal);
+                if (i > 0) d[l[..i].Trim()] = l[(i + 2)..].Trim();
+            }
+        }
+        catch { }
+        return d;
+    }
+
+    public static string LogFile => Path.Combine(Paths.Root, "launcher-native.log");
 
     internal static void Log(string line)
     {
-        try { File.AppendAllText(Path.Combine(Paths.Root, "launcher-native.log"), $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}"); }
+        try { File.AppendAllText(LogFile, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {line}{Environment.NewLine}"); }
         catch { }
     }
 }

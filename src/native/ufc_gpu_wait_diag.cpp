@@ -14,10 +14,41 @@
 #include "ufc_frame_diag.h"
 
 REXCVAR_DECLARE(int32_t, ufc3_native_off);
+REXCVAR_DECLARE(double, ufc3_high_fps_hz);
+REXCVAR_DEFINE_INT32(ufc3_throttle_wait_us, 250, "ufc3",
+                     "NR-F1: in high-fps mode the Swap throttle waits this long per poll on a high-resolution "
+                     "timer instead of Sleep(1) (1-2 ms, a third of a 240 fps frame); 0 = Sleep(1), -1 = spin (yield)");
 REX_EXTERN(__imp__sub_8236F328);
 REX_EXTERN(__imp__sub_82374768);
 
 namespace {
+// NR-F1: one high-resolution waitable timer per thread that waits on the throttle.
+void ThrottleWait() {
+  const int32_t us = REXCVAR_GET(ufc3_throttle_wait_us);
+  if (us == 0 || REXCVAR_GET(ufc3_high_fps_hz) <= 60.0) {
+    Sleep(1);
+    return;
+  }
+  if (us < 0) {
+    // Spin: give the core away but come straight back (timers can wake 1-2 ms late on a busy CPU).
+    if (!SwitchToThread())
+      YieldProcessor();
+    return;
+  }
+  thread_local HANDLE timer = CreateWaitableTimerExW(nullptr, nullptr, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION,
+                                                     TIMER_ALL_ACCESS);
+  if (!timer) {
+    Sleep(1);
+    return;
+  }
+  LARGE_INTEGER due;
+  due.QuadPart = -int64_t(us) * 10;  // relative, 100 ns units
+  if (SetWaitableTimer(timer, &due, 0, nullptr, nullptr, FALSE))
+    WaitForSingleObject(timer, INFINITE);
+  else
+    Sleep(1);
+}
+
 // NR-P6d: set while the game's Swap waits on its frame throttle (the call at 0x8237C360).
 thread_local bool t_swap_wait = false;
 }  // namespace
@@ -40,6 +71,6 @@ REX_HOOK_RAW(sub_82374768) {
   __imp__sub_82374768(ctx, base);
   if (t_swap_wait && ctx.r3.u32 != 0) {
     bd::gpu::SvrZone sleep_zone(bd::gpu::SvrZoneId::kGuestSleep);
-    Sleep(1);
+    ThrottleWait();
   }
 }

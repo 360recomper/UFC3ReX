@@ -16,6 +16,8 @@
 #include <memory>
 #include <thread>
 #include <type_traits>
+#include <utility>
+#include <vector>
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -33,6 +35,12 @@
 REXCVAR_DEFINE_BOOL(svr_threaded_recording, false, "SvR",
                     "Record graphics commands on a separate thread (takes the graphics driver's "
                     "work off the game's thread)");
+// NR-F1: the high-fps mode (ufc3_high_fps_hz > 60) turns threaded recording on: +5% uncapped
+// (ufc-fps-rec-a/b), clean through UFC, PRIDE, CAF and career runs at 120 (ufc-fps-rec-c/d/e).
+REXCVAR_DECLARE(double, ufc3_high_fps_hz);
+static bool ThreadedRecordingOn() {
+  return REXCVAR_GET(svr_threaded_recording) || REXCVAR_GET(ufc3_high_fps_hz) > 60.0;
+}
 
 namespace bd::gpu {
 namespace {
@@ -76,6 +84,7 @@ enum class Op : u16 {
   kDiscardTexture,
   kResetQueryPool,
   kWriteTimestamp,
+  kTask,  // NR-F1 async present: fn(arg) on the worker, in stream order
 };
 
 struct Header {
@@ -141,6 +150,17 @@ class Stream {
     const size_t target = write_;
     WaitConsumed(target);
   }
+
+  // Queues fn(arg) after everything recorded so far and publishes it; returns the position just
+  // past it (WaitPosition(that) = the task has run).
+  size_t Task(void (*fn)(void *), void *arg);
+  void WaitPosition(size_t pos) {
+    if (consumed_.load(std::memory_order_acquire) >= pos)
+      return;
+    Publish();
+    WaitConsumed(pos);
+  }
+  size_t Consumed() const { return consumed_.load(std::memory_order_acquire); }
 
   void EnsureWorker() {
     if (started_.exchange(true))
@@ -241,6 +261,15 @@ struct ResolveRegionCmd {
   RenderResolveMode mode;
 };
 struct QueryCmd { const RenderQueryPool *pool; u32 first, count; };
+struct TaskCmd { void (*fn)(void *); void *arg; };
+
+size_t Stream::Task(void (*fn)(void *), void *arg) {
+  u8 *p = Reserve(Op::kTask, sizeof(TaskCmd));  // never null: the payload is 16 bytes
+  new (p) TaskCmd{fn, arg};
+  Commit(false);
+  Publish();
+  return write_;
+}
 
 template <typename T> const T &Payload(const Header *h) {
   return *reinterpret_cast<const T *>(reinterpret_cast<const u8 *>(h) + sizeof(Header));
@@ -259,6 +288,11 @@ void Stream::Replay(const Header *h) {
     target_ = Payload<BeginCmd>(h).target;
     target_->begin();
     return;
+  case Op::kTask: {
+    const auto &c = Payload<TaskCmd>(h);
+    c.fn(c.arg);
+    return;
+  }
   default:
     break;
   }
@@ -722,28 +756,40 @@ static_assert(std::is_trivially_copyable_v<IndexCmd>);
 
 plume::RenderCommandList *SvrRecordingList(u32 slot, plume::RenderCommandList *real) {
   static const bool enabled = [] {
-    const bool on = REXCVAR_GET(svr_threaded_recording);
+    const bool on = ThreadedRecordingOn();
     BD_INFO("SvR: threaded command recording {}", on ? "on" : "off");
     return on;
   }();
   if (!enabled || !real)
     return real;
-  static std::unique_ptr<SvrCommandStream> lists[8];
-  static plume::RenderCommandList *targets[8] = {};
-  if (slot >= 8)
-    return real;
-  if (!lists[slot] || targets[slot] != real) {
-    stream().EnsureWorker();
-    // A list re-created (device rebuild) gets a new stream object; the old one is idle by then.
-    stream().Drain();
-    lists[slot] = std::make_unique<SvrCommandStream>(real);
-    targets[slot] = real;
+  (void)slot;
+  // One recording object per real list (it holds nothing but the target), kept for good: split
+  // lists cycle through a small pool, and a list re-created at the same address just reuses its
+  // entry. No drain on a switch (NR-F1): the stream replays in order whichever list it targets.
+  static std::vector<std::pair<plume::RenderCommandList *, std::unique_ptr<SvrCommandStream>>> lists;
+  for (auto &[target, list] : lists) {
+    if (target == real)
+      return list.get();
   }
-  return lists[slot].get();
+  stream().EnsureWorker();
+  lists.emplace_back(real, std::make_unique<SvrCommandStream>(real));
+  return lists.back().second.get();
+}
+
+bool SvrThreadedRecordingOn() { return ThreadedRecordingOn(); }
+
+size_t SvrCommandStreamTask(void (*fn)(void *), void *arg) {
+  stream().EnsureWorker();
+  return stream().Task(fn, arg);
+}
+
+void SvrCommandStreamWait(size_t pos) {
+  if (pos && ThreadedRecordingOn())
+    stream().WaitPosition(pos);
 }
 
 void SvrCommandStreamDrain() {
-  if (REXCVAR_GET(svr_threaded_recording))
+  if (ThreadedRecordingOn())
     stream().Drain();
 }
 

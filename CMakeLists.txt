@@ -14,6 +14,7 @@ include(generated/rexglue.cmake)
 set(UFC3_SOURCES
     src/main.cpp
     src/gpu_preference.cpp
+    src/walkout_race_watch.cpp
 )
 
 if(WIN32)

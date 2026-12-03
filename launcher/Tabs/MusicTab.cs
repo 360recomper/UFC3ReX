@@ -15,7 +15,8 @@ public class MusicTab : ILauncherTab
     }
 
     /// <summary>One list slot per promotion: game ids 300-399 are the PRIDE versions, the rest below 1000 the UFC ones.
-    /// Ultimate Fights mode versions (1000+) are left alone (they keep the game's music); DLC fighters (1300+) get their own slot.</summary>
+    /// The 1000-1199 versions (second weight class, Ultimate Fights mode) are not listed: the game gives them the song of
+    /// the slot whose look they wear (fighter_music.h SongKey, e.g. PRIDE Wanderlei at MW 1021 -> 319); DLC fighters (1300+) get their own slot.</summary>
     // Extra versions the mod pack adds under the same name (legacy roster): each gets its own slot.
     static readonly Dictionary<int, string> VersionNames = new() {
         [141] = "Classic", [193] = "Classic", [194] = "Prime", [195] = "Prime", [197] = "Prime", [199] = "Rookie" };

@@ -16,7 +16,8 @@
 // that write the arrays directly (sub_82763920, sub_82763A48) re-hide afterwards.
 //
 // In game: clicking the right stick (R3) toggles Gloves <-> Bare outside a
-// match (start value = --ufc3_bare_knuckle). BACK was taken: it opens the Help menu on
+// match (start value = --ufc3_bare_knuckle; the last R3 choice is saved in game_settings.txt by
+// game_menus.h, and the VALE TUDO rules preset sets bare). BACK was taken: it opens the Help menu on
 // SELECT FIGHTER. R3 is ignored while the match-flow dispatcher sub_82CF1A18 runs.
 // After a change the glove function runs again on the gear objects it saw last,
 // so the 3D fighters on SELECT FIGHTER change at once.
@@ -41,6 +42,10 @@
 #include <rex/ppc/func.h>
 
 #include "attire_pick.h"
+#include "attire_shoes.h"  // per-attire shoe group: same group filters as the gloves
+#if defined(UFC3_NATIVE_HOOKS)
+#include "native/ufc_photo.h"
+#endif
 #include "mod_pack.h"
 
 REXCVAR_DEFINE_STRING(ufc3_bare_knuckle, "off", "ufc3",
@@ -152,6 +157,10 @@ extern "C" REX_FUNC(sub_82763888) {
     ufc3_bk::TraceForced("set", ctx.r3.u32, static_cast<int32_t>(ctx.r4.u32), static_cast<int32_t>(ctx.r6.u32));
     ctx.r5.u64 = 0;
   }
+  if (ctx.r5.u32 != 0 && ufc3_shoes::Hidden(base, ctx.r3.u32, static_cast<int32_t>(ctx.r4.u32))) {
+    ufc3_shoes::Trace("set", ctx.r3.u32, static_cast<int32_t>(ctx.r4.u32), ctx.r6.u32);
+    ctx.r5.u64 = 0;
+  }
   __imp__sub_82763888(ctx, base);
 }
 
@@ -180,6 +189,7 @@ extern "C" REX_FUNC(sub_82763920) {
   bool show = ctx.r5.u32 != 0;
   __imp__sub_82763920(ctx, base);
   if (show) ufc3_bk::Rehide(ctx, base, obj, slot, "mask");
+  if (show) ufc3_shoes::Rehide(ctx, base, obj, slot, "mask");
 }
 
 // Set the groups of the meshes that match (this, ..., visible, slot).
@@ -188,12 +198,20 @@ extern "C" REX_FUNC(sub_82763A48) {
   bool show = ctx.r5.u32 != 0;
   __imp__sub_82763A48(ctx, base);
   if (show) ufc3_bk::Rehide(ctx, base, obj, slot, "mesh");
+  if (show) ufc3_shoes::Rehide(ctx, base, obj, slot, "mesh");
 }
 
-// Match-flow phase dispatcher (FINDINGS-post-ko-window.md): marks "in a match".
+// Match-flow phase dispatcher (FINDINGS-post-ko-window.md): marks "in a match". Also drives the title result
+// write-back (titles.h).
+void ufc3_titles_OnMatchTick(uint8_t* base);
+void ufc3_cutlook_OnMatchTick(PPCContext& ctx, uint8_t* base);  // cut_look.h: last fight's cuts gone before the bell
+void ufc3_legend_OnMatchTick(uint8_t* base);  // legend_fights.h: the legend fight's result card
 extern "C" REX_FUNC(sub_82CF1A18) {
   ufc3_bk::g_match_tick.store(GetTickCount64(), std::memory_order_relaxed);
   __imp__sub_82CF1A18(ctx, base);
+  ufc3_titles_OnMatchTick(base);
+  ufc3_legend_OnMatchTick(base);
+  ufc3_cutlook_OnMatchTick(ctx, base);
 }
 
 // The glove function itself: remember which gear object it ran on.
@@ -261,6 +279,10 @@ inline const bool kPreviewHook = (ufc3_attire::g_on_preview_ready = &OnPreviewRe
 // guest XINPUT_STATE (wButtons at +4, thumbs at +8..+15, big-endian) and may rewrite it.
 namespace ufc3_bk {
 inline void (*g_on_pad)(uint8_t* base, uint32_t user, uint32_t state) = nullptr;
+// quick_fight.h (test option): stands in for a missing pad (fills the state, returns true).
+inline bool (*g_virtual_pad)(uint8_t* base, uint32_t user, uint32_t state) = nullptr;
+// game_menus.h: an R3 change goes into game_settings.txt (remembered for the next fight and start).
+inline void (*g_on_hands)(int hands) = nullptr;
 }
 
 extern "C" REX_FUNC(__imp__XamInputGetState) {
@@ -268,7 +290,11 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
   static bool held[4] = {};
   uint32_t user = ctx.r3.u32 & 3, state = ctx.r5.u32;
   fn(ctx, base);
+  if (ctx.r3.u32 != 0 && state && ufc3_bk::g_virtual_pad && ufc3_bk::g_virtual_pad(base, user, state)) ctx.r3.u64 = 0;
   if (ctx.r3.u32 != 0 || !state) return;
+#if defined(UFC3_NATIVE_HOOKS)
+  if (UfcPhotoOnPad(base, user, state)) return;  // photo mode has the pad (src/native/ufc_photo.cpp)
+#endif
   // Trace: every 2 s, the group flag words of the two newest gear objects in the
   // slot arrays [obj + 632 + 4*slot][handle], slots 0-3 (sub_82763888 writes
   // slots 0 and 1 for r6 = -1; +648 on are floats, not arrays).
@@ -299,6 +325,7 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
   }
   if (ufc3_bk::g_on_pad) ufc3_bk::g_on_pad(base, user, state);
   ufc3_attire::OnPad(user, ufc3_bk::Load16(base, state + 4));  // L3 = attire picker (attire_pick.h)
+  ufc3_ow::OnPad(base, user, ufc3_bk::Load16(base, state + 4));  // LB / RB = open weight class flip (open_weight.h)
   if (!ufc3_pack::Active()) return;  // stock mode: no bare knuckle toggle
   bool r3 =(ufc3_bk::Load16(base, state + 4) & 0x0080) != 0;  // XINPUT_GAMEPAD_RIGHT_THUMB
   bool pressed = r3 && !held[user];
@@ -310,4 +337,5 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
   static const char* kNames[] = {"gloves", "bare"};
   int redone = ufc3_bk::RedoHands(ctx, base);
   REXLOG_INFO("[bk] hands -> {} (pad {}, {} fighters redone)", kNames[next], user, redone);
+  if (ufc3_bk::g_on_hands) ufc3_bk::g_on_hands(next);
 }

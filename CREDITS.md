@@ -52,6 +52,14 @@ rebuild `rexruntime.dll` from the SDK source with your own versions and put it n
 [UFC3MONS](https://github.com/monscriser/UFC3MONS) (Copyright (c) 2026 monscriser, UFC3MONS
 contributors; MIT, full notice at the top of the file).
 
+## Code contributions
+
+- **terrornoize**: native-renderer VRAM leak fixes (VR-1..3), from [UFC3ReX-Enhanced](https://github.com/terrornoize/UFC3ReX-Enhanced).
+
+## Mod pack contributions
+
+- **juanarchy** (Discord): WEC and Strikeforce art and data from his WEC/Strikeforce rulesets patch: the WEC 25 ft cage and Strikeforce hexagon cage meshes and fence values, the Strikeforce hexagon mat, WEC centre logo and fence strips, Strikeforce post pads, and the WEC / Strikeforce title belts.
+
 ## Third-party licences (`licenses\`)
 ReXGlue SDK (+ Xenia notice) `ReXGlue-SDK-LICENSE.txt`; AMD FidelityFX (MIT); Dear ImGui (MIT); SDL3 (zlib); FFmpeg (LGPL v2.1+, see `FFmpeg-LICENSE.md`);
 fmt, spdlog, tomlplusplus, CLI11, inja, utfcpp, xxHash, simde, o1heap, aes_128, Catch2 (tests only), glslang, SPIRV-Headers/Tools,

@@ -812,6 +812,7 @@ void Serve(u32 first, u32 end, const char *why, const GuestTexture *keep = nullp
     const u32 cur = s.frame.load(std::memory_order_relaxed);
     if (s.ready && !s.shutting_down.load(std::memory_order_acquire)) {
       if (!s.command_list_open && s.command_list_submitted[cur]) {
+        SvrWaitAsyncSubmit(cur);
         s.queue->waitForCommandFence(s.fences[cur].get());
         s.command_list_submitted[cur] = false;
       }

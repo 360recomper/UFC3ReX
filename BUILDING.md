@@ -56,13 +56,13 @@ dotnet publish launcher -c Release -o launcher\publish
 powershell -File tools\release.ps1 -GameBuild out\build\win-amd64-relwithdebinfo -Version v1.0 -AllowRdDlls
 ```
 
-This creates `dist\<date>\UFC3-Recomp-v1.0.zip` (launcher + game exe, no game files) and
-`UFC3-DLSS5-Addon-v1.0.zip`, the same layout as the GitHub release. Native builds also pack the shader cache
+This creates `dist\<date>\UFC3-Recomp-v1.0.zip` (launcher + game exe, no game files), the same layout as the
+GitHub release. The exe must be a native build (`build.bat native`); the zip also carries the shader cache
 tools and `config\native\pipelines_seed.bin` (shader content hashes only, no game data).
 
 ## Layout
 
 `src/` app code and game hooks (each opt-in feature is a cvar), `src/native` + `src/reblue` the native renderer,
 `cmake/` its build, `patches/` its plume/XenosRecomp patches, `third_party/` small vendored libraries, `config/functions.toml` codegen seeds,
-`ufc3_manifest.toml` codegen manifest, `launcher/` the launcher, `dlss5/` DLSS 5 add-on scripts and templates,
+`ufc3_manifest.toml` codegen manifest, `launcher/` the launcher,
 `sdk-patch/` our SDK changes, `tools/` ISO extract, DLC install and release scripts, `tools/native` the shader cache tools, `licenses/` third-party licences.

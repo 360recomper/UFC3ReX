@@ -19,4 +19,12 @@ plume::RenderCommandList *SvrRecordingList(u32 slot, plume::RenderCommandList *r
 // Waits until the worker has replayed everything recorded so far (nothing to do when off).
 void SvrCommandStreamDrain();
 
+// NR-F1 async present. Whether threaded recording is on (the stream exists).
+bool SvrThreadedRecordingOn();
+// Runs fn(arg) on the worker after everything recorded so far; returns the stream position just
+// past it. Only when threaded recording is on.
+size_t SvrCommandStreamTask(void (*fn)(void *), void *arg);
+// Waits until the worker has replayed up to `pos` (0 or threaded recording off: returns at once).
+void SvrCommandStreamWait(size_t pos);
+
 }  // namespace bd::gpu

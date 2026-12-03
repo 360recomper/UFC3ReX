@@ -505,10 +505,21 @@ VideoState &state() {
 // Registered by the app (ReblueApp::OnPreLaunchModule), invoked from Present.
 Video::OverlayDrawHook g_overlay_draw_hook;
 
+namespace {
+std::string g_host_device_error;
+// Remembers why CreateHostDevice stopped (UFC native-only error box) and returns false.
+bool HostDeviceFail(const char *why) {
+  g_host_device_error = why;
+  return false;
+}
+} // namespace
+
+std::string Video::LastError() { return g_host_device_error; }
+
 bool Video::CreateHostDevice(rex::ui::Window *window) {
   if (!window) {
     BD_ERROR("Video::CreateHostDevice called with null window");
-    return false;
+    return HostDeviceFail("no game window");
   }
   auto &s = state();
   std::lock_guard lock(s.mutex);
@@ -520,7 +531,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     Output::Init(window);
     plume::RenderWindow render_window{};
     if (!bd::platform::GetNativeRenderWindow(window, render_window)) {
-      return false;
+      return HostDeviceFail("the game window has no native handle");
     }
 
     for (u32 i = 0; i < std::size(s.input_slots); ++i) {
@@ -531,7 +542,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     s.render_iface = plume::CreateD3D12Interface();
     if (!s.render_iface) {
       BD_ERROR("Plume CreateD3D12Interface failed");
-      return false;
+      return HostDeviceFail("Direct3D 12 / DXGI could not be loaded (CreateD3D12Interface)");
     }
     // After the interface, before the device: asking earlier can bind the
     // process-wide settings to the system runtime rather than the Agility
@@ -541,7 +552,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     s.render_iface = plume::CreateVulkanInterface();
     if (!s.render_iface) {
       BD_ERROR("Plume CreateVulkanInterface failed");
-      return false;
+      return HostDeviceFail("Vulkan could not be loaded");
     }
 #endif
     // UFC: ufc3_native_adapter names the graphics card (exact adapter name as Windows lists it);
@@ -550,7 +561,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     s.device = s.render_iface->createDevice(REXCVAR_GET(ufc3_native_adapter));
     if (!s.device) {
       BD_ERROR("Plume RenderInterface::createDevice failed");
-      return false;
+      return HostDeviceFail("no graphics card accepted a Direct3D 12 device (feature level 12_0 or newer, shader model 6)");
     }
 #if defined(REBLUE_D3D12)
     LogAdapterAndDisplay(s.device.get(), render_window);
@@ -685,19 +696,19 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
 #endif
     if (!s.swap_chain || s.swap_chain->isEmpty()) {
       BD_ERROR("Plume createSwapChain failed");
-      return false;
+      return HostDeviceFail("the swap chain for the game window could not be created");
     }
     if (!BuildFramebuffers(s)) {
-      return false;
+      return HostDeviceFail("the frame buffers could not be created");
     }
     if (!BuildPresentSemaphores(s)) {
-      return false;
+      return HostDeviceFail("the present semaphores could not be created");
     }
     if (!BuildPipelineLayout(s)) {
-      return false;
+      return HostDeviceFail("the pipeline layout could not be created");
     }
     if (!BuildCopyPipeline(s)) {
-      return false;
+      return HostDeviceFail("the copy pipeline could not be created (shader model 6 support?)");
     }
     // overlay drawer uploads textures through this
     if (!TryInit()) {
@@ -712,7 +723,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
   // Must precede any HostResourceHeap::Alloc.
   if (!bd::gpu::HostHeap::Get().Init()) {
     BD_ERROR("HostHeap init failed");
-    return false;
+    return HostDeviceFail("the GPU resource heap could not be set up (out of video memory?)");
   }
 
   // Implicit back buffer placeholder. BD draws post-bloom menu/UI without ever
@@ -723,13 +734,13 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
         bd::gpu::ResourceType::RenderTarget);
     if (!bb) {
       BD_ERROR("HostResourceHeap::Alloc for back-buffer GuestTexture failed");
-      return false;
+      return HostDeviceFail("the back buffer could not be allocated");
     }
     u32 bb_w = 0, bb_h = 0;
     GuestBackBufferDims(bb_w, bb_h);
     if (!CreateBackBufferTexture(s, bb, bb_w, bb_h)) {
       BD_ERROR("Plume createTexture for back-buffer failed");
-      return false;
+      return HostDeviceFail("the back buffer texture could not be created (out of video memory?)");
     }
 
     // Inline SRV register (BindTextureSRV would re-take the held s.mutex) so
@@ -737,7 +748,7 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     const u32 slot = AllocateSlot(s);
     if (slot == kInvalidDescriptorIndex) {
       BD_ERROR("Back-buffer SRV bind failed: bindless heap full");
-      return false;
+      return HostDeviceFail("the texture descriptor heap is full");
     }
     s.texture_descriptor_set->setTexture(
         slot, bb->texture, plume::RenderTextureLayout::SHADER_READ,
@@ -778,6 +789,7 @@ void Video::SyncBackBufferSizeLocked() {
     return;
 
   SubmitOpenListLocked(s);
+  SvrWaitAsyncSubmits();
   for (u32 i = 0; i < kNumFrames; ++i) {
     if (s.command_list_submitted[i]) {
       s.queue->waitForCommandFence(s.fences[i].get());
@@ -891,6 +903,7 @@ void Video::Shutdown(const std::function<void()> &ui_pump) {
   // The drain proper. Same wait the resize path uses, over every slot with work
   // outstanding, so nothing is still executing when the process dies.
   if (s.queue) {
+    SvrWaitAsyncSubmits();
     for (u32 i = 0; i < kNumFrames; ++i) {
       if (!s.command_list_submitted[i] || !s.fences[i])
         continue;
