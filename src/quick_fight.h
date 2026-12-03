@@ -671,7 +671,7 @@ inline uint16_t Tick(uint8_t* base) {
 
 // ---- menu walk (test only, --ufc3_menu_walk) ----
 // Boots like the quick fight (A / START every 0.5 s) until a MAIN_MENU scene, then runs the steps (comma list):
-//   A B X Y START BACK UP DOWN LEFT RIGHT LB RB   one press (held 2 pad polls / 250 ms, released 2 polls / 750 ms)
+//   A B X Y START BACK UP DOWN LEFT RIGHT LB RB LS RS   one press (held 2 pad polls / 250 ms, released 2 polls / 750 ms)
 //   A*!NAME / B*NAME ...                    press the button (released ~1 s between) until the scene name does not start / starts
 //                                           with NAME (a dialog on top of a scene takes the press without a scene
 //                                           change, so "A*!MAIN_MENU" closes the notice boxes, then picks the item)
@@ -691,7 +691,7 @@ inline uint16_t Button(const std::string& b) {
   static const std::pair<const char*, uint16_t> kB[] = {{"A", 0x1000}, {"B", 0x2000}, {"X", 0x4000}, {"Y", 0x8000},
                                                         {"START", 0x10}, {"BACK", 0x20}, {"UP", 0x1}, {"DOWN", 0x2},
                                                         {"LEFT", 0x4}, {"RIGHT", 0x8},
-                                                        {"LB", 0x100}, {"RB", 0x200}};
+                                                        {"LB", 0x100}, {"RB", 0x200}, {"LS", 0x40}, {"RS", 0x80}};
   for (auto& [n, v] : kB)
     if (b == n) return v;
   return 0;

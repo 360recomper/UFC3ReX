@@ -41,6 +41,11 @@ GRAPHICS
   than the window (for example 1x on a 1080p or bigger screen); a picture as big as the window is
   not changed.
 
+WHAT'S NEW IN 1.2.1 (alpha fixes)
+  - PRIDE crowd sounds no longer crackle (fixed in the mod pack: get the updated pack).
+  - Leaving the VALE TUDO rules preset puts the gloves back on (R3 still switches gloves / bare).
+  - LEGEND FIGHTS menu is locked for now while its flow is redone; legend encounters still happen in career.
+
 WHAT'S NEW IN 1.2.0 (Ultimate Dream Battle, alpha)
   - The Ultimate Dream Battle release: see the release notes for the full list of fighters, arenas, rules and fixes.
 

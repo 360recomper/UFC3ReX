@@ -12,6 +12,9 @@ for Xbox 360 as a disc image (`.iso`). DLC is optional and also comes from your 
 > Please report bugs on Discord or as a [GitHub issue](../../issues) (what you did, fighters, venue, mode,
 > a screenshot and the `ufc3.log` from your game folder). The Ultimate Dream Battle mod pack is a separate
 > download: supporters get it first, everyone else later. See the [release notes](../../releases/latest).
+>
+> **v1.2.1 (alpha fixes):** PRIDE crowd also at the stock PRIDE arena, gloves come back after the VALE TUDO preset,
+> LEGEND FIGHTS locked while its flow is redone. Crowd crackle and missing name calls are fixed in the updated mod pack.
 
 ## Features
 

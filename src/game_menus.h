@@ -380,7 +380,7 @@ inline void StoreRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
     ForEachCvar([](const Row&, const char* c) { g_defaults.emplace_back(c, rex::cvar::GetFlagByName(c)); });
   }
   CaptureRows(ctx, base, screen);
-  std::string preset;   // a newly picked rules preset
+  std::string preset, old_preset;   // a newly picked rules preset and the one it replaced
   ForEachCvar([&](const Row& r, const char* c) {
     auto it = g_pending.find(c);
     if (it == g_pending.end()) return;
@@ -389,12 +389,12 @@ inline void StoreRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
     if (CurrentIndex(r, c) != idx) {
       rex::cvar::SetFlagByName(c, v);
       ++changed;
-      if (std::strcmp(c, "ufc3_rules") == 0) preset = v;
+      if (std::strcmp(c, "ufc3_rules") == 0) preset = v, old_preset = old;
       REXLOG_INFO("[menus] store {} ({}): {} -> {}", c, c == r.cvar ? r.label : r.alt_label, old, v);
     }
   });
-  // VALE TUDO picks bare hands too (R3 still changes them afterwards).
-  int hands = preset.empty() ? -1 : ufc3_rules::PresetHands(preset);
+  // VALE TUDO picks bare hands too, and leaving it puts the gloves back (R3 still changes them afterwards).
+  int hands = preset.empty() ? -1 : ufc3_rules::PresetHands(preset, old_preset);
   if (hands >= 0 && ufc3_pack::Active() && hands != ufc3_bk::Hands()) {
     ufc3_bk::HandsRef().store(hands);
     int redone = ufc3_bk::RedoHands(ctx, base);
@@ -560,7 +560,7 @@ extern "C" REX_FUNC(sub_82936DF8) {
   }
   // LEGEND FIGHTS row (2, the old Xbox LIVE row): the SHOP row's path (its scene and flow node; LIVE's node read null,
   // lf-screen-7), cursor back on 2 after, so titles_screen.h's route tells the rows apart and opens legend mode.
-  const bool legends = top == kLegendIndex && flow_ok && ufc3_tscreen::g_legend_rows;
+  const bool legends = top == kLegendIndex && flow_ok && ufc3_tscreen::g_legend_rows && ufc3_tscreen::LegendMenuOn();
   if (legends) base[flow + 0x74 + kMainTopKey] = kShopIndex;
   __imp__sub_82936DF8(ctx, base);
   if (legends) {

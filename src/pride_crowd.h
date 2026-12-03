@@ -104,7 +104,7 @@ struct State {
   std::vector<Voice> voices;
   bool paused = false;
   bool pride = false;  // PRIDE rules (state group 52F776B2)
-  std::vector<std::string> venues{"v56", "v57", "v58", "v66", "v75"};
+  std::vector<std::string> venues{"v56", "v57", "v58", "v66", "v75", "stage20"};
   Slot bed, roar, clapper;
   std::vector<Reaction> reactions;
   float react_gap = 3, duck = 0.55f;  // seconds between any two reactions; their gain under dialogue
@@ -269,7 +269,8 @@ inline bool BedPlaying() {
 
 inline bool CrowdVenue(uint8_t* base) {
   std::string d = ufc3_venues::VenueMediaDir(base);
-  if (d.empty()) return false;
+  // A stock stage has no venue folder: name it "stage<N>" (owner 12-03: the stock PRIDE arena, stage 20, gets the crowd).
+  if (d.empty()) d = "stage" + std::to_string(int32_t(ufc3_venues::Load32(base, ufc3_venues::kStage)));
   for (auto& v : g.venues)
     if (v == d) return true;
   return false;

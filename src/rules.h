@@ -109,9 +109,13 @@ inline int Element(int32_t own, int ufc_val, int pride_val, int open_val) {
     default: return -1;
   }
 }
-// The hands a preset picks (bare_knuckle.h Hands: 0 gloves, 1 bare); -1 = the preset leaves them alone.
-inline int PresetHands(const std::string& preset) {
-  if (preset == "valetudo") return 1;
+// The hands a preset picks when it replaces `old` (bare_knuckle.h Hands: 0 gloves, 1 bare); -1 = the preset leaves
+// them alone. Vale tudo picks bare; leaving vale tudo for any other preset puts the gloves back (owner 12-03: after
+// VALE TUDO -> PRIDE the fighters stayed bare).
+inline bool IsValeTudo(const std::string& s) { return s == "valetudo" || s == "vale tudo" || s == "open"; }
+inline int PresetHands(const std::string& preset, const std::string& old = {}) {
+  if (IsValeTudo(preset)) return 1;
+  if (IsValeTudo(old)) return 0;
   return -1;
 }
 

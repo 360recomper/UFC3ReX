@@ -98,6 +98,9 @@ struct RowText {
 // LEGEND FIGHTS (QUEUE LEGEND-FIGHTS-SCREEN): the same board in legend mode, from the main menu's row 2 (the dead Xbox
 // LIVE row, tools/menus/game_settings.py). The filter (LT / RT, LEFT / RIGHT, LB / RB, Y) is OPEN WEIGHT off / on.
 // src/legend_fights.h fills these: the rows (cells as the TITLE DEFENSE board's) and A on a row.
+// LEGEND FIGHTS main-menu row (owner 12-03: hidden for the alpha, redesign later): off = row 2 stays locked as on the
+// disc, the board and the routing never run. Career encounters don't use it.
+inline bool LegendMenuOn() { return rex::cvar::GetFlagByName("ufc3_legend_fights_menu") == "true"; }
 inline std::vector<RowText> (*g_legend_rows)(bool open_weight, const std::function<std::string(int)>& name_of) = nullptr;
 inline void (*g_legend_pick)(int row, bool open_weight) = nullptr;
 struct Screen {
@@ -684,7 +687,7 @@ extern "C" REX_FUNC(sub_82939868) {
   // Row 2 (LEGEND FIGHTS, the script's accept 2505) sends the SHOP scene too: the top cursor tells the rows apart.
   uint32_t flow = L32(base, kHudPtr);
   const bool legend_row = flow >= 0x10000 && base[flow + 0x74 + 0x34] == 2;
-  if (next == kSceneShopTop && legend_row && g_legend_rows && g_menu_route && g_menu_route()) {
+  if (next == kSceneShopTop && legend_row && g_legend_rows && LegendMenuOn() && g_menu_route && g_menu_route()) {
     LegendRouteBefore(base);
     S32(base, self + kMainMenuNext, kSceneLdbBoard);
     last = kSceneLdbBoard;
@@ -713,7 +716,7 @@ extern "C" REX_FUNC(sub_829391B0) {
   uint32_t self = ctx.r3.u32;
   PPCContext keep = ctx;
   __imp__sub_829391B0(ctx, base);
-  if (!g_legend_rows || !g_menu_route || !g_menu_route() || self < 0x10000) return;
+  if (!g_legend_rows || !LegendMenuOn() || !g_menu_route || !g_menu_route() || self < 0x10000) return;
   uint32_t list = Call(sub_829218C0, keep, base, self, 0);
   uint32_t item = list >= 0x10000 ? Call(sub_82969588, keep, base, list, 2) : 0;
   if (item >= 0x10000 && (L32(base, item + 12) != 1 || L32(base, item + 72) != 0)) {

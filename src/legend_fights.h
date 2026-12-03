@@ -58,6 +58,8 @@
 #include "unlock_all.h"       // ufc3_unlock::g_force_id (a locked legend stays selectable)
 #include "venues.h"
 
+REXCVAR_DEFINE_BOOL(ufc3_legend_fights_menu, false, "ufc3",
+                    "LEGEND FIGHTS main-menu row (hidden by default for the alpha; true = show the board)");
 REXCVAR_DEFINE_STRING(ufc3_legend_fight, "", "ufc3",
                       "Test: stage this session's exhibition fights against a career_rules.toml legend row (its name, "
                       "e.g. iceman) as LEGEND FIGHTS does: venue, rules, AI, stats, cards (src/legend_fights.h)");
@@ -91,6 +93,8 @@ struct Live {
   bool rule_fixed = false;  // one B back from MATCH OPTIONS when the ruleset came out wrong
   uint32_t select_m = 0;    // SELECT FIGHTER's screen object (the walk's own select init)
   int lock_logged = -1;
+  uint64_t picked_at = 0;   // the screen pick (the player's B ends the walk only after it)
+  bool held_logged = false; // the player's pad was held during the walk (logged once)
 };
 
 // The walk (step 2b-2): the game's own path from the main menu to SELECT FIGHTER, one scene at a time.
@@ -244,6 +248,7 @@ inline void ScreenPick(int row, bool open_weight) {
     std::lock_guard<std::mutex> lk(g_mu);
     g.screen_pick = true;
     g.walk = kWalkMain;
+    g.picked_at = GetTickCount64();
     g.rights = r->rules == "pride" ? 1 : 0;
     g.callout_shown = true;
     ShowCallout(*r);
@@ -606,7 +611,35 @@ inline void OnScene(uint8_t* base, uint32_t vt) {
   }
 }
 
+// The player's own pad during the walk (owner 12-03, v1.2.0: "you click a fight, get the opponent, then ... you can't
+// really advance"): the call-out card is up for 7 s over the main menu, the player presses A to get past it, and that A
+// lands on the main menu's LEGEND FIGHTS row (the cursor is still there) and opens the board again, under the walk's
+// feet. So from the pick to SELECT FIGHTER the player's buttons, triggers and sticks are dropped before the menus'
+// press queue (game_menus.h, earlier in the chain) adds the walk's own press; B ends the walk (and the arm) instead.
+inline void HoldPlayer(uint8_t* base, uint32_t state) {
+  bool cancel = false;
+  {
+    std::lock_guard<std::mutex> lk(g_mu);
+    if (g.rule.empty() || g.walk < kWalkMain || g.walk > kWalkOptions) return;
+    const uint16_t b = uint16_t(base[state + 4] << 8 | base[state + 5]);
+    static uint16_t last_b = 0;
+    cancel = (b & 0x2000) && !(last_b & 0x2000) && GetTickCount64() - g.picked_at > 1500;
+    last_b = b;
+    if (b && !g.held_logged) {
+      g.held_logged = true;
+      REXLOG_INFO("[legend] '{}': player's pad held during the walk (pressed {:04X}; B ends the walk)", g.rule, b);
+    }
+  }
+  if (cancel) {
+    REXLOG_INFO("[legend] player's B during the walk: walk off");
+    Disarm(base, "B during the walk");
+    return;
+  }
+  std::memset(base + state + 4, 0, 12);  // buttons, triggers, sticks
+}
+
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
+  if (user == 0) HoldPlayer(base, state);
   if (g_prev_pad) g_prev_pad(base, user, state);
   if (user != 0) return;
   static uint32_t last_vt = 0;
