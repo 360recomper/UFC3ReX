@@ -1,10 +1,10 @@
-# UFC Undisputed 3 Recomp
+# Ultimate Dream Battle
 
-A native Windows PC port of **UFC Undisputed 3** (Xbox 360), made by static recompilation with the
+A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompilation with the
 [ReXGlue SDK](https://github.com/rexglue/rexglue-sdk). It runs the original game code natively. It is not an emulator.
 
-**This download contains no game files.** You need your own legally obtained copy of UFC Undisputed 3
-for Xbox 360 as a disc image (`.iso`). DLC is optional and also comes from your own copy.
+**This download contains no game files.** You need your own legally obtained copy of the game
+(USA Xbox 360 disc, title ID 5451087D) as a disc image (`.iso`). DLC is optional and also comes from your own copy.
 
 `ufc3.exe` is the game's own code translated to native PC code, which is how a recompilation works.
 
@@ -33,14 +33,14 @@ for Xbox 360 as a disc image (`.iso`). DLC is optional and also comes from your 
 - Alt-tab and focus switches are instant (no black screen from exclusive fullscreen)
 - Blood stays where it lands on the mat at higher render scales
 - Career mode opponents and referees render properly (no black or invisible fighters)
-- Career mode playable start to finish: no crash at the end of the first fight or at the first UFC main-card fight
+- Career mode playable start to finish: no crash at the end of the first fight or at the first main-card fight
 - Created fighters: correct skin, portraits, magazine covers and walkout shirts, at any render scale
 - Career mode: opponents' shorts logos and tattoos stay sharp at higher render scales
 
 With the mod pack installed (separate download, see below), the same exe also turns on:
 
 - **Blood and Guts:** bare-knuckle fights (right stick click, R3, on SELECT FIGHTER switches gloves and bare fists,
-  UFC and PRIDE) with heavy blood that builds over the fight; gloved fights stay close to the original
+  both rule sets) with heavy blood that builds over the fight; gloved fights stay close to the original
   (amounts in the launcher's Settings > Gameplay)
 - **Attire picker:** left stick click (L3) on SELECT FIGHTER cycles through more than two attires per fighter
 
@@ -49,9 +49,9 @@ Without the mod pack the game plays like the original: no Blood and Guts, no bar
 ## Install
 
 1. Download `UFC3-Recomp-<version>.zip` from [Releases](../../releases) and unzip anywhere, for example
-   `C:\Games\UFC3 Recomp\` (not Program Files).
+   `C:\Games\UDB\` (not Program Files).
 2. Run **UFC3 Launcher.exe**.
-3. **Setup** tab: choose your UFC 3 `.iso`. The launcher checks it and copies the game files into `assets\` (about 6.5 GB).
+3. **Setup** tab: choose your game `.iso`. The launcher checks it and copies the game files into `assets\` (about 6.5 GB).
    Optionally point it at your DLC packages.
 4. Pick your settings in the **Settings** tab, then press **Play**. The first Play builds the native renderer's
    shader cache from your own game files (only once).
@@ -84,5 +84,6 @@ from the SmackDown vs. Raw 2010 recomp by nefariousjosiah (GPL-3.0), which build
 (BSD 3-Clause), plume and XenosRecomp (MIT). These and the SDK's libraries keep their own licences: see
 [CREDITS.md](CREDITS.md) and `licenses\`.
 
-Not affiliated with or endorsed by THQ, Yuke's, Zuffa or the UFC. No game code, assets or DLC are distributed
+Not affiliated with or endorsed by the game's publisher, its developer or any sports league. All trademarks
+belong to their owners. No game code, assets or DLC are distributed
 in this repository. Please support official releases.

@@ -99,7 +99,7 @@ public static class ModPack
     /// <summary>Reads and checks the zip; throws InvalidDataException with a plain message when it can't be installed.</summary>
     public static Checked Check(ZipArchive zip)
     {
-        var mf = zip.GetEntry("modpack.json") ?? throw new InvalidDataException("This is not a UFC 3 mod pack (modpack.json is missing).");
+        var mf = zip.GetEntry("modpack.json") ?? throw new InvalidDataException("This is not a mod pack for this game (modpack.json is missing).");
         var res = new Checked();
         try
         {
@@ -110,7 +110,7 @@ public static class ModPack
         { throw new InvalidDataException("modpack.json is damaged or not valid."); }
         var m = res.Info;
         if (!m.Game.Equals("UFC3", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException($"This mod pack is for \"{(m.Game == "" ? "an unknown game" : m.Game)}\", not UFC 3.");
+            throw new InvalidDataException($"This mod pack is for \"{(m.Game == "" ? "an unknown game" : m.Game)}\", not this game.");
         if (string.IsNullOrWhiteSpace(m.Name)) throw new InvalidDataException("modpack.json has no name.");
         foreach (var e in zip.Entries)
         {

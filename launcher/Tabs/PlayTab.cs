@@ -67,7 +67,7 @@ public class PlayTab : ILauncherTab
         play.Enabled = Paths.IsInstalled && Paths.AssetsReady && !updating && !buildingCache;
         if (!buildingCache)
             info.Text = !Paths.IsInstalled ? "ufc3.exe is not next to this launcher. Put the launcher in the play folder."
-                : !Paths.AssetsReady ? "The game files are not set up yet. Open the Setup tab and choose your UFC Undisputed 3 .iso."
+                : !Paths.AssetsReady ? "The game files are not set up yet. Open the Setup tab and choose your game disc image (.iso)."
                 : "";
     }
 

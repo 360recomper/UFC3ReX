@@ -8,7 +8,7 @@ public static class Setup
 {
     public const uint TitleId = 0x5451087D, MediaId = 0x3E0E52AB;
 
-    /// <summary>Checks the image is UFC Undisputed 3 (USA), then extracts it into dest (resumable).</summary>
+    /// <summary>Checks the image is the right game (USA disc), then extracts it into dest (resumable).</summary>
     public static void ImportIso(string iso, string dest, IProgress<(string, double)> progress, CancellationToken ct)
     {
         progress.Report(("Reading the disc image...", 0));
@@ -16,9 +16,9 @@ public static class Setup
         var xex = xgd.Find("default.xex") ?? throw new InvalidDataException("default.xex not found: this is not a game disc.");
         var info = xgd.ReadXexInfo(xex);
         if (info.TitleId != TitleId)
-            throw new InvalidDataException($"This is not UFC Undisputed 3 (title {info.TitleId:X8}, expected {TitleId:X8}).");
+            throw new InvalidDataException($"This is not the right game (title {info.TitleId:X8}, expected {TitleId:X8}).");
         if (info.MediaId != MediaId)
-            throw new InvalidDataException($"This is a different release of UFC Undisputed 3 (media {info.MediaId:X8}). The recomp supports the USA disc (media {MediaId:X8}).");
+            throw new InvalidDataException($"This is a different release of the game (media {info.MediaId:X8}). The recomp supports the USA disc (media {MediaId:X8}).");
         CheckSpace(dest, xgd);
         xgd.ExtractAll(dest, progress, ct);
         if (!File.Exists(Path.Combine(dest, "default.xex"))) throw new InvalidDataException("default.xex missing after copy.");
@@ -87,7 +87,7 @@ public static class Setup
             {
                 using var pkg = new Stfs(file);
                 if (pkg.ContentType != 2) { log.Add($"skipped (not DLC): {name}"); return; }
-                if (pkg.TitleId != TitleId) { log.Add($"skipped (not UFC 3): {name}"); return; }
+                if (pkg.TitleId != TitleId) { log.Add($"skipped (DLC for another game): {name}"); return; }
                 var titleDir = Path.Combine(userdata, "0000000000000000", TitleId.ToString("X8"));
                 var dest = Path.Combine(titleDir, "00000002", name);
                 var tmp = dest + ".partial";
@@ -133,7 +133,7 @@ public static class Setup
         }
 
         Scan(source);
-        log.Insert(0, ok == 0 ? "No UFC 3 DLC packages found there." : $"{ok} DLC package(s) installed.");
+        log.Insert(0, ok == 0 ? "No DLC packages for this game found there." : $"{ok} DLC package(s) installed.");
         return log;
     }
 

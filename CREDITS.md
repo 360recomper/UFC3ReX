@@ -16,7 +16,7 @@ The native renderer is a port of the one in the
 [SmackDown vs. Raw 2010 recomp](https://github.com/nefariousjosiah/WWE-SVR2010-RECOMP)
 by **nefariousjosiah** (GPL-3.0): its `src/native` (here renamed `src/native/ufc_*`),
 `cmake/native_renderer.cmake`, every SvR change to the re:Blue renderer code in `src/reblue`, and
-the patches in `patches/`. The UFC changes to those files are under the same licence.
+the patches in `patches/`. This project's changes to those files are under the same licence.
 
 | Component | How it is included | Licence |
 |---|---|---|
@@ -65,5 +65,5 @@ ReXGlue SDK (+ Xenia notice) `ReXGlue-SDK-LICENSE.txt`; AMD FidelityFX (MIT); De
 fmt, spdlog, tomlplusplus, CLI11, inja, utfcpp, xxHash, simde, o1heap, aes_128, Catch2 (tests only), glslang, SPIRV-Headers/Tools,
 Vulkan-Headers/Loader, VulkanMemoryAllocator, MoltenVK (macOS only), Tracy (dev builds only, not shipped).
 
-UFC, UFC Undisputed 3 and all related names belong to their owners (Zuffa, THQ, Yuke's). This is an
-unofficial fan project, not affiliated with or endorsed by them or by Microsoft.
+All trademarks belong to their owners. This is an unofficial fan project, not affiliated with or
+endorsed by the game's publisher, its developer, any sports league or Microsoft.

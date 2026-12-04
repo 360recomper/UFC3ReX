@@ -39,7 +39,7 @@ python -I tools\nr_fetch_third_party.py
 Extract your ISO into `assets\`:
 
 ```bat
-python tools\xiso_extract.py "UFC Undisputed 3 (USA).iso" assets
+python tools\xiso_extract.py "game (USA).iso" assets
 ```
 
 Then `build.bat native` (RelWithDebInfo with the native renderer, the configuration the releases ship;

@@ -18,7 +18,7 @@ public class SetupTab : ILauncherTab
     {
         col.Controls.Add(Ui.Head("Game files"));
         col.Controls.Add(state);
-        col.Controls.Add(Ui.Text("Choose your own UFC Undisputed 3 (USA) disc image (.iso). The launcher checks that it is the right game, " +
+        col.Controls.Add(Ui.Text("Choose your own disc image of the game (USA Xbox 360 disc, .iso). The launcher checks that it is the right game, " +
             "then copies the game files (about 6.5 GB) into the assets folder next to this launcher. This takes a few minutes. " +
             "If you cancel, run it again to continue where it stopped."));
         isoBtn = Ui.Primary(Ui.Btn("Choose game ISO...", async (_, _) => await RunIso(), 170));
@@ -77,7 +77,7 @@ public class SetupTab : ILauncherTab
 
     Task RunIso()
     {
-        using var dlg = new OpenFileDialog { Title = "UFC Undisputed 3 disc image", Filter = "Disc image (*.iso)|*.iso|All files|*.*" };
+        using var dlg = new OpenFileDialog { Title = "Game disc image", Filter = "Disc image (*.iso)|*.iso|All files|*.*" };
         if (dlg.ShowDialog() != DialogResult.OK) return Task.CompletedTask;
         var iso = dlg.FileName;
         return Run((p, ct) =>

@@ -1,21 +1,21 @@
-UFC Undisputed 3 Recomp
-=======================
+Ultimate Dream Battle
+=====================
 
-A native Windows PC port of UFC Undisputed 3 (Xbox 360), made by static
+A native Windows PC port of a 2012 Xbox 360 MMA game, made by static
 recompilation. It runs the original game's code natively. It is not an emulator.
 
 NOTE: ufc3.exe is the game's own code translated to native code (that is how a
 recompilation works), not an emulator and not new code written from scratch.
 
-THIS DOWNLOAD CONTAINS NO GAME FILES. You need your own UFC Undisputed 3 for
-Xbox 360 as a disc image (.iso). Nothing is included from the game.
+THIS DOWNLOAD CONTAINS NO GAME FILES. You need your own copy of the game (USA
+Xbox 360 disc, title ID 5451087D) as a disc image (.iso). Nothing is included from the game.
 
 INSTALL
-1. Unzip anywhere, for example C:\Games\UFC3 Recomp\  (not Program Files).
+1. Unzip anywhere, for example C:\Games\UDB\        (not Program Files).
 2. Run "UFC3 Launcher.exe".
-3. Setup tab: choose your UFC 3 .iso. The launcher extracts the game files
+3. Setup tab: choose your game .iso.   The launcher extracts the game files
    into the assets\ folder next to it (about 6.5 GB, takes a few minutes).
-4. Optional: Mod Pack tab > install "UFC 3 Legends: Cut Fighters" (a separate
+4. Optional: Mod Pack tab > install "Ultimate Dream Battle" (a separate
    download). It adds 58 fighters (the ones cut from the game plus "second
    version" legends), extra attires, the PRIDE Bushido ring, and it unlocks
    Blood and Guts, bare knuckle and the attire picker. Without it the game
@@ -78,7 +78,7 @@ WHAT'S NEW IN 1.1.8
     is unchanged from 1.1.7.
 
 WHAT'S NEW IN 1.1.7
-  - New Music tab in the launcher: pick any fighter (UFC and PRIDE versions, mod-pack fighters included), choose your
+  - New Music tab in the launcher: pick any fighter (both promotion versions, mod-pack fighters included), choose your
     own song (mp3, m4a, flac, wav, wma), drag the 35 s box to the part you want and hear it right away. Save cuts that
     part for the walkout; your own file is never changed.
   - Your walkout song now fades out at about 35 s, like the game's own walkout music, so it no longer runs into the
@@ -97,7 +97,7 @@ WHAT'S NEW IN 1.1.5
 
 WHAT'S NEW IN 1.1.4
   - Fix: with the mod pack, the game crashed on SELECT FIGHTER (Lightweight) when hovering Roger Huerta (GitHub #5).
-    Fighters ported from UFC 2009 with a separate foot mesh now get it drawn with the right skin shader; Huerta keeps
+    Fighters ported from the 2009 game with a separate foot mesh now get it drawn with the right skin shader; Huerta keeps
     his knuckle blood. If you set ufc3_knuckle_zone = "off" as a workaround, you can remove that line.
 
 WHAT'S NEW IN 1.1.3
@@ -120,14 +120,14 @@ WHAT'S NEW IN 1.1.0
   - Attire picker (with the mod pack): press L3 on SELECT FIGHTER to cycle more than two attires.
     Old-game looks for disc fighters and recolours for added fighters.
   - New "second version" fighters (mod pack): Classic Tito Ortiz, Classic Chuck Liddell, Prime Matt
-    Hughes, Prime Forrest Griffin, Prime Rampage Jackson, UFC-era Mark Coleman, Rookie Jon Jones.
+    Hughes, Prime Forrest Griffin, Prime Rampage Jackson, early-career Mark Coleman, Rookie Jon Jones.
   - New PRIDE venue (mod pack): the PRIDE Bushido ring. The venue screen shows its own name, logo
     and picture, and the PRIDE venue list scrolls.
 
 FIRST IN 1.0.8 (supporter early access; needs the mod pack from 1.1.0 on)
   - Bare-knuckle fights: on SELECT FIGHTER, click the right stick (R3) to switch both fighters
-    between gloves and bare fists. The fight is played the way you leave it. Works in UFC and
-    PRIDE rules. Click R3 again to put the gloves back.
+    between gloves and bare fists. The fight is played the way you leave it. Works in both
+    rule sets. Click R3 again to put the gloves back.
   - Heavy blood in bare knuckle: many cuts, blood that builds over the fight and runs down the
     chest, blood on your knuckles. Gloved fights stay close to the original. Set the amounts in
     the launcher: Settings, Gameplay.
@@ -137,7 +137,7 @@ FIRST IN 1.0.8 (supporter early access; needs the mod pack from 1.1.0 on)
 WHAT'S NEW IN 1.0.7
   - Added fighters are their real size in the cage (Tim Sylvia towers over Cain, Shaq is huge),
     and the tale of the tape shows their own height, age, weight, reach and flag.
-  - UFC 2009 fighters' skin tone fixed (no more orange), no holes at the shirt armpits, gloves fixed.
+  - 2009-game fighters' skin tone fixed (no more orange), no holes at the shirt armpits, gloves fixed.
   - PRIDE ring: added fighters no longer look washed out under the lights.
   - Steady skin lighting (on by default, launcher Settings): no dark tan look when a clinch or
     takedown starts. Untick it for the original game's look.
@@ -145,7 +145,7 @@ WHAT'S NEW IN 1.0.7
   - Fixed a crash at startup when the game folder has non-English letters in its name.
 
 KNOWN ISSUES
-  - Select-screen pictures of fighters from UFC 2009/2010 are framed closer than the rest.
+  - Select-screen pictures of fighters from the 2009/2010 games are framed closer than the rest.
   - The created-fighter card portrait is a little low-res.
   - 8 added fighters skip the hometown line in their intro.
   - Goldberg names only one fighter in the walkouts, and not every fight.
@@ -162,4 +162,5 @@ LICENCE
   renderer from the SmackDown vs. Raw 2010 recomp by nefariousjosiah, re:Blue, plume,
   XenosRecomp, the ReXGlue SDK and its libraries): see CREDITS.md.
 
-NO WARRANTY. Not affiliated with or endorsed by THQ, Yuke's, Zuffa or the UFC.
+NO WARRANTY. Not affiliated with or endorsed by the game's publisher, its developer or any sports league.
+All trademarks belong to their owners.
