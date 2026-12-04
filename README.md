@@ -13,7 +13,7 @@ A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompi
 > a screenshot and the `ufc3.log` from your game folder). The Ultimate Dream Battle mod pack is a separate
 > download: supporters get it first, everyone else later. See the [release notes](../../releases/latest).
 >
-> **v1.2.1 (alpha fixes):** PRIDE crowd also at the stock PRIDE arena, gloves come back after the VALE TUDO preset,
+> **v1.2.1 (alpha fixes):** ring crowd also at the game's own ring arena, gloves come back after the VALE TUDO preset,
 > LEGEND FIGHTS locked while its flow is redone. Crowd crackle and missing name calls are fixed in the updated mod pack.
 
 ## Features

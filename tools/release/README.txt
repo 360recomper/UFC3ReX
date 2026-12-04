@@ -17,7 +17,7 @@ INSTALL
    into the assets\ folder next to it (about 6.5 GB, takes a few minutes).
 4. Optional: Mod Pack tab > install "Ultimate Dream Battle" (a separate
    download). It adds 58 fighters (the ones cut from the game plus "second
-   version" legends), extra attires, the PRIDE Bushido ring, and it unlocks
+   version" legends), extra attires, a red and white ring venue, and it unlocks
    Blood and Guts, bare knuckle and the attire picker. Without it the game
    plays like the original.
 5. Pick your settings and press Play. The first Play builds the native
@@ -50,7 +50,7 @@ WHAT'S NEW IN 1.2.2 (alpha fixes)
     OPEN WEIGHT now has its own bar.
 
 WHAT'S NEW IN 1.2.1 (alpha fixes)
-  - PRIDE crowd sounds no longer crackle (fixed in the mod pack: get the updated pack).
+  - Ring-mode crowd sounds no longer crackle (fixed in the mod pack: get the updated pack).
   - Leaving the VALE TUDO rules preset puts the gloves back on (R3 still switches gloves / bare).
   - LEGEND FIGHTS menu is locked for now while its flow is redone; legend encounters still happen in career.
 
@@ -83,7 +83,7 @@ WHAT'S NEW IN 1.1.7
     part for the walkout; your own file is never changed.
   - Your walkout song now fades out at about 35 s, like the game's own walkout music, so it no longer runs into the
     announcer or the tale of the tape.
-  - Fix: custom walkout music kept playing through PRIDE fights. It now stops when the ring intro starts.
+  - Fix: custom walkout music kept playing through ring-mode fights. It now stops when the ring intro starts.
   - Fix: on SELECT FIGHTER, flicking through created fighters and back could leave the next fighter's 3D model
     frozen for a few seconds. A created fighter's preview now loads once the cursor rests on it.
 
@@ -121,8 +121,8 @@ WHAT'S NEW IN 1.1.0
     Old-game looks for disc fighters and recolours for added fighters.
   - New "second version" fighters (mod pack): Classic Tito Ortiz, Classic Chuck Liddell, Prime Matt
     Hughes, Prime Forrest Griffin, Prime Rampage Jackson, early-career Mark Coleman, Rookie Jon Jones.
-  - New PRIDE venue (mod pack): the PRIDE Bushido ring. The venue screen shows its own name, logo
-    and picture, and the PRIDE venue list scrolls.
+  - New ring venue (mod pack): a red and white ring. The venue screen shows its own name, logo
+    and picture, and the ring venue list scrolls.
 
 FIRST IN 1.0.8 (supporter early access; needs the mod pack from 1.1.0 on)
   - Bare-knuckle fights: on SELECT FIGHTER, click the right stick (R3) to switch both fighters
@@ -138,7 +138,7 @@ WHAT'S NEW IN 1.0.7
   - Added fighters are their real size in the cage (Tim Sylvia towers over Cain, Shaq is huge),
     and the tale of the tape shows their own height, age, weight, reach and flag.
   - 2009-game fighters' skin tone fixed (no more orange), no holes at the shirt armpits, gloves fixed.
-  - PRIDE ring: added fighters no longer look washed out under the lights.
+  - Ring arena: added fighters no longer look washed out under the lights.
   - Steady skin lighting (on by default, launcher Settings): no dark tan look when a clinch or
     takedown starts. Untick it for the original game's look.
   - Goldberg can call added fighters by name during their walkouts (Jardine, Arlovski, Sylvia...).

@@ -58,7 +58,7 @@ contributors; MIT, full notice at the top of the file).
 
 ## Mod pack contributions
 
-- **juanarchy** (Discord): WEC and Strikeforce art and data from his WEC/Strikeforce rulesets patch: the WEC 25 ft cage and Strikeforce hexagon cage meshes and fence values, the Strikeforce hexagon mat, WEC centre logo and fence strips, Strikeforce post pads, and the WEC / Strikeforce title belts.
+- **juanarchy** (Discord): cage art and data from his rulesets patch: the 25 ft cage and hexagon cage meshes and fence values, the hexagon mat, centre logo and fence strips, post pads, and the title belts for both.
 
 ## Third-party licences (`licenses\`)
 ReXGlue SDK (+ Xenia notice) `ReXGlue-SDK-LICENSE.txt`; AMD FidelityFX (MIT); Dear ImGui (MIT); SDL3 (zlib); FFmpeg (LGPL v2.1+, see `FFmpeg-LICENSE.md`);
