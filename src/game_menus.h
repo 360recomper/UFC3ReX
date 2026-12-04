@@ -69,6 +69,7 @@ REX_EXTERN(__imp__sub_82936DF8);  // main menu: pick the next scene from the cur
 REX_EXTERN(__imp__sub_82976C88);  // scene object: set its script name from a scene id (r4)
 REX_EXTERN(__imp__sub_82A474E0);  // Options: script call dispatcher (r7 = "Name(args)")
 REX_EXTERN(__imp__sub_82A45420);  // Options: SetParam (settings -> rows)
+REX_EXTERN(sub_827A0878);          // guest snprintf(buf, size, fmt, ...) (MATCH OPTIONS pip names)
 REX_EXTERN(__imp__sub_82A45160);  // Options: scene event (r4 = "PREV_SCENE", "TO_CREDIT", ...)
 REX_EXTERN(__imp__sub_829383A8);  // main menu: list setup (drops THQube when offline)
 REX_EXTERN(__imp__sub_82921780);  // screen: container by index
@@ -953,6 +954,57 @@ inline void SetWeightText(PPCContext& ctx, uint8_t* base, uint32_t child, uint32
 inline void ShowOpenWeight(PPCContext& ctx, uint8_t* base, uint32_t child) {
   if (uint32_t g = ufc3_tscreen::GuestW(base, "OPEN WEIGHT")) SetWeightText(ctx, base, child, g);
 }
+// The row's pip strip (one yellow bar per value). The stock step lights the new value's pip and unlights the old one
+// (sub_8299FA90 at 0x8299FFD8: sprintf(buf, 32, fmt, row - 1, value) with fmt 0x821081B8 = light, 0x821081CC = unlight,
+// then vtable +120(child, buf, ?, 1, 0, f1 = [0x82139DDC])). Our index rewrite runs after that, so the stock-lit pip
+// has to be put right after each rewrite (player report 12-03: several yellow bars after RIGHT past OPEN WEIGHT).
+// The screen enter (sub_8299EAB0, 0x8299F028 loop) builds each row's strip: 'wc%02d_%02dgra' with count - 1 (layout
+// for that many bars), then '_on' for the first count of 10 bars and '_off' for the rest, then '_sel' on the stored
+// value and '_notsel' on the others. OPEN WEIGHT gets its own bar: the spare one after RANDOM (index n = 8 UFC /
+// 5 PRIDE), shown at the screen enter with the strip laid out for n + 1 bars, lit while OPEN WEIGHT is picked
+// (owner 12-03). WEIGHT CLASS is strip row 0.
+constexpr uint32_t kPipLayoutFmt = 0x82108180, kPipOnFmt = 0x82108190, kPipLightFmt = 0x821081B8,
+                   kPipUnlightFmt = 0x821081CC, kPipSpeed = 0x82139DDC;
+constexpr uint32_t kRulesModePtr = 0x834458F8;   // [ ] mode object; vt+36 != 0 = PRIDE rules (belt_marks.h)
+inline void PipAnim(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t fmt, int32_t value) {
+  static uint32_t buf = 0;
+  if (!buf) buf = REX_KERNEL_MEMORY()->SystemHeapAlloc(64);
+  if (!buf || value < 0 || value > 9) return;
+  PPCContext saved = ctx;
+  ctx.r3.u64 = buf;
+  ctx.r4.u64 = 32;
+  ctx.r5.u64 = fmt;
+  ctx.r6.u64 = 0;   // strip row 0 = WEIGHT CLASS
+  ctx.r7.u64 = uint64_t(int64_t(value));
+  sub_827A0878(ctx, base);
+  uint32_t bits = L32(base, kPipSpeed);
+  float speed;
+  std::memcpy(&speed, &bits, 4);
+  ctx.r3.u64 = child;
+  ctx.r4.u64 = buf;
+  ctx.r5.u64 = L32(base, child);
+  ctx.r6.u64 = 1;
+  ctx.r7.u64 = 0;
+  ctx.f1.f64 = double(speed);
+  ctx.ctr.u64 = L32(base, L32(base, child) + 120);
+  REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
+  ctx = saved;
+}
+inline void WeightPip(PPCContext& ctx, uint8_t* base, uint32_t child, int32_t value, bool light) {
+  PipAnim(ctx, base, child, light ? kPipLightFmt : kPipUnlightFmt, value);
+}
+// The WEIGHT CLASS row's stock value count (classes + RANDOM): 8 UFC, 5 PRIDE; 0 if the mode object is missing.
+inline int WeightCount(PPCContext& ctx, uint8_t* base) {
+  const uint32_t mode = L32(base, kRulesModePtr);
+  if (!mode) return 0;
+  PPCContext saved = ctx;
+  ctx.r3.u64 = mode;
+  ctx.ctr.u64 = L32(base, L32(base, mode) + 36);
+  REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
+  const bool pride = ctx.r3.u32 != 0;
+  ctx = saved;
+  return pride ? 5 : 8;
+}
 inline void AfterWeightStep(PPCContext& ctx, uint8_t* base, uint32_t child, int32_t before) {
   if (L32(base, child) != kMoRowsVt || L32(base, child + 128) != 1) return;
   const int32_t after = int32_t(L32(base, child + kMoWeight));
@@ -962,6 +1014,9 @@ inline void AfterWeightStep(PPCContext& ctx, uint8_t* base, uint32_t child, int3
     const int32_t to = after == n - 1 ? 0 : n - 1;
     S32(base, child + kMoWeight, uint32_t(to));
     ufc3_ow::g_menu_on = false;
+    WeightPip(ctx, base, child, after, false);   // the stock step lit RANDOM / the class below HW
+    WeightPip(ctx, base, child, n, false);       // OPEN WEIGHT's own bar
+    WeightPip(ctx, base, child, to, true);
     SetWeightText(ctx, base, child, child + kMoWeightText + 128 * uint32_t(to));
     REXLOG_INFO("[menus] MATCH OPTIONS: WEIGHT CLASS OPEN WEIGHT -> index {}", to);
     return;
@@ -973,6 +1028,8 @@ inline void AfterWeightStep(PPCContext& ctx, uint8_t* base, uint32_t child, int3
   g_ow_count = n;
   ufc3_ow::g_menu_on = true;
   S32(base, child + kMoWeight, uint32_t(n - 2));
+  WeightPip(ctx, base, child, after, false);     // the stock step lit the lightest class / RANDOM
+  WeightPip(ctx, base, child, n, true);          // OPEN WEIGHT's own bar (after RANDOM)
   ShowOpenWeight(ctx, base, child);
   REXLOG_INFO("[menus] MATCH OPTIONS: WEIGHT CLASS -> OPEN WEIGHT ({}, select opens on HW)", n == 5 ? "PRIDE" : "UFC");
 }
@@ -982,6 +1039,7 @@ inline void AfterWeightStep(PPCContext& ctx, uint8_t* base, uint32_t child, int3
 REX_EXTERN(__imp__sub_8299E0B8);  // MATCH OPTIONS rows: init (fresh, or rebuilt from the game's stores on a return)
 REX_EXTERN(__imp__sub_8299E2A8);  // MATCH OPTIONS rows: texts
 REX_EXTERN(__imp__sub_8299FA90);  // MATCH OPTIONS rows: update (pad, value steps)
+REX_EXTERN(__imp__sub_8299EAB0);  // MATCH OPTIONS rows: screen enter (cursor + every row's pip strip from the stores)
 
 extern "C" REX_FUNC(sub_8299E0B8) {
   using namespace ufc3_menus;
@@ -998,6 +1056,22 @@ extern "C" REX_FUNC(sub_8299E2A8) {
   __imp__sub_8299E2A8(ctx, base);
   if (L32(base, child) == kMoRowsVt && ufc3_ow::g_menu_on && int32_t(L32(base, child + kMoWeight)) == g_ow_count - 2)
     ShowOpenWeight(ctx, base, child);
+}
+// Screen enter: the stock strip build (see WeightPip) is done; add OPEN WEIGHT's bar after RANDOM, laid out as one
+// more bar. A return that keeps OPEN WEIGHT stores HW, so the stock build lit HW: move the light to OPEN WEIGHT's bar.
+extern "C" REX_FUNC(sub_8299EAB0) {
+  using namespace ufc3_menus;
+  uint32_t child = ctx.r3.u32;
+  __imp__sub_8299EAB0(ctx, base);
+  if (L32(base, child) != kMoRowsVt) return;
+  const int n = WeightCount(ctx, base);
+  if (!n) return;
+  PipAnim(ctx, base, child, kPipLayoutFmt, n);   // layout for n + 1 bars
+  PipAnim(ctx, base, child, kPipOnFmt, n);
+  const bool ow = ufc3_ow::g_menu_on && g_ow_count == n && int32_t(L32(base, child + kMoWeight)) == n - 2;
+  if (ow) WeightPip(ctx, base, child, n - 2, false);
+  WeightPip(ctx, base, child, n, ow);
+  REXLOG_INFO("[menus] MATCH OPTIONS: screen enter, OPEN WEIGHT bar {} shown ({})", n, ow ? "lit, kept" : "off");
 }
 extern "C" REX_FUNC(sub_8299FA90) {
   uint32_t child = ctx.r3.u32;

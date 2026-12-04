@@ -41,6 +41,14 @@ GRAPHICS
   than the window (for example 1x on a 1080p or bigger screen); a picture as big as the window is
   not changed.
 
+WHAT'S NEW IN 1.2.2 (alpha fixes)
+  - OPEN WEIGHT tournaments (hand-picked fighters): re-opening a filled slot to change a fighter from another
+    weight class no longer locks UP / DOWN / A.
+  - OPEN WEIGHT tournaments: later picks no longer open on the wrong weight class list (it could freeze the game
+    with a blank fighter and a garbled name, mostly in bigger brackets).
+  - MATCH OPTIONS: the weight class bars stay in step past OPEN WEIGHT (no more several yellow bars), and
+    OPEN WEIGHT now has its own bar.
+
 WHAT'S NEW IN 1.2.1 (alpha fixes)
   - PRIDE crowd sounds no longer crackle (fixed in the mod pack: get the updated pack).
   - Leaving the VALE TUDO rules preset puts the gloves back on (R3 still switches gloves / bare).

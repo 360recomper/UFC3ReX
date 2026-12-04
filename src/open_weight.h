@@ -406,6 +406,13 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
   S32(base, select + kSideStride + kSideList, own);
   const int cls = L16(base, select + kClass);
   Build(ctx, base, l1, cls, 63);
+  // Block 0's list (the shared slot): the stock setup builds it only on the FIRST open (select +3588 == 0); later opens
+  // keep whatever class the last LB / RB flip left in it, under a plate that says the tournament class (tou-16man-1 pick
+  // 15: HEAVYWEIGHT plate over the LIGHTWEIGHT list, Huerta picked). A picker with no pick keeps its old cursor index,
+  // which can point past a shorter stale list: garbage name, no model, lock-up (player report 12-03, 16-man last pick).
+  // Only when stale: rebuilding the game's fresh list on the first open froze the screen (tou-16man-2).
+  const bool l0_stale = int(L16(base, l0 + 4)) != cls;
+  if (l0_stale) Build(ctx, base, l0, cls, 63);
   g_class[0] = g_class[1] = cls;
   g_select = select;
   REXLOG_INFO("[openweight] tournament select: block 1 list slot {} -> {}, class {}, pool {} (HW {} LHW {} MW {} WW {} LW {} "
@@ -435,6 +442,25 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
     if (list < 0x40000000) continue;
     Build(ctx, base, list, p->cls, 63);
     g_class[side] = p->cls;
+    // The PICKING block (its side object +0 = a pad) re-opened on its own cross-class pick: land the cursor like a
+    // LB / RB flip does (index + Refresh). The stock setter sub_829ABC00 run a second time after the init also reset
+    // the other block's fields (+244 and the side's cursor 1 -> 0, tou-reopen-cross-5) and left the picker with dead
+    // UP / DOWN / A (player report 12-03: re-opening a set matchup to change a fighter). Same-class re-opens never
+    // reach this loop and worked.
+    if (const uint32_t pobj = L32(base, select + kSideObj[side]); pobj && int32_t(L32(base, pobj)) != -1) {
+      const uint32_t arr = L32(base, list);
+      const int32_t n = int32_t(L32(base, list + 12));
+      int32_t at = -1;
+      for (int32_t e = 0; arr && e < n && e < 1024 && at < 0; ++e)
+        if (int32_t(L32(base, arr + uint32_t(e) * 416 + 396)) == g_want[block]) at = e;
+      if (at >= 0) {
+        S32(base, pobj + 20, uint32_t(at));
+        Refresh(ctx, base, select, side, at);
+      }
+      REXLOG_INFO("[openweight] tournament picking block {} (screen side {}) re-opened on id {} ({}): cursor {} in list slot {}",
+                  block, side, g_want[block], kClassName[p->cls % 7], at, slot);
+      continue;
+    }
     PPCContext c = ctx;
     c.r3.u64 = select;
     c.r4.u64 = block;
@@ -449,14 +475,42 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
                 block, side, g_want[block], kClassName[p->cls % 7], slot, obj ? int32_t(L32(base, obj + 16)) : -9, idx,
                 obj ? int32_t(L32(base, obj)) : -9);
   }
-  // The picking side (its object +0 = the pad) on its own new list: the init drew it from another list (tou-man-6:
-  // block 1 picking showed a stale Jon Fitch name bar under a HEAVYWEIGHT plate).
+  // Every side not landed above, on its rebuilt tournament-class list: its own fighter (the opponent's id, 9999 = the
+  // empty placeholder, the picker's earlier pick), else the picker's cursor clamped into the list. The setup placed them
+  // in the lists as they were BEFORE the rebuild (tou-man-6: a stale Jon Fitch name bar under a HEAVYWEIGHT plate).
   for (int side = 0; side < 2; ++side) {
     const uint32_t obj = L32(base, select + kSideObj[side]);
-    if (drawn[side] || !obj || int32_t(L32(base, obj)) == -1) continue;
-    const int32_t idx = int32_t(L32(base, obj + 20));
-    if (idx >= 0) Refresh(ctx, base, select, side, idx);
+    if (drawn[side] || !obj) continue;
+    const uint32_t block = SideBlock(base, select, side) & 1;
+    const bool picker = int32_t(L32(base, obj)) != -1;
+    if (!picker && !(block == 0 && l0_stale)) continue;  // an opponent on a list the setup placed it in: as before
+    const uint32_t list = SlotList(base, select, SideSlot(base, select, side));
+    if (list < 0x40000000) continue;
+    const uint32_t arr = L32(base, list);
+    const int32_t n = int32_t(L32(base, list + 12)), want = g_want[block];
+    if (!arr || n <= 0) continue;
+    int32_t idx = -1;
+    for (int32_t e = 0; want != -1 && e < n && e < 1024 && idx < 0; ++e)
+      if (int32_t(L32(base, arr + uint32_t(e) * 416 + 396)) == want) idx = e;
+    const int32_t was = int32_t(L32(base, obj + 20));
+    if (idx < 0) {
+      if (want != -1 && int32_t(L32(base, obj)) == -1) continue;  // an opponent not in this list: as the setup left it
+      idx = was >= 0 && was < n ? was : 0;
+    }
+    if (idx != was) S32(base, obj + 20, uint32_t(idx));
+    // The empty opponent (9999 = the placeholder entry): index only. Redrawing it here froze the screen (hf-pride-tour-1
+    // pick 3, PRIDE swap; tou-16man-2 first open); the stock re-land on the next frame (+3468 == 2) draws it.
+    if (want == 9999 && !picker) {
+      REXLOG_INFO("[openweight] tournament side {} (block {}): empty opponent on entry {} of {}, no redraw", side, block, idx,
+                  n);
+      continue;
+    }
+    Refresh(ctx, base, select, side, idx);
+    if (idx != was || Trace())
+      REXLOG_INFO("[openweight] tournament side {} (block {}) id {}: cursor {} -> {} of {} on the {} list", side, block, want,
+                  was, idx, n, kClassName[cls % 7]);
   }
+  Dump(ctx, base, select, "tourinit");
 }
 
 // The select init sets +3468 = 1; the next frame (sub_829ABD80, or sub_829AA830 for both sides) lands BOTH screen sides
