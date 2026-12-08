@@ -2,7 +2,7 @@
 //
 // On a stall break that warns or cards a fighter (ufc3_yellow_card 2), a host-drawn telop shows for a few seconds at
 // the spot of the stock PRIDE fight-start name plate, as the owner-approved mockup
-// (E:/ClaudeGame/UFC-tests/yellowcard/YELLOWCARD_MOCKUP.jpg): the stock plate (PRD_card Prd_crd: PRIDE coin + bar),
+// (owner mockup): the stock plate (PRD_card Prd_crd: PRIDE coin + bar),
 // a glossy yellow card in the slot right of the coin (cards only, not on a warning), row 1 the fighter's name in
 // yellow, row 2 "YELLOW CARD" / "WARNING" in white. Letters = the career reveal font (the game's DIN-style face) via
 // the PRIDE matchup overlay's text helpers. The game keeps running underneath (the stock break is already on screen).
