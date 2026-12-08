@@ -41,6 +41,9 @@ GRAPHICS
   than the window (for example 1x on a 1080p or bigger screen); a picture as big as the window is
   not changed.
 
+WHAT'S NEW IN 1.3.1 (fix)
+  - Fix: roster careers can now be saved with the imported fighters past the end of a weight class list ("Roster Career data may be corrupted").
+
 WHAT'S NEW IN 1.3.0 (Ultimate Dream Battle update; needs the new mod pack for the legends and arenas)
   - LEGENDARY ENCOUNTERS: pick a legend from a board and fight him in his own era's arena with his era's rules. Mike Tyson (1988 and 2003) is on the board.
   - Tournament RULES row (standard or vale tudo), plus ARENA and REFEREE rows. Open weight works in every weight class.

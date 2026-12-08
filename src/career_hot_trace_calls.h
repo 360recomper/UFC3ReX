@@ -22,7 +22,7 @@ inline void BeforeClockReader(PPCContext&, uint8_t*);
 }  // namespace ufc3_career_len
 
 namespace ufc3_career_hot {
-constexpr int kCount = 2780;
+constexpr int kCount = 2779;
 inline std::atomic<uint32_t> g_calls[kCount];
 inline const uint32_t kAddr[kCount] = {
     0x822D0268,
@@ -465,7 +465,6 @@ inline const uint32_t kAddr[kCount] = {
     0x822EAB30,
     0x822EAB98,
     0x822EAEA8,
-    0x822EB0A0,
     0x822EB158,
     0x822EB1E8,
     0x822EB250,
@@ -3696,4676 +3695,4674 @@ REX_EXTERN(__imp__sub_822EAB98);
 extern "C" REX_FUNC(sub_822EAB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[438].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EAB98(ctx, base); }
 REX_EXTERN(__imp__sub_822EAEA8);
 extern "C" REX_FUNC(sub_822EAEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[439].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EAEA8(ctx, base); }
-REX_EXTERN(__imp__sub_822EB0A0);
-extern "C" REX_FUNC(sub_822EB0A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[440].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB0A0(ctx, base); }
 REX_EXTERN(__imp__sub_822EB158);
-extern "C" REX_FUNC(sub_822EB158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[441].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB158(ctx, base); }
+extern "C" REX_FUNC(sub_822EB158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[440].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB158(ctx, base); }
 REX_EXTERN(__imp__sub_822EB1E8);
-extern "C" REX_FUNC(sub_822EB1E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[442].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB1E8(ctx, base); }
+extern "C" REX_FUNC(sub_822EB1E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[441].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB1E8(ctx, base); }
 REX_EXTERN(__imp__sub_822EB250);
-extern "C" REX_FUNC(sub_822EB250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[443].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB250(ctx, base); }
+extern "C" REX_FUNC(sub_822EB250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[442].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB250(ctx, base); }
 REX_EXTERN(__imp__sub_822EB2D0);
-extern "C" REX_FUNC(sub_822EB2D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[444].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB2D0(ctx, base); }
+extern "C" REX_FUNC(sub_822EB2D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[443].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB2D0(ctx, base); }
 REX_EXTERN(__imp__sub_822EB3C8);
-extern "C" REX_FUNC(sub_822EB3C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[445].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB3C8(ctx, base); }
+extern "C" REX_FUNC(sub_822EB3C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[444].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB3C8(ctx, base); }
 REX_EXTERN(__imp__sub_822EB420);
-extern "C" REX_FUNC(sub_822EB420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[446].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB420(ctx, base); }
+extern "C" REX_FUNC(sub_822EB420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[445].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB420(ctx, base); }
 REX_EXTERN(__imp__sub_822EB488);
-extern "C" REX_FUNC(sub_822EB488) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[447].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB488(ctx, base); }
+extern "C" REX_FUNC(sub_822EB488) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[446].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB488(ctx, base); }
 REX_EXTERN(__imp__sub_822EB6B8);
-extern "C" REX_FUNC(sub_822EB6B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[448].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB6B8(ctx, base); }
+extern "C" REX_FUNC(sub_822EB6B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[447].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB6B8(ctx, base); }
 REX_EXTERN(__imp__sub_822EB740);
-extern "C" REX_FUNC(sub_822EB740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[449].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB740(ctx, base); }
+extern "C" REX_FUNC(sub_822EB740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[448].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB740(ctx, base); }
 REX_EXTERN(__imp__sub_822EB7E0);
-extern "C" REX_FUNC(sub_822EB7E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[450].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB7E0(ctx, base); }
+extern "C" REX_FUNC(sub_822EB7E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[449].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB7E0(ctx, base); }
 REX_EXTERN(__imp__sub_822EB960);
-extern "C" REX_FUNC(sub_822EB960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[451].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB960(ctx, base); }
+extern "C" REX_FUNC(sub_822EB960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[450].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB960(ctx, base); }
 REX_EXTERN(__imp__sub_822EB9B8);
-extern "C" REX_FUNC(sub_822EB9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[452].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB9B8(ctx, base); }
+extern "C" REX_FUNC(sub_822EB9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[451].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EB9B8(ctx, base); }
 REX_EXTERN(__imp__sub_822EBA28);
-extern "C" REX_FUNC(sub_822EBA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[453].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBA28(ctx, base); }
+extern "C" REX_FUNC(sub_822EBA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[452].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBA28(ctx, base); }
 REX_EXTERN(__imp__sub_822EBB78);
-extern "C" REX_FUNC(sub_822EBB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[454].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBB78(ctx, base); }
+extern "C" REX_FUNC(sub_822EBB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[453].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBB78(ctx, base); }
 REX_EXTERN(__imp__sub_822EBBF0);
-extern "C" REX_FUNC(sub_822EBBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[455].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBBF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EBBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[454].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBBF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EBEF0);
-extern "C" REX_FUNC(sub_822EBEF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[456].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBEF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EBEF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[455].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EBEF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EC048);
-extern "C" REX_FUNC(sub_822EC048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[457].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC048(ctx, base); }
+extern "C" REX_FUNC(sub_822EC048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[456].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC048(ctx, base); }
 REX_EXTERN(__imp__sub_822EC0D0);
-extern "C" REX_FUNC(sub_822EC0D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[458].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC0D0(ctx, base); }
+extern "C" REX_FUNC(sub_822EC0D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[457].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC0D0(ctx, base); }
 REX_EXTERN(__imp__sub_822EC5C8);
-extern "C" REX_FUNC(sub_822EC5C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[459].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC5C8(ctx, base); }
+extern "C" REX_FUNC(sub_822EC5C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[458].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC5C8(ctx, base); }
 REX_EXTERN(__imp__sub_822EC648);
-extern "C" REX_FUNC(sub_822EC648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[460].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC648(ctx, base); }
+extern "C" REX_FUNC(sub_822EC648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[459].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC648(ctx, base); }
 REX_EXTERN(__imp__sub_822EC690);
-extern "C" REX_FUNC(sub_822EC690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[461].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC690(ctx, base); }
+extern "C" REX_FUNC(sub_822EC690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[460].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC690(ctx, base); }
 REX_EXTERN(__imp__sub_822EC9A0);
-extern "C" REX_FUNC(sub_822EC9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[462].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC9A0(ctx, base); }
+extern "C" REX_FUNC(sub_822EC9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[461].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EC9A0(ctx, base); }
 REX_EXTERN(__imp__sub_822ECAB0);
-extern "C" REX_FUNC(sub_822ECAB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[463].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ECAB0(ctx, base); }
+extern "C" REX_FUNC(sub_822ECAB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[462].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ECAB0(ctx, base); }
 REX_EXTERN(__imp__sub_822ECDD8);
-extern "C" REX_FUNC(sub_822ECDD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[464].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ECDD8(ctx, base); }
+extern "C" REX_FUNC(sub_822ECDD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[463].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ECDD8(ctx, base); }
 REX_EXTERN(__imp__sub_822ED220);
-extern "C" REX_FUNC(sub_822ED220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[465].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED220(ctx, base); }
+extern "C" REX_FUNC(sub_822ED220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[464].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED220(ctx, base); }
 REX_EXTERN(__imp__sub_822ED238);
-extern "C" REX_FUNC(sub_822ED238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[466].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED238(ctx, base); }
+extern "C" REX_FUNC(sub_822ED238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[465].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED238(ctx, base); }
 REX_EXTERN(__imp__sub_822ED280);
-extern "C" REX_FUNC(sub_822ED280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[467].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED280(ctx, base); }
+extern "C" REX_FUNC(sub_822ED280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[466].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED280(ctx, base); }
 REX_EXTERN(__imp__sub_822ED290);
-extern "C" REX_FUNC(sub_822ED290) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[468].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED290(ctx, base); }
+extern "C" REX_FUNC(sub_822ED290) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[467].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED290(ctx, base); }
 REX_EXTERN(__imp__sub_822ED2C0);
-extern "C" REX_FUNC(sub_822ED2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[469].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED2C0(ctx, base); }
+extern "C" REX_FUNC(sub_822ED2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[468].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED2C0(ctx, base); }
 REX_EXTERN(__imp__sub_822ED2E0);
-extern "C" REX_FUNC(sub_822ED2E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[470].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED2E0(ctx, base); }
+extern "C" REX_FUNC(sub_822ED2E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[469].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED2E0(ctx, base); }
 REX_EXTERN(__imp__sub_822ED300);
-extern "C" REX_FUNC(sub_822ED300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[471].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED300(ctx, base); }
+extern "C" REX_FUNC(sub_822ED300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[470].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED300(ctx, base); }
 REX_EXTERN(__imp__sub_822ED338);
-extern "C" REX_FUNC(sub_822ED338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[472].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED338(ctx, base); }
+extern "C" REX_FUNC(sub_822ED338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[471].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED338(ctx, base); }
 REX_EXTERN(__imp__sub_822ED370);
-extern "C" REX_FUNC(sub_822ED370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[473].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED370(ctx, base); }
+extern "C" REX_FUNC(sub_822ED370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[472].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED370(ctx, base); }
 REX_EXTERN(__imp__sub_822ED390);
-extern "C" REX_FUNC(sub_822ED390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[474].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED390(ctx, base); }
+extern "C" REX_FUNC(sub_822ED390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[473].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED390(ctx, base); }
 REX_EXTERN(__imp__sub_822ED3A8);
-extern "C" REX_FUNC(sub_822ED3A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[475].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED3A8(ctx, base); }
+extern "C" REX_FUNC(sub_822ED3A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[474].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED3A8(ctx, base); }
 REX_EXTERN(__imp__sub_822ED410);
-extern "C" REX_FUNC(sub_822ED410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[476].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED410(ctx, base); }
+extern "C" REX_FUNC(sub_822ED410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[475].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED410(ctx, base); }
 REX_EXTERN(__imp__sub_822ED468);
-extern "C" REX_FUNC(sub_822ED468) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[477].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED468(ctx, base); }
+extern "C" REX_FUNC(sub_822ED468) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[476].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED468(ctx, base); }
 REX_EXTERN(__imp__sub_822ED4C0);
-extern "C" REX_FUNC(sub_822ED4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[478].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED4C0(ctx, base); }
+extern "C" REX_FUNC(sub_822ED4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[477].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED4C0(ctx, base); }
 REX_EXTERN(__imp__sub_822ED518);
-extern "C" REX_FUNC(sub_822ED518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[479].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED518(ctx, base); }
+extern "C" REX_FUNC(sub_822ED518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[478].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED518(ctx, base); }
 REX_EXTERN(__imp__sub_822ED5B0);
-extern "C" REX_FUNC(sub_822ED5B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[480].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED5B0(ctx, base); }
+extern "C" REX_FUNC(sub_822ED5B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[479].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED5B0(ctx, base); }
 REX_EXTERN(__imp__sub_822ED690);
-extern "C" REX_FUNC(sub_822ED690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[481].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED690(ctx, base); }
+extern "C" REX_FUNC(sub_822ED690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[480].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED690(ctx, base); }
 REX_EXTERN(__imp__sub_822ED900);
-extern "C" REX_FUNC(sub_822ED900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[482].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED900(ctx, base); }
+extern "C" REX_FUNC(sub_822ED900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[481].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED900(ctx, base); }
 REX_EXTERN(__imp__sub_822ED950);
-extern "C" REX_FUNC(sub_822ED950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[483].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED950(ctx, base); }
+extern "C" REX_FUNC(sub_822ED950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[482].fetch_add(1, std::memory_order_relaxed); __imp__sub_822ED950(ctx, base); }
 REX_EXTERN(__imp__sub_822EDA10);
-extern "C" REX_FUNC(sub_822EDA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[484].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA10(ctx, base); }
+extern "C" REX_FUNC(sub_822EDA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[483].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA10(ctx, base); }
 REX_EXTERN(__imp__sub_822EDA60);
-extern "C" REX_FUNC(sub_822EDA60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[485].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA60(ctx, base); }
+extern "C" REX_FUNC(sub_822EDA60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[484].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA60(ctx, base); }
 REX_EXTERN(__imp__sub_822EDA88);
-extern "C" REX_FUNC(sub_822EDA88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[486].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA88(ctx, base); }
+extern "C" REX_FUNC(sub_822EDA88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[485].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDA88(ctx, base); }
 REX_EXTERN(__imp__sub_822EDAE4);
-extern "C" REX_FUNC(sub_822EDAE4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[487].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDAE4(ctx, base); }
+extern "C" REX_FUNC(sub_822EDAE4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[486].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDAE4(ctx, base); }
 REX_EXTERN(__imp__sub_822EDAE8);
-extern "C" REX_FUNC(sub_822EDAE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[488].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDAE8(ctx, base); }
+extern "C" REX_FUNC(sub_822EDAE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[487].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDAE8(ctx, base); }
 REX_EXTERN(__imp__sub_822EDBC0);
-extern "C" REX_FUNC(sub_822EDBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[489].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDBC0(ctx, base); }
+extern "C" REX_FUNC(sub_822EDBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[488].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDBC0(ctx, base); }
 REX_EXTERN(__imp__sub_822EDC30);
-extern "C" REX_FUNC(sub_822EDC30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[490].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDC30(ctx, base); }
+extern "C" REX_FUNC(sub_822EDC30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[489].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDC30(ctx, base); }
 REX_EXTERN(__imp__sub_822EDCE8);
-extern "C" REX_FUNC(sub_822EDCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[491].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDCE8(ctx, base); }
+extern "C" REX_FUNC(sub_822EDCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[490].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDCE8(ctx, base); }
 REX_EXTERN(__imp__sub_822EDD80);
-extern "C" REX_FUNC(sub_822EDD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[492].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDD80(ctx, base); }
+extern "C" REX_FUNC(sub_822EDD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[491].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDD80(ctx, base); }
 REX_EXTERN(__imp__sub_822EDDB8);
-extern "C" REX_FUNC(sub_822EDDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[493].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDDB8(ctx, base); }
+extern "C" REX_FUNC(sub_822EDDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[492].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDDB8(ctx, base); }
 REX_EXTERN(__imp__sub_822EDDF8);
-extern "C" REX_FUNC(sub_822EDDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[494].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDDF8(ctx, base); }
+extern "C" REX_FUNC(sub_822EDDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[493].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDDF8(ctx, base); }
 REX_EXTERN(__imp__sub_822EDE08);
-extern "C" REX_FUNC(sub_822EDE08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[495].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDE08(ctx, base); }
+extern "C" REX_FUNC(sub_822EDE08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[494].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDE08(ctx, base); }
 REX_EXTERN(__imp__sub_822EDE58);
-extern "C" REX_FUNC(sub_822EDE58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[496].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDE58(ctx, base); }
+extern "C" REX_FUNC(sub_822EDE58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[495].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDE58(ctx, base); }
 REX_EXTERN(__imp__sub_822EDEF0);
-extern "C" REX_FUNC(sub_822EDEF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[497].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDEF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EDEF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[496].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDEF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EDF88);
-extern "C" REX_FUNC(sub_822EDF88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[498].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDF88(ctx, base); }
+extern "C" REX_FUNC(sub_822EDF88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[497].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDF88(ctx, base); }
 REX_EXTERN(__imp__sub_822EDFC0);
-extern "C" REX_FUNC(sub_822EDFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[499].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDFC0(ctx, base); }
+extern "C" REX_FUNC(sub_822EDFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[498].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EDFC0(ctx, base); }
 REX_EXTERN(__imp__sub_822EE068);
-extern "C" REX_FUNC(sub_822EE068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[500].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE068(ctx, base); }
+extern "C" REX_FUNC(sub_822EE068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[499].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE068(ctx, base); }
 REX_EXTERN(__imp__sub_822EE108);
-extern "C" REX_FUNC(sub_822EE108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[501].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE108(ctx, base); }
+extern "C" REX_FUNC(sub_822EE108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[500].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE108(ctx, base); }
 REX_EXTERN(__imp__sub_822EE1C0);
-extern "C" REX_FUNC(sub_822EE1C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[502].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE1C0(ctx, base); }
+extern "C" REX_FUNC(sub_822EE1C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[501].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE1C0(ctx, base); }
 REX_EXTERN(__imp__sub_822EE2B8);
-extern "C" REX_FUNC(sub_822EE2B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[503].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE2B8(ctx, base); }
+extern "C" REX_FUNC(sub_822EE2B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[502].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE2B8(ctx, base); }
 REX_EXTERN(__imp__sub_822EE7B0);
-extern "C" REX_FUNC(sub_822EE7B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[504].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE7B0(ctx, base); }
+extern "C" REX_FUNC(sub_822EE7B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[503].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE7B0(ctx, base); }
 REX_EXTERN(__imp__sub_822EE828);
-extern "C" REX_FUNC(sub_822EE828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[505].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE828(ctx, base); }
+extern "C" REX_FUNC(sub_822EE828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[504].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE828(ctx, base); }
 REX_EXTERN(__imp__sub_822EE8E0);
-extern "C" REX_FUNC(sub_822EE8E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[506].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE8E0(ctx, base); }
+extern "C" REX_FUNC(sub_822EE8E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[505].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EE8E0(ctx, base); }
 REX_EXTERN(__imp__sub_822EEA40);
-extern "C" REX_FUNC(sub_822EEA40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[507].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEA40(ctx, base); }
+extern "C" REX_FUNC(sub_822EEA40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[506].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEA40(ctx, base); }
 REX_EXTERN(__imp__sub_822EEC58);
-extern "C" REX_FUNC(sub_822EEC58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[508].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC58(ctx, base); }
+extern "C" REX_FUNC(sub_822EEC58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[507].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC58(ctx, base); }
 REX_EXTERN(__imp__sub_822EEC70);
-extern "C" REX_FUNC(sub_822EEC70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[509].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC70(ctx, base); }
+extern "C" REX_FUNC(sub_822EEC70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[508].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC70(ctx, base); }
 REX_EXTERN(__imp__sub_822EEC80);
-extern "C" REX_FUNC(sub_822EEC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[510].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC80(ctx, base); }
+extern "C" REX_FUNC(sub_822EEC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[509].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEC80(ctx, base); }
 REX_EXTERN(__imp__sub_822EECD8);
-extern "C" REX_FUNC(sub_822EECD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[511].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EECD8(ctx, base); }
+extern "C" REX_FUNC(sub_822EECD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[510].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EECD8(ctx, base); }
 REX_EXTERN(__imp__sub_822EED30);
-extern "C" REX_FUNC(sub_822EED30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[512].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EED30(ctx, base); }
+extern "C" REX_FUNC(sub_822EED30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[511].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EED30(ctx, base); }
 REX_EXTERN(__imp__sub_822EEDF0);
-extern "C" REX_FUNC(sub_822EEDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[513].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEDF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EEDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[512].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEDF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EEE68);
-extern "C" REX_FUNC(sub_822EEE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[514].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEE68(ctx, base); }
+extern "C" REX_FUNC(sub_822EEE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[513].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EEE68(ctx, base); }
 REX_EXTERN(__imp__sub_822EF018);
-extern "C" REX_FUNC(sub_822EF018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[515].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF018(ctx, base); }
+extern "C" REX_FUNC(sub_822EF018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[514].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF018(ctx, base); }
 REX_EXTERN(__imp__sub_822EF068);
-extern "C" REX_FUNC(sub_822EF068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[516].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF068(ctx, base); }
+extern "C" REX_FUNC(sub_822EF068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[515].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF068(ctx, base); }
 REX_EXTERN(__imp__sub_822EF0B0);
-extern "C" REX_FUNC(sub_822EF0B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[517].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF0B0(ctx, base); }
+extern "C" REX_FUNC(sub_822EF0B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[516].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF0B0(ctx, base); }
 REX_EXTERN(__imp__sub_822EF120);
-extern "C" REX_FUNC(sub_822EF120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[518].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF120(ctx, base); }
+extern "C" REX_FUNC(sub_822EF120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[517].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF120(ctx, base); }
 REX_EXTERN(__imp__sub_822EF178);
-extern "C" REX_FUNC(sub_822EF178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[519].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF178(ctx, base); }
+extern "C" REX_FUNC(sub_822EF178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[518].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF178(ctx, base); }
 REX_EXTERN(__imp__sub_822EF1A8);
-extern "C" REX_FUNC(sub_822EF1A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[520].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF1A8(ctx, base); }
+extern "C" REX_FUNC(sub_822EF1A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[519].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF1A8(ctx, base); }
 REX_EXTERN(__imp__sub_822EF1E0);
-extern "C" REX_FUNC(sub_822EF1E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[521].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF1E0(ctx, base); }
+extern "C" REX_FUNC(sub_822EF1E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[520].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF1E0(ctx, base); }
 REX_EXTERN(__imp__sub_822EF200);
-extern "C" REX_FUNC(sub_822EF200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[522].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF200(ctx, base); }
+extern "C" REX_FUNC(sub_822EF200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[521].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF200(ctx, base); }
 REX_EXTERN(__imp__sub_822EF220);
-extern "C" REX_FUNC(sub_822EF220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[523].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF220(ctx, base); }
+extern "C" REX_FUNC(sub_822EF220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[522].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF220(ctx, base); }
 REX_EXTERN(__imp__sub_822EF300);
-extern "C" REX_FUNC(sub_822EF300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[524].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF300(ctx, base); }
+extern "C" REX_FUNC(sub_822EF300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[523].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF300(ctx, base); }
 REX_EXTERN(__imp__sub_822EF8E8);
-extern "C" REX_FUNC(sub_822EF8E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[525].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF8E8(ctx, base); }
+extern "C" REX_FUNC(sub_822EF8E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[524].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF8E8(ctx, base); }
 REX_EXTERN(__imp__sub_822EF938);
-extern "C" REX_FUNC(sub_822EF938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[526].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF938(ctx, base); }
+extern "C" REX_FUNC(sub_822EF938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[525].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EF938(ctx, base); }
 REX_EXTERN(__imp__sub_822EFA28);
-extern "C" REX_FUNC(sub_822EFA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[527].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFA28(ctx, base); }
+extern "C" REX_FUNC(sub_822EFA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[526].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFA28(ctx, base); }
 REX_EXTERN(__imp__sub_822EFAF0);
-extern "C" REX_FUNC(sub_822EFAF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[528].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFAF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EFAF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[527].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFAF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EFCA8);
-extern "C" REX_FUNC(sub_822EFCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[529].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCA8(ctx, base); }
+extern "C" REX_FUNC(sub_822EFCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[528].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCA8(ctx, base); }
 REX_EXTERN(__imp__sub_822EFCC8);
-extern "C" REX_FUNC(sub_822EFCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[530].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCC8(ctx, base); }
+extern "C" REX_FUNC(sub_822EFCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[529].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCC8(ctx, base); }
 REX_EXTERN(__imp__sub_822EFCE8);
-extern "C" REX_FUNC(sub_822EFCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[531].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCE8(ctx, base); }
+extern "C" REX_FUNC(sub_822EFCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[530].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCE8(ctx, base); }
 REX_EXTERN(__imp__sub_822EFCF0);
-extern "C" REX_FUNC(sub_822EFCF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[532].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCF0(ctx, base); }
+extern "C" REX_FUNC(sub_822EFCF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[531].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFCF0(ctx, base); }
 REX_EXTERN(__imp__sub_822EFD40);
-extern "C" REX_FUNC(sub_822EFD40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[533].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFD40(ctx, base); }
+extern "C" REX_FUNC(sub_822EFD40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[532].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFD40(ctx, base); }
 REX_EXTERN(__imp__sub_822EFDE0);
-extern "C" REX_FUNC(sub_822EFDE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[534].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFDE0(ctx, base); }
+extern "C" REX_FUNC(sub_822EFDE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[533].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFDE0(ctx, base); }
 REX_EXTERN(__imp__sub_822EFE40);
-extern "C" REX_FUNC(sub_822EFE40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[535].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFE40(ctx, base); }
+extern "C" REX_FUNC(sub_822EFE40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[534].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFE40(ctx, base); }
 REX_EXTERN(__imp__sub_822EFF10);
-extern "C" REX_FUNC(sub_822EFF10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[536].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFF10(ctx, base); }
+extern "C" REX_FUNC(sub_822EFF10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[535].fetch_add(1, std::memory_order_relaxed); __imp__sub_822EFF10(ctx, base); }
 REX_EXTERN(__imp__sub_822F0008);
-extern "C" REX_FUNC(sub_822F0008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[537].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0008(ctx, base); }
+extern "C" REX_FUNC(sub_822F0008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[536].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0008(ctx, base); }
 REX_EXTERN(__imp__sub_822F00C0);
-extern "C" REX_FUNC(sub_822F00C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[538].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F00C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F00C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[537].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F00C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F00F0);
-extern "C" REX_FUNC(sub_822F00F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[539].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F00F0(ctx, base); }
+extern "C" REX_FUNC(sub_822F00F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[538].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F00F0(ctx, base); }
 REX_EXTERN(__imp__sub_822F01A0);
-extern "C" REX_FUNC(sub_822F01A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[540].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F01A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F01A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[539].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F01A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F02B0);
-extern "C" REX_FUNC(sub_822F02B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[541].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F02B0(ctx, base); }
+extern "C" REX_FUNC(sub_822F02B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[540].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F02B0(ctx, base); }
 REX_EXTERN(__imp__sub_822F0320);
-extern "C" REX_FUNC(sub_822F0320) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[542].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0320(ctx, base); }
+extern "C" REX_FUNC(sub_822F0320) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[541].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0320(ctx, base); }
 REX_EXTERN(__imp__sub_822F0420);
-extern "C" REX_FUNC(sub_822F0420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[543].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0420(ctx, base); }
+extern "C" REX_FUNC(sub_822F0420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[542].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0420(ctx, base); }
 REX_EXTERN(__imp__sub_822F0768);
-extern "C" REX_FUNC(sub_822F0768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[544].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0768(ctx, base); }
+extern "C" REX_FUNC(sub_822F0768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[543].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0768(ctx, base); }
 REX_EXTERN(__imp__sub_822F09D0);
-extern "C" REX_FUNC(sub_822F09D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[545].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F09D0(ctx, base); }
+extern "C" REX_FUNC(sub_822F09D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[544].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F09D0(ctx, base); }
 REX_EXTERN(__imp__sub_822F0DC8);
-extern "C" REX_FUNC(sub_822F0DC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[546].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0DC8(ctx, base); }
+extern "C" REX_FUNC(sub_822F0DC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[545].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0DC8(ctx, base); }
 REX_EXTERN(__imp__sub_822F0EE8);
-extern "C" REX_FUNC(sub_822F0EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[547].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0EE8(ctx, base); }
+extern "C" REX_FUNC(sub_822F0EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[546].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F0EE8(ctx, base); }
 REX_EXTERN(__imp__sub_822F12C0);
-extern "C" REX_FUNC(sub_822F12C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[548].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F12C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F12C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[547].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F12C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1330);
-extern "C" REX_FUNC(sub_822F1330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[549].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1330(ctx, base); }
+extern "C" REX_FUNC(sub_822F1330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[548].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1330(ctx, base); }
 REX_EXTERN(__imp__sub_822F1350);
-extern "C" REX_FUNC(sub_822F1350) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[550].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1350(ctx, base); }
+extern "C" REX_FUNC(sub_822F1350) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[549].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1350(ctx, base); }
 REX_EXTERN(__imp__sub_822F13D8);
-extern "C" REX_FUNC(sub_822F13D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[551].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F13D8(ctx, base); }
+extern "C" REX_FUNC(sub_822F13D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[550].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F13D8(ctx, base); }
 REX_EXTERN(__imp__sub_822F14B0);
-extern "C" REX_FUNC(sub_822F14B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[552].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F14B0(ctx, base); }
+extern "C" REX_FUNC(sub_822F14B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[551].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F14B0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1580);
-extern "C" REX_FUNC(sub_822F1580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[553].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1580(ctx, base); }
+extern "C" REX_FUNC(sub_822F1580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[552].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1580(ctx, base); }
 REX_EXTERN(__imp__sub_822F15A8);
-extern "C" REX_FUNC(sub_822F15A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[554].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F15A8(ctx, base); }
+extern "C" REX_FUNC(sub_822F15A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[553].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F15A8(ctx, base); }
 REX_EXTERN(__imp__sub_822F1668);
-extern "C" REX_FUNC(sub_822F1668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[555].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1668(ctx, base); }
+extern "C" REX_FUNC(sub_822F1668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[554].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1668(ctx, base); }
 REX_EXTERN(__imp__sub_822F16E0);
-extern "C" REX_FUNC(sub_822F16E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[556].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F16E0(ctx, base); }
+extern "C" REX_FUNC(sub_822F16E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[555].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F16E0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1710);
-extern "C" REX_FUNC(sub_822F1710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[557].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1710(ctx, base); }
+extern "C" REX_FUNC(sub_822F1710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[556].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1710(ctx, base); }
 REX_EXTERN(__imp__sub_822F1728);
-extern "C" REX_FUNC(sub_822F1728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[558].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1728(ctx, base); }
+extern "C" REX_FUNC(sub_822F1728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[557].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1728(ctx, base); }
 REX_EXTERN(__imp__sub_822F1738);
-extern "C" REX_FUNC(sub_822F1738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[559].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1738(ctx, base); }
+extern "C" REX_FUNC(sub_822F1738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[558].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1738(ctx, base); }
 REX_EXTERN(__imp__sub_822F1758);
-extern "C" REX_FUNC(sub_822F1758) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[560].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1758(ctx, base); }
+extern "C" REX_FUNC(sub_822F1758) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[559].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1758(ctx, base); }
 REX_EXTERN(__imp__sub_822F17A0);
-extern "C" REX_FUNC(sub_822F17A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[561].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F17A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F17A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[560].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F17A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1870);
-extern "C" REX_FUNC(sub_822F1870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[562].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1870(ctx, base); }
+extern "C" REX_FUNC(sub_822F1870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[561].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1870(ctx, base); }
 REX_EXTERN(__imp__sub_822F19A8);
-extern "C" REX_FUNC(sub_822F19A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[563].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19A8(ctx, base); }
+extern "C" REX_FUNC(sub_822F19A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[562].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19A8(ctx, base); }
 REX_EXTERN(__imp__sub_822F19C8);
-extern "C" REX_FUNC(sub_822F19C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[564].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F19C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[563].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F19E4);
-extern "C" REX_FUNC(sub_822F19E4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[565].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19E4(ctx, base); }
+extern "C" REX_FUNC(sub_822F19E4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[564].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19E4(ctx, base); }
 REX_EXTERN(__imp__sub_822F19E8);
-extern "C" REX_FUNC(sub_822F19E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[566].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F19E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[565].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F19E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F1A98);
-extern "C" REX_FUNC(sub_822F1A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[567].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1A98(ctx, base); }
+extern "C" REX_FUNC(sub_822F1A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[566].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1A98(ctx, base); }
 REX_EXTERN(__imp__sub_822F1AE8);
-extern "C" REX_FUNC(sub_822F1AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[568].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1AE8(ctx, base); }
+extern "C" REX_FUNC(sub_822F1AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[567].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1AE8(ctx, base); }
 REX_EXTERN(__imp__sub_822F1CF8);
-extern "C" REX_FUNC(sub_822F1CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[569].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1CF8(ctx, base); }
+extern "C" REX_FUNC(sub_822F1CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[568].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1CF8(ctx, base); }
 REX_EXTERN(__imp__sub_822F1D78);
-extern "C" REX_FUNC(sub_822F1D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[570].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1D78(ctx, base); }
+extern "C" REX_FUNC(sub_822F1D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[569].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1D78(ctx, base); }
 REX_EXTERN(__imp__sub_822F1DF0);
-extern "C" REX_FUNC(sub_822F1DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[571].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1DF0(ctx, base); }
+extern "C" REX_FUNC(sub_822F1DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[570].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1DF0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1E60);
-extern "C" REX_FUNC(sub_822F1E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[572].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1E60(ctx, base); }
+extern "C" REX_FUNC(sub_822F1E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[571].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1E60(ctx, base); }
 REX_EXTERN(__imp__sub_822F1E98);
-extern "C" REX_FUNC(sub_822F1E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[573].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1E98(ctx, base); }
+extern "C" REX_FUNC(sub_822F1E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[572].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1E98(ctx, base); }
 REX_EXTERN(__imp__sub_822F1F20);
-extern "C" REX_FUNC(sub_822F1F20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[574].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F20(ctx, base); }
+extern "C" REX_FUNC(sub_822F1F20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[573].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F20(ctx, base); }
 REX_EXTERN(__imp__sub_822F1F30);
-extern "C" REX_FUNC(sub_822F1F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[575].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F30(ctx, base); }
+extern "C" REX_FUNC(sub_822F1F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[574].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F30(ctx, base); }
 REX_EXTERN(__imp__sub_822F1F40);
-extern "C" REX_FUNC(sub_822F1F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[576].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F40(ctx, base); }
+extern "C" REX_FUNC(sub_822F1F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[575].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1F40(ctx, base); }
 REX_EXTERN(__imp__sub_822F1FA0);
-extern "C" REX_FUNC(sub_822F1FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[577].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1FA0(ctx, base); }
+extern "C" REX_FUNC(sub_822F1FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[576].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1FA0(ctx, base); }
 REX_EXTERN(__imp__sub_822F1FD8);
-extern "C" REX_FUNC(sub_822F1FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[578].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1FD8(ctx, base); }
+extern "C" REX_FUNC(sub_822F1FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[577].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F1FD8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2008);
-extern "C" REX_FUNC(sub_822F2008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[579].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2008(ctx, base); }
+extern "C" REX_FUNC(sub_822F2008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[578].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2008(ctx, base); }
 REX_EXTERN(__imp__sub_822F2018);
-extern "C" REX_FUNC(sub_822F2018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[580].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2018(ctx, base); }
+extern "C" REX_FUNC(sub_822F2018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[579].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2018(ctx, base); }
 REX_EXTERN(__imp__sub_822F2028);
-extern "C" REX_FUNC(sub_822F2028) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[581].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2028(ctx, base); }
+extern "C" REX_FUNC(sub_822F2028) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[580].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2028(ctx, base); }
 REX_EXTERN(__imp__sub_822F2080);
-extern "C" REX_FUNC(sub_822F2080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[582].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2080(ctx, base); }
+extern "C" REX_FUNC(sub_822F2080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[581].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2080(ctx, base); }
 REX_EXTERN(__imp__sub_822F20B8);
-extern "C" REX_FUNC(sub_822F20B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[583].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F20B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F20B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[582].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F20B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F20E0);
-extern "C" REX_FUNC(sub_822F20E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[584].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F20E0(ctx, base); }
+extern "C" REX_FUNC(sub_822F20E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[583].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F20E0(ctx, base); }
 REX_EXTERN(__imp__sub_822F2130);
-extern "C" REX_FUNC(sub_822F2130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[585].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2130(ctx, base); }
+extern "C" REX_FUNC(sub_822F2130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[584].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2130(ctx, base); }
 REX_EXTERN(__imp__sub_822F2218);
-extern "C" REX_FUNC(sub_822F2218) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[586].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2218(ctx, base); }
+extern "C" REX_FUNC(sub_822F2218) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[585].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2218(ctx, base); }
 REX_EXTERN(__imp__sub_822F22A0);
-extern "C" REX_FUNC(sub_822F22A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[587].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F22A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F22A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[586].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F22A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F22E8);
-extern "C" REX_FUNC(sub_822F22E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[588].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F22E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F22E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[587].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F22E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2348);
-extern "C" REX_FUNC(sub_822F2348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[589].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2348(ctx, base); }
+extern "C" REX_FUNC(sub_822F2348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[588].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2348(ctx, base); }
 REX_EXTERN(__imp__sub_822F2360);
-extern "C" REX_FUNC(sub_822F2360) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[590].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2360(ctx, base); }
+extern "C" REX_FUNC(sub_822F2360) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[589].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2360(ctx, base); }
 REX_EXTERN(__imp__sub_822F23B0);
-extern "C" REX_FUNC(sub_822F23B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[591].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F23B0(ctx, base); }
+extern "C" REX_FUNC(sub_822F23B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[590].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F23B0(ctx, base); }
 REX_EXTERN(__imp__sub_822F2418);
-extern "C" REX_FUNC(sub_822F2418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[592].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2418(ctx, base); }
+extern "C" REX_FUNC(sub_822F2418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[591].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2418(ctx, base); }
 REX_EXTERN(__imp__sub_822F2450);
-extern "C" REX_FUNC(sub_822F2450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[593].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2450(ctx, base); }
+extern "C" REX_FUNC(sub_822F2450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[592].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2450(ctx, base); }
 REX_EXTERN(__imp__sub_822F2488);
-extern "C" REX_FUNC(sub_822F2488) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[594].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2488(ctx, base); }
+extern "C" REX_FUNC(sub_822F2488) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[593].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2488(ctx, base); }
 REX_EXTERN(__imp__sub_822F24B8);
-extern "C" REX_FUNC(sub_822F24B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[595].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F24B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F24B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[594].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F24B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F24E8);
-extern "C" REX_FUNC(sub_822F24E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[596].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F24E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F24E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[595].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F24E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2560);
-extern "C" REX_FUNC(sub_822F2560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[597].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2560(ctx, base); }
+extern "C" REX_FUNC(sub_822F2560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[596].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2560(ctx, base); }
 REX_EXTERN(__imp__sub_822F25E8);
-extern "C" REX_FUNC(sub_822F25E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[598].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F25E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F25E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[597].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F25E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F25F8);
-extern "C" REX_FUNC(sub_822F25F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[599].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F25F8(ctx, base); }
+extern "C" REX_FUNC(sub_822F25F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[598].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F25F8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2770);
-extern "C" REX_FUNC(sub_822F2770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[600].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2770(ctx, base); }
+extern "C" REX_FUNC(sub_822F2770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[599].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2770(ctx, base); }
 REX_EXTERN(__imp__sub_822F2940);
-extern "C" REX_FUNC(sub_822F2940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[601].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2940(ctx, base); }
+extern "C" REX_FUNC(sub_822F2940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[600].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2940(ctx, base); }
 REX_EXTERN(__imp__sub_822F2958);
-extern "C" REX_FUNC(sub_822F2958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[602].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2958(ctx, base); }
+extern "C" REX_FUNC(sub_822F2958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[601].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2958(ctx, base); }
 REX_EXTERN(__imp__sub_822F2968);
-extern "C" REX_FUNC(sub_822F2968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[603].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2968(ctx, base); }
+extern "C" REX_FUNC(sub_822F2968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[602].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2968(ctx, base); }
 REX_EXTERN(__imp__sub_822F2990);
-extern "C" REX_FUNC(sub_822F2990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[604].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2990(ctx, base); }
+extern "C" REX_FUNC(sub_822F2990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[603].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2990(ctx, base); }
 REX_EXTERN(__imp__sub_822F29B8);
-extern "C" REX_FUNC(sub_822F29B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[605].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F29B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F29B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[604].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F29B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2A28);
-extern "C" REX_FUNC(sub_822F2A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[606].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2A28(ctx, base); }
+extern "C" REX_FUNC(sub_822F2A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[605].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2A28(ctx, base); }
 REX_EXTERN(__imp__sub_822F2A90);
-extern "C" REX_FUNC(sub_822F2A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[607].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2A90(ctx, base); }
+extern "C" REX_FUNC(sub_822F2A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[606].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2A90(ctx, base); }
 REX_EXTERN(__imp__sub_822F2AF8);
-extern "C" REX_FUNC(sub_822F2AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[608].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2AF8(ctx, base); }
+extern "C" REX_FUNC(sub_822F2AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[607].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2AF8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2B80);
-extern "C" REX_FUNC(sub_822F2B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[609].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2B80(ctx, base); }
+extern "C" REX_FUNC(sub_822F2B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[608].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2B80(ctx, base); }
 REX_EXTERN(__imp__sub_822F2C08);
-extern "C" REX_FUNC(sub_822F2C08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[610].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2C08(ctx, base); }
+extern "C" REX_FUNC(sub_822F2C08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[609].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2C08(ctx, base); }
 REX_EXTERN(__imp__sub_822F2CA0);
-extern "C" REX_FUNC(sub_822F2CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[611].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2CA0(ctx, base); }
+extern "C" REX_FUNC(sub_822F2CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[610].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2CA0(ctx, base); }
 REX_EXTERN(__imp__sub_822F2D38);
-extern "C" REX_FUNC(sub_822F2D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[612].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2D38(ctx, base); }
+extern "C" REX_FUNC(sub_822F2D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[611].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2D38(ctx, base); }
 REX_EXTERN(__imp__sub_822F2D90);
-extern "C" REX_FUNC(sub_822F2D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[613].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2D90(ctx, base); }
+extern "C" REX_FUNC(sub_822F2D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[612].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2D90(ctx, base); }
 REX_EXTERN(__imp__sub_822F2DE8);
-extern "C" REX_FUNC(sub_822F2DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[614].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2DE8(ctx, base); }
+extern "C" REX_FUNC(sub_822F2DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[613].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2DE8(ctx, base); }
 REX_EXTERN(__imp__sub_822F2F78);
-extern "C" REX_FUNC(sub_822F2F78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[615].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2F78(ctx, base); }
+extern "C" REX_FUNC(sub_822F2F78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[614].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F2F78(ctx, base); }
 REX_EXTERN(__imp__sub_822F3010);
-extern "C" REX_FUNC(sub_822F3010) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[616].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3010(ctx, base); }
+extern "C" REX_FUNC(sub_822F3010) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[615].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3010(ctx, base); }
 REX_EXTERN(__imp__sub_822F31A0);
-extern "C" REX_FUNC(sub_822F31A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[617].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F31A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F31A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[616].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F31A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F3300);
-extern "C" REX_FUNC(sub_822F3300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[618].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3300(ctx, base); }
+extern "C" REX_FUNC(sub_822F3300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[617].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3300(ctx, base); }
 REX_EXTERN(__imp__sub_822F3430);
-extern "C" REX_FUNC(sub_822F3430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[619].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3430(ctx, base); }
+extern "C" REX_FUNC(sub_822F3430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[618].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3430(ctx, base); }
 REX_EXTERN(__imp__sub_822F3478);
-extern "C" REX_FUNC(sub_822F3478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[620].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3478(ctx, base); }
+extern "C" REX_FUNC(sub_822F3478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[619].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3478(ctx, base); }
 REX_EXTERN(__imp__sub_822F3480);
-extern "C" REX_FUNC(sub_822F3480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[621].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3480(ctx, base); }
+extern "C" REX_FUNC(sub_822F3480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[620].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3480(ctx, base); }
 REX_EXTERN(__imp__sub_822F3550);
-extern "C" REX_FUNC(sub_822F3550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[622].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3550(ctx, base); }
+extern "C" REX_FUNC(sub_822F3550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[621].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3550(ctx, base); }
 REX_EXTERN(__imp__sub_822F35B8);
-extern "C" REX_FUNC(sub_822F35B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[623].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F35B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F35B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[622].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F35B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F3600);
-extern "C" REX_FUNC(sub_822F3600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[624].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3600(ctx, base); }
+extern "C" REX_FUNC(sub_822F3600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[623].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3600(ctx, base); }
 REX_EXTERN(__imp__sub_822F3710);
-extern "C" REX_FUNC(sub_822F3710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[625].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3710(ctx, base); }
+extern "C" REX_FUNC(sub_822F3710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[624].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3710(ctx, base); }
 REX_EXTERN(__imp__sub_822F3860);
-extern "C" REX_FUNC(sub_822F3860) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[626].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3860(ctx, base); }
+extern "C" REX_FUNC(sub_822F3860) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[625].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3860(ctx, base); }
 REX_EXTERN(__imp__sub_822F3868);
-extern "C" REX_FUNC(sub_822F3868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[627].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3868(ctx, base); }
+extern "C" REX_FUNC(sub_822F3868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[626].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3868(ctx, base); }
 REX_EXTERN(__imp__sub_822F38F8);
-extern "C" REX_FUNC(sub_822F38F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[628].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F38F8(ctx, base); }
+extern "C" REX_FUNC(sub_822F38F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[627].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F38F8(ctx, base); }
 REX_EXTERN(__imp__sub_822F3998);
-extern "C" REX_FUNC(sub_822F3998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[629].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3998(ctx, base); }
+extern "C" REX_FUNC(sub_822F3998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[628].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3998(ctx, base); }
 REX_EXTERN(__imp__sub_822F3F68);
-extern "C" REX_FUNC(sub_822F3F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[630].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3F68(ctx, base); }
+extern "C" REX_FUNC(sub_822F3F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[629].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F3F68(ctx, base); }
 REX_EXTERN(__imp__sub_822F4008);
-extern "C" REX_FUNC(sub_822F4008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[631].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4008(ctx, base); }
+extern "C" REX_FUNC(sub_822F4008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[630].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4008(ctx, base); }
 REX_EXTERN(__imp__sub_822F40C8);
-extern "C" REX_FUNC(sub_822F40C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[632].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F40C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F40C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[631].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F40C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F4220);
-extern "C" REX_FUNC(sub_822F4220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[633].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4220(ctx, base); }
+extern "C" REX_FUNC(sub_822F4220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[632].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4220(ctx, base); }
 REX_EXTERN(__imp__sub_822F4368);
-extern "C" REX_FUNC(sub_822F4368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[634].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4368(ctx, base); }
+extern "C" REX_FUNC(sub_822F4368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[633].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4368(ctx, base); }
 REX_EXTERN(__imp__sub_822F44D0);
-extern "C" REX_FUNC(sub_822F44D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[635].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F44D0(ctx, base); }
+extern "C" REX_FUNC(sub_822F44D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[634].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F44D0(ctx, base); }
 REX_EXTERN(__imp__sub_822F4560);
-extern "C" REX_FUNC(sub_822F4560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[636].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4560(ctx, base); }
+extern "C" REX_FUNC(sub_822F4560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[635].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4560(ctx, base); }
 REX_EXTERN(__imp__sub_822F4670);
-extern "C" REX_FUNC(sub_822F4670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[637].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4670(ctx, base); }
+extern "C" REX_FUNC(sub_822F4670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[636].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4670(ctx, base); }
 REX_EXTERN(__imp__sub_822F46B8);
-extern "C" REX_FUNC(sub_822F46B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[638].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F46B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F46B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[637].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F46B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F4808);
-extern "C" REX_FUNC(sub_822F4808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[639].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4808(ctx, base); }
+extern "C" REX_FUNC(sub_822F4808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[638].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4808(ctx, base); }
 REX_EXTERN(__imp__sub_822F4830);
-extern "C" REX_FUNC(sub_822F4830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[640].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4830(ctx, base); }
+extern "C" REX_FUNC(sub_822F4830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[639].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4830(ctx, base); }
 REX_EXTERN(__imp__sub_822F4854);
-extern "C" REX_FUNC(sub_822F4854) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[641].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4854(ctx, base); }
+extern "C" REX_FUNC(sub_822F4854) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[640].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4854(ctx, base); }
 REX_EXTERN(__imp__sub_822F4858);
-extern "C" REX_FUNC(sub_822F4858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[642].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4858(ctx, base); }
+extern "C" REX_FUNC(sub_822F4858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[641].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4858(ctx, base); }
 REX_EXTERN(__imp__sub_822F48A0);
-extern "C" REX_FUNC(sub_822F48A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[643].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F48A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F48A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[642].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F48A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F48E0);
-extern "C" REX_FUNC(sub_822F48E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[644].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F48E0(ctx, base); }
+extern "C" REX_FUNC(sub_822F48E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[643].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F48E0(ctx, base); }
 REX_EXTERN(__imp__sub_822F4928);
-extern "C" REX_FUNC(sub_822F4928) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[645].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4928(ctx, base); }
+extern "C" REX_FUNC(sub_822F4928) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[644].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4928(ctx, base); }
 REX_EXTERN(__imp__sub_822F4958);
-extern "C" REX_FUNC(sub_822F4958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[646].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4958(ctx, base); }
+extern "C" REX_FUNC(sub_822F4958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[645].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4958(ctx, base); }
 REX_EXTERN(__imp__sub_822F4988);
-extern "C" REX_FUNC(sub_822F4988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[647].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4988(ctx, base); }
+extern "C" REX_FUNC(sub_822F4988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[646].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4988(ctx, base); }
 REX_EXTERN(__imp__sub_822F49B0);
-extern "C" REX_FUNC(sub_822F49B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[648].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F49B0(ctx, base); }
+extern "C" REX_FUNC(sub_822F49B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[647].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F49B0(ctx, base); }
 REX_EXTERN(__imp__sub_822F4A70);
-extern "C" REX_FUNC(sub_822F4A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[649].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4A70(ctx, base); }
+extern "C" REX_FUNC(sub_822F4A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[648].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4A70(ctx, base); }
 REX_EXTERN(__imp__sub_822F4B60);
-extern "C" REX_FUNC(sub_822F4B60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[650].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4B60(ctx, base); }
+extern "C" REX_FUNC(sub_822F4B60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[649].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4B60(ctx, base); }
 REX_EXTERN(__imp__sub_822F4BB0);
-extern "C" REX_FUNC(sub_822F4BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[651].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BB0(ctx, base); }
+extern "C" REX_FUNC(sub_822F4BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[650].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BB0(ctx, base); }
 REX_EXTERN(__imp__sub_822F4BB8);
-extern "C" REX_FUNC(sub_822F4BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[652].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BB8(ctx, base); }
+extern "C" REX_FUNC(sub_822F4BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[651].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BB8(ctx, base); }
 REX_EXTERN(__imp__sub_822F4BC0);
-extern "C" REX_FUNC(sub_822F4BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[653].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BC0(ctx, base); }
+extern "C" REX_FUNC(sub_822F4BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[652].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BC0(ctx, base); }
 REX_EXTERN(__imp__sub_822F4BC8);
-extern "C" REX_FUNC(sub_822F4BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[654].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BC8(ctx, base); }
+extern "C" REX_FUNC(sub_822F4BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[653].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F4BC8(ctx, base); }
 REX_EXTERN(__imp__sub_822F5038);
-extern "C" REX_FUNC(sub_822F5038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[655].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5038(ctx, base); }
+extern "C" REX_FUNC(sub_822F5038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[654].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5038(ctx, base); }
 REX_EXTERN(__imp__sub_822F5050);
-extern "C" REX_FUNC(sub_822F5050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[656].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5050(ctx, base); }
+extern "C" REX_FUNC(sub_822F5050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[655].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5050(ctx, base); }
 REX_EXTERN(__imp__sub_822F50F0);
-extern "C" REX_FUNC(sub_822F50F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[657].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F50F0(ctx, base); }
+extern "C" REX_FUNC(sub_822F50F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[656].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F50F0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5110);
-extern "C" REX_FUNC(sub_822F5110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[658].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5110(ctx, base); }
+extern "C" REX_FUNC(sub_822F5110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[657].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5110(ctx, base); }
 REX_EXTERN(__imp__sub_822F5138);
-extern "C" REX_FUNC(sub_822F5138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[659].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5138(ctx, base); }
+extern "C" REX_FUNC(sub_822F5138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[658].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5138(ctx, base); }
 REX_EXTERN(__imp__sub_822F5580);
-extern "C" REX_FUNC(sub_822F5580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[660].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5580(ctx, base); }
+extern "C" REX_FUNC(sub_822F5580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[659].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5580(ctx, base); }
 REX_EXTERN(__imp__sub_822F5590);
-extern "C" REX_FUNC(sub_822F5590) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[661].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5590(ctx, base); }
+extern "C" REX_FUNC(sub_822F5590) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[660].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5590(ctx, base); }
 REX_EXTERN(__imp__sub_822F5688);
-extern "C" REX_FUNC(sub_822F5688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[662].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5688(ctx, base); }
+extern "C" REX_FUNC(sub_822F5688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[661].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5688(ctx, base); }
 REX_EXTERN(__imp__sub_822F56A0);
-extern "C" REX_FUNC(sub_822F56A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[663].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F56A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[662].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F56B8);
-extern "C" REX_FUNC(sub_822F56B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[664].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F56B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[663].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F56C8);
-extern "C" REX_FUNC(sub_822F56C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[665].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F56C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[664].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F56E8);
-extern "C" REX_FUNC(sub_822F56E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[666].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F56E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[665].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F56E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F5708);
-extern "C" REX_FUNC(sub_822F5708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[667].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5708(ctx, base); }
+extern "C" REX_FUNC(sub_822F5708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[666].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5708(ctx, base); }
 REX_EXTERN(__imp__sub_822F5728);
-extern "C" REX_FUNC(sub_822F5728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[668].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5728(ctx, base); }
+extern "C" REX_FUNC(sub_822F5728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[667].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5728(ctx, base); }
 REX_EXTERN(__imp__sub_822F5748);
-extern "C" REX_FUNC(sub_822F5748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[669].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5748(ctx, base); }
+extern "C" REX_FUNC(sub_822F5748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[668].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5748(ctx, base); }
 REX_EXTERN(__imp__sub_822F5768);
-extern "C" REX_FUNC(sub_822F5768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[670].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5768(ctx, base); }
+extern "C" REX_FUNC(sub_822F5768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[669].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5768(ctx, base); }
 REX_EXTERN(__imp__sub_822F5788);
-extern "C" REX_FUNC(sub_822F5788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[671].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5788(ctx, base); }
+extern "C" REX_FUNC(sub_822F5788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[670].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5788(ctx, base); }
 REX_EXTERN(__imp__sub_822F5820);
-extern "C" REX_FUNC(sub_822F5820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[672].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5820(ctx, base); }
+extern "C" REX_FUNC(sub_822F5820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[671].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5820(ctx, base); }
 REX_EXTERN(__imp__sub_822F58A0);
-extern "C" REX_FUNC(sub_822F58A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[673].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F58A0(ctx, base); }
+extern "C" REX_FUNC(sub_822F58A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[672].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F58A0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5920);
-extern "C" REX_FUNC(sub_822F5920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[674].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5920(ctx, base); }
+extern "C" REX_FUNC(sub_822F5920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[673].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5920(ctx, base); }
 REX_EXTERN(__imp__sub_822F59B8);
-extern "C" REX_FUNC(sub_822F59B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[675].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F59B8(ctx, base); }
+extern "C" REX_FUNC(sub_822F59B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[674].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F59B8(ctx, base); }
 REX_EXTERN(__imp__sub_822F59C0);
-extern "C" REX_FUNC(sub_822F59C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[676].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F59C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F59C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[675].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F59C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E00);
-extern "C" REX_FUNC(sub_822F5E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[677].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E00(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[676].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E00(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E10);
-extern "C" REX_FUNC(sub_822F5E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[678].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E10(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[677].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E10(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E20);
-extern "C" REX_FUNC(sub_822F5E20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[679].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E20(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[678].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E20(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E38);
-extern "C" REX_FUNC(sub_822F5E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[680].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E38(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[679].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E38(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E60);
-extern "C" REX_FUNC(sub_822F5E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[681].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E60(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[680].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E60(ctx, base); }
 REX_EXTERN(__imp__sub_822F5E88);
-extern "C" REX_FUNC(sub_822F5E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[682].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E88(ctx, base); }
+extern "C" REX_FUNC(sub_822F5E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[681].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5E88(ctx, base); }
 REX_EXTERN(__imp__sub_822F5EA0);
-extern "C" REX_FUNC(sub_822F5EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[683].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EA0(ctx, base); }
+extern "C" REX_FUNC(sub_822F5EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[682].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EA0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5EB8);
-extern "C" REX_FUNC(sub_822F5EB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[684].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EB8(ctx, base); }
+extern "C" REX_FUNC(sub_822F5EB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[683].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EB8(ctx, base); }
 REX_EXTERN(__imp__sub_822F5ED0);
-extern "C" REX_FUNC(sub_822F5ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[685].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5ED0(ctx, base); }
+extern "C" REX_FUNC(sub_822F5ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[684].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5ED0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5EE8);
-extern "C" REX_FUNC(sub_822F5EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[686].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EE8(ctx, base); }
+extern "C" REX_FUNC(sub_822F5EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[685].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5EE8(ctx, base); }
 REX_EXTERN(__imp__sub_822F5F00);
-extern "C" REX_FUNC(sub_822F5F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[687].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F00(ctx, base); }
+extern "C" REX_FUNC(sub_822F5F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[686].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F00(ctx, base); }
 REX_EXTERN(__imp__sub_822F5F18);
-extern "C" REX_FUNC(sub_822F5F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[688].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F18(ctx, base); }
+extern "C" REX_FUNC(sub_822F5F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[687].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F18(ctx, base); }
 REX_EXTERN(__imp__sub_822F5F40);
-extern "C" REX_FUNC(sub_822F5F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[689].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F40(ctx, base); }
+extern "C" REX_FUNC(sub_822F5F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[688].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F40(ctx, base); }
 REX_EXTERN(__imp__sub_822F5F60);
-extern "C" REX_FUNC(sub_822F5F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[690].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F60(ctx, base); }
+extern "C" REX_FUNC(sub_822F5F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[689].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F60(ctx, base); }
 REX_EXTERN(__imp__sub_822F5F88);
-extern "C" REX_FUNC(sub_822F5F88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[691].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F88(ctx, base); }
+extern "C" REX_FUNC(sub_822F5F88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[690].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5F88(ctx, base); }
 REX_EXTERN(__imp__sub_822F5FA8);
-extern "C" REX_FUNC(sub_822F5FA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[692].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FA8(ctx, base); }
+extern "C" REX_FUNC(sub_822F5FA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[691].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FA8(ctx, base); }
 REX_EXTERN(__imp__sub_822F5FC0);
-extern "C" REX_FUNC(sub_822F5FC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[693].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FC0(ctx, base); }
+extern "C" REX_FUNC(sub_822F5FC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[692].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FC0(ctx, base); }
 REX_EXTERN(__imp__sub_822F5FD8);
-extern "C" REX_FUNC(sub_822F5FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[694].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FD8(ctx, base); }
+extern "C" REX_FUNC(sub_822F5FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[693].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F5FD8(ctx, base); }
 REX_EXTERN(__imp__sub_822F60C8);
-extern "C" REX_FUNC(sub_822F60C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[695].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F60C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F60C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[694].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F60C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F6278);
-extern "C" REX_FUNC(sub_822F6278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[696].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6278(ctx, base); }
+extern "C" REX_FUNC(sub_822F6278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[695].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6278(ctx, base); }
 REX_EXTERN(__imp__sub_822F63E8);
-extern "C" REX_FUNC(sub_822F63E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[697].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F63E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[696].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F63F0);
-extern "C" REX_FUNC(sub_822F63F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[698].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63F0(ctx, base); }
+extern "C" REX_FUNC(sub_822F63F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[697].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63F0(ctx, base); }
 REX_EXTERN(__imp__sub_822F63F8);
-extern "C" REX_FUNC(sub_822F63F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[699].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63F8(ctx, base); }
+extern "C" REX_FUNC(sub_822F63F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[698].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F63F8(ctx, base); }
 REX_EXTERN(__imp__sub_822F6470);
-extern "C" REX_FUNC(sub_822F6470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[700].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6470(ctx, base); }
+extern "C" REX_FUNC(sub_822F6470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[699].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6470(ctx, base); }
 REX_EXTERN(__imp__sub_822F6668);
-extern "C" REX_FUNC(sub_822F6668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[701].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6668(ctx, base); }
+extern "C" REX_FUNC(sub_822F6668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[700].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6668(ctx, base); }
 REX_EXTERN(__imp__sub_822F6830);
-extern "C" REX_FUNC(sub_822F6830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[702].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6830(ctx, base); }
+extern "C" REX_FUNC(sub_822F6830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[701].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6830(ctx, base); }
 REX_EXTERN(__imp__sub_822F68A8);
-extern "C" REX_FUNC(sub_822F68A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[703].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F68A8(ctx, base); }
+extern "C" REX_FUNC(sub_822F68A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[702].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F68A8(ctx, base); }
 REX_EXTERN(__imp__sub_822F6958);
-extern "C" REX_FUNC(sub_822F6958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[704].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6958(ctx, base); }
+extern "C" REX_FUNC(sub_822F6958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[703].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6958(ctx, base); }
 REX_EXTERN(__imp__sub_822F69F0);
-extern "C" REX_FUNC(sub_822F69F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[705].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F69F0(ctx, base); }
+extern "C" REX_FUNC(sub_822F69F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[704].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F69F0(ctx, base); }
 REX_EXTERN(__imp__sub_822F6A50);
-extern "C" REX_FUNC(sub_822F6A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[706].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6A50(ctx, base); }
+extern "C" REX_FUNC(sub_822F6A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[705].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6A50(ctx, base); }
 REX_EXTERN(__imp__sub_822F6AD8);
-extern "C" REX_FUNC(sub_822F6AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[707].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6AD8(ctx, base); }
+extern "C" REX_FUNC(sub_822F6AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[706].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6AD8(ctx, base); }
 REX_EXTERN(__imp__sub_822F6BC8);
-extern "C" REX_FUNC(sub_822F6BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[708].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6BC8(ctx, base); }
+extern "C" REX_FUNC(sub_822F6BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[707].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6BC8(ctx, base); }
 REX_EXTERN(__imp__sub_822F6CB0);
-extern "C" REX_FUNC(sub_822F6CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[709].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6CB0(ctx, base); }
+extern "C" REX_FUNC(sub_822F6CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[708].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6CB0(ctx, base); }
 REX_EXTERN(__imp__sub_822F6D30);
-extern "C" REX_FUNC(sub_822F6D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[710].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6D30(ctx, base); }
+extern "C" REX_FUNC(sub_822F6D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[709].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6D30(ctx, base); }
 REX_EXTERN(__imp__sub_822F6DB0);
-extern "C" REX_FUNC(sub_822F6DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[711].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6DB0(ctx, base); }
+extern "C" REX_FUNC(sub_822F6DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[710].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F6DB0(ctx, base); }
 REX_EXTERN(__imp__sub_822F7088);
-extern "C" REX_FUNC(sub_822F7088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[712].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7088(ctx, base); }
+extern "C" REX_FUNC(sub_822F7088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[711].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7088(ctx, base); }
 REX_EXTERN(__imp__sub_822F72C8);
-extern "C" REX_FUNC(sub_822F72C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[713].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F72C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F72C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[712].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F72C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F73C0);
-extern "C" REX_FUNC(sub_822F73C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[714].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F73C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F73C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[713].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F73C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F76C8);
-extern "C" REX_FUNC(sub_822F76C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[715].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F76C8(ctx, base); }
+extern "C" REX_FUNC(sub_822F76C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[714].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F76C8(ctx, base); }
 REX_EXTERN(__imp__sub_822F77E8);
-extern "C" REX_FUNC(sub_822F77E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[716].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F77E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F77E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[715].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F77E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F7858);
-extern "C" REX_FUNC(sub_822F7858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[717].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7858(ctx, base); }
+extern "C" REX_FUNC(sub_822F7858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[716].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7858(ctx, base); }
 REX_EXTERN(__imp__sub_822F7938);
-extern "C" REX_FUNC(sub_822F7938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[718].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7938(ctx, base); }
+extern "C" REX_FUNC(sub_822F7938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[717].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7938(ctx, base); }
 REX_EXTERN(__imp__sub_822F79C0);
-extern "C" REX_FUNC(sub_822F79C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[719].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F79C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F79C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[718].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F79C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F7A38);
-extern "C" REX_FUNC(sub_822F7A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[720].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7A38(ctx, base); }
+extern "C" REX_FUNC(sub_822F7A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[719].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7A38(ctx, base); }
 REX_EXTERN(__imp__sub_822F7AB0);
-extern "C" REX_FUNC(sub_822F7AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[721].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7AB0(ctx, base); }
+extern "C" REX_FUNC(sub_822F7AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[720].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7AB0(ctx, base); }
 REX_EXTERN(__imp__sub_822F7BB8);
-extern "C" REX_FUNC(sub_822F7BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[722].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7BB8(ctx, base); }
+extern "C" REX_FUNC(sub_822F7BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[721].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7BB8(ctx, base); }
 REX_EXTERN(__imp__sub_822F7CC0);
-extern "C" REX_FUNC(sub_822F7CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[723].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7CC0(ctx, base); }
+extern "C" REX_FUNC(sub_822F7CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[722].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7CC0(ctx, base); }
 REX_EXTERN(__imp__sub_822F7D50);
-extern "C" REX_FUNC(sub_822F7D50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[724].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7D50(ctx, base); }
+extern "C" REX_FUNC(sub_822F7D50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[723].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F7D50(ctx, base); }
 REX_EXTERN(__imp__sub_822F8250);
-extern "C" REX_FUNC(sub_822F8250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[725].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8250(ctx, base); }
+extern "C" REX_FUNC(sub_822F8250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[724].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8250(ctx, base); }
 REX_EXTERN(__imp__sub_822F8600);
-extern "C" REX_FUNC(sub_822F8600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[726].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8600(ctx, base); }
+extern "C" REX_FUNC(sub_822F8600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[725].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8600(ctx, base); }
 REX_EXTERN(__imp__sub_822F8708);
-extern "C" REX_FUNC(sub_822F8708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[727].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8708(ctx, base); }
+extern "C" REX_FUNC(sub_822F8708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[726].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8708(ctx, base); }
 REX_EXTERN(__imp__sub_822F88C0);
-extern "C" REX_FUNC(sub_822F88C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[728].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F88C0(ctx, base); }
+extern "C" REX_FUNC(sub_822F88C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[727].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F88C0(ctx, base); }
 REX_EXTERN(__imp__sub_822F8C00);
-extern "C" REX_FUNC(sub_822F8C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[729].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8C00(ctx, base); }
+extern "C" REX_FUNC(sub_822F8C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[728].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8C00(ctx, base); }
 REX_EXTERN(__imp__sub_822F8C70);
-extern "C" REX_FUNC(sub_822F8C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[730].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8C70(ctx, base); }
+extern "C" REX_FUNC(sub_822F8C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[729].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8C70(ctx, base); }
 REX_EXTERN(__imp__sub_822F8D90);
-extern "C" REX_FUNC(sub_822F8D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[731].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8D90(ctx, base); }
+extern "C" REX_FUNC(sub_822F8D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[730].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8D90(ctx, base); }
 REX_EXTERN(__imp__sub_822F8E70);
-extern "C" REX_FUNC(sub_822F8E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[732].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8E70(ctx, base); }
+extern "C" REX_FUNC(sub_822F8E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[731].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8E70(ctx, base); }
 REX_EXTERN(__imp__sub_822F8E98);
-extern "C" REX_FUNC(sub_822F8E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[733].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8E98(ctx, base); }
+extern "C" REX_FUNC(sub_822F8E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[732].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8E98(ctx, base); }
 REX_EXTERN(__imp__sub_822F8EF0);
-extern "C" REX_FUNC(sub_822F8EF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[734].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8EF0(ctx, base); }
+extern "C" REX_FUNC(sub_822F8EF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[733].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F8EF0(ctx, base); }
 REX_EXTERN(__imp__sub_822F9008);
-extern "C" REX_FUNC(sub_822F9008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[735].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9008(ctx, base); }
+extern "C" REX_FUNC(sub_822F9008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[734].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9008(ctx, base); }
 REX_EXTERN(__imp__sub_822F9080);
-extern "C" REX_FUNC(sub_822F9080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[736].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9080(ctx, base); }
+extern "C" REX_FUNC(sub_822F9080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[735].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9080(ctx, base); }
 REX_EXTERN(__imp__sub_822F9170);
-extern "C" REX_FUNC(sub_822F9170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[737].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9170(ctx, base); }
+extern "C" REX_FUNC(sub_822F9170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[736].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9170(ctx, base); }
 REX_EXTERN(__imp__sub_822F9220);
-extern "C" REX_FUNC(sub_822F9220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[738].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9220(ctx, base); }
+extern "C" REX_FUNC(sub_822F9220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[737].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9220(ctx, base); }
 REX_EXTERN(__imp__sub_822F9278);
-extern "C" REX_FUNC(sub_822F9278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[739].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9278(ctx, base); }
+extern "C" REX_FUNC(sub_822F9278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[738].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9278(ctx, base); }
 REX_EXTERN(__imp__sub_822F9358);
-extern "C" REX_FUNC(sub_822F9358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[740].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9358(ctx, base); }
+extern "C" REX_FUNC(sub_822F9358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[739].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9358(ctx, base); }
 REX_EXTERN(__imp__sub_822F93D0);
-extern "C" REX_FUNC(sub_822F93D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[741].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F93D0(ctx, base); }
+extern "C" REX_FUNC(sub_822F93D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[740].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F93D0(ctx, base); }
 REX_EXTERN(__imp__sub_822F9460);
-extern "C" REX_FUNC(sub_822F9460) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[742].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9460(ctx, base); }
+extern "C" REX_FUNC(sub_822F9460) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[741].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9460(ctx, base); }
 REX_EXTERN(__imp__sub_822F9720);
-extern "C" REX_FUNC(sub_822F9720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[743].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9720(ctx, base); }
+extern "C" REX_FUNC(sub_822F9720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[742].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9720(ctx, base); }
 REX_EXTERN(__imp__sub_822F9770);
-extern "C" REX_FUNC(sub_822F9770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[744].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9770(ctx, base); }
+extern "C" REX_FUNC(sub_822F9770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[743].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9770(ctx, base); }
 REX_EXTERN(__imp__sub_822F9820);
-extern "C" REX_FUNC(sub_822F9820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[745].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9820(ctx, base); }
+extern "C" REX_FUNC(sub_822F9820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[744].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9820(ctx, base); }
 REX_EXTERN(__imp__sub_822F9890);
-extern "C" REX_FUNC(sub_822F9890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[746].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9890(ctx, base); }
+extern "C" REX_FUNC(sub_822F9890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[745].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9890(ctx, base); }
 REX_EXTERN(__imp__sub_822F98E8);
-extern "C" REX_FUNC(sub_822F98E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[747].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F98E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F98E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[746].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F98E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F9958);
-extern "C" REX_FUNC(sub_822F9958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[748].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9958(ctx, base); }
+extern "C" REX_FUNC(sub_822F9958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[747].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9958(ctx, base); }
 REX_EXTERN(__imp__sub_822F9980);
-extern "C" REX_FUNC(sub_822F9980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[749].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9980(ctx, base); }
+extern "C" REX_FUNC(sub_822F9980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[748].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9980(ctx, base); }
 REX_EXTERN(__imp__sub_822F99E8);
-extern "C" REX_FUNC(sub_822F99E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[750].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F99E8(ctx, base); }
+extern "C" REX_FUNC(sub_822F99E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[749].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F99E8(ctx, base); }
 REX_EXTERN(__imp__sub_822F9A28);
-extern "C" REX_FUNC(sub_822F9A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[751].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9A28(ctx, base); }
+extern "C" REX_FUNC(sub_822F9A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[750].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9A28(ctx, base); }
 REX_EXTERN(__imp__sub_822F9B08);
-extern "C" REX_FUNC(sub_822F9B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[752].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9B08(ctx, base); }
+extern "C" REX_FUNC(sub_822F9B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[751].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9B08(ctx, base); }
 REX_EXTERN(__imp__sub_822F9B90);
-extern "C" REX_FUNC(sub_822F9B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[753].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9B90(ctx, base); }
+extern "C" REX_FUNC(sub_822F9B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[752].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9B90(ctx, base); }
 REX_EXTERN(__imp__sub_822F9C50);
-extern "C" REX_FUNC(sub_822F9C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[754].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C50(ctx, base); }
+extern "C" REX_FUNC(sub_822F9C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[753].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C50(ctx, base); }
 REX_EXTERN(__imp__sub_822F9C60);
-extern "C" REX_FUNC(sub_822F9C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[755].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C60(ctx, base); }
+extern "C" REX_FUNC(sub_822F9C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[754].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C60(ctx, base); }
 REX_EXTERN(__imp__sub_822F9C70);
-extern "C" REX_FUNC(sub_822F9C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[756].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C70(ctx, base); }
+extern "C" REX_FUNC(sub_822F9C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[755].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C70(ctx, base); }
 REX_EXTERN(__imp__sub_822F9C98);
-extern "C" REX_FUNC(sub_822F9C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[757].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C98(ctx, base); }
+extern "C" REX_FUNC(sub_822F9C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[756].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9C98(ctx, base); }
 REX_EXTERN(__imp__sub_822F9D08);
-extern "C" REX_FUNC(sub_822F9D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[758].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9D08(ctx, base); }
+extern "C" REX_FUNC(sub_822F9D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[757].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9D08(ctx, base); }
 REX_EXTERN(__imp__sub_822F9D58);
-extern "C" REX_FUNC(sub_822F9D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[759].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9D58(ctx, base); }
+extern "C" REX_FUNC(sub_822F9D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[758].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9D58(ctx, base); }
 REX_EXTERN(__imp__sub_822F9DB0);
-extern "C" REX_FUNC(sub_822F9DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[760].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9DB0(ctx, base); }
+extern "C" REX_FUNC(sub_822F9DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[759].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9DB0(ctx, base); }
 REX_EXTERN(__imp__sub_822F9E80);
-extern "C" REX_FUNC(sub_822F9E80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[761].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9E80(ctx, base); }
+extern "C" REX_FUNC(sub_822F9E80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[760].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9E80(ctx, base); }
 REX_EXTERN(__imp__sub_822F9F48);
-extern "C" REX_FUNC(sub_822F9F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[762].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9F48(ctx, base); }
+extern "C" REX_FUNC(sub_822F9F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[761].fetch_add(1, std::memory_order_relaxed); __imp__sub_822F9F48(ctx, base); }
 REX_EXTERN(__imp__sub_822FA098);
-extern "C" REX_FUNC(sub_822FA098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[763].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA098(ctx, base); }
+extern "C" REX_FUNC(sub_822FA098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[762].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA098(ctx, base); }
 REX_EXTERN(__imp__sub_822FA200);
-extern "C" REX_FUNC(sub_822FA200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[764].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA200(ctx, base); }
+extern "C" REX_FUNC(sub_822FA200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[763].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA200(ctx, base); }
 REX_EXTERN(__imp__sub_822FA368);
-extern "C" REX_FUNC(sub_822FA368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[765].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA368(ctx, base); }
+extern "C" REX_FUNC(sub_822FA368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[764].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA368(ctx, base); }
 REX_EXTERN(__imp__sub_822FA418);
-extern "C" REX_FUNC(sub_822FA418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[766].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA418(ctx, base); }
+extern "C" REX_FUNC(sub_822FA418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[765].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA418(ctx, base); }
 REX_EXTERN(__imp__sub_822FA4C0);
-extern "C" REX_FUNC(sub_822FA4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[767].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA4C0(ctx, base); }
+extern "C" REX_FUNC(sub_822FA4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[766].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA4C0(ctx, base); }
 REX_EXTERN(__imp__sub_822FA830);
-extern "C" REX_FUNC(sub_822FA830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[768].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA830(ctx, base); }
+extern "C" REX_FUNC(sub_822FA830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[767].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA830(ctx, base); }
 REX_EXTERN(__imp__sub_822FA910);
-extern "C" REX_FUNC(sub_822FA910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[769].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA910(ctx, base); }
+extern "C" REX_FUNC(sub_822FA910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[768].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FA910(ctx, base); }
 REX_EXTERN(__imp__sub_822FAA10);
-extern "C" REX_FUNC(sub_822FAA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[770].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAA10(ctx, base); }
+extern "C" REX_FUNC(sub_822FAA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[769].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAA10(ctx, base); }
 REX_EXTERN(__imp__sub_822FAB10);
-extern "C" REX_FUNC(sub_822FAB10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[771].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAB10(ctx, base); }
+extern "C" REX_FUNC(sub_822FAB10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[770].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAB10(ctx, base); }
 REX_EXTERN(__imp__sub_822FAB80);
-extern "C" REX_FUNC(sub_822FAB80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[772].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAB80(ctx, base); }
+extern "C" REX_FUNC(sub_822FAB80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[771].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAB80(ctx, base); }
 REX_EXTERN(__imp__sub_822FAD70);
-extern "C" REX_FUNC(sub_822FAD70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[773].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAD70(ctx, base); }
+extern "C" REX_FUNC(sub_822FAD70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[772].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAD70(ctx, base); }
 REX_EXTERN(__imp__sub_822FAE50);
-extern "C" REX_FUNC(sub_822FAE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[774].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAE50(ctx, base); }
+extern "C" REX_FUNC(sub_822FAE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[773].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FAE50(ctx, base); }
 REX_EXTERN(__imp__sub_822FB058);
-extern "C" REX_FUNC(sub_822FB058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[775].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB058(ctx, base); }
+extern "C" REX_FUNC(sub_822FB058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[774].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB058(ctx, base); }
 REX_EXTERN(__imp__sub_822FB198);
-extern "C" REX_FUNC(sub_822FB198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[776].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB198(ctx, base); }
+extern "C" REX_FUNC(sub_822FB198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[775].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB198(ctx, base); }
 REX_EXTERN(__imp__sub_822FB1D8);
-extern "C" REX_FUNC(sub_822FB1D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[777].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB1D8(ctx, base); }
+extern "C" REX_FUNC(sub_822FB1D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[776].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB1D8(ctx, base); }
 REX_EXTERN(__imp__sub_822FB330);
-extern "C" REX_FUNC(sub_822FB330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[778].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB330(ctx, base); }
+extern "C" REX_FUNC(sub_822FB330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[777].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB330(ctx, base); }
 REX_EXTERN(__imp__sub_822FB618);
-extern "C" REX_FUNC(sub_822FB618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[779].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB618(ctx, base); }
+extern "C" REX_FUNC(sub_822FB618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[778].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB618(ctx, base); }
 REX_EXTERN(__imp__sub_822FB750);
-extern "C" REX_FUNC(sub_822FB750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[780].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB750(ctx, base); }
+extern "C" REX_FUNC(sub_822FB750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[779].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB750(ctx, base); }
 REX_EXTERN(__imp__sub_822FB968);
-extern "C" REX_FUNC(sub_822FB968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[781].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB968(ctx, base); }
+extern "C" REX_FUNC(sub_822FB968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[780].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FB968(ctx, base); }
 REX_EXTERN(__imp__sub_822FBA48);
-extern "C" REX_FUNC(sub_822FBA48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[782].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBA48(ctx, base); }
+extern "C" REX_FUNC(sub_822FBA48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[781].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBA48(ctx, base); }
 REX_EXTERN(__imp__sub_822FBAA0);
-extern "C" REX_FUNC(sub_822FBAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[783].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBAA0(ctx, base); }
+extern "C" REX_FUNC(sub_822FBAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[782].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBAA0(ctx, base); }
 REX_EXTERN(__imp__sub_822FBB00);
-extern "C" REX_FUNC(sub_822FBB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[784].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBB00(ctx, base); }
+extern "C" REX_FUNC(sub_822FBB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[783].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBB00(ctx, base); }
 REX_EXTERN(__imp__sub_822FBB58);
-extern "C" REX_FUNC(sub_822FBB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[785].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBB58(ctx, base); }
+extern "C" REX_FUNC(sub_822FBB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[784].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBB58(ctx, base); }
 REX_EXTERN(__imp__sub_822FBBE0);
-extern "C" REX_FUNC(sub_822FBBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[786].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBBE0(ctx, base); }
+extern "C" REX_FUNC(sub_822FBBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[785].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBBE0(ctx, base); }
 REX_EXTERN(__imp__sub_822FBBF0);
-extern "C" REX_FUNC(sub_822FBBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[787].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBBF0(ctx, base); }
+extern "C" REX_FUNC(sub_822FBBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[786].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBBF0(ctx, base); }
 REX_EXTERN(__imp__sub_822FBC28);
-extern "C" REX_FUNC(sub_822FBC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[788].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBC28(ctx, base); }
+extern "C" REX_FUNC(sub_822FBC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[787].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBC28(ctx, base); }
 REX_EXTERN(__imp__sub_822FBC90);
-extern "C" REX_FUNC(sub_822FBC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[789].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBC90(ctx, base); }
+extern "C" REX_FUNC(sub_822FBC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[788].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBC90(ctx, base); }
 REX_EXTERN(__imp__sub_822FBCA8);
-extern "C" REX_FUNC(sub_822FBCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[790].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBCA8(ctx, base); }
+extern "C" REX_FUNC(sub_822FBCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[789].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBCA8(ctx, base); }
 REX_EXTERN(__imp__sub_822FBCE0);
-extern "C" REX_FUNC(sub_822FBCE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[791].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBCE0(ctx, base); }
+extern "C" REX_FUNC(sub_822FBCE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[790].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBCE0(ctx, base); }
 REX_EXTERN(__imp__sub_822FBD10);
-extern "C" REX_FUNC(sub_822FBD10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[792].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBD10(ctx, base); }
+extern "C" REX_FUNC(sub_822FBD10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[791].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBD10(ctx, base); }
 REX_EXTERN(__imp__sub_822FBEA8);
-extern "C" REX_FUNC(sub_822FBEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[793].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBEA8(ctx, base); }
+extern "C" REX_FUNC(sub_822FBEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[792].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBEA8(ctx, base); }
 REX_EXTERN(__imp__sub_822FBF60);
-extern "C" REX_FUNC(sub_822FBF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[794].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBF60(ctx, base); }
+extern "C" REX_FUNC(sub_822FBF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[793].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FBF60(ctx, base); }
 REX_EXTERN(__imp__sub_822FC2E0);
-extern "C" REX_FUNC(sub_822FC2E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[795].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC2E0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC2E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[794].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC2E0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC308);
-extern "C" REX_FUNC(sub_822FC308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[796].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC308(ctx, base); }
+extern "C" REX_FUNC(sub_822FC308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[795].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC308(ctx, base); }
 REX_EXTERN(__imp__sub_822FC328);
-extern "C" REX_FUNC(sub_822FC328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[797].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC328(ctx, base); }
+extern "C" REX_FUNC(sub_822FC328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[796].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC328(ctx, base); }
 REX_EXTERN(__imp__sub_822FC348);
-extern "C" REX_FUNC(sub_822FC348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[798].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC348(ctx, base); }
+extern "C" REX_FUNC(sub_822FC348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[797].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC348(ctx, base); }
 REX_EXTERN(__imp__sub_822FC3A0);
-extern "C" REX_FUNC(sub_822FC3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[799].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC3A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[798].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC3A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC3F0);
-extern "C" REX_FUNC(sub_822FC3F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[800].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC3F0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC3F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[799].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC3F0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC4A0);
-extern "C" REX_FUNC(sub_822FC4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[801].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC4A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[800].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC4A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC4E8);
-extern "C" REX_FUNC(sub_822FC4E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[802].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC4E8(ctx, base); }
+extern "C" REX_FUNC(sub_822FC4E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[801].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC4E8(ctx, base); }
 REX_EXTERN(__imp__sub_822FC5E0);
-extern "C" REX_FUNC(sub_822FC5E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[803].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC5E0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC5E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[802].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC5E0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC660);
-extern "C" REX_FUNC(sub_822FC660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[804].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC660(ctx, base); }
+extern "C" REX_FUNC(sub_822FC660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[803].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC660(ctx, base); }
 REX_EXTERN(__imp__sub_822FC848);
-extern "C" REX_FUNC(sub_822FC848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[805].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC848(ctx, base); }
+extern "C" REX_FUNC(sub_822FC848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[804].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC848(ctx, base); }
 REX_EXTERN(__imp__sub_822FC858);
-extern "C" REX_FUNC(sub_822FC858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[806].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC858(ctx, base); }
+extern "C" REX_FUNC(sub_822FC858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[805].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC858(ctx, base); }
 REX_EXTERN(__imp__sub_822FC8B8);
-extern "C" REX_FUNC(sub_822FC8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[807].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC8B8(ctx, base); }
+extern "C" REX_FUNC(sub_822FC8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[806].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC8B8(ctx, base); }
 REX_EXTERN(__imp__sub_822FC9A0);
-extern "C" REX_FUNC(sub_822FC9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[808].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC9A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FC9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[807].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC9A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FC9D8);
-extern "C" REX_FUNC(sub_822FC9D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[809].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC9D8(ctx, base); }
+extern "C" REX_FUNC(sub_822FC9D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[808].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FC9D8(ctx, base); }
 REX_EXTERN(__imp__sub_822FCA08);
-extern "C" REX_FUNC(sub_822FCA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[810].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA08(ctx, base); }
+extern "C" REX_FUNC(sub_822FCA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[809].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA08(ctx, base); }
 REX_EXTERN(__imp__sub_822FCA38);
-extern "C" REX_FUNC(sub_822FCA38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[811].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA38(ctx, base); }
+extern "C" REX_FUNC(sub_822FCA38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[810].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA38(ctx, base); }
 REX_EXTERN(__imp__sub_822FCA68);
-extern "C" REX_FUNC(sub_822FCA68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[812].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA68(ctx, base); }
+extern "C" REX_FUNC(sub_822FCA68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[811].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA68(ctx, base); }
 REX_EXTERN(__imp__sub_822FCA98);
-extern "C" REX_FUNC(sub_822FCA98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[813].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA98(ctx, base); }
+extern "C" REX_FUNC(sub_822FCA98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[812].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCA98(ctx, base); }
 REX_EXTERN(__imp__sub_822FCAB8);
-extern "C" REX_FUNC(sub_822FCAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[814].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCAB8(ctx, base); }
+extern "C" REX_FUNC(sub_822FCAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[813].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCAB8(ctx, base); }
 REX_EXTERN(__imp__sub_822FCAD8);
-extern "C" REX_FUNC(sub_822FCAD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[815].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCAD8(ctx, base); }
+extern "C" REX_FUNC(sub_822FCAD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[814].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCAD8(ctx, base); }
 REX_EXTERN(__imp__sub_822FCB08);
-extern "C" REX_FUNC(sub_822FCB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[816].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCB08(ctx, base); }
+extern "C" REX_FUNC(sub_822FCB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[815].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCB08(ctx, base); }
 REX_EXTERN(__imp__sub_822FCBA8);
-extern "C" REX_FUNC(sub_822FCBA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[817].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCBA8(ctx, base); }
+extern "C" REX_FUNC(sub_822FCBA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[816].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCBA8(ctx, base); }
 REX_EXTERN(__imp__sub_822FCBE0);
-extern "C" REX_FUNC(sub_822FCBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[818].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCBE0(ctx, base); }
+extern "C" REX_FUNC(sub_822FCBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[817].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCBE0(ctx, base); }
 REX_EXTERN(__imp__sub_822FCC60);
-extern "C" REX_FUNC(sub_822FCC60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[819].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCC60(ctx, base); }
+extern "C" REX_FUNC(sub_822FCC60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[818].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCC60(ctx, base); }
 REX_EXTERN(__imp__sub_822FCCC8);
-extern "C" REX_FUNC(sub_822FCCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[820].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCCC8(ctx, base); }
+extern "C" REX_FUNC(sub_822FCCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[819].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCCC8(ctx, base); }
 REX_EXTERN(__imp__sub_822FCCE0);
-extern "C" REX_FUNC(sub_822FCCE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[821].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCCE0(ctx, base); }
+extern "C" REX_FUNC(sub_822FCCE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[820].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCCE0(ctx, base); }
 REX_EXTERN(__imp__sub_822FCD18);
-extern "C" REX_FUNC(sub_822FCD18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[822].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCD18(ctx, base); }
+extern "C" REX_FUNC(sub_822FCD18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[821].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCD18(ctx, base); }
 REX_EXTERN(__imp__sub_822FCD68);
-extern "C" REX_FUNC(sub_822FCD68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[823].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCD68(ctx, base); }
+extern "C" REX_FUNC(sub_822FCD68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[822].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCD68(ctx, base); }
 REX_EXTERN(__imp__sub_822FCEB8);
-extern "C" REX_FUNC(sub_822FCEB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[824].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCEB8(ctx, base); }
+extern "C" REX_FUNC(sub_822FCEB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[823].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FCEB8(ctx, base); }
 REX_EXTERN(__imp__sub_822FD048);
-extern "C" REX_FUNC(sub_822FD048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[825].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD048(ctx, base); }
+extern "C" REX_FUNC(sub_822FD048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[824].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD048(ctx, base); }
 REX_EXTERN(__imp__sub_822FD110);
-extern "C" REX_FUNC(sub_822FD110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[826].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD110(ctx, base); }
+extern "C" REX_FUNC(sub_822FD110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[825].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD110(ctx, base); }
 REX_EXTERN(__imp__sub_822FD1D0);
-extern "C" REX_FUNC(sub_822FD1D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[827].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD1D0(ctx, base); }
+extern "C" REX_FUNC(sub_822FD1D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[826].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD1D0(ctx, base); }
 REX_EXTERN(__imp__sub_822FD550);
-extern "C" REX_FUNC(sub_822FD550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[828].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD550(ctx, base); }
+extern "C" REX_FUNC(sub_822FD550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[827].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD550(ctx, base); }
 REX_EXTERN(__imp__sub_822FD7A0);
-extern "C" REX_FUNC(sub_822FD7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[829].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD7A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FD7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[828].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD7A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FD8F0);
-extern "C" REX_FUNC(sub_822FD8F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[830].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD8F0(ctx, base); }
+extern "C" REX_FUNC(sub_822FD8F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[829].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD8F0(ctx, base); }
 REX_EXTERN(__imp__sub_822FD958);
-extern "C" REX_FUNC(sub_822FD958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[831].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD958(ctx, base); }
+extern "C" REX_FUNC(sub_822FD958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[830].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FD958(ctx, base); }
 REX_EXTERN(__imp__sub_822FDDA8);
-extern "C" REX_FUNC(sub_822FDDA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[832].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDA8(ctx, base); }
+extern "C" REX_FUNC(sub_822FDDA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[831].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDA8(ctx, base); }
 REX_EXTERN(__imp__sub_822FDDC0);
-extern "C" REX_FUNC(sub_822FDDC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[833].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDC0(ctx, base); }
+extern "C" REX_FUNC(sub_822FDDC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[832].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDC0(ctx, base); }
 REX_EXTERN(__imp__sub_822FDDC8);
-extern "C" REX_FUNC(sub_822FDDC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[834].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDC8(ctx, base); }
+extern "C" REX_FUNC(sub_822FDDC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[833].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDDC8(ctx, base); }
 REX_EXTERN(__imp__sub_822FDF40);
-extern "C" REX_FUNC(sub_822FDF40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[835].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDF40(ctx, base); }
+extern "C" REX_FUNC(sub_822FDF40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[834].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDF40(ctx, base); }
 REX_EXTERN(__imp__sub_822FDFB0);
-extern "C" REX_FUNC(sub_822FDFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[836].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDFB0(ctx, base); }
+extern "C" REX_FUNC(sub_822FDFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[835].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FDFB0(ctx, base); }
 REX_EXTERN(__imp__sub_822FE020);
-extern "C" REX_FUNC(sub_822FE020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[837].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE020(ctx, base); }
+extern "C" REX_FUNC(sub_822FE020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[836].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE020(ctx, base); }
 REX_EXTERN(__imp__sub_822FE080);
-extern "C" REX_FUNC(sub_822FE080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[838].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE080(ctx, base); }
+extern "C" REX_FUNC(sub_822FE080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[837].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE080(ctx, base); }
 REX_EXTERN(__imp__sub_822FE0F8);
-extern "C" REX_FUNC(sub_822FE0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[839].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE0F8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[838].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE0F8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE1F0);
-extern "C" REX_FUNC(sub_822FE1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[840].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE1F0(ctx, base); }
+extern "C" REX_FUNC(sub_822FE1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[839].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE1F0(ctx, base); }
 REX_EXTERN(__imp__sub_822FE228);
-extern "C" REX_FUNC(sub_822FE228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[841].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE228(ctx, base); }
+extern "C" REX_FUNC(sub_822FE228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[840].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE228(ctx, base); }
 REX_EXTERN(__imp__sub_822FE250);
-extern "C" REX_FUNC(sub_822FE250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[842].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE250(ctx, base); }
+extern "C" REX_FUNC(sub_822FE250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[841].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE250(ctx, base); }
 REX_EXTERN(__imp__sub_822FE2C8);
-extern "C" REX_FUNC(sub_822FE2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[843].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE2C8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[842].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE2C8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE2F8);
-extern "C" REX_FUNC(sub_822FE2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[844].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE2F8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[843].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE2F8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE368);
-extern "C" REX_FUNC(sub_822FE368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[845].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE368(ctx, base); }
+extern "C" REX_FUNC(sub_822FE368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[844].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE368(ctx, base); }
 REX_EXTERN(__imp__sub_822FE3D8);
-extern "C" REX_FUNC(sub_822FE3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[846].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE3D8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[845].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE3D8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE430);
-extern "C" REX_FUNC(sub_822FE430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[847].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE430(ctx, base); }
+extern "C" REX_FUNC(sub_822FE430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[846].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE430(ctx, base); }
 REX_EXTERN(__imp__sub_822FE578);
-extern "C" REX_FUNC(sub_822FE578) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[848].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE578(ctx, base); }
+extern "C" REX_FUNC(sub_822FE578) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[847].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE578(ctx, base); }
 REX_EXTERN(__imp__sub_822FE5E8);
-extern "C" REX_FUNC(sub_822FE5E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[849].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE5E8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE5E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[848].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE5E8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE708);
-extern "C" REX_FUNC(sub_822FE708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[850].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE708(ctx, base); }
+extern "C" REX_FUNC(sub_822FE708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[849].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE708(ctx, base); }
 REX_EXTERN(__imp__sub_822FE7D8);
-extern "C" REX_FUNC(sub_822FE7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[851].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE7D8(ctx, base); }
+extern "C" REX_FUNC(sub_822FE7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[850].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE7D8(ctx, base); }
 REX_EXTERN(__imp__sub_822FE848);
-extern "C" REX_FUNC(sub_822FE848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[852].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE848(ctx, base); }
+extern "C" REX_FUNC(sub_822FE848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[851].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE848(ctx, base); }
 REX_EXTERN(__imp__sub_822FE900);
-extern "C" REX_FUNC(sub_822FE900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[853].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE900(ctx, base); }
+extern "C" REX_FUNC(sub_822FE900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[852].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FE900(ctx, base); }
 REX_EXTERN(__imp__sub_822FEBF0);
-extern "C" REX_FUNC(sub_822FEBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[854].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FEBF0(ctx, base); }
+extern "C" REX_FUNC(sub_822FEBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[853].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FEBF0(ctx, base); }
 REX_EXTERN(__imp__sub_822FF090);
-extern "C" REX_FUNC(sub_822FF090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[855].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF090(ctx, base); }
+extern "C" REX_FUNC(sub_822FF090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[854].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF090(ctx, base); }
 REX_EXTERN(__imp__sub_822FF0E8);
-extern "C" REX_FUNC(sub_822FF0E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[856].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF0E8(ctx, base); }
+extern "C" REX_FUNC(sub_822FF0E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[855].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF0E8(ctx, base); }
 REX_EXTERN(__imp__sub_822FF138);
-extern "C" REX_FUNC(sub_822FF138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[857].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF138(ctx, base); }
+extern "C" REX_FUNC(sub_822FF138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[856].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF138(ctx, base); }
 REX_EXTERN(__imp__sub_822FF188);
-extern "C" REX_FUNC(sub_822FF188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[858].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF188(ctx, base); }
+extern "C" REX_FUNC(sub_822FF188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[857].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF188(ctx, base); }
 REX_EXTERN(__imp__sub_822FF270);
-extern "C" REX_FUNC(sub_822FF270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[859].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF270(ctx, base); }
+extern "C" REX_FUNC(sub_822FF270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[858].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF270(ctx, base); }
 REX_EXTERN(__imp__sub_822FF3A0);
-extern "C" REX_FUNC(sub_822FF3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[860].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF3A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FF3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[859].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF3A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FF4A0);
-extern "C" REX_FUNC(sub_822FF4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[861].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF4A0(ctx, base); }
+extern "C" REX_FUNC(sub_822FF4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[860].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF4A0(ctx, base); }
 REX_EXTERN(__imp__sub_822FF5F8);
-extern "C" REX_FUNC(sub_822FF5F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[862].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF5F8(ctx, base); }
+extern "C" REX_FUNC(sub_822FF5F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[861].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF5F8(ctx, base); }
 REX_EXTERN(__imp__sub_822FF6A8);
-extern "C" REX_FUNC(sub_822FF6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[863].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF6A8(ctx, base); }
+extern "C" REX_FUNC(sub_822FF6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[862].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF6A8(ctx, base); }
 REX_EXTERN(__imp__sub_822FF6B0);
-extern "C" REX_FUNC(sub_822FF6B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[864].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF6B0(ctx, base); }
+extern "C" REX_FUNC(sub_822FF6B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[863].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF6B0(ctx, base); }
 REX_EXTERN(__imp__sub_822FF7D8);
-extern "C" REX_FUNC(sub_822FF7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[865].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF7D8(ctx, base); }
+extern "C" REX_FUNC(sub_822FF7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[864].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF7D8(ctx, base); }
 REX_EXTERN(__imp__sub_822FF868);
-extern "C" REX_FUNC(sub_822FF868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[866].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF868(ctx, base); }
+extern "C" REX_FUNC(sub_822FF868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[865].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF868(ctx, base); }
 REX_EXTERN(__imp__sub_822FF8C0);
-extern "C" REX_FUNC(sub_822FF8C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[867].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF8C0(ctx, base); }
+extern "C" REX_FUNC(sub_822FF8C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[866].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF8C0(ctx, base); }
 REX_EXTERN(__imp__sub_822FF950);
-extern "C" REX_FUNC(sub_822FF950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[868].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF950(ctx, base); }
+extern "C" REX_FUNC(sub_822FF950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[867].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF950(ctx, base); }
 REX_EXTERN(__imp__sub_822FF9E0);
-extern "C" REX_FUNC(sub_822FF9E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[869].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF9E0(ctx, base); }
+extern "C" REX_FUNC(sub_822FF9E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[868].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FF9E0(ctx, base); }
 REX_EXTERN(__imp__sub_822FFBA0);
-extern "C" REX_FUNC(sub_822FFBA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[870].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFBA0(ctx, base); }
+extern "C" REX_FUNC(sub_822FFBA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[869].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFBA0(ctx, base); }
 REX_EXTERN(__imp__sub_822FFC90);
-extern "C" REX_FUNC(sub_822FFC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[871].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFC90(ctx, base); }
+extern "C" REX_FUNC(sub_822FFC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[870].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFC90(ctx, base); }
 REX_EXTERN(__imp__sub_822FFDB8);
-extern "C" REX_FUNC(sub_822FFDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[872].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFDB8(ctx, base); }
+extern "C" REX_FUNC(sub_822FFDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[871].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFDB8(ctx, base); }
 REX_EXTERN(__imp__sub_822FFE28);
-extern "C" REX_FUNC(sub_822FFE28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[873].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFE28(ctx, base); }
+extern "C" REX_FUNC(sub_822FFE28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[872].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFE28(ctx, base); }
 REX_EXTERN(__imp__sub_822FFFC8);
-extern "C" REX_FUNC(sub_822FFFC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[874].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFFC8(ctx, base); }
+extern "C" REX_FUNC(sub_822FFFC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[873].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFFC8(ctx, base); }
 REX_EXTERN(__imp__sub_822FFFD0);
-extern "C" REX_FUNC(sub_822FFFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[875].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFFD0(ctx, base); }
+extern "C" REX_FUNC(sub_822FFFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[874].fetch_add(1, std::memory_order_relaxed); __imp__sub_822FFFD0(ctx, base); }
 REX_EXTERN(__imp__sub_82300268);
-extern "C" REX_FUNC(sub_82300268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[876].fetch_add(1, std::memory_order_relaxed); __imp__sub_82300268(ctx, base); }
+extern "C" REX_FUNC(sub_82300268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[875].fetch_add(1, std::memory_order_relaxed); __imp__sub_82300268(ctx, base); }
 REX_EXTERN(__imp__sub_823009E8);
-extern "C" REX_FUNC(sub_823009E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[877].fetch_add(1, std::memory_order_relaxed); __imp__sub_823009E8(ctx, base); }
+extern "C" REX_FUNC(sub_823009E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[876].fetch_add(1, std::memory_order_relaxed); __imp__sub_823009E8(ctx, base); }
 REX_EXTERN(__imp__sub_823010F0);
-extern "C" REX_FUNC(sub_823010F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[878].fetch_add(1, std::memory_order_relaxed); __imp__sub_823010F0(ctx, base); }
+extern "C" REX_FUNC(sub_823010F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[877].fetch_add(1, std::memory_order_relaxed); __imp__sub_823010F0(ctx, base); }
 REX_EXTERN(__imp__sub_82301398);
-extern "C" REX_FUNC(sub_82301398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[879].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301398(ctx, base); }
+extern "C" REX_FUNC(sub_82301398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[878].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301398(ctx, base); }
 REX_EXTERN(__imp__sub_82301500);
-extern "C" REX_FUNC(sub_82301500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[880].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301500(ctx, base); }
+extern "C" REX_FUNC(sub_82301500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[879].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301500(ctx, base); }
 REX_EXTERN(__imp__sub_823018C8);
-extern "C" REX_FUNC(sub_823018C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[881].fetch_add(1, std::memory_order_relaxed); __imp__sub_823018C8(ctx, base); }
+extern "C" REX_FUNC(sub_823018C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[880].fetch_add(1, std::memory_order_relaxed); __imp__sub_823018C8(ctx, base); }
 REX_EXTERN(__imp__sub_82301C00);
-extern "C" REX_FUNC(sub_82301C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[882].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301C00(ctx, base); }
+extern "C" REX_FUNC(sub_82301C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[881].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301C00(ctx, base); }
 REX_EXTERN(__imp__sub_82301C88);
-extern "C" REX_FUNC(sub_82301C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[883].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301C88(ctx, base); }
+extern "C" REX_FUNC(sub_82301C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[882].fetch_add(1, std::memory_order_relaxed); __imp__sub_82301C88(ctx, base); }
 REX_EXTERN(__imp__sub_82302188);
-extern "C" REX_FUNC(sub_82302188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[884].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302188(ctx, base); }
+extern "C" REX_FUNC(sub_82302188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[883].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302188(ctx, base); }
 REX_EXTERN(__imp__sub_82302368);
-extern "C" REX_FUNC(sub_82302368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[885].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302368(ctx, base); }
+extern "C" REX_FUNC(sub_82302368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[884].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302368(ctx, base); }
 REX_EXTERN(__imp__sub_82302440);
-extern "C" REX_FUNC(sub_82302440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[886].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302440(ctx, base); }
+extern "C" REX_FUNC(sub_82302440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[885].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302440(ctx, base); }
 REX_EXTERN(__imp__sub_82302A58);
-extern "C" REX_FUNC(sub_82302A58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[887].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302A58(ctx, base); }
+extern "C" REX_FUNC(sub_82302A58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[886].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302A58(ctx, base); }
 REX_EXTERN(__imp__sub_82302D08);
-extern "C" REX_FUNC(sub_82302D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[888].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302D08(ctx, base); }
+extern "C" REX_FUNC(sub_82302D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[887].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302D08(ctx, base); }
 REX_EXTERN(__imp__sub_82302DC8);
-extern "C" REX_FUNC(sub_82302DC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[889].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302DC8(ctx, base); }
+extern "C" REX_FUNC(sub_82302DC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[888].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302DC8(ctx, base); }
 REX_EXTERN(__imp__sub_82302E18);
-extern "C" REX_FUNC(sub_82302E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[890].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E18(ctx, base); }
+extern "C" REX_FUNC(sub_82302E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[889].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E18(ctx, base); }
 REX_EXTERN(__imp__sub_82302E28);
-extern "C" REX_FUNC(sub_82302E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[891].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E28(ctx, base); }
+extern "C" REX_FUNC(sub_82302E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[890].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E28(ctx, base); }
 REX_EXTERN(__imp__sub_82302E70);
-extern "C" REX_FUNC(sub_82302E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[892].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E70(ctx, base); }
+extern "C" REX_FUNC(sub_82302E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[891].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302E70(ctx, base); }
 REX_EXTERN(__imp__sub_82302F80);
-extern "C" REX_FUNC(sub_82302F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[893].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302F80(ctx, base); }
+extern "C" REX_FUNC(sub_82302F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[892].fetch_add(1, std::memory_order_relaxed); __imp__sub_82302F80(ctx, base); }
 REX_EXTERN(__imp__sub_823031C0);
-extern "C" REX_FUNC(sub_823031C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[894].fetch_add(1, std::memory_order_relaxed); __imp__sub_823031C0(ctx, base); }
+extern "C" REX_FUNC(sub_823031C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[893].fetch_add(1, std::memory_order_relaxed); __imp__sub_823031C0(ctx, base); }
 REX_EXTERN(__imp__sub_82303340);
-extern "C" REX_FUNC(sub_82303340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[895].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303340(ctx, base); }
+extern "C" REX_FUNC(sub_82303340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[894].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303340(ctx, base); }
 REX_EXTERN(__imp__sub_823033E8);
-extern "C" REX_FUNC(sub_823033E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[896].fetch_add(1, std::memory_order_relaxed); __imp__sub_823033E8(ctx, base); }
+extern "C" REX_FUNC(sub_823033E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[895].fetch_add(1, std::memory_order_relaxed); __imp__sub_823033E8(ctx, base); }
 REX_EXTERN(__imp__sub_82303490);
-extern "C" REX_FUNC(sub_82303490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[897].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303490(ctx, base); }
+extern "C" REX_FUNC(sub_82303490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[896].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303490(ctx, base); }
 REX_EXTERN(__imp__sub_82303550);
-extern "C" REX_FUNC(sub_82303550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[898].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303550(ctx, base); }
+extern "C" REX_FUNC(sub_82303550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[897].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303550(ctx, base); }
 REX_EXTERN(__imp__sub_82303610);
-extern "C" REX_FUNC(sub_82303610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[899].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303610(ctx, base); }
+extern "C" REX_FUNC(sub_82303610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[898].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303610(ctx, base); }
 REX_EXTERN(__imp__sub_823036B8);
-extern "C" REX_FUNC(sub_823036B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[900].fetch_add(1, std::memory_order_relaxed); __imp__sub_823036B8(ctx, base); }
+extern "C" REX_FUNC(sub_823036B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[899].fetch_add(1, std::memory_order_relaxed); __imp__sub_823036B8(ctx, base); }
 REX_EXTERN(__imp__sub_82303760);
-extern "C" REX_FUNC(sub_82303760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[901].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303760(ctx, base); }
+extern "C" REX_FUNC(sub_82303760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[900].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303760(ctx, base); }
 REX_EXTERN(__imp__sub_82303830);
-extern "C" REX_FUNC(sub_82303830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[902].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303830(ctx, base); }
+extern "C" REX_FUNC(sub_82303830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[901].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303830(ctx, base); }
 REX_EXTERN(__imp__sub_823038E8);
-extern "C" REX_FUNC(sub_823038E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[903].fetch_add(1, std::memory_order_relaxed); __imp__sub_823038E8(ctx, base); }
+extern "C" REX_FUNC(sub_823038E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[902].fetch_add(1, std::memory_order_relaxed); __imp__sub_823038E8(ctx, base); }
 REX_EXTERN(__imp__sub_82303960);
-extern "C" REX_FUNC(sub_82303960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[904].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303960(ctx, base); }
+extern "C" REX_FUNC(sub_82303960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[903].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303960(ctx, base); }
 REX_EXTERN(__imp__sub_82303A10);
-extern "C" REX_FUNC(sub_82303A10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[905].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303A10(ctx, base); }
+extern "C" REX_FUNC(sub_82303A10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[904].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303A10(ctx, base); }
 REX_EXTERN(__imp__sub_82303AD8);
-extern "C" REX_FUNC(sub_82303AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[906].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303AD8(ctx, base); }
+extern "C" REX_FUNC(sub_82303AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[905].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303AD8(ctx, base); }
 REX_EXTERN(__imp__sub_82303BE0);
-extern "C" REX_FUNC(sub_82303BE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[907].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303BE0(ctx, base); }
+extern "C" REX_FUNC(sub_82303BE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[906].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303BE0(ctx, base); }
 REX_EXTERN(__imp__sub_82303CE8);
-extern "C" REX_FUNC(sub_82303CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[908].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303CE8(ctx, base); }
+extern "C" REX_FUNC(sub_82303CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[907].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303CE8(ctx, base); }
 REX_EXTERN(__imp__sub_82303DD0);
-extern "C" REX_FUNC(sub_82303DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[909].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303DD0(ctx, base); }
+extern "C" REX_FUNC(sub_82303DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[908].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303DD0(ctx, base); }
 REX_EXTERN(__imp__sub_82303ED0);
-extern "C" REX_FUNC(sub_82303ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[910].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303ED0(ctx, base); }
+extern "C" REX_FUNC(sub_82303ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[909].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303ED0(ctx, base); }
 REX_EXTERN(__imp__sub_82303F48);
-extern "C" REX_FUNC(sub_82303F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[911].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303F48(ctx, base); }
+extern "C" REX_FUNC(sub_82303F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[910].fetch_add(1, std::memory_order_relaxed); __imp__sub_82303F48(ctx, base); }
 REX_EXTERN(__imp__sub_82304070);
-extern "C" REX_FUNC(sub_82304070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[912].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304070(ctx, base); }
+extern "C" REX_FUNC(sub_82304070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[911].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304070(ctx, base); }
 REX_EXTERN(__imp__sub_82304180);
-extern "C" REX_FUNC(sub_82304180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[913].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304180(ctx, base); }
+extern "C" REX_FUNC(sub_82304180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[912].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304180(ctx, base); }
 REX_EXTERN(__imp__sub_82304220);
-extern "C" REX_FUNC(sub_82304220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[914].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304220(ctx, base); }
+extern "C" REX_FUNC(sub_82304220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[913].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304220(ctx, base); }
 REX_EXTERN(__imp__sub_82304298);
-extern "C" REX_FUNC(sub_82304298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[915].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304298(ctx, base); }
+extern "C" REX_FUNC(sub_82304298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[914].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304298(ctx, base); }
 REX_EXTERN(__imp__sub_82304310);
-extern "C" REX_FUNC(sub_82304310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[916].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304310(ctx, base); }
+extern "C" REX_FUNC(sub_82304310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[915].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304310(ctx, base); }
 REX_EXTERN(__imp__sub_82304388);
-extern "C" REX_FUNC(sub_82304388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[917].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304388(ctx, base); }
+extern "C" REX_FUNC(sub_82304388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[916].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304388(ctx, base); }
 REX_EXTERN(__imp__sub_82304760);
-extern "C" REX_FUNC(sub_82304760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[918].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304760(ctx, base); }
+extern "C" REX_FUNC(sub_82304760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[917].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304760(ctx, base); }
 REX_EXTERN(__imp__sub_82304878);
-extern "C" REX_FUNC(sub_82304878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[919].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a; ufc3_career_len::BeforeClockReader(ctx, base); __imp__sub_82304878(ctx, base);  }
+extern "C" REX_FUNC(sub_82304878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[918].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a; ufc3_career_len::BeforeClockReader(ctx, base); __imp__sub_82304878(ctx, base);  }
 REX_EXTERN(__imp__sub_823048D0);
-extern "C" REX_FUNC(sub_823048D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[920].fetch_add(1, std::memory_order_relaxed); __imp__sub_823048D0(ctx, base); }
+extern "C" REX_FUNC(sub_823048D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[919].fetch_add(1, std::memory_order_relaxed); __imp__sub_823048D0(ctx, base); }
 REX_EXTERN(__imp__sub_82304A00);
-extern "C" REX_FUNC(sub_82304A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[921].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304A00(ctx, base); }
+extern "C" REX_FUNC(sub_82304A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[920].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304A00(ctx, base); }
 REX_EXTERN(__imp__sub_82304AA0);
-extern "C" REX_FUNC(sub_82304AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[922].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304AA0(ctx, base); }
+extern "C" REX_FUNC(sub_82304AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[921].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304AA0(ctx, base); }
 REX_EXTERN(__imp__sub_82304C98);
-extern "C" REX_FUNC(sub_82304C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[923].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304C98(ctx, base); }
+extern "C" REX_FUNC(sub_82304C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[922].fetch_add(1, std::memory_order_relaxed); __imp__sub_82304C98(ctx, base); }
 REX_EXTERN(__imp__sub_82305240);
-extern "C" REX_FUNC(sub_82305240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[924].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305240(ctx, base); }
+extern "C" REX_FUNC(sub_82305240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[923].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305240(ctx, base); }
 REX_EXTERN(__imp__sub_82305D58);
-extern "C" REX_FUNC(sub_82305D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[925].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305D58(ctx, base); }
+extern "C" REX_FUNC(sub_82305D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[924].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305D58(ctx, base); }
 REX_EXTERN(__imp__sub_82305DA0);
-extern "C" REX_FUNC(sub_82305DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[926].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305DA0(ctx, base); }
+extern "C" REX_FUNC(sub_82305DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[925].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305DA0(ctx, base); }
 REX_EXTERN(__imp__sub_82305E58);
-extern "C" REX_FUNC(sub_82305E58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[927].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305E58(ctx, base); }
+extern "C" REX_FUNC(sub_82305E58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[926].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305E58(ctx, base); }
 REX_EXTERN(__imp__sub_82305F68);
-extern "C" REX_FUNC(sub_82305F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[928].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305F68(ctx, base); }
+extern "C" REX_FUNC(sub_82305F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[927].fetch_add(1, std::memory_order_relaxed); __imp__sub_82305F68(ctx, base); }
 REX_EXTERN(__imp__sub_82306078);
-extern "C" REX_FUNC(sub_82306078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[929].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306078(ctx, base); }
+extern "C" REX_FUNC(sub_82306078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[928].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306078(ctx, base); }
 REX_EXTERN(__imp__sub_82306128);
-extern "C" REX_FUNC(sub_82306128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[930].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306128(ctx, base); }
+extern "C" REX_FUNC(sub_82306128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[929].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306128(ctx, base); }
 REX_EXTERN(__imp__sub_82306258);
-extern "C" REX_FUNC(sub_82306258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[931].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306258(ctx, base); }
+extern "C" REX_FUNC(sub_82306258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[930].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306258(ctx, base); }
 REX_EXTERN(__imp__sub_82306650);
-extern "C" REX_FUNC(sub_82306650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[932].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306650(ctx, base); }
+extern "C" REX_FUNC(sub_82306650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[931].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306650(ctx, base); }
 REX_EXTERN(__imp__sub_82306838);
-extern "C" REX_FUNC(sub_82306838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[933].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306838(ctx, base); }
+extern "C" REX_FUNC(sub_82306838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[932].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306838(ctx, base); }
 REX_EXTERN(__imp__sub_82306988);
-extern "C" REX_FUNC(sub_82306988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[934].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306988(ctx, base); }
+extern "C" REX_FUNC(sub_82306988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[933].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306988(ctx, base); }
 REX_EXTERN(__imp__sub_82306C48);
-extern "C" REX_FUNC(sub_82306C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[935].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306C48(ctx, base); }
+extern "C" REX_FUNC(sub_82306C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[934].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306C48(ctx, base); }
 REX_EXTERN(__imp__sub_82306CF8);
-extern "C" REX_FUNC(sub_82306CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[936].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82306CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[935].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82306F00);
-extern "C" REX_FUNC(sub_82306F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[937].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306F00(ctx, base); }
+extern "C" REX_FUNC(sub_82306F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[936].fetch_add(1, std::memory_order_relaxed); __imp__sub_82306F00(ctx, base); }
 REX_EXTERN(__imp__sub_82307120);
-extern "C" REX_FUNC(sub_82307120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[938].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307120(ctx, base); }
+extern "C" REX_FUNC(sub_82307120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[937].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307120(ctx, base); }
 REX_EXTERN(__imp__sub_82307250);
-extern "C" REX_FUNC(sub_82307250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[939].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307250(ctx, base); }
+extern "C" REX_FUNC(sub_82307250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[938].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307250(ctx, base); }
 REX_EXTERN(__imp__sub_823073E0);
-extern "C" REX_FUNC(sub_823073E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[940].fetch_add(1, std::memory_order_relaxed); __imp__sub_823073E0(ctx, base); }
+extern "C" REX_FUNC(sub_823073E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[939].fetch_add(1, std::memory_order_relaxed); __imp__sub_823073E0(ctx, base); }
 REX_EXTERN(__imp__sub_82307570);
-extern "C" REX_FUNC(sub_82307570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[941].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307570(ctx, base); }
+extern "C" REX_FUNC(sub_82307570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[940].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307570(ctx, base); }
 REX_EXTERN(__imp__sub_82307700);
-extern "C" REX_FUNC(sub_82307700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[942].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307700(ctx, base); }
+extern "C" REX_FUNC(sub_82307700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[941].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307700(ctx, base); }
 REX_EXTERN(__imp__sub_82307988);
-extern "C" REX_FUNC(sub_82307988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[943].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307988(ctx, base); }
+extern "C" REX_FUNC(sub_82307988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[942].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307988(ctx, base); }
 REX_EXTERN(__imp__sub_82307C10);
-extern "C" REX_FUNC(sub_82307C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[944].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307C10(ctx, base); }
+extern "C" REX_FUNC(sub_82307C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[943].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307C10(ctx, base); }
 REX_EXTERN(__imp__sub_82307D98);
-extern "C" REX_FUNC(sub_82307D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[945].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307D98(ctx, base); }
+extern "C" REX_FUNC(sub_82307D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[944].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307D98(ctx, base); }
 REX_EXTERN(__imp__sub_82307F08);
-extern "C" REX_FUNC(sub_82307F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[946].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307F08(ctx, base); }
+extern "C" REX_FUNC(sub_82307F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[945].fetch_add(1, std::memory_order_relaxed); __imp__sub_82307F08(ctx, base); }
 REX_EXTERN(__imp__sub_82308060);
-extern "C" REX_FUNC(sub_82308060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[947].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308060(ctx, base); }
+extern "C" REX_FUNC(sub_82308060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[946].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308060(ctx, base); }
 REX_EXTERN(__imp__sub_82308468);
-extern "C" REX_FUNC(sub_82308468) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[948].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308468(ctx, base); }
+extern "C" REX_FUNC(sub_82308468) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[947].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308468(ctx, base); }
 REX_EXTERN(__imp__sub_823085B0);
-extern "C" REX_FUNC(sub_823085B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[949].fetch_add(1, std::memory_order_relaxed); __imp__sub_823085B0(ctx, base); }
+extern "C" REX_FUNC(sub_823085B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[948].fetch_add(1, std::memory_order_relaxed); __imp__sub_823085B0(ctx, base); }
 REX_EXTERN(__imp__sub_82308948);
-extern "C" REX_FUNC(sub_82308948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[950].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308948(ctx, base); }
+extern "C" REX_FUNC(sub_82308948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[949].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308948(ctx, base); }
 REX_EXTERN(__imp__sub_823089D0);
-extern "C" REX_FUNC(sub_823089D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[951].fetch_add(1, std::memory_order_relaxed); __imp__sub_823089D0(ctx, base); }
+extern "C" REX_FUNC(sub_823089D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[950].fetch_add(1, std::memory_order_relaxed); __imp__sub_823089D0(ctx, base); }
 REX_EXTERN(__imp__sub_82308A00);
-extern "C" REX_FUNC(sub_82308A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[952].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308A00(ctx, base); }
+extern "C" REX_FUNC(sub_82308A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[951].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308A00(ctx, base); }
 REX_EXTERN(__imp__sub_82308A50);
-extern "C" REX_FUNC(sub_82308A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[953].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308A50(ctx, base); }
+extern "C" REX_FUNC(sub_82308A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[952].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308A50(ctx, base); }
 REX_EXTERN(__imp__sub_82308B48);
-extern "C" REX_FUNC(sub_82308B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[954].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308B48(ctx, base); }
+extern "C" REX_FUNC(sub_82308B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[953].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308B48(ctx, base); }
 REX_EXTERN(__imp__sub_82308BB8);
-extern "C" REX_FUNC(sub_82308BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[955].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308BB8(ctx, base); }
+extern "C" REX_FUNC(sub_82308BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[954].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308BB8(ctx, base); }
 REX_EXTERN(__imp__sub_82308C28);
-extern "C" REX_FUNC(sub_82308C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[956].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308C28(ctx, base); }
+extern "C" REX_FUNC(sub_82308C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[955].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308C28(ctx, base); }
 REX_EXTERN(__imp__sub_82308D40);
-extern "C" REX_FUNC(sub_82308D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[957].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308D40(ctx, base); }
+extern "C" REX_FUNC(sub_82308D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[956].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308D40(ctx, base); }
 REX_EXTERN(__imp__sub_82308E48);
-extern "C" REX_FUNC(sub_82308E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[958].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308E48(ctx, base); }
+extern "C" REX_FUNC(sub_82308E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[957].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308E48(ctx, base); }
 REX_EXTERN(__imp__sub_82309548);
-extern "C" REX_FUNC(sub_82309548) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[959].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309548(ctx, base); }
+extern "C" REX_FUNC(sub_82309548) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[958].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309548(ctx, base); }
 REX_EXTERN(__imp__sub_82309610);
-extern "C" REX_FUNC(sub_82309610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[960].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309610(ctx, base); }
+extern "C" REX_FUNC(sub_82309610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[959].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309610(ctx, base); }
 REX_EXTERN(__imp__sub_823097C8);
-extern "C" REX_FUNC(sub_823097C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[961].fetch_add(1, std::memory_order_relaxed); __imp__sub_823097C8(ctx, base); }
+extern "C" REX_FUNC(sub_823097C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[960].fetch_add(1, std::memory_order_relaxed); __imp__sub_823097C8(ctx, base); }
 REX_EXTERN(__imp__sub_82309840);
-extern "C" REX_FUNC(sub_82309840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[962].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309840(ctx, base); }
+extern "C" REX_FUNC(sub_82309840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[961].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309840(ctx, base); }
 REX_EXTERN(__imp__sub_82309990);
-extern "C" REX_FUNC(sub_82309990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[963].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309990(ctx, base); }
+extern "C" REX_FUNC(sub_82309990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[962].fetch_add(1, std::memory_order_relaxed); __imp__sub_82309990(ctx, base); }
 REX_EXTERN(__imp__sub_8230A298);
-extern "C" REX_FUNC(sub_8230A298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[964].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A298(ctx, base); }
+extern "C" REX_FUNC(sub_8230A298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[963].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A298(ctx, base); }
 REX_EXTERN(__imp__sub_8230A308);
-extern "C" REX_FUNC(sub_8230A308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[965].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A308(ctx, base); }
+extern "C" REX_FUNC(sub_8230A308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[964].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A308(ctx, base); }
 REX_EXTERN(__imp__sub_8230A318);
-extern "C" REX_FUNC(sub_8230A318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[966].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A318(ctx, base); }
+extern "C" REX_FUNC(sub_8230A318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[965].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A318(ctx, base); }
 REX_EXTERN(__imp__sub_8230A6C0);
-extern "C" REX_FUNC(sub_8230A6C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[967].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A6C0(ctx, base); }
+extern "C" REX_FUNC(sub_8230A6C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[966].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A6C0(ctx, base); }
 REX_EXTERN(__imp__sub_8230A6D8);
-extern "C" REX_FUNC(sub_8230A6D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[968].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A6D8(ctx, base); }
+extern "C" REX_FUNC(sub_8230A6D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[967].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A6D8(ctx, base); }
 REX_EXTERN(__imp__sub_8230A770);
-extern "C" REX_FUNC(sub_8230A770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[969].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A770(ctx, base); }
+extern "C" REX_FUNC(sub_8230A770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[968].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A770(ctx, base); }
 REX_EXTERN(__imp__sub_8230A7A8);
-extern "C" REX_FUNC(sub_8230A7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[970].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A7A8(ctx, base); }
+extern "C" REX_FUNC(sub_8230A7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[969].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A7A8(ctx, base); }
 REX_EXTERN(__imp__sub_8230A8F8);
-extern "C" REX_FUNC(sub_8230A8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[971].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A8F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230A8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[970].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230A8F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230AB80);
-extern "C" REX_FUNC(sub_8230AB80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[972].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230AB80(ctx, base); }
+extern "C" REX_FUNC(sub_8230AB80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[971].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230AB80(ctx, base); }
 REX_EXTERN(__imp__sub_8230ADD0);
-extern "C" REX_FUNC(sub_8230ADD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[973].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230ADD0(ctx, base); }
+extern "C" REX_FUNC(sub_8230ADD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[972].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230ADD0(ctx, base); }
 REX_EXTERN(__imp__sub_8230AE98);
-extern "C" REX_FUNC(sub_8230AE98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[974].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230AE98(ctx, base); }
+extern "C" REX_FUNC(sub_8230AE98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[973].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230AE98(ctx, base); }
 REX_EXTERN(__imp__sub_8230B0F0);
-extern "C" REX_FUNC(sub_8230B0F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[975].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B0F0(ctx, base); }
+extern "C" REX_FUNC(sub_8230B0F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[974].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B0F0(ctx, base); }
 REX_EXTERN(__imp__sub_8230B100);
-extern "C" REX_FUNC(sub_8230B100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[976].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B100(ctx, base); }
+extern "C" REX_FUNC(sub_8230B100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[975].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B100(ctx, base); }
 REX_EXTERN(__imp__sub_8230B1B0);
-extern "C" REX_FUNC(sub_8230B1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[977].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B1B0(ctx, base); }
+extern "C" REX_FUNC(sub_8230B1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[976].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B1B0(ctx, base); }
 REX_EXTERN(__imp__sub_8230B4B0);
-extern "C" REX_FUNC(sub_8230B4B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[978].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B4B0(ctx, base); }
+extern "C" REX_FUNC(sub_8230B4B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[977].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B4B0(ctx, base); }
 REX_EXTERN(__imp__sub_8230B5B8);
-extern "C" REX_FUNC(sub_8230B5B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[979].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a;  __imp__sub_8230B5B8(ctx, base); ufc3_career_len::AfterHistoryCtor(ctx, base, _a); }
+extern "C" REX_FUNC(sub_8230B5B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[978].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a;  __imp__sub_8230B5B8(ctx, base); ufc3_career_len::AfterHistoryCtor(ctx, base, _a); }
 REX_EXTERN(__imp__sub_8230B818);
-extern "C" REX_FUNC(sub_8230B818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[980].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B818(ctx, base); }
+extern "C" REX_FUNC(sub_8230B818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[979].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230B818(ctx, base); }
 REX_EXTERN(__imp__sub_8230BBF8);
-extern "C" REX_FUNC(sub_8230BBF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[981].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a; if (!ufc3_career_len::BeforeAwards(ctx, base)) __imp__sub_8230BBF8(ctx, base); }
+extern "C" REX_FUNC(sub_8230BBF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[980].fetch_add(1, std::memory_order_relaxed); const uint32_t _a = ctx.r3.u32; (void)_a; if (!ufc3_career_len::BeforeAwards(ctx, base)) __imp__sub_8230BBF8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C2C8);
-extern "C" REX_FUNC(sub_8230C2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[982].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C2C8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[981].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C2C8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C3F8);
-extern "C" REX_FUNC(sub_8230C3F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[983].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C3F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C3F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[982].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C3F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C450);
-extern "C" REX_FUNC(sub_8230C450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[984].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C450(ctx, base); }
+extern "C" REX_FUNC(sub_8230C450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[983].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C450(ctx, base); }
 REX_EXTERN(__imp__sub_8230C478);
-extern "C" REX_FUNC(sub_8230C478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[985].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C478(ctx, base); }
+extern "C" REX_FUNC(sub_8230C478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[984].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C478(ctx, base); }
 REX_EXTERN(__imp__sub_8230C6E8);
-extern "C" REX_FUNC(sub_8230C6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[986].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C6E8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[985].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C6E8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C750);
-extern "C" REX_FUNC(sub_8230C750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[987].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C750(ctx, base); }
+extern "C" REX_FUNC(sub_8230C750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[986].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C750(ctx, base); }
 REX_EXTERN(__imp__sub_8230C7F8);
-extern "C" REX_FUNC(sub_8230C7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[988].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C7F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[987].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C7F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C8F8);
-extern "C" REX_FUNC(sub_8230C8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[989].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C8F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[988].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C8F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230C9F8);
-extern "C" REX_FUNC(sub_8230C9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[990].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C9F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230C9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[989].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230C9F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230CA48);
-extern "C" REX_FUNC(sub_8230CA48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[991].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CA48(ctx, base); }
+extern "C" REX_FUNC(sub_8230CA48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[990].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CA48(ctx, base); }
 REX_EXTERN(__imp__sub_8230CB48);
-extern "C" REX_FUNC(sub_8230CB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[992].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CB48(ctx, base); }
+extern "C" REX_FUNC(sub_8230CB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[991].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CB48(ctx, base); }
 REX_EXTERN(__imp__sub_8230CBD0);
-extern "C" REX_FUNC(sub_8230CBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[993].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CBD0(ctx, base); }
+extern "C" REX_FUNC(sub_8230CBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[992].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CBD0(ctx, base); }
 REX_EXTERN(__imp__sub_8230CC58);
-extern "C" REX_FUNC(sub_8230CC58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[994].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CC58(ctx, base); }
+extern "C" REX_FUNC(sub_8230CC58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[993].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CC58(ctx, base); }
 REX_EXTERN(__imp__sub_8230CD00);
-extern "C" REX_FUNC(sub_8230CD00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[995].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CD00(ctx, base); }
+extern "C" REX_FUNC(sub_8230CD00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[994].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CD00(ctx, base); }
 REX_EXTERN(__imp__sub_8230CDA8);
-extern "C" REX_FUNC(sub_8230CDA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[996].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CDA8(ctx, base); }
+extern "C" REX_FUNC(sub_8230CDA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[995].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CDA8(ctx, base); }
 REX_EXTERN(__imp__sub_8230CE50);
-extern "C" REX_FUNC(sub_8230CE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[997].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CE50(ctx, base); }
+extern "C" REX_FUNC(sub_8230CE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[996].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CE50(ctx, base); }
 REX_EXTERN(__imp__sub_8230CEA8);
-extern "C" REX_FUNC(sub_8230CEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[998].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CEA8(ctx, base); }
+extern "C" REX_FUNC(sub_8230CEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[997].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CEA8(ctx, base); }
 REX_EXTERN(__imp__sub_8230CF00);
-extern "C" REX_FUNC(sub_8230CF00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[999].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CF00(ctx, base); }
+extern "C" REX_FUNC(sub_8230CF00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[998].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CF00(ctx, base); }
 REX_EXTERN(__imp__sub_8230CF58);
-extern "C" REX_FUNC(sub_8230CF58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1000].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CF58(ctx, base); }
+extern "C" REX_FUNC(sub_8230CF58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[999].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230CF58(ctx, base); }
 REX_EXTERN(__imp__sub_8230D060);
-extern "C" REX_FUNC(sub_8230D060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1001].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D060(ctx, base); }
+extern "C" REX_FUNC(sub_8230D060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1000].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D060(ctx, base); }
 REX_EXTERN(__imp__sub_8230D108);
-extern "C" REX_FUNC(sub_8230D108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1002].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D108(ctx, base); }
+extern "C" REX_FUNC(sub_8230D108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1001].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D108(ctx, base); }
 REX_EXTERN(__imp__sub_8230D190);
-extern "C" REX_FUNC(sub_8230D190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1003].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D190(ctx, base); }
+extern "C" REX_FUNC(sub_8230D190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1002].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D190(ctx, base); }
 REX_EXTERN(__imp__sub_8230D248);
-extern "C" REX_FUNC(sub_8230D248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1004].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D248(ctx, base); }
+extern "C" REX_FUNC(sub_8230D248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1003].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D248(ctx, base); }
 REX_EXTERN(__imp__sub_8230D2C8);
-extern "C" REX_FUNC(sub_8230D2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1005].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D2C8(ctx, base); }
+extern "C" REX_FUNC(sub_8230D2C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1004].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D2C8(ctx, base); }
 REX_EXTERN(__imp__sub_8230D340);
-extern "C" REX_FUNC(sub_8230D340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1006].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D340(ctx, base); }
+extern "C" REX_FUNC(sub_8230D340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1005].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D340(ctx, base); }
 REX_EXTERN(__imp__sub_8230D3D8);
-extern "C" REX_FUNC(sub_8230D3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1007].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D3D8(ctx, base); }
+extern "C" REX_FUNC(sub_8230D3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1006].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D3D8(ctx, base); }
 REX_EXTERN(__imp__sub_8230D470);
-extern "C" REX_FUNC(sub_8230D470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1008].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D470(ctx, base); }
+extern "C" REX_FUNC(sub_8230D470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1007].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D470(ctx, base); }
 REX_EXTERN(__imp__sub_8230D4D8);
-extern "C" REX_FUNC(sub_8230D4D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1009].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D4D8(ctx, base); }
+extern "C" REX_FUNC(sub_8230D4D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1008].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D4D8(ctx, base); }
 REX_EXTERN(__imp__sub_8230D550);
-extern "C" REX_FUNC(sub_8230D550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1010].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D550(ctx, base); }
+extern "C" REX_FUNC(sub_8230D550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1009].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D550(ctx, base); }
 REX_EXTERN(__imp__sub_8230D608);
-extern "C" REX_FUNC(sub_8230D608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1011].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D608(ctx, base); }
+extern "C" REX_FUNC(sub_8230D608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1010].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D608(ctx, base); }
 REX_EXTERN(__imp__sub_8230D648);
-extern "C" REX_FUNC(sub_8230D648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1012].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D648(ctx, base); }
+extern "C" REX_FUNC(sub_8230D648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1011].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D648(ctx, base); }
 REX_EXTERN(__imp__sub_8230D688);
-extern "C" REX_FUNC(sub_8230D688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1013].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D688(ctx, base); }
+extern "C" REX_FUNC(sub_8230D688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1012].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D688(ctx, base); }
 REX_EXTERN(__imp__sub_8230D750);
-extern "C" REX_FUNC(sub_8230D750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1014].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D750(ctx, base); }
+extern "C" REX_FUNC(sub_8230D750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1013].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D750(ctx, base); }
 REX_EXTERN(__imp__sub_8230D8B8);
-extern "C" REX_FUNC(sub_8230D8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1015].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D8B8(ctx, base); }
+extern "C" REX_FUNC(sub_8230D8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1014].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D8B8(ctx, base); }
 REX_EXTERN(__imp__sub_8230D920);
-extern "C" REX_FUNC(sub_8230D920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1016].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D920(ctx, base); }
+extern "C" REX_FUNC(sub_8230D920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1015].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D920(ctx, base); }
 REX_EXTERN(__imp__sub_8230D9A8);
-extern "C" REX_FUNC(sub_8230D9A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1017].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D9A8(ctx, base); }
+extern "C" REX_FUNC(sub_8230D9A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1016].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230D9A8(ctx, base); }
 REX_EXTERN(__imp__sub_8230DA30);
-extern "C" REX_FUNC(sub_8230DA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1018].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DA30(ctx, base); }
+extern "C" REX_FUNC(sub_8230DA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1017].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DA30(ctx, base); }
 REX_EXTERN(__imp__sub_8230DAB8);
-extern "C" REX_FUNC(sub_8230DAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1019].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DAB8(ctx, base); }
+extern "C" REX_FUNC(sub_8230DAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1018].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DAB8(ctx, base); }
 REX_EXTERN(__imp__sub_8230DB08);
-extern "C" REX_FUNC(sub_8230DB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1020].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DB08(ctx, base); }
+extern "C" REX_FUNC(sub_8230DB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1019].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DB08(ctx, base); }
 REX_EXTERN(__imp__sub_8230DB68);
-extern "C" REX_FUNC(sub_8230DB68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1021].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DB68(ctx, base); }
+extern "C" REX_FUNC(sub_8230DB68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1020].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DB68(ctx, base); }
 REX_EXTERN(__imp__sub_8230DBC8);
-extern "C" REX_FUNC(sub_8230DBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1022].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DBC8(ctx, base); }
+extern "C" REX_FUNC(sub_8230DBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1021].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DBC8(ctx, base); }
 REX_EXTERN(__imp__sub_8230DC68);
-extern "C" REX_FUNC(sub_8230DC68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1023].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DC68(ctx, base); }
+extern "C" REX_FUNC(sub_8230DC68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1022].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DC68(ctx, base); }
 REX_EXTERN(__imp__sub_8230DCC8);
-extern "C" REX_FUNC(sub_8230DCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1024].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DCC8(ctx, base); }
+extern "C" REX_FUNC(sub_8230DCC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1023].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DCC8(ctx, base); }
 REX_EXTERN(__imp__sub_8230DDF0);
-extern "C" REX_FUNC(sub_8230DDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1025].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DDF0(ctx, base); }
+extern "C" REX_FUNC(sub_8230DDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1024].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DDF0(ctx, base); }
 REX_EXTERN(__imp__sub_8230DFC0);
-extern "C" REX_FUNC(sub_8230DFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1026].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DFC0(ctx, base); }
+extern "C" REX_FUNC(sub_8230DFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1025].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230DFC0(ctx, base); }
 REX_EXTERN(__imp__sub_8230E0B8);
-extern "C" REX_FUNC(sub_8230E0B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1027].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E0B8(ctx, base); }
+extern "C" REX_FUNC(sub_8230E0B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1026].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E0B8(ctx, base); }
 REX_EXTERN(__imp__sub_8230E100);
-extern "C" REX_FUNC(sub_8230E100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1028].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E100(ctx, base); }
+extern "C" REX_FUNC(sub_8230E100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1027].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E100(ctx, base); }
 REX_EXTERN(__imp__sub_8230E148);
-extern "C" REX_FUNC(sub_8230E148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1029].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E148(ctx, base); }
+extern "C" REX_FUNC(sub_8230E148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1028].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E148(ctx, base); }
 REX_EXTERN(__imp__sub_8230E228);
-extern "C" REX_FUNC(sub_8230E228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1030].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E228(ctx, base); }
+extern "C" REX_FUNC(sub_8230E228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1029].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E228(ctx, base); }
 REX_EXTERN(__imp__sub_8230E2A8);
-extern "C" REX_FUNC(sub_8230E2A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1031].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E2A8(ctx, base); }
+extern "C" REX_FUNC(sub_8230E2A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1030].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E2A8(ctx, base); }
 REX_EXTERN(__imp__sub_8230E310);
-extern "C" REX_FUNC(sub_8230E310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1032].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E310(ctx, base); }
+extern "C" REX_FUNC(sub_8230E310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1031].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E310(ctx, base); }
 REX_EXTERN(__imp__sub_8230E330);
-extern "C" REX_FUNC(sub_8230E330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1033].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E330(ctx, base); }
+extern "C" REX_FUNC(sub_8230E330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1032].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E330(ctx, base); }
 REX_EXTERN(__imp__sub_8230E3A0);
-extern "C" REX_FUNC(sub_8230E3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1034].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3A0(ctx, base); }
+extern "C" REX_FUNC(sub_8230E3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1033].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3A0(ctx, base); }
 REX_EXTERN(__imp__sub_8230E3B4);
-extern "C" REX_FUNC(sub_8230E3B4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1035].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3B4(ctx, base); }
+extern "C" REX_FUNC(sub_8230E3B4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1034].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3B4(ctx, base); }
 REX_EXTERN(__imp__sub_8230E3B8);
-extern "C" REX_FUNC(sub_8230E3B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1036].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3B8(ctx, base); }
+extern "C" REX_FUNC(sub_8230E3B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1035].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3B8(ctx, base); }
 REX_EXTERN(__imp__sub_8230E3C8);
-extern "C" REX_FUNC(sub_8230E3C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1037].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3C8(ctx, base); }
+extern "C" REX_FUNC(sub_8230E3C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1036].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3C8(ctx, base); }
 REX_EXTERN(__imp__sub_8230E3D0);
-extern "C" REX_FUNC(sub_8230E3D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1038].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3D0(ctx, base); }
+extern "C" REX_FUNC(sub_8230E3D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1037].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E3D0(ctx, base); }
 REX_EXTERN(__imp__sub_8230E470);
-extern "C" REX_FUNC(sub_8230E470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1039].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E470(ctx, base); }
+extern "C" REX_FUNC(sub_8230E470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1038].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E470(ctx, base); }
 REX_EXTERN(__imp__sub_8230E518);
-extern "C" REX_FUNC(sub_8230E518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1040].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E518(ctx, base); }
+extern "C" REX_FUNC(sub_8230E518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1039].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E518(ctx, base); }
 REX_EXTERN(__imp__sub_8230E5C0);
-extern "C" REX_FUNC(sub_8230E5C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1041].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E5C0(ctx, base); }
+extern "C" REX_FUNC(sub_8230E5C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1040].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E5C0(ctx, base); }
 REX_EXTERN(__imp__sub_8230E620);
-extern "C" REX_FUNC(sub_8230E620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1042].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E620(ctx, base); }
+extern "C" REX_FUNC(sub_8230E620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1041].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E620(ctx, base); }
 REX_EXTERN(__imp__sub_8230E660);
-extern "C" REX_FUNC(sub_8230E660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1043].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E660(ctx, base); }
+extern "C" REX_FUNC(sub_8230E660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1042].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E660(ctx, base); }
 REX_EXTERN(__imp__sub_8230E708);
-extern "C" REX_FUNC(sub_8230E708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1044].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E708(ctx, base); }
+extern "C" REX_FUNC(sub_8230E708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1043].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E708(ctx, base); }
 REX_EXTERN(__imp__sub_8230E828);
-extern "C" REX_FUNC(sub_8230E828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1045].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E828(ctx, base); }
+extern "C" REX_FUNC(sub_8230E828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1044].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E828(ctx, base); }
 REX_EXTERN(__imp__sub_8230E880);
-extern "C" REX_FUNC(sub_8230E880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1046].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E880(ctx, base); }
+extern "C" REX_FUNC(sub_8230E880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1045].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E880(ctx, base); }
 REX_EXTERN(__imp__sub_8230E918);
-extern "C" REX_FUNC(sub_8230E918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1047].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E918(ctx, base); }
+extern "C" REX_FUNC(sub_8230E918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1046].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E918(ctx, base); }
 REX_EXTERN(__imp__sub_8230E930);
-extern "C" REX_FUNC(sub_8230E930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1048].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E930(ctx, base); }
+extern "C" REX_FUNC(sub_8230E930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1047].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E930(ctx, base); }
 REX_EXTERN(__imp__sub_8230E970);
-extern "C" REX_FUNC(sub_8230E970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1049].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E970(ctx, base); }
+extern "C" REX_FUNC(sub_8230E970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1048].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E970(ctx, base); }
 REX_EXTERN(__imp__sub_8230E990);
-extern "C" REX_FUNC(sub_8230E990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1050].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E990(ctx, base); }
+extern "C" REX_FUNC(sub_8230E990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1049].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E990(ctx, base); }
 REX_EXTERN(__imp__sub_8230E9B0);
-extern "C" REX_FUNC(sub_8230E9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1051].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E9B0(ctx, base); }
+extern "C" REX_FUNC(sub_8230E9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1050].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E9B0(ctx, base); }
 REX_EXTERN(__imp__sub_8230E9F0);
-extern "C" REX_FUNC(sub_8230E9F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1052].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E9F0(ctx, base); }
+extern "C" REX_FUNC(sub_8230E9F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1051].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230E9F0(ctx, base); }
 REX_EXTERN(__imp__sub_8230EA28);
-extern "C" REX_FUNC(sub_8230EA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1053].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EA28(ctx, base); }
+extern "C" REX_FUNC(sub_8230EA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1052].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EA28(ctx, base); }
 REX_EXTERN(__imp__sub_8230EA60);
-extern "C" REX_FUNC(sub_8230EA60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1054].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EA60(ctx, base); }
+extern "C" REX_FUNC(sub_8230EA60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1053].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EA60(ctx, base); }
 REX_EXTERN(__imp__sub_8230EAB8);
-extern "C" REX_FUNC(sub_8230EAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1055].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EAB8(ctx, base); }
+extern "C" REX_FUNC(sub_8230EAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1054].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EAB8(ctx, base); }
 REX_EXTERN(__imp__sub_8230EAF8);
-extern "C" REX_FUNC(sub_8230EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1056].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EAF8(ctx, base); }
+extern "C" REX_FUNC(sub_8230EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1055].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EAF8(ctx, base); }
 REX_EXTERN(__imp__sub_8230EB08);
-extern "C" REX_FUNC(sub_8230EB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1057].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB08(ctx, base); }
+extern "C" REX_FUNC(sub_8230EB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1056].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB08(ctx, base); }
 REX_EXTERN(__imp__sub_8230EB48);
-extern "C" REX_FUNC(sub_8230EB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1058].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB48(ctx, base); }
+extern "C" REX_FUNC(sub_8230EB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1057].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB48(ctx, base); }
 REX_EXTERN(__imp__sub_8230EB58);
-extern "C" REX_FUNC(sub_8230EB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1059].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB58(ctx, base); }
+extern "C" REX_FUNC(sub_8230EB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1058].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EB58(ctx, base); }
 REX_EXTERN(__imp__sub_8230EBB8);
-extern "C" REX_FUNC(sub_8230EBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1060].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBB8(ctx, base); }
+extern "C" REX_FUNC(sub_8230EBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1059].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBB8(ctx, base); }
 REX_EXTERN(__imp__sub_8230EBC8);
-extern "C" REX_FUNC(sub_8230EBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1061].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBC8(ctx, base); }
+extern "C" REX_FUNC(sub_8230EBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1060].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBC8(ctx, base); }
 REX_EXTERN(__imp__sub_8230EBD8);
-extern "C" REX_FUNC(sub_8230EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1062].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBD8(ctx, base); }
+extern "C" REX_FUNC(sub_8230EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1061].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EBD8(ctx, base); }
 REX_EXTERN(__imp__sub_8230EE30);
-extern "C" REX_FUNC(sub_8230EE30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1063].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE30(ctx, base); }
+extern "C" REX_FUNC(sub_8230EE30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1062].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE30(ctx, base); }
 REX_EXTERN(__imp__sub_8230EE48);
-extern "C" REX_FUNC(sub_8230EE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1064].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE48(ctx, base); }
+extern "C" REX_FUNC(sub_8230EE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1063].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE48(ctx, base); }
 REX_EXTERN(__imp__sub_8230EE60);
-extern "C" REX_FUNC(sub_8230EE60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1065].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE60(ctx, base); }
+extern "C" REX_FUNC(sub_8230EE60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1064].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE60(ctx, base); }
 REX_EXTERN(__imp__sub_8230EE70);
-extern "C" REX_FUNC(sub_8230EE70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1066].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE70(ctx, base); }
+extern "C" REX_FUNC(sub_8230EE70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1065].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230EE70(ctx, base); }
 REX_EXTERN(__imp__sub_8230F038);
-extern "C" REX_FUNC(sub_8230F038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1067].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F038(ctx, base); }
+extern "C" REX_FUNC(sub_8230F038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1066].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F038(ctx, base); }
 REX_EXTERN(__imp__sub_8230F0F8);
-extern "C" REX_FUNC(sub_8230F0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1068].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F0F8(ctx, base); }
+extern "C" REX_FUNC(sub_8230F0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1067].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F0F8(ctx, base); }
 REX_EXTERN(__imp__sub_8230F170);
-extern "C" REX_FUNC(sub_8230F170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1069].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F170(ctx, base); }
+extern "C" REX_FUNC(sub_8230F170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1068].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F170(ctx, base); }
 REX_EXTERN(__imp__sub_8230F1C0);
-extern "C" REX_FUNC(sub_8230F1C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1070].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F1C0(ctx, base); }
+extern "C" REX_FUNC(sub_8230F1C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1069].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F1C0(ctx, base); }
 REX_EXTERN(__imp__sub_8230F230);
-extern "C" REX_FUNC(sub_8230F230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1071].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F230(ctx, base); }
+extern "C" REX_FUNC(sub_8230F230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1070].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F230(ctx, base); }
 REX_EXTERN(__imp__sub_8230F320);
-extern "C" REX_FUNC(sub_8230F320) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1072].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F320(ctx, base); }
+extern "C" REX_FUNC(sub_8230F320) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1071].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F320(ctx, base); }
 REX_EXTERN(__imp__sub_8230F328);
-extern "C" REX_FUNC(sub_8230F328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1073].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F328(ctx, base); }
+extern "C" REX_FUNC(sub_8230F328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1072].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F328(ctx, base); }
 REX_EXTERN(__imp__sub_8230F398);
-extern "C" REX_FUNC(sub_8230F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1074].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F398(ctx, base); }
+extern "C" REX_FUNC(sub_8230F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1073].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F398(ctx, base); }
 REX_EXTERN(__imp__sub_8230F7A0);
-extern "C" REX_FUNC(sub_8230F7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1075].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F7A0(ctx, base); }
+extern "C" REX_FUNC(sub_8230F7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1074].fetch_add(1, std::memory_order_relaxed); __imp__sub_8230F7A0(ctx, base); }
 REX_EXTERN(__imp__sub_82310B10);
-extern "C" REX_FUNC(sub_82310B10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1076].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310B10(ctx, base); }
+extern "C" REX_FUNC(sub_82310B10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1075].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310B10(ctx, base); }
 REX_EXTERN(__imp__sub_82310B78);
-extern "C" REX_FUNC(sub_82310B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1077].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310B78(ctx, base); }
+extern "C" REX_FUNC(sub_82310B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1076].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310B78(ctx, base); }
 REX_EXTERN(__imp__sub_82310C68);
-extern "C" REX_FUNC(sub_82310C68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1078].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310C68(ctx, base); }
+extern "C" REX_FUNC(sub_82310C68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1077].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310C68(ctx, base); }
 REX_EXTERN(__imp__sub_82310CF8);
-extern "C" REX_FUNC(sub_82310CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1079].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82310CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1078].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82310D58);
-extern "C" REX_FUNC(sub_82310D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1080].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310D58(ctx, base); }
+extern "C" REX_FUNC(sub_82310D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1079].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310D58(ctx, base); }
 REX_EXTERN(__imp__sub_82310DB8);
-extern "C" REX_FUNC(sub_82310DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1081].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310DB8(ctx, base); }
+extern "C" REX_FUNC(sub_82310DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1080].fetch_add(1, std::memory_order_relaxed); __imp__sub_82310DB8(ctx, base); }
 REX_EXTERN(__imp__sub_82311098);
-extern "C" REX_FUNC(sub_82311098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1082].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311098(ctx, base); }
+extern "C" REX_FUNC(sub_82311098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1081].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311098(ctx, base); }
 REX_EXTERN(__imp__sub_823110F0);
-extern "C" REX_FUNC(sub_823110F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1083].fetch_add(1, std::memory_order_relaxed); __imp__sub_823110F0(ctx, base); }
+extern "C" REX_FUNC(sub_823110F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1082].fetch_add(1, std::memory_order_relaxed); __imp__sub_823110F0(ctx, base); }
 REX_EXTERN(__imp__sub_82311180);
-extern "C" REX_FUNC(sub_82311180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1084].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311180(ctx, base); }
+extern "C" REX_FUNC(sub_82311180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1083].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311180(ctx, base); }
 REX_EXTERN(__imp__sub_82311560);
-extern "C" REX_FUNC(sub_82311560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1085].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311560(ctx, base); }
+extern "C" REX_FUNC(sub_82311560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1084].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311560(ctx, base); }
 REX_EXTERN(__imp__sub_823119F8);
-extern "C" REX_FUNC(sub_823119F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1086].fetch_add(1, std::memory_order_relaxed); __imp__sub_823119F8(ctx, base); }
+extern "C" REX_FUNC(sub_823119F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1085].fetch_add(1, std::memory_order_relaxed); __imp__sub_823119F8(ctx, base); }
 REX_EXTERN(__imp__sub_82311BB8);
-extern "C" REX_FUNC(sub_82311BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1087].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311BB8(ctx, base); }
+extern "C" REX_FUNC(sub_82311BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1086].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311BB8(ctx, base); }
 REX_EXTERN(__imp__sub_82311F10);
-extern "C" REX_FUNC(sub_82311F10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1088].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311F10(ctx, base); }
+extern "C" REX_FUNC(sub_82311F10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1087].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311F10(ctx, base); }
 REX_EXTERN(__imp__sub_82311FB0);
-extern "C" REX_FUNC(sub_82311FB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1089].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311FB0(ctx, base); }
+extern "C" REX_FUNC(sub_82311FB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1088].fetch_add(1, std::memory_order_relaxed); __imp__sub_82311FB0(ctx, base); }
 REX_EXTERN(__imp__sub_82312008);
-extern "C" REX_FUNC(sub_82312008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1090].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312008(ctx, base); }
+extern "C" REX_FUNC(sub_82312008) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1089].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312008(ctx, base); }
 REX_EXTERN(__imp__sub_823120A0);
-extern "C" REX_FUNC(sub_823120A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1091].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120A0(ctx, base); }
+extern "C" REX_FUNC(sub_823120A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1090].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120A0(ctx, base); }
 REX_EXTERN(__imp__sub_823120B0);
-extern "C" REX_FUNC(sub_823120B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1092].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120B0(ctx, base); }
+extern "C" REX_FUNC(sub_823120B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1091].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120B0(ctx, base); }
 REX_EXTERN(__imp__sub_823120D0);
-extern "C" REX_FUNC(sub_823120D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1093].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120D0(ctx, base); }
+extern "C" REX_FUNC(sub_823120D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1092].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120D0(ctx, base); }
 REX_EXTERN(__imp__sub_823120F0);
-extern "C" REX_FUNC(sub_823120F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1094].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120F0(ctx, base); }
+extern "C" REX_FUNC(sub_823120F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1093].fetch_add(1, std::memory_order_relaxed); __imp__sub_823120F0(ctx, base); }
 REX_EXTERN(__imp__sub_82312110);
-extern "C" REX_FUNC(sub_82312110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1095].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312110(ctx, base); }
+extern "C" REX_FUNC(sub_82312110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1094].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312110(ctx, base); }
 REX_EXTERN(__imp__sub_82312130);
-extern "C" REX_FUNC(sub_82312130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1096].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312130(ctx, base); }
+extern "C" REX_FUNC(sub_82312130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1095].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312130(ctx, base); }
 REX_EXTERN(__imp__sub_82312150);
-extern "C" REX_FUNC(sub_82312150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1097].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312150(ctx, base); }
+extern "C" REX_FUNC(sub_82312150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1096].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312150(ctx, base); }
 REX_EXTERN(__imp__sub_82312170);
-extern "C" REX_FUNC(sub_82312170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1098].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312170(ctx, base); }
+extern "C" REX_FUNC(sub_82312170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1097].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312170(ctx, base); }
 REX_EXTERN(__imp__sub_82312190);
-extern "C" REX_FUNC(sub_82312190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1099].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312190(ctx, base); }
+extern "C" REX_FUNC(sub_82312190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1098].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312190(ctx, base); }
 REX_EXTERN(__imp__sub_823121B0);
-extern "C" REX_FUNC(sub_823121B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1100].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121B0(ctx, base); }
+extern "C" REX_FUNC(sub_823121B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1099].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121B0(ctx, base); }
 REX_EXTERN(__imp__sub_823121D0);
-extern "C" REX_FUNC(sub_823121D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1101].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121D0(ctx, base); }
+extern "C" REX_FUNC(sub_823121D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1100].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121D0(ctx, base); }
 REX_EXTERN(__imp__sub_823121F0);
-extern "C" REX_FUNC(sub_823121F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1102].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121F0(ctx, base); }
+extern "C" REX_FUNC(sub_823121F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1101].fetch_add(1, std::memory_order_relaxed); __imp__sub_823121F0(ctx, base); }
 REX_EXTERN(__imp__sub_82312210);
-extern "C" REX_FUNC(sub_82312210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1103].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312210(ctx, base); }
+extern "C" REX_FUNC(sub_82312210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1102].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312210(ctx, base); }
 REX_EXTERN(__imp__sub_82312230);
-extern "C" REX_FUNC(sub_82312230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1104].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312230(ctx, base); }
+extern "C" REX_FUNC(sub_82312230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1103].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312230(ctx, base); }
 REX_EXTERN(__imp__sub_823122D0);
-extern "C" REX_FUNC(sub_823122D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1105].fetch_add(1, std::memory_order_relaxed); __imp__sub_823122D0(ctx, base); }
+extern "C" REX_FUNC(sub_823122D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1104].fetch_add(1, std::memory_order_relaxed); __imp__sub_823122D0(ctx, base); }
 REX_EXTERN(__imp__sub_823123D8);
-extern "C" REX_FUNC(sub_823123D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1106].fetch_add(1, std::memory_order_relaxed); __imp__sub_823123D8(ctx, base); }
+extern "C" REX_FUNC(sub_823123D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1105].fetch_add(1, std::memory_order_relaxed); __imp__sub_823123D8(ctx, base); }
 REX_EXTERN(__imp__sub_82312450);
-extern "C" REX_FUNC(sub_82312450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1107].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312450(ctx, base); }
+extern "C" REX_FUNC(sub_82312450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1106].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312450(ctx, base); }
 REX_EXTERN(__imp__sub_823124F8);
-extern "C" REX_FUNC(sub_823124F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1108].fetch_add(1, std::memory_order_relaxed); __imp__sub_823124F8(ctx, base); }
+extern "C" REX_FUNC(sub_823124F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1107].fetch_add(1, std::memory_order_relaxed); __imp__sub_823124F8(ctx, base); }
 REX_EXTERN(__imp__sub_82312570);
-extern "C" REX_FUNC(sub_82312570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1109].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312570(ctx, base); }
+extern "C" REX_FUNC(sub_82312570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1108].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312570(ctx, base); }
 REX_EXTERN(__imp__sub_82312580);
-extern "C" REX_FUNC(sub_82312580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1110].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312580(ctx, base); }
+extern "C" REX_FUNC(sub_82312580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1109].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312580(ctx, base); }
 REX_EXTERN(__imp__sub_82312620);
-extern "C" REX_FUNC(sub_82312620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1111].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312620(ctx, base); }
+extern "C" REX_FUNC(sub_82312620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1110].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312620(ctx, base); }
 REX_EXTERN(__imp__sub_82312698);
-extern "C" REX_FUNC(sub_82312698) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1112].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312698(ctx, base); }
+extern "C" REX_FUNC(sub_82312698) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1111].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312698(ctx, base); }
 REX_EXTERN(__imp__sub_82312738);
-extern "C" REX_FUNC(sub_82312738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1113].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312738(ctx, base); }
+extern "C" REX_FUNC(sub_82312738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1112].fetch_add(1, std::memory_order_relaxed); __imp__sub_82312738(ctx, base); }
 REX_EXTERN(__imp__sub_82313B40);
-extern "C" REX_FUNC(sub_82313B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1114].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313B40(ctx, base); }
+extern "C" REX_FUNC(sub_82313B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1113].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313B40(ctx, base); }
 REX_EXTERN(__imp__sub_82313D58);
-extern "C" REX_FUNC(sub_82313D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1115].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313D58(ctx, base); }
+extern "C" REX_FUNC(sub_82313D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1114].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313D58(ctx, base); }
 REX_EXTERN(__imp__sub_82313E60);
-extern "C" REX_FUNC(sub_82313E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1116].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313E60(ctx, base); }
+extern "C" REX_FUNC(sub_82313E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1115].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313E60(ctx, base); }
 REX_EXTERN(__imp__sub_82313EC0);
-extern "C" REX_FUNC(sub_82313EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1117].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313EC0(ctx, base); }
+extern "C" REX_FUNC(sub_82313EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1116].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313EC0(ctx, base); }
 REX_EXTERN(__imp__sub_82313F38);
-extern "C" REX_FUNC(sub_82313F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1118].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313F38(ctx, base); }
+extern "C" REX_FUNC(sub_82313F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1117].fetch_add(1, std::memory_order_relaxed); __imp__sub_82313F38(ctx, base); }
 REX_EXTERN(__imp__sub_82314018);
-extern "C" REX_FUNC(sub_82314018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1119].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314018(ctx, base); }
+extern "C" REX_FUNC(sub_82314018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1118].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314018(ctx, base); }
 REX_EXTERN(__imp__sub_823140A0);
-extern "C" REX_FUNC(sub_823140A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1120].fetch_add(1, std::memory_order_relaxed); __imp__sub_823140A0(ctx, base); }
+extern "C" REX_FUNC(sub_823140A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1119].fetch_add(1, std::memory_order_relaxed); __imp__sub_823140A0(ctx, base); }
 REX_EXTERN(__imp__sub_82314128);
-extern "C" REX_FUNC(sub_82314128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1121].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314128(ctx, base); }
+extern "C" REX_FUNC(sub_82314128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1120].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314128(ctx, base); }
 REX_EXTERN(__imp__sub_82314230);
-extern "C" REX_FUNC(sub_82314230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1122].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314230(ctx, base); }
+extern "C" REX_FUNC(sub_82314230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1121].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314230(ctx, base); }
 REX_EXTERN(__imp__sub_82314340);
-extern "C" REX_FUNC(sub_82314340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1123].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314340(ctx, base); }
+extern "C" REX_FUNC(sub_82314340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1122].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314340(ctx, base); }
 REX_EXTERN(__imp__sub_823144E0);
-extern "C" REX_FUNC(sub_823144E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1124].fetch_add(1, std::memory_order_relaxed); __imp__sub_823144E0(ctx, base); }
+extern "C" REX_FUNC(sub_823144E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1123].fetch_add(1, std::memory_order_relaxed); __imp__sub_823144E0(ctx, base); }
 REX_EXTERN(__imp__sub_82314580);
-extern "C" REX_FUNC(sub_82314580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1125].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314580(ctx, base); }
+extern "C" REX_FUNC(sub_82314580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1124].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314580(ctx, base); }
 REX_EXTERN(__imp__sub_82314628);
-extern "C" REX_FUNC(sub_82314628) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1126].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314628(ctx, base); }
+extern "C" REX_FUNC(sub_82314628) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1125].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314628(ctx, base); }
 REX_EXTERN(__imp__sub_82314670);
-extern "C" REX_FUNC(sub_82314670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1127].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314670(ctx, base); }
+extern "C" REX_FUNC(sub_82314670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1126].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314670(ctx, base); }
 REX_EXTERN(__imp__sub_82314718);
-extern "C" REX_FUNC(sub_82314718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1128].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314718(ctx, base); }
+extern "C" REX_FUNC(sub_82314718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1127].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314718(ctx, base); }
 REX_EXTERN(__imp__sub_823147C8);
-extern "C" REX_FUNC(sub_823147C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1129].fetch_add(1, std::memory_order_relaxed); __imp__sub_823147C8(ctx, base); }
+extern "C" REX_FUNC(sub_823147C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1128].fetch_add(1, std::memory_order_relaxed); __imp__sub_823147C8(ctx, base); }
 REX_EXTERN(__imp__sub_82314830);
-extern "C" REX_FUNC(sub_82314830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1130].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314830(ctx, base); }
+extern "C" REX_FUNC(sub_82314830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1129].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314830(ctx, base); }
 REX_EXTERN(__imp__sub_823148B0);
-extern "C" REX_FUNC(sub_823148B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1131].fetch_add(1, std::memory_order_relaxed); __imp__sub_823148B0(ctx, base); }
+extern "C" REX_FUNC(sub_823148B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1130].fetch_add(1, std::memory_order_relaxed); __imp__sub_823148B0(ctx, base); }
 REX_EXTERN(__imp__sub_82314918);
-extern "C" REX_FUNC(sub_82314918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1132].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314918(ctx, base); }
+extern "C" REX_FUNC(sub_82314918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1131].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314918(ctx, base); }
 REX_EXTERN(__imp__sub_82314948);
-extern "C" REX_FUNC(sub_82314948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1133].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314948(ctx, base); }
+extern "C" REX_FUNC(sub_82314948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1132].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314948(ctx, base); }
 REX_EXTERN(__imp__sub_82314AA0);
-extern "C" REX_FUNC(sub_82314AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1134].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314AA0(ctx, base); }
+extern "C" REX_FUNC(sub_82314AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1133].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314AA0(ctx, base); }
 REX_EXTERN(__imp__sub_82314AF8);
-extern "C" REX_FUNC(sub_82314AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1135].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314AF8(ctx, base); }
+extern "C" REX_FUNC(sub_82314AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1134].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314AF8(ctx, base); }
 REX_EXTERN(__imp__sub_82314BB8);
-extern "C" REX_FUNC(sub_82314BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1136].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314BB8(ctx, base); }
+extern "C" REX_FUNC(sub_82314BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1135].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314BB8(ctx, base); }
 REX_EXTERN(__imp__sub_82314CF8);
-extern "C" REX_FUNC(sub_82314CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1137].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82314CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1136].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82314E68);
-extern "C" REX_FUNC(sub_82314E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1138].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314E68(ctx, base); }
+extern "C" REX_FUNC(sub_82314E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1137].fetch_add(1, std::memory_order_relaxed); __imp__sub_82314E68(ctx, base); }
 REX_EXTERN(__imp__sub_82315348);
-extern "C" REX_FUNC(sub_82315348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1139].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315348(ctx, base); }
+extern "C" REX_FUNC(sub_82315348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1138].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315348(ctx, base); }
 REX_EXTERN(__imp__sub_823153A8);
-extern "C" REX_FUNC(sub_823153A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1140].fetch_add(1, std::memory_order_relaxed); __imp__sub_823153A8(ctx, base); }
+extern "C" REX_FUNC(sub_823153A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1139].fetch_add(1, std::memory_order_relaxed); __imp__sub_823153A8(ctx, base); }
 REX_EXTERN(__imp__sub_82315408);
-extern "C" REX_FUNC(sub_82315408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1141].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315408(ctx, base); }
+extern "C" REX_FUNC(sub_82315408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1140].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315408(ctx, base); }
 REX_EXTERN(__imp__sub_823154B8);
-extern "C" REX_FUNC(sub_823154B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1142].fetch_add(1, std::memory_order_relaxed); __imp__sub_823154B8(ctx, base); }
+extern "C" REX_FUNC(sub_823154B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1141].fetch_add(1, std::memory_order_relaxed); __imp__sub_823154B8(ctx, base); }
 REX_EXTERN(__imp__sub_82315518);
-extern "C" REX_FUNC(sub_82315518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1143].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315518(ctx, base); }
+extern "C" REX_FUNC(sub_82315518) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1142].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315518(ctx, base); }
 REX_EXTERN(__imp__sub_82315690);
-extern "C" REX_FUNC(sub_82315690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1144].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315690(ctx, base); }
+extern "C" REX_FUNC(sub_82315690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1143].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315690(ctx, base); }
 REX_EXTERN(__imp__sub_82315708);
-extern "C" REX_FUNC(sub_82315708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1145].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315708(ctx, base); }
+extern "C" REX_FUNC(sub_82315708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1144].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315708(ctx, base); }
 REX_EXTERN(__imp__sub_82315768);
-extern "C" REX_FUNC(sub_82315768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1146].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315768(ctx, base); }
+extern "C" REX_FUNC(sub_82315768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1145].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315768(ctx, base); }
 REX_EXTERN(__imp__sub_823157C0);
-extern "C" REX_FUNC(sub_823157C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1147].fetch_add(1, std::memory_order_relaxed); __imp__sub_823157C0(ctx, base); }
+extern "C" REX_FUNC(sub_823157C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1146].fetch_add(1, std::memory_order_relaxed); __imp__sub_823157C0(ctx, base); }
 REX_EXTERN(__imp__sub_82315870);
-extern "C" REX_FUNC(sub_82315870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1148].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315870(ctx, base); }
+extern "C" REX_FUNC(sub_82315870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1147].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315870(ctx, base); }
 REX_EXTERN(__imp__sub_823158C0);
-extern "C" REX_FUNC(sub_823158C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1149].fetch_add(1, std::memory_order_relaxed); __imp__sub_823158C0(ctx, base); }
+extern "C" REX_FUNC(sub_823158C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1148].fetch_add(1, std::memory_order_relaxed); __imp__sub_823158C0(ctx, base); }
 REX_EXTERN(__imp__sub_82315940);
-extern "C" REX_FUNC(sub_82315940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1150].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315940(ctx, base); }
+extern "C" REX_FUNC(sub_82315940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1149].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315940(ctx, base); }
 REX_EXTERN(__imp__sub_82315C28);
-extern "C" REX_FUNC(sub_82315C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1151].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315C28(ctx, base); }
+extern "C" REX_FUNC(sub_82315C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1150].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315C28(ctx, base); }
 REX_EXTERN(__imp__sub_82315CD8);
-extern "C" REX_FUNC(sub_82315CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1152].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315CD8(ctx, base); }
+extern "C" REX_FUNC(sub_82315CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1151].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315CD8(ctx, base); }
 REX_EXTERN(__imp__sub_82315E10);
-extern "C" REX_FUNC(sub_82315E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1153].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315E10(ctx, base); }
+extern "C" REX_FUNC(sub_82315E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1152].fetch_add(1, std::memory_order_relaxed); __imp__sub_82315E10(ctx, base); }
 REX_EXTERN(__imp__sub_82316388);
-extern "C" REX_FUNC(sub_82316388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1154].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316388(ctx, base); }
+extern "C" REX_FUNC(sub_82316388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1153].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316388(ctx, base); }
 REX_EXTERN(__imp__sub_82316490);
-extern "C" REX_FUNC(sub_82316490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1155].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316490(ctx, base); }
+extern "C" REX_FUNC(sub_82316490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1154].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316490(ctx, base); }
 REX_EXTERN(__imp__sub_82316538);
-extern "C" REX_FUNC(sub_82316538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1156].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316538(ctx, base); }
+extern "C" REX_FUNC(sub_82316538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1155].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316538(ctx, base); }
 REX_EXTERN(__imp__sub_82316A08);
-extern "C" REX_FUNC(sub_82316A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1157].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316A08(ctx, base); }
+extern "C" REX_FUNC(sub_82316A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1156].fetch_add(1, std::memory_order_relaxed); __imp__sub_82316A08(ctx, base); }
 REX_EXTERN(__imp__sub_82317260);
-extern "C" REX_FUNC(sub_82317260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1158].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317260(ctx, base); }
+extern "C" REX_FUNC(sub_82317260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1157].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317260(ctx, base); }
 REX_EXTERN(__imp__sub_82317358);
-extern "C" REX_FUNC(sub_82317358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1159].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317358(ctx, base); }
+extern "C" REX_FUNC(sub_82317358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1158].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317358(ctx, base); }
 REX_EXTERN(__imp__sub_82317388);
-extern "C" REX_FUNC(sub_82317388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1160].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317388(ctx, base); }
+extern "C" REX_FUNC(sub_82317388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1159].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317388(ctx, base); }
 REX_EXTERN(__imp__sub_82317438);
-extern "C" REX_FUNC(sub_82317438) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1161].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317438(ctx, base); }
+extern "C" REX_FUNC(sub_82317438) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1160].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317438(ctx, base); }
 REX_EXTERN(__imp__sub_82317560);
-extern "C" REX_FUNC(sub_82317560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1162].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317560(ctx, base); }
+extern "C" REX_FUNC(sub_82317560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1161].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317560(ctx, base); }
 REX_EXTERN(__imp__sub_82317718);
-extern "C" REX_FUNC(sub_82317718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1163].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317718(ctx, base); }
+extern "C" REX_FUNC(sub_82317718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1162].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317718(ctx, base); }
 REX_EXTERN(__imp__sub_82317790);
-extern "C" REX_FUNC(sub_82317790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1164].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317790(ctx, base); }
+extern "C" REX_FUNC(sub_82317790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1163].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317790(ctx, base); }
 REX_EXTERN(__imp__sub_823177F0);
-extern "C" REX_FUNC(sub_823177F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1165].fetch_add(1, std::memory_order_relaxed); __imp__sub_823177F0(ctx, base); }
+extern "C" REX_FUNC(sub_823177F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1164].fetch_add(1, std::memory_order_relaxed); __imp__sub_823177F0(ctx, base); }
 REX_EXTERN(__imp__sub_82317840);
-extern "C" REX_FUNC(sub_82317840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1166].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317840(ctx, base); }
+extern "C" REX_FUNC(sub_82317840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1165].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317840(ctx, base); }
 REX_EXTERN(__imp__sub_82317968);
-extern "C" REX_FUNC(sub_82317968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1167].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317968(ctx, base); }
+extern "C" REX_FUNC(sub_82317968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1166].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317968(ctx, base); }
 REX_EXTERN(__imp__sub_82317970);
-extern "C" REX_FUNC(sub_82317970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1168].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317970(ctx, base); }
+extern "C" REX_FUNC(sub_82317970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1167].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317970(ctx, base); }
 REX_EXTERN(__imp__sub_82317A18);
-extern "C" REX_FUNC(sub_82317A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1169].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317A18(ctx, base); }
+extern "C" REX_FUNC(sub_82317A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1168].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317A18(ctx, base); }
 REX_EXTERN(__imp__sub_82317A90);
-extern "C" REX_FUNC(sub_82317A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1170].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317A90(ctx, base); }
+extern "C" REX_FUNC(sub_82317A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1169].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317A90(ctx, base); }
 REX_EXTERN(__imp__sub_82317B48);
-extern "C" REX_FUNC(sub_82317B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1171].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317B48(ctx, base); }
+extern "C" REX_FUNC(sub_82317B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1170].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317B48(ctx, base); }
 REX_EXTERN(__imp__sub_82317BA8);
-extern "C" REX_FUNC(sub_82317BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1172].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317BA8(ctx, base); }
+extern "C" REX_FUNC(sub_82317BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1171].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317BA8(ctx, base); }
 REX_EXTERN(__imp__sub_82317BD0);
-extern "C" REX_FUNC(sub_82317BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1173].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82317BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1172].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82317C10);
-extern "C" REX_FUNC(sub_82317C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1174].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C10(ctx, base); }
+extern "C" REX_FUNC(sub_82317C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1173].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C10(ctx, base); }
 REX_EXTERN(__imp__sub_82317C50);
-extern "C" REX_FUNC(sub_82317C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1175].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C50(ctx, base); }
+extern "C" REX_FUNC(sub_82317C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1174].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C50(ctx, base); }
 REX_EXTERN(__imp__sub_82317C98);
-extern "C" REX_FUNC(sub_82317C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1176].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C98(ctx, base); }
+extern "C" REX_FUNC(sub_82317C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1175].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317C98(ctx, base); }
 REX_EXTERN(__imp__sub_82317D90);
-extern "C" REX_FUNC(sub_82317D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1177].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317D90(ctx, base); }
+extern "C" REX_FUNC(sub_82317D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1176].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317D90(ctx, base); }
 REX_EXTERN(__imp__sub_82317EB0);
-extern "C" REX_FUNC(sub_82317EB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1178].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317EB0(ctx, base); }
+extern "C" REX_FUNC(sub_82317EB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1177].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317EB0(ctx, base); }
 REX_EXTERN(__imp__sub_82317FD8);
-extern "C" REX_FUNC(sub_82317FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1179].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317FD8(ctx, base); }
+extern "C" REX_FUNC(sub_82317FD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1178].fetch_add(1, std::memory_order_relaxed); __imp__sub_82317FD8(ctx, base); }
 REX_EXTERN(__imp__sub_82318060);
-extern "C" REX_FUNC(sub_82318060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1180].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318060(ctx, base); }
+extern "C" REX_FUNC(sub_82318060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1179].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318060(ctx, base); }
 REX_EXTERN(__imp__sub_82318090);
-extern "C" REX_FUNC(sub_82318090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1181].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318090(ctx, base); }
+extern "C" REX_FUNC(sub_82318090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1180].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318090(ctx, base); }
 REX_EXTERN(__imp__sub_82318128);
-extern "C" REX_FUNC(sub_82318128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1182].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318128(ctx, base); }
+extern "C" REX_FUNC(sub_82318128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1181].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318128(ctx, base); }
 REX_EXTERN(__imp__sub_823181C0);
-extern "C" REX_FUNC(sub_823181C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1183].fetch_add(1, std::memory_order_relaxed); __imp__sub_823181C0(ctx, base); }
+extern "C" REX_FUNC(sub_823181C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1182].fetch_add(1, std::memory_order_relaxed); __imp__sub_823181C0(ctx, base); }
 REX_EXTERN(__imp__sub_82318258);
-extern "C" REX_FUNC(sub_82318258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1184].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318258(ctx, base); }
+extern "C" REX_FUNC(sub_82318258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1183].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318258(ctx, base); }
 REX_EXTERN(__imp__sub_82318278);
-extern "C" REX_FUNC(sub_82318278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1185].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318278(ctx, base); }
+extern "C" REX_FUNC(sub_82318278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1184].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318278(ctx, base); }
 REX_EXTERN(__imp__sub_82318298);
-extern "C" REX_FUNC(sub_82318298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1186].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318298(ctx, base); }
+extern "C" REX_FUNC(sub_82318298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1185].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318298(ctx, base); }
 REX_EXTERN(__imp__sub_82318368);
-extern "C" REX_FUNC(sub_82318368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1187].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318368(ctx, base); }
+extern "C" REX_FUNC(sub_82318368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1186].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318368(ctx, base); }
 REX_EXTERN(__imp__sub_82318370);
-extern "C" REX_FUNC(sub_82318370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1188].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318370(ctx, base); }
+extern "C" REX_FUNC(sub_82318370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1187].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318370(ctx, base); }
 REX_EXTERN(__imp__sub_823183A0);
-extern "C" REX_FUNC(sub_823183A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1189].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183A0(ctx, base); }
+extern "C" REX_FUNC(sub_823183A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1188].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183A0(ctx, base); }
 REX_EXTERN(__imp__sub_823183B8);
-extern "C" REX_FUNC(sub_823183B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1190].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183B8(ctx, base); }
+extern "C" REX_FUNC(sub_823183B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1189].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183B8(ctx, base); }
 REX_EXTERN(__imp__sub_823183C8);
-extern "C" REX_FUNC(sub_823183C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1191].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183C8(ctx, base); }
+extern "C" REX_FUNC(sub_823183C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1190].fetch_add(1, std::memory_order_relaxed); __imp__sub_823183C8(ctx, base); }
 REX_EXTERN(__imp__sub_82318408);
-extern "C" REX_FUNC(sub_82318408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1192].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318408(ctx, base); }
+extern "C" REX_FUNC(sub_82318408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1191].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318408(ctx, base); }
 REX_EXTERN(__imp__sub_82318410);
-extern "C" REX_FUNC(sub_82318410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1193].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318410(ctx, base); }
+extern "C" REX_FUNC(sub_82318410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1192].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318410(ctx, base); }
 REX_EXTERN(__imp__sub_82318448);
-extern "C" REX_FUNC(sub_82318448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1194].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318448(ctx, base); }
+extern "C" REX_FUNC(sub_82318448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1193].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318448(ctx, base); }
 REX_EXTERN(__imp__sub_82318480);
-extern "C" REX_FUNC(sub_82318480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1195].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318480(ctx, base); }
+extern "C" REX_FUNC(sub_82318480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1194].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318480(ctx, base); }
 REX_EXTERN(__imp__sub_82318510);
-extern "C" REX_FUNC(sub_82318510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1196].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318510(ctx, base); }
+extern "C" REX_FUNC(sub_82318510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1195].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318510(ctx, base); }
 REX_EXTERN(__imp__sub_82318520);
-extern "C" REX_FUNC(sub_82318520) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1197].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318520(ctx, base); }
+extern "C" REX_FUNC(sub_82318520) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1196].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318520(ctx, base); }
 REX_EXTERN(__imp__sub_82318858);
-extern "C" REX_FUNC(sub_82318858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1198].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318858(ctx, base); }
+extern "C" REX_FUNC(sub_82318858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1197].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318858(ctx, base); }
 REX_EXTERN(__imp__sub_82318918);
-extern "C" REX_FUNC(sub_82318918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1199].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318918(ctx, base); }
+extern "C" REX_FUNC(sub_82318918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1198].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318918(ctx, base); }
 REX_EXTERN(__imp__sub_823189B8);
-extern "C" REX_FUNC(sub_823189B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1200].fetch_add(1, std::memory_order_relaxed); __imp__sub_823189B8(ctx, base); }
+extern "C" REX_FUNC(sub_823189B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1199].fetch_add(1, std::memory_order_relaxed); __imp__sub_823189B8(ctx, base); }
 REX_EXTERN(__imp__sub_823189F0);
-extern "C" REX_FUNC(sub_823189F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1201].fetch_add(1, std::memory_order_relaxed); __imp__sub_823189F0(ctx, base); }
+extern "C" REX_FUNC(sub_823189F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1200].fetch_add(1, std::memory_order_relaxed); __imp__sub_823189F0(ctx, base); }
 REX_EXTERN(__imp__sub_82318A28);
-extern "C" REX_FUNC(sub_82318A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1202].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318A28(ctx, base); }
+extern "C" REX_FUNC(sub_82318A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1201].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318A28(ctx, base); }
 REX_EXTERN(__imp__sub_82318A78);
-extern "C" REX_FUNC(sub_82318A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1203].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318A78(ctx, base); }
+extern "C" REX_FUNC(sub_82318A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1202].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318A78(ctx, base); }
 REX_EXTERN(__imp__sub_82318AC0);
-extern "C" REX_FUNC(sub_82318AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1204].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318AC0(ctx, base); }
+extern "C" REX_FUNC(sub_82318AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1203].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318AC0(ctx, base); }
 REX_EXTERN(__imp__sub_82318D78);
-extern "C" REX_FUNC(sub_82318D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1205].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318D78(ctx, base); }
+extern "C" REX_FUNC(sub_82318D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1204].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318D78(ctx, base); }
 REX_EXTERN(__imp__sub_82318E18);
-extern "C" REX_FUNC(sub_82318E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1206].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318E18(ctx, base); }
+extern "C" REX_FUNC(sub_82318E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1205].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318E18(ctx, base); }
 REX_EXTERN(__imp__sub_82318EA0);
-extern "C" REX_FUNC(sub_82318EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1207].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318EA0(ctx, base); }
+extern "C" REX_FUNC(sub_82318EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1206].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318EA0(ctx, base); }
 REX_EXTERN(__imp__sub_82318F40);
-extern "C" REX_FUNC(sub_82318F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1208].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318F40(ctx, base); }
+extern "C" REX_FUNC(sub_82318F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1207].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318F40(ctx, base); }
 REX_EXTERN(__imp__sub_82318FF8);
-extern "C" REX_FUNC(sub_82318FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1209].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318FF8(ctx, base); }
+extern "C" REX_FUNC(sub_82318FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1208].fetch_add(1, std::memory_order_relaxed); __imp__sub_82318FF8(ctx, base); }
 REX_EXTERN(__imp__sub_82319070);
-extern "C" REX_FUNC(sub_82319070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1210].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319070(ctx, base); }
+extern "C" REX_FUNC(sub_82319070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1209].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319070(ctx, base); }
 REX_EXTERN(__imp__sub_82319140);
-extern "C" REX_FUNC(sub_82319140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1211].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319140(ctx, base); }
+extern "C" REX_FUNC(sub_82319140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1210].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319140(ctx, base); }
 REX_EXTERN(__imp__sub_82319148);
-extern "C" REX_FUNC(sub_82319148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1212].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319148(ctx, base); }
+extern "C" REX_FUNC(sub_82319148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1211].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319148(ctx, base); }
 REX_EXTERN(__imp__sub_823192D8);
-extern "C" REX_FUNC(sub_823192D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1213].fetch_add(1, std::memory_order_relaxed); __imp__sub_823192D8(ctx, base); }
+extern "C" REX_FUNC(sub_823192D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1212].fetch_add(1, std::memory_order_relaxed); __imp__sub_823192D8(ctx, base); }
 REX_EXTERN(__imp__sub_82319378);
-extern "C" REX_FUNC(sub_82319378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1214].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319378(ctx, base); }
+extern "C" REX_FUNC(sub_82319378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1213].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319378(ctx, base); }
 REX_EXTERN(__imp__sub_82319428);
-extern "C" REX_FUNC(sub_82319428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1215].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319428(ctx, base); }
+extern "C" REX_FUNC(sub_82319428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1214].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319428(ctx, base); }
 REX_EXTERN(__imp__sub_82319440);
-extern "C" REX_FUNC(sub_82319440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1216].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319440(ctx, base); }
+extern "C" REX_FUNC(sub_82319440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1215].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319440(ctx, base); }
 REX_EXTERN(__imp__sub_82319520);
-extern "C" REX_FUNC(sub_82319520) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1217].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319520(ctx, base); }
+extern "C" REX_FUNC(sub_82319520) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1216].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319520(ctx, base); }
 REX_EXTERN(__imp__sub_823195F0);
-extern "C" REX_FUNC(sub_823195F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1218].fetch_add(1, std::memory_order_relaxed); __imp__sub_823195F0(ctx, base); }
+extern "C" REX_FUNC(sub_823195F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1217].fetch_add(1, std::memory_order_relaxed); __imp__sub_823195F0(ctx, base); }
 REX_EXTERN(__imp__sub_82319680);
-extern "C" REX_FUNC(sub_82319680) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1219].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319680(ctx, base); }
+extern "C" REX_FUNC(sub_82319680) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1218].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319680(ctx, base); }
 REX_EXTERN(__imp__sub_823196D8);
-extern "C" REX_FUNC(sub_823196D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1220].fetch_add(1, std::memory_order_relaxed); __imp__sub_823196D8(ctx, base); }
+extern "C" REX_FUNC(sub_823196D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1219].fetch_add(1, std::memory_order_relaxed); __imp__sub_823196D8(ctx, base); }
 REX_EXTERN(__imp__sub_82319808);
-extern "C" REX_FUNC(sub_82319808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1221].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319808(ctx, base); }
+extern "C" REX_FUNC(sub_82319808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1220].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319808(ctx, base); }
 REX_EXTERN(__imp__sub_823198E8);
-extern "C" REX_FUNC(sub_823198E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1222].fetch_add(1, std::memory_order_relaxed); __imp__sub_823198E8(ctx, base); }
+extern "C" REX_FUNC(sub_823198E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1221].fetch_add(1, std::memory_order_relaxed); __imp__sub_823198E8(ctx, base); }
 REX_EXTERN(__imp__sub_823199E0);
-extern "C" REX_FUNC(sub_823199E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1223].fetch_add(1, std::memory_order_relaxed); __imp__sub_823199E0(ctx, base); }
+extern "C" REX_FUNC(sub_823199E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1222].fetch_add(1, std::memory_order_relaxed); __imp__sub_823199E0(ctx, base); }
 REX_EXTERN(__imp__sub_82319AD8);
-extern "C" REX_FUNC(sub_82319AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1224].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319AD8(ctx, base); }
+extern "C" REX_FUNC(sub_82319AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1223].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319AD8(ctx, base); }
 REX_EXTERN(__imp__sub_82319C18);
-extern "C" REX_FUNC(sub_82319C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1225].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319C18(ctx, base); }
+extern "C" REX_FUNC(sub_82319C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1224].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319C18(ctx, base); }
 REX_EXTERN(__imp__sub_82319D38);
-extern "C" REX_FUNC(sub_82319D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1226].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319D38(ctx, base); }
+extern "C" REX_FUNC(sub_82319D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1225].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319D38(ctx, base); }
 REX_EXTERN(__imp__sub_82319DF8);
-extern "C" REX_FUNC(sub_82319DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1227].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319DF8(ctx, base); }
+extern "C" REX_FUNC(sub_82319DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1226].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319DF8(ctx, base); }
 REX_EXTERN(__imp__sub_82319E58);
-extern "C" REX_FUNC(sub_82319E58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1228].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319E58(ctx, base); }
+extern "C" REX_FUNC(sub_82319E58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1227].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319E58(ctx, base); }
 REX_EXTERN(__imp__sub_82319EA8);
-extern "C" REX_FUNC(sub_82319EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1229].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82319EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1228].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82319F18);
-extern "C" REX_FUNC(sub_82319F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1230].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319F18(ctx, base); }
+extern "C" REX_FUNC(sub_82319F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1229].fetch_add(1, std::memory_order_relaxed); __imp__sub_82319F18(ctx, base); }
 REX_EXTERN(__imp__sub_8231A088);
-extern "C" REX_FUNC(sub_8231A088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1231].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A088(ctx, base); }
+extern "C" REX_FUNC(sub_8231A088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1230].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A088(ctx, base); }
 REX_EXTERN(__imp__sub_8231A0C0);
-extern "C" REX_FUNC(sub_8231A0C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1232].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A0C0(ctx, base); }
+extern "C" REX_FUNC(sub_8231A0C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1231].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A0C0(ctx, base); }
 REX_EXTERN(__imp__sub_8231A190);
-extern "C" REX_FUNC(sub_8231A190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1233].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A190(ctx, base); }
+extern "C" REX_FUNC(sub_8231A190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1232].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A190(ctx, base); }
 REX_EXTERN(__imp__sub_8231A2F8);
-extern "C" REX_FUNC(sub_8231A2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1234].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A2F8(ctx, base); }
+extern "C" REX_FUNC(sub_8231A2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1233].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A2F8(ctx, base); }
 REX_EXTERN(__imp__sub_8231A340);
-extern "C" REX_FUNC(sub_8231A340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1235].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A340(ctx, base); }
+extern "C" REX_FUNC(sub_8231A340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1234].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A340(ctx, base); }
 REX_EXTERN(__imp__sub_8231A3B0);
-extern "C" REX_FUNC(sub_8231A3B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1236].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A3B0(ctx, base); }
+extern "C" REX_FUNC(sub_8231A3B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1235].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A3B0(ctx, base); }
 REX_EXTERN(__imp__sub_8231A850);
-extern "C" REX_FUNC(sub_8231A850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1237].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A850(ctx, base); }
+extern "C" REX_FUNC(sub_8231A850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1236].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A850(ctx, base); }
 REX_EXTERN(__imp__sub_8231A948);
-extern "C" REX_FUNC(sub_8231A948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1238].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A948(ctx, base); }
+extern "C" REX_FUNC(sub_8231A948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1237].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A948(ctx, base); }
 REX_EXTERN(__imp__sub_8231A990);
-extern "C" REX_FUNC(sub_8231A990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1239].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A990(ctx, base); }
+extern "C" REX_FUNC(sub_8231A990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1238].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231A990(ctx, base); }
 REX_EXTERN(__imp__sub_8231AA04);
-extern "C" REX_FUNC(sub_8231AA04) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1240].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AA04(ctx, base); }
+extern "C" REX_FUNC(sub_8231AA04) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1239].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AA04(ctx, base); }
 REX_EXTERN(__imp__sub_8231AA08);
-extern "C" REX_FUNC(sub_8231AA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1241].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AA08(ctx, base); }
+extern "C" REX_FUNC(sub_8231AA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1240].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AA08(ctx, base); }
 REX_EXTERN(__imp__sub_8231AAA0);
-extern "C" REX_FUNC(sub_8231AAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1242].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AAA0(ctx, base); }
+extern "C" REX_FUNC(sub_8231AAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1241].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AAA0(ctx, base); }
 REX_EXTERN(__imp__sub_8231AB40);
-extern "C" REX_FUNC(sub_8231AB40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1243].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AB40(ctx, base); }
+extern "C" REX_FUNC(sub_8231AB40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1242].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AB40(ctx, base); }
 REX_EXTERN(__imp__sub_8231AC80);
-extern "C" REX_FUNC(sub_8231AC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1244].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AC80(ctx, base); }
+extern "C" REX_FUNC(sub_8231AC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1243].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231AC80(ctx, base); }
 REX_EXTERN(__imp__sub_8231B448);
-extern "C" REX_FUNC(sub_8231B448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1245].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B448(ctx, base); }
+extern "C" REX_FUNC(sub_8231B448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1244].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B448(ctx, base); }
 REX_EXTERN(__imp__sub_8231B4A8);
-extern "C" REX_FUNC(sub_8231B4A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1246].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B4A8(ctx, base); }
+extern "C" REX_FUNC(sub_8231B4A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1245].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B4A8(ctx, base); }
 REX_EXTERN(__imp__sub_8231B5B8);
-extern "C" REX_FUNC(sub_8231B5B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1247].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B5B8(ctx, base); }
+extern "C" REX_FUNC(sub_8231B5B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1246].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B5B8(ctx, base); }
 REX_EXTERN(__imp__sub_8231B6F0);
-extern "C" REX_FUNC(sub_8231B6F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1248].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B6F0(ctx, base); }
+extern "C" REX_FUNC(sub_8231B6F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1247].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231B6F0(ctx, base); }
 REX_EXTERN(__imp__sub_8231BAB8);
-extern "C" REX_FUNC(sub_8231BAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1249].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BAB8(ctx, base); }
+extern "C" REX_FUNC(sub_8231BAB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1248].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BAB8(ctx, base); }
 REX_EXTERN(__imp__sub_8231BB60);
-extern "C" REX_FUNC(sub_8231BB60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1250].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BB60(ctx, base); }
+extern "C" REX_FUNC(sub_8231BB60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1249].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BB60(ctx, base); }
 REX_EXTERN(__imp__sub_8231BC30);
-extern "C" REX_FUNC(sub_8231BC30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1251].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BC30(ctx, base); }
+extern "C" REX_FUNC(sub_8231BC30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1250].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231BC30(ctx, base); }
 REX_EXTERN(__imp__sub_8231C110);
-extern "C" REX_FUNC(sub_8231C110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1252].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C110(ctx, base); }
+extern "C" REX_FUNC(sub_8231C110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1251].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C110(ctx, base); }
 REX_EXTERN(__imp__sub_8231C228);
-extern "C" REX_FUNC(sub_8231C228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1253].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C228(ctx, base); }
+extern "C" REX_FUNC(sub_8231C228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1252].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C228(ctx, base); }
 REX_EXTERN(__imp__sub_8231C318);
-extern "C" REX_FUNC(sub_8231C318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1254].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C318(ctx, base); }
+extern "C" REX_FUNC(sub_8231C318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1253].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C318(ctx, base); }
 REX_EXTERN(__imp__sub_8231C398);
-extern "C" REX_FUNC(sub_8231C398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1255].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C398(ctx, base); }
+extern "C" REX_FUNC(sub_8231C398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1254].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C398(ctx, base); }
 REX_EXTERN(__imp__sub_8231C598);
-extern "C" REX_FUNC(sub_8231C598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1256].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C598(ctx, base); }
+extern "C" REX_FUNC(sub_8231C598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1255].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C598(ctx, base); }
 REX_EXTERN(__imp__sub_8231C8F0);
-extern "C" REX_FUNC(sub_8231C8F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1257].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C8F0(ctx, base); }
+extern "C" REX_FUNC(sub_8231C8F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1256].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C8F0(ctx, base); }
 REX_EXTERN(__imp__sub_8231C9E8);
-extern "C" REX_FUNC(sub_8231C9E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1258].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C9E8(ctx, base); }
+extern "C" REX_FUNC(sub_8231C9E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1257].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231C9E8(ctx, base); }
 REX_EXTERN(__imp__sub_8231CAE0);
-extern "C" REX_FUNC(sub_8231CAE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1259].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CAE0(ctx, base); }
+extern "C" REX_FUNC(sub_8231CAE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1258].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CAE0(ctx, base); }
 REX_EXTERN(__imp__sub_8231CBD0);
-extern "C" REX_FUNC(sub_8231CBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1260].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CBD0(ctx, base); }
+extern "C" REX_FUNC(sub_8231CBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1259].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CBD0(ctx, base); }
 REX_EXTERN(__imp__sub_8231CC70);
-extern "C" REX_FUNC(sub_8231CC70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1261].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CC70(ctx, base); }
+extern "C" REX_FUNC(sub_8231CC70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1260].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231CC70(ctx, base); }
 REX_EXTERN(__imp__sub_8231D018);
-extern "C" REX_FUNC(sub_8231D018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1262].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D018(ctx, base); }
+extern "C" REX_FUNC(sub_8231D018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1261].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D018(ctx, base); }
 REX_EXTERN(__imp__sub_8231D208);
-extern "C" REX_FUNC(sub_8231D208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1263].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D208(ctx, base); }
+extern "C" REX_FUNC(sub_8231D208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1262].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D208(ctx, base); }
 REX_EXTERN(__imp__sub_8231D370);
-extern "C" REX_FUNC(sub_8231D370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1264].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D370(ctx, base); }
+extern "C" REX_FUNC(sub_8231D370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1263].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D370(ctx, base); }
 REX_EXTERN(__imp__sub_8231D3D0);
-extern "C" REX_FUNC(sub_8231D3D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1265].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D3D0(ctx, base); }
+extern "C" REX_FUNC(sub_8231D3D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1264].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D3D0(ctx, base); }
 REX_EXTERN(__imp__sub_8231D598);
-extern "C" REX_FUNC(sub_8231D598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1266].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D598(ctx, base); }
+extern "C" REX_FUNC(sub_8231D598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1265].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D598(ctx, base); }
 REX_EXTERN(__imp__sub_8231D7A8);
-extern "C" REX_FUNC(sub_8231D7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1267].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D7A8(ctx, base); }
+extern "C" REX_FUNC(sub_8231D7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1266].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D7A8(ctx, base); }
 REX_EXTERN(__imp__sub_8231D8D8);
-extern "C" REX_FUNC(sub_8231D8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1268].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D8D8(ctx, base); }
+extern "C" REX_FUNC(sub_8231D8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1267].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D8D8(ctx, base); }
 REX_EXTERN(__imp__sub_8231D9A0);
-extern "C" REX_FUNC(sub_8231D9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1269].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9A0(ctx, base); }
+extern "C" REX_FUNC(sub_8231D9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1268].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9A0(ctx, base); }
 REX_EXTERN(__imp__sub_8231D9B0);
-extern "C" REX_FUNC(sub_8231D9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1270].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9B0(ctx, base); }
+extern "C" REX_FUNC(sub_8231D9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1269].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9B0(ctx, base); }
 REX_EXTERN(__imp__sub_8231D9B8);
-extern "C" REX_FUNC(sub_8231D9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1271].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9B8(ctx, base); }
+extern "C" REX_FUNC(sub_8231D9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1270].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231D9B8(ctx, base); }
 REX_EXTERN(__imp__sub_8231DA08);
-extern "C" REX_FUNC(sub_8231DA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1272].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DA08(ctx, base); }
+extern "C" REX_FUNC(sub_8231DA08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1271].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DA08(ctx, base); }
 REX_EXTERN(__imp__sub_8231DC90);
-extern "C" REX_FUNC(sub_8231DC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1273].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DC90(ctx, base); }
+extern "C" REX_FUNC(sub_8231DC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1272].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DC90(ctx, base); }
 REX_EXTERN(__imp__sub_8231DE18);
-extern "C" REX_FUNC(sub_8231DE18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1274].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DE18(ctx, base); }
+extern "C" REX_FUNC(sub_8231DE18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1273].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DE18(ctx, base); }
 REX_EXTERN(__imp__sub_8231DEF8);
-extern "C" REX_FUNC(sub_8231DEF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1275].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DEF8(ctx, base); }
+extern "C" REX_FUNC(sub_8231DEF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1274].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231DEF8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E068);
-extern "C" REX_FUNC(sub_8231E068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1276].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E068(ctx, base); }
+extern "C" REX_FUNC(sub_8231E068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1275].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E068(ctx, base); }
 REX_EXTERN(__imp__sub_8231E120);
-extern "C" REX_FUNC(sub_8231E120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1277].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E120(ctx, base); }
+extern "C" REX_FUNC(sub_8231E120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1276].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E120(ctx, base); }
 REX_EXTERN(__imp__sub_8231E280);
-extern "C" REX_FUNC(sub_8231E280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1278].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E280(ctx, base); }
+extern "C" REX_FUNC(sub_8231E280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1277].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E280(ctx, base); }
 REX_EXTERN(__imp__sub_8231E350);
-extern "C" REX_FUNC(sub_8231E350) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1279].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E350(ctx, base); }
+extern "C" REX_FUNC(sub_8231E350) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1278].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E350(ctx, base); }
 REX_EXTERN(__imp__sub_8231E4D8);
-extern "C" REX_FUNC(sub_8231E4D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1280].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E4D8(ctx, base); }
+extern "C" REX_FUNC(sub_8231E4D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1279].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E4D8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E568);
-extern "C" REX_FUNC(sub_8231E568) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1281].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E568(ctx, base); }
+extern "C" REX_FUNC(sub_8231E568) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1280].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E568(ctx, base); }
 REX_EXTERN(__imp__sub_8231E5A0);
-extern "C" REX_FUNC(sub_8231E5A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1282].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E5A0(ctx, base); }
+extern "C" REX_FUNC(sub_8231E5A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1281].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E5A0(ctx, base); }
 REX_EXTERN(__imp__sub_8231E600);
-extern "C" REX_FUNC(sub_8231E600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1283].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E600(ctx, base); }
+extern "C" REX_FUNC(sub_8231E600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1282].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E600(ctx, base); }
 REX_EXTERN(__imp__sub_8231E610);
-extern "C" REX_FUNC(sub_8231E610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1284].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E610(ctx, base); }
+extern "C" REX_FUNC(sub_8231E610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1283].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E610(ctx, base); }
 REX_EXTERN(__imp__sub_8231E648);
-extern "C" REX_FUNC(sub_8231E648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1285].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E648(ctx, base); }
+extern "C" REX_FUNC(sub_8231E648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1284].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E648(ctx, base); }
 REX_EXTERN(__imp__sub_8231E688);
-extern "C" REX_FUNC(sub_8231E688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1286].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E688(ctx, base); }
+extern "C" REX_FUNC(sub_8231E688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1285].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E688(ctx, base); }
 REX_EXTERN(__imp__sub_8231E6F8);
-extern "C" REX_FUNC(sub_8231E6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1287].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E6F8(ctx, base); }
+extern "C" REX_FUNC(sub_8231E6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1286].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E6F8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E738);
-extern "C" REX_FUNC(sub_8231E738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1288].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E738(ctx, base); }
+extern "C" REX_FUNC(sub_8231E738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1287].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E738(ctx, base); }
 REX_EXTERN(__imp__sub_8231E7A8);
-extern "C" REX_FUNC(sub_8231E7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1289].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E7A8(ctx, base); }
+extern "C" REX_FUNC(sub_8231E7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1288].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E7A8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E7E8);
-extern "C" REX_FUNC(sub_8231E7E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1290].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E7E8(ctx, base); }
+extern "C" REX_FUNC(sub_8231E7E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1289].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E7E8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E828);
-extern "C" REX_FUNC(sub_8231E828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1291].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E828(ctx, base); }
+extern "C" REX_FUNC(sub_8231E828) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1290].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E828(ctx, base); }
 REX_EXTERN(__imp__sub_8231E870);
-extern "C" REX_FUNC(sub_8231E870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1292].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E870(ctx, base); }
+extern "C" REX_FUNC(sub_8231E870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1291].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E870(ctx, base); }
 REX_EXTERN(__imp__sub_8231E8B8);
-extern "C" REX_FUNC(sub_8231E8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1293].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E8B8(ctx, base); }
+extern "C" REX_FUNC(sub_8231E8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1292].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E8B8(ctx, base); }
 REX_EXTERN(__imp__sub_8231E968);
-extern "C" REX_FUNC(sub_8231E968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1294].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E968(ctx, base); }
+extern "C" REX_FUNC(sub_8231E968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1293].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E968(ctx, base); }
 REX_EXTERN(__imp__sub_8231E9D0);
-extern "C" REX_FUNC(sub_8231E9D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1295].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E9D0(ctx, base); }
+extern "C" REX_FUNC(sub_8231E9D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1294].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E9D0(ctx, base); }
 REX_EXTERN(__imp__sub_8231E9F0);
-extern "C" REX_FUNC(sub_8231E9F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1296].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E9F0(ctx, base); }
+extern "C" REX_FUNC(sub_8231E9F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1295].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231E9F0(ctx, base); }
 REX_EXTERN(__imp__sub_8231EA80);
-extern "C" REX_FUNC(sub_8231EA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1297].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EA80(ctx, base); }
+extern "C" REX_FUNC(sub_8231EA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1296].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EA80(ctx, base); }
 REX_EXTERN(__imp__sub_8231EB08);
-extern "C" REX_FUNC(sub_8231EB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1298].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EB08(ctx, base); }
+extern "C" REX_FUNC(sub_8231EB08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1297].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EB08(ctx, base); }
 REX_EXTERN(__imp__sub_8231EB98);
-extern "C" REX_FUNC(sub_8231EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1299].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EB98(ctx, base); }
+extern "C" REX_FUNC(sub_8231EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1298].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EB98(ctx, base); }
 REX_EXTERN(__imp__sub_8231ECB0);
-extern "C" REX_FUNC(sub_8231ECB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1300].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ECB0(ctx, base); }
+extern "C" REX_FUNC(sub_8231ECB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1299].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ECB0(ctx, base); }
 REX_EXTERN(__imp__sub_8231ECF8);
-extern "C" REX_FUNC(sub_8231ECF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1301].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ECF8(ctx, base); }
+extern "C" REX_FUNC(sub_8231ECF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1300].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ECF8(ctx, base); }
 REX_EXTERN(__imp__sub_8231ED38);
-extern "C" REX_FUNC(sub_8231ED38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1302].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ED38(ctx, base); }
+extern "C" REX_FUNC(sub_8231ED38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1301].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231ED38(ctx, base); }
 REX_EXTERN(__imp__sub_8231EFD0);
-extern "C" REX_FUNC(sub_8231EFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1303].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EFD0(ctx, base); }
+extern "C" REX_FUNC(sub_8231EFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1302].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231EFD0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F090);
-extern "C" REX_FUNC(sub_8231F090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1304].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F090(ctx, base); }
+extern "C" REX_FUNC(sub_8231F090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1303].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F090(ctx, base); }
 REX_EXTERN(__imp__sub_8231F100);
-extern "C" REX_FUNC(sub_8231F100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1305].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F100(ctx, base); }
+extern "C" REX_FUNC(sub_8231F100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1304].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F100(ctx, base); }
 REX_EXTERN(__imp__sub_8231F180);
-extern "C" REX_FUNC(sub_8231F180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1306].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F180(ctx, base); }
+extern "C" REX_FUNC(sub_8231F180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1305].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F180(ctx, base); }
 REX_EXTERN(__imp__sub_8231F1D0);
-extern "C" REX_FUNC(sub_8231F1D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1307].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F1D0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F1D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1306].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F1D0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F218);
-extern "C" REX_FUNC(sub_8231F218) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1308].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F218(ctx, base); }
+extern "C" REX_FUNC(sub_8231F218) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1307].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F218(ctx, base); }
 REX_EXTERN(__imp__sub_8231F220);
-extern "C" REX_FUNC(sub_8231F220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1309].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F220(ctx, base); }
+extern "C" REX_FUNC(sub_8231F220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1308].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F220(ctx, base); }
 REX_EXTERN(__imp__sub_8231F238);
-extern "C" REX_FUNC(sub_8231F238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1310].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F238(ctx, base); }
+extern "C" REX_FUNC(sub_8231F238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1309].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F238(ctx, base); }
 REX_EXTERN(__imp__sub_8231F240);
-extern "C" REX_FUNC(sub_8231F240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1311].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F240(ctx, base); }
+extern "C" REX_FUNC(sub_8231F240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1310].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F240(ctx, base); }
 REX_EXTERN(__imp__sub_8231F278);
-extern "C" REX_FUNC(sub_8231F278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1312].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F278(ctx, base); }
+extern "C" REX_FUNC(sub_8231F278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1311].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F278(ctx, base); }
 REX_EXTERN(__imp__sub_8231F288);
-extern "C" REX_FUNC(sub_8231F288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1313].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F288(ctx, base); }
+extern "C" REX_FUNC(sub_8231F288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1312].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F288(ctx, base); }
 REX_EXTERN(__imp__sub_8231F298);
-extern "C" REX_FUNC(sub_8231F298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1314].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F298(ctx, base); }
+extern "C" REX_FUNC(sub_8231F298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1313].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F298(ctx, base); }
 REX_EXTERN(__imp__sub_8231F2B4);
-extern "C" REX_FUNC(sub_8231F2B4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1315].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2B4(ctx, base); }
+extern "C" REX_FUNC(sub_8231F2B4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1314].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2B4(ctx, base); }
 REX_EXTERN(__imp__sub_8231F2B8);
-extern "C" REX_FUNC(sub_8231F2B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1316].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2B8(ctx, base); }
+extern "C" REX_FUNC(sub_8231F2B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1315].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2B8(ctx, base); }
 REX_EXTERN(__imp__sub_8231F2F8);
-extern "C" REX_FUNC(sub_8231F2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1317].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2F8(ctx, base); }
+extern "C" REX_FUNC(sub_8231F2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1316].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F2F8(ctx, base); }
 REX_EXTERN(__imp__sub_8231F330);
-extern "C" REX_FUNC(sub_8231F330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1318].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F330(ctx, base); }
+extern "C" REX_FUNC(sub_8231F330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1317].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F330(ctx, base); }
 REX_EXTERN(__imp__sub_8231F358);
-extern "C" REX_FUNC(sub_8231F358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1319].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F358(ctx, base); }
+extern "C" REX_FUNC(sub_8231F358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1318].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F358(ctx, base); }
 REX_EXTERN(__imp__sub_8231F370);
-extern "C" REX_FUNC(sub_8231F370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1320].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F370(ctx, base); }
+extern "C" REX_FUNC(sub_8231F370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1319].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F370(ctx, base); }
 REX_EXTERN(__imp__sub_8231F388);
-extern "C" REX_FUNC(sub_8231F388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1321].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F388(ctx, base); }
+extern "C" REX_FUNC(sub_8231F388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1320].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F388(ctx, base); }
 REX_EXTERN(__imp__sub_8231F3A0);
-extern "C" REX_FUNC(sub_8231F3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1322].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F3A0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F3A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1321].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F3A0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F478);
-extern "C" REX_FUNC(sub_8231F478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1323].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F478(ctx, base); }
+extern "C" REX_FUNC(sub_8231F478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1322].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F478(ctx, base); }
 REX_EXTERN(__imp__sub_8231F510);
-extern "C" REX_FUNC(sub_8231F510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1324].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F510(ctx, base); }
+extern "C" REX_FUNC(sub_8231F510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1323].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F510(ctx, base); }
 REX_EXTERN(__imp__sub_8231F5A0);
-extern "C" REX_FUNC(sub_8231F5A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1325].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F5A0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F5A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1324].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F5A0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F5E0);
-extern "C" REX_FUNC(sub_8231F5E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1326].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F5E0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F5E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1325].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F5E0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F600);
-extern "C" REX_FUNC(sub_8231F600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1327].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F600(ctx, base); }
+extern "C" REX_FUNC(sub_8231F600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1326].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F600(ctx, base); }
 REX_EXTERN(__imp__sub_8231F640);
-extern "C" REX_FUNC(sub_8231F640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1328].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F640(ctx, base); }
+extern "C" REX_FUNC(sub_8231F640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1327].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F640(ctx, base); }
 REX_EXTERN(__imp__sub_8231F770);
-extern "C" REX_FUNC(sub_8231F770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1329].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F770(ctx, base); }
+extern "C" REX_FUNC(sub_8231F770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1328].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F770(ctx, base); }
 REX_EXTERN(__imp__sub_8231F7F0);
-extern "C" REX_FUNC(sub_8231F7F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1330].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F7F0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F7F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1329].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F7F0(ctx, base); }
 REX_EXTERN(__imp__sub_8231F840);
-extern "C" REX_FUNC(sub_8231F840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1331].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F840(ctx, base); }
+extern "C" REX_FUNC(sub_8231F840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1330].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F840(ctx, base); }
 REX_EXTERN(__imp__sub_8231F870);
-extern "C" REX_FUNC(sub_8231F870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1332].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F870(ctx, base); }
+extern "C" REX_FUNC(sub_8231F870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1331].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F870(ctx, base); }
 REX_EXTERN(__imp__sub_8231F888);
-extern "C" REX_FUNC(sub_8231F888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1333].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F888(ctx, base); }
+extern "C" REX_FUNC(sub_8231F888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1332].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F888(ctx, base); }
 REX_EXTERN(__imp__sub_8231F898);
-extern "C" REX_FUNC(sub_8231F898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1334].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F898(ctx, base); }
+extern "C" REX_FUNC(sub_8231F898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1333].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F898(ctx, base); }
 REX_EXTERN(__imp__sub_8231F8E8);
-extern "C" REX_FUNC(sub_8231F8E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1335].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F8E8(ctx, base); }
+extern "C" REX_FUNC(sub_8231F8E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1334].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F8E8(ctx, base); }
 REX_EXTERN(__imp__sub_8231F9B0);
-extern "C" REX_FUNC(sub_8231F9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1336].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F9B0(ctx, base); }
+extern "C" REX_FUNC(sub_8231F9B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1335].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231F9B0(ctx, base); }
 REX_EXTERN(__imp__sub_8231FA18);
-extern "C" REX_FUNC(sub_8231FA18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1337].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FA18(ctx, base); }
+extern "C" REX_FUNC(sub_8231FA18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1336].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FA18(ctx, base); }
 REX_EXTERN(__imp__sub_8231FB00);
-extern "C" REX_FUNC(sub_8231FB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1338].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FB00(ctx, base); }
+extern "C" REX_FUNC(sub_8231FB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1337].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FB00(ctx, base); }
 REX_EXTERN(__imp__sub_8231FC08);
-extern "C" REX_FUNC(sub_8231FC08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1339].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC08(ctx, base); }
+extern "C" REX_FUNC(sub_8231FC08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1338].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC08(ctx, base); }
 REX_EXTERN(__imp__sub_8231FC80);
-extern "C" REX_FUNC(sub_8231FC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1340].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC80(ctx, base); }
+extern "C" REX_FUNC(sub_8231FC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1339].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC80(ctx, base); }
 REX_EXTERN(__imp__sub_8231FCB4);
-extern "C" REX_FUNC(sub_8231FCB4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1341].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FCB4(ctx, base); }
+extern "C" REX_FUNC(sub_8231FCB4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1340].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FCB4(ctx, base); }
 REX_EXTERN(__imp__sub_8231FCB8);
-extern "C" REX_FUNC(sub_8231FCB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1342].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FCB8(ctx, base); }
+extern "C" REX_FUNC(sub_8231FCB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1341].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FCB8(ctx, base); }
 REX_EXTERN(__imp__sub_8231FD58);
-extern "C" REX_FUNC(sub_8231FD58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1343].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FD58(ctx, base); }
+extern "C" REX_FUNC(sub_8231FD58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1342].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FD58(ctx, base); }
 REX_EXTERN(__imp__sub_8231FDF8);
-extern "C" REX_FUNC(sub_8231FDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1344].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FDF8(ctx, base); }
+extern "C" REX_FUNC(sub_8231FDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1343].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FDF8(ctx, base); }
 REX_EXTERN(__imp__sub_8231FE20);
-extern "C" REX_FUNC(sub_8231FE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1345].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FE20(ctx, base); }
+extern "C" REX_FUNC(sub_8231FE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1344].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FE20(ctx, base); }
 REX_EXTERN(__imp__sub_8231FEA8);
-extern "C" REX_FUNC(sub_8231FEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1346].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FEA8(ctx, base); }
+extern "C" REX_FUNC(sub_8231FEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1345].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FEA8(ctx, base); }
 REX_EXTERN(__imp__sub_8231FF18);
-extern "C" REX_FUNC(sub_8231FF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1347].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FF18(ctx, base); }
+extern "C" REX_FUNC(sub_8231FF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1346].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FF18(ctx, base); }
 REX_EXTERN(__imp__sub_8231FF68);
-extern "C" REX_FUNC(sub_8231FF68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1348].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FF68(ctx, base); }
+extern "C" REX_FUNC(sub_8231FF68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1347].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FF68(ctx, base); }
 REX_EXTERN(__imp__sub_8231FFB0);
-extern "C" REX_FUNC(sub_8231FFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1349].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FFB0(ctx, base); }
+extern "C" REX_FUNC(sub_8231FFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1348].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FFB0(ctx, base); }
 REX_EXTERN(__imp__sub_82320330);
-extern "C" REX_FUNC(sub_82320330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1350].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320330(ctx, base); }
+extern "C" REX_FUNC(sub_82320330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1349].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320330(ctx, base); }
 REX_EXTERN(__imp__sub_823203D8);
-extern "C" REX_FUNC(sub_823203D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1351].fetch_add(1, std::memory_order_relaxed); __imp__sub_823203D8(ctx, base); }
+extern "C" REX_FUNC(sub_823203D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1350].fetch_add(1, std::memory_order_relaxed); __imp__sub_823203D8(ctx, base); }
 REX_EXTERN(__imp__sub_82320530);
-extern "C" REX_FUNC(sub_82320530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1352].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320530(ctx, base); }
+extern "C" REX_FUNC(sub_82320530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1351].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320530(ctx, base); }
 REX_EXTERN(__imp__sub_823205C0);
-extern "C" REX_FUNC(sub_823205C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1353].fetch_add(1, std::memory_order_relaxed); __imp__sub_823205C0(ctx, base); }
+extern "C" REX_FUNC(sub_823205C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1352].fetch_add(1, std::memory_order_relaxed); __imp__sub_823205C0(ctx, base); }
 REX_EXTERN(__imp__sub_82320820);
-extern "C" REX_FUNC(sub_82320820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1354].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320820(ctx, base); }
+extern "C" REX_FUNC(sub_82320820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1353].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320820(ctx, base); }
 REX_EXTERN(__imp__sub_82320A88);
-extern "C" REX_FUNC(sub_82320A88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1355].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320A88(ctx, base); }
+extern "C" REX_FUNC(sub_82320A88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1354].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320A88(ctx, base); }
 REX_EXTERN(__imp__sub_82320B08);
-extern "C" REX_FUNC(sub_82320B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1356].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320B08(ctx, base); }
+extern "C" REX_FUNC(sub_82320B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1355].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320B08(ctx, base); }
 REX_EXTERN(__imp__sub_82320CC0);
-extern "C" REX_FUNC(sub_82320CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1357].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320CC0(ctx, base); }
+extern "C" REX_FUNC(sub_82320CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1356].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320CC0(ctx, base); }
 REX_EXTERN(__imp__sub_82320D90);
-extern "C" REX_FUNC(sub_82320D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1358].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320D90(ctx, base); }
+extern "C" REX_FUNC(sub_82320D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1357].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320D90(ctx, base); }
 REX_EXTERN(__imp__sub_82320EC0);
-extern "C" REX_FUNC(sub_82320EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1359].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320EC0(ctx, base); }
+extern "C" REX_FUNC(sub_82320EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1358].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320EC0(ctx, base); }
 REX_EXTERN(__imp__sub_823210B0);
-extern "C" REX_FUNC(sub_823210B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1360].fetch_add(1, std::memory_order_relaxed); __imp__sub_823210B0(ctx, base); }
+extern "C" REX_FUNC(sub_823210B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1359].fetch_add(1, std::memory_order_relaxed); __imp__sub_823210B0(ctx, base); }
 REX_EXTERN(__imp__sub_82321188);
-extern "C" REX_FUNC(sub_82321188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1361].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321188(ctx, base); }
+extern "C" REX_FUNC(sub_82321188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1360].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321188(ctx, base); }
 REX_EXTERN(__imp__sub_82321258);
-extern "C" REX_FUNC(sub_82321258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1362].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321258(ctx, base); }
+extern "C" REX_FUNC(sub_82321258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1361].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321258(ctx, base); }
 REX_EXTERN(__imp__sub_82321318);
-extern "C" REX_FUNC(sub_82321318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1363].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321318(ctx, base); }
+extern "C" REX_FUNC(sub_82321318) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1362].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321318(ctx, base); }
 REX_EXTERN(__imp__sub_82321570);
-extern "C" REX_FUNC(sub_82321570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1364].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321570(ctx, base); }
+extern "C" REX_FUNC(sub_82321570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1363].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321570(ctx, base); }
 REX_EXTERN(__imp__sub_82321AC0);
-extern "C" REX_FUNC(sub_82321AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1365].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321AC0(ctx, base); }
+extern "C" REX_FUNC(sub_82321AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1364].fetch_add(1, std::memory_order_relaxed); __imp__sub_82321AC0(ctx, base); }
 REX_EXTERN(__imp__sub_82322088);
-extern "C" REX_FUNC(sub_82322088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1366].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322088(ctx, base); }
+extern "C" REX_FUNC(sub_82322088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1365].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322088(ctx, base); }
 REX_EXTERN(__imp__sub_823223F8);
-extern "C" REX_FUNC(sub_823223F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1367].fetch_add(1, std::memory_order_relaxed); __imp__sub_823223F8(ctx, base); }
+extern "C" REX_FUNC(sub_823223F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1366].fetch_add(1, std::memory_order_relaxed); __imp__sub_823223F8(ctx, base); }
 REX_EXTERN(__imp__sub_82322450);
-extern "C" REX_FUNC(sub_82322450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1368].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322450(ctx, base); }
+extern "C" REX_FUNC(sub_82322450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1367].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322450(ctx, base); }
 REX_EXTERN(__imp__sub_823224E0);
-extern "C" REX_FUNC(sub_823224E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1369].fetch_add(1, std::memory_order_relaxed); __imp__sub_823224E0(ctx, base); }
+extern "C" REX_FUNC(sub_823224E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1368].fetch_add(1, std::memory_order_relaxed); __imp__sub_823224E0(ctx, base); }
 REX_EXTERN(__imp__sub_82322578);
-extern "C" REX_FUNC(sub_82322578) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1370].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322578(ctx, base); }
+extern "C" REX_FUNC(sub_82322578) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1369].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322578(ctx, base); }
 REX_EXTERN(__imp__sub_82322618);
-extern "C" REX_FUNC(sub_82322618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1371].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322618(ctx, base); }
+extern "C" REX_FUNC(sub_82322618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1370].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322618(ctx, base); }
 REX_EXTERN(__imp__sub_82322688);
-extern "C" REX_FUNC(sub_82322688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1372].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322688(ctx, base); }
+extern "C" REX_FUNC(sub_82322688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1371].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322688(ctx, base); }
 REX_EXTERN(__imp__sub_82322698);
-extern "C" REX_FUNC(sub_82322698) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1373].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322698(ctx, base); }
+extern "C" REX_FUNC(sub_82322698) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1372].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322698(ctx, base); }
 REX_EXTERN(__imp__sub_82322728);
-extern "C" REX_FUNC(sub_82322728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1374].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322728(ctx, base); }
+extern "C" REX_FUNC(sub_82322728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1373].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322728(ctx, base); }
 REX_EXTERN(__imp__sub_82322748);
-extern "C" REX_FUNC(sub_82322748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1375].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322748(ctx, base); }
+extern "C" REX_FUNC(sub_82322748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1374].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322748(ctx, base); }
 REX_EXTERN(__imp__sub_82322790);
-extern "C" REX_FUNC(sub_82322790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1376].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322790(ctx, base); }
+extern "C" REX_FUNC(sub_82322790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1375].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322790(ctx, base); }
 REX_EXTERN(__imp__sub_823227D8);
-extern "C" REX_FUNC(sub_823227D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1377].fetch_add(1, std::memory_order_relaxed); __imp__sub_823227D8(ctx, base); }
+extern "C" REX_FUNC(sub_823227D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1376].fetch_add(1, std::memory_order_relaxed); __imp__sub_823227D8(ctx, base); }
 REX_EXTERN(__imp__sub_82322820);
-extern "C" REX_FUNC(sub_82322820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1378].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322820(ctx, base); }
+extern "C" REX_FUNC(sub_82322820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1377].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322820(ctx, base); }
 REX_EXTERN(__imp__sub_82322868);
-extern "C" REX_FUNC(sub_82322868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1379].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322868(ctx, base); }
+extern "C" REX_FUNC(sub_82322868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1378].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322868(ctx, base); }
 REX_EXTERN(__imp__sub_823228C0);
-extern "C" REX_FUNC(sub_823228C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1380].fetch_add(1, std::memory_order_relaxed); __imp__sub_823228C0(ctx, base); }
+extern "C" REX_FUNC(sub_823228C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1379].fetch_add(1, std::memory_order_relaxed); __imp__sub_823228C0(ctx, base); }
 REX_EXTERN(__imp__sub_82322908);
-extern "C" REX_FUNC(sub_82322908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1381].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322908(ctx, base); }
+extern "C" REX_FUNC(sub_82322908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1380].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322908(ctx, base); }
 REX_EXTERN(__imp__sub_82322950);
-extern "C" REX_FUNC(sub_82322950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1382].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322950(ctx, base); }
+extern "C" REX_FUNC(sub_82322950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1381].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322950(ctx, base); }
 REX_EXTERN(__imp__sub_82322998);
-extern "C" REX_FUNC(sub_82322998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1383].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322998(ctx, base); }
+extern "C" REX_FUNC(sub_82322998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1382].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322998(ctx, base); }
 REX_EXTERN(__imp__sub_823229E0);
-extern "C" REX_FUNC(sub_823229E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1384].fetch_add(1, std::memory_order_relaxed); __imp__sub_823229E0(ctx, base); }
+extern "C" REX_FUNC(sub_823229E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1383].fetch_add(1, std::memory_order_relaxed); __imp__sub_823229E0(ctx, base); }
 REX_EXTERN(__imp__sub_82322A28);
-extern "C" REX_FUNC(sub_82322A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1385].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322A28(ctx, base); }
+extern "C" REX_FUNC(sub_82322A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1384].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322A28(ctx, base); }
 REX_EXTERN(__imp__sub_82322A70);
-extern "C" REX_FUNC(sub_82322A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1386].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322A70(ctx, base); }
+extern "C" REX_FUNC(sub_82322A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1385].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322A70(ctx, base); }
 REX_EXTERN(__imp__sub_82322AB8);
-extern "C" REX_FUNC(sub_82322AB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1387].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322AB8(ctx, base); }
+extern "C" REX_FUNC(sub_82322AB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1386].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322AB8(ctx, base); }
 REX_EXTERN(__imp__sub_82322B00);
-extern "C" REX_FUNC(sub_82322B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1388].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B00(ctx, base); }
+extern "C" REX_FUNC(sub_82322B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1387].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B00(ctx, base); }
 REX_EXTERN(__imp__sub_82322B48);
-extern "C" REX_FUNC(sub_82322B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1389].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B48(ctx, base); }
+extern "C" REX_FUNC(sub_82322B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1388].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B48(ctx, base); }
 REX_EXTERN(__imp__sub_82322B90);
-extern "C" REX_FUNC(sub_82322B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1390].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B90(ctx, base); }
+extern "C" REX_FUNC(sub_82322B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1389].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322B90(ctx, base); }
 REX_EXTERN(__imp__sub_82322BD0);
-extern "C" REX_FUNC(sub_82322BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1391].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82322BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1390].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82322BF8);
-extern "C" REX_FUNC(sub_82322BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1392].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322BF8(ctx, base); }
+extern "C" REX_FUNC(sub_82322BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1391].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322BF8(ctx, base); }
 REX_EXTERN(__imp__sub_82322C08);
-extern "C" REX_FUNC(sub_82322C08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1393].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C08(ctx, base); }
+extern "C" REX_FUNC(sub_82322C08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1392].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C08(ctx, base); }
 REX_EXTERN(__imp__sub_82322C18);
-extern "C" REX_FUNC(sub_82322C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1394].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C18(ctx, base); }
+extern "C" REX_FUNC(sub_82322C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1393].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C18(ctx, base); }
 REX_EXTERN(__imp__sub_82322C60);
-extern "C" REX_FUNC(sub_82322C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1395].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C60(ctx, base); }
+extern "C" REX_FUNC(sub_82322C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1394].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C60(ctx, base); }
 REX_EXTERN(__imp__sub_82322C68);
-extern "C" REX_FUNC(sub_82322C68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1396].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C68(ctx, base); }
+extern "C" REX_FUNC(sub_82322C68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1395].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C68(ctx, base); }
 REX_EXTERN(__imp__sub_82322C70);
-extern "C" REX_FUNC(sub_82322C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1397].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C70(ctx, base); }
+extern "C" REX_FUNC(sub_82322C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1396].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C70(ctx, base); }
 REX_EXTERN(__imp__sub_82322C78);
-extern "C" REX_FUNC(sub_82322C78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1398].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C78(ctx, base); }
+extern "C" REX_FUNC(sub_82322C78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1397].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C78(ctx, base); }
 REX_EXTERN(__imp__sub_82322C80);
-extern "C" REX_FUNC(sub_82322C80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1399].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C80(ctx, base); }
+extern "C" REX_FUNC(sub_82322C80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1398].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C80(ctx, base); }
 REX_EXTERN(__imp__sub_82322C88);
-extern "C" REX_FUNC(sub_82322C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1400].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C88(ctx, base); }
+extern "C" REX_FUNC(sub_82322C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1399].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C88(ctx, base); }
 REX_EXTERN(__imp__sub_82322C90);
-extern "C" REX_FUNC(sub_82322C90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1401].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C90(ctx, base); }
+extern "C" REX_FUNC(sub_82322C90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1400].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C90(ctx, base); }
 REX_EXTERN(__imp__sub_82322C98);
-extern "C" REX_FUNC(sub_82322C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1402].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C98(ctx, base); }
+extern "C" REX_FUNC(sub_82322C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1401].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322C98(ctx, base); }
 REX_EXTERN(__imp__sub_82322CA0);
-extern "C" REX_FUNC(sub_82322CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1403].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CA0(ctx, base); }
+extern "C" REX_FUNC(sub_82322CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1402].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CA0(ctx, base); }
 REX_EXTERN(__imp__sub_82322CC8);
-extern "C" REX_FUNC(sub_82322CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1404].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CC8(ctx, base); }
+extern "C" REX_FUNC(sub_82322CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1403].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CC8(ctx, base); }
 REX_EXTERN(__imp__sub_82322CE8);
-extern "C" REX_FUNC(sub_82322CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1405].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CE8(ctx, base); }
+extern "C" REX_FUNC(sub_82322CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1404].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322CE8(ctx, base); }
 REX_EXTERN(__imp__sub_82322D08);
-extern "C" REX_FUNC(sub_82322D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1406].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D08(ctx, base); }
+extern "C" REX_FUNC(sub_82322D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1405].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D08(ctx, base); }
 REX_EXTERN(__imp__sub_82322D28);
-extern "C" REX_FUNC(sub_82322D28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1407].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D28(ctx, base); }
+extern "C" REX_FUNC(sub_82322D28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1406].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D28(ctx, base); }
 REX_EXTERN(__imp__sub_82322D40);
-extern "C" REX_FUNC(sub_82322D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1408].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D40(ctx, base); }
+extern "C" REX_FUNC(sub_82322D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1407].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D40(ctx, base); }
 REX_EXTERN(__imp__sub_82322D68);
-extern "C" REX_FUNC(sub_82322D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1409].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D68(ctx, base); }
+extern "C" REX_FUNC(sub_82322D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1408].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D68(ctx, base); }
 REX_EXTERN(__imp__sub_82322D70);
-extern "C" REX_FUNC(sub_82322D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1410].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D70(ctx, base); }
+extern "C" REX_FUNC(sub_82322D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1409].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322D70(ctx, base); }
 REX_EXTERN(__imp__sub_82322DD8);
-extern "C" REX_FUNC(sub_82322DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1411].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322DD8(ctx, base); }
+extern "C" REX_FUNC(sub_82322DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1410].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322DD8(ctx, base); }
 REX_EXTERN(__imp__sub_82322E40);
-extern "C" REX_FUNC(sub_82322E40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1412].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322E40(ctx, base); }
+extern "C" REX_FUNC(sub_82322E40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1411].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322E40(ctx, base); }
 REX_EXTERN(__imp__sub_82322EA8);
-extern "C" REX_FUNC(sub_82322EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1413].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82322EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1412].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82322F18);
-extern "C" REX_FUNC(sub_82322F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1414].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322F18(ctx, base); }
+extern "C" REX_FUNC(sub_82322F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1413].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322F18(ctx, base); }
 REX_EXTERN(__imp__sub_82322F80);
-extern "C" REX_FUNC(sub_82322F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1415].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322F80(ctx, base); }
+extern "C" REX_FUNC(sub_82322F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1414].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322F80(ctx, base); }
 REX_EXTERN(__imp__sub_82322FE8);
-extern "C" REX_FUNC(sub_82322FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1416].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322FE8(ctx, base); }
+extern "C" REX_FUNC(sub_82322FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1415].fetch_add(1, std::memory_order_relaxed); __imp__sub_82322FE8(ctx, base); }
 REX_EXTERN(__imp__sub_82323050);
-extern "C" REX_FUNC(sub_82323050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1417].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323050(ctx, base); }
+extern "C" REX_FUNC(sub_82323050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1416].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323050(ctx, base); }
 REX_EXTERN(__imp__sub_823230B8);
-extern "C" REX_FUNC(sub_823230B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1418].fetch_add(1, std::memory_order_relaxed); __imp__sub_823230B8(ctx, base); }
+extern "C" REX_FUNC(sub_823230B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1417].fetch_add(1, std::memory_order_relaxed); __imp__sub_823230B8(ctx, base); }
 REX_EXTERN(__imp__sub_82323120);
-extern "C" REX_FUNC(sub_82323120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1419].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323120(ctx, base); }
+extern "C" REX_FUNC(sub_82323120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1418].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323120(ctx, base); }
 REX_EXTERN(__imp__sub_82323198);
-extern "C" REX_FUNC(sub_82323198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1420].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323198(ctx, base); }
+extern "C" REX_FUNC(sub_82323198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1419].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323198(ctx, base); }
 REX_EXTERN(__imp__sub_82323200);
-extern "C" REX_FUNC(sub_82323200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1421].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323200(ctx, base); }
+extern "C" REX_FUNC(sub_82323200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1420].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323200(ctx, base); }
 REX_EXTERN(__imp__sub_82323268);
-extern "C" REX_FUNC(sub_82323268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1422].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323268(ctx, base); }
+extern "C" REX_FUNC(sub_82323268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1421].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323268(ctx, base); }
 REX_EXTERN(__imp__sub_823232D0);
-extern "C" REX_FUNC(sub_823232D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1423].fetch_add(1, std::memory_order_relaxed); __imp__sub_823232D0(ctx, base); }
+extern "C" REX_FUNC(sub_823232D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1422].fetch_add(1, std::memory_order_relaxed); __imp__sub_823232D0(ctx, base); }
 REX_EXTERN(__imp__sub_82323330);
-extern "C" REX_FUNC(sub_82323330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1424].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323330(ctx, base); }
+extern "C" REX_FUNC(sub_82323330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1423].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323330(ctx, base); }
 REX_EXTERN(__imp__sub_823233A0);
-extern "C" REX_FUNC(sub_823233A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1425].fetch_add(1, std::memory_order_relaxed); __imp__sub_823233A0(ctx, base); }
+extern "C" REX_FUNC(sub_823233A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1424].fetch_add(1, std::memory_order_relaxed); __imp__sub_823233A0(ctx, base); }
 REX_EXTERN(__imp__sub_82323430);
-extern "C" REX_FUNC(sub_82323430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1426].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323430(ctx, base); }
+extern "C" REX_FUNC(sub_82323430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1425].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323430(ctx, base); }
 REX_EXTERN(__imp__sub_82323490);
-extern "C" REX_FUNC(sub_82323490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1427].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323490(ctx, base); }
+extern "C" REX_FUNC(sub_82323490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1426].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323490(ctx, base); }
 REX_EXTERN(__imp__sub_823234F8);
-extern "C" REX_FUNC(sub_823234F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1428].fetch_add(1, std::memory_order_relaxed); __imp__sub_823234F8(ctx, base); }
+extern "C" REX_FUNC(sub_823234F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1427].fetch_add(1, std::memory_order_relaxed); __imp__sub_823234F8(ctx, base); }
 REX_EXTERN(__imp__sub_82323558);
-extern "C" REX_FUNC(sub_82323558) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1429].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323558(ctx, base); }
+extern "C" REX_FUNC(sub_82323558) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1428].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323558(ctx, base); }
 REX_EXTERN(__imp__sub_823235D8);
-extern "C" REX_FUNC(sub_823235D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1430].fetch_add(1, std::memory_order_relaxed); __imp__sub_823235D8(ctx, base); }
+extern "C" REX_FUNC(sub_823235D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1429].fetch_add(1, std::memory_order_relaxed); __imp__sub_823235D8(ctx, base); }
 REX_EXTERN(__imp__sub_82323658);
-extern "C" REX_FUNC(sub_82323658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1431].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323658(ctx, base); }
+extern "C" REX_FUNC(sub_82323658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1430].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323658(ctx, base); }
 REX_EXTERN(__imp__sub_823236D8);
-extern "C" REX_FUNC(sub_823236D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1432].fetch_add(1, std::memory_order_relaxed); __imp__sub_823236D8(ctx, base); }
+extern "C" REX_FUNC(sub_823236D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1431].fetch_add(1, std::memory_order_relaxed); __imp__sub_823236D8(ctx, base); }
 REX_EXTERN(__imp__sub_82323738);
-extern "C" REX_FUNC(sub_82323738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1433].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323738(ctx, base); }
+extern "C" REX_FUNC(sub_82323738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1432].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323738(ctx, base); }
 REX_EXTERN(__imp__sub_82323798);
-extern "C" REX_FUNC(sub_82323798) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1434].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323798(ctx, base); }
+extern "C" REX_FUNC(sub_82323798) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1433].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323798(ctx, base); }
 REX_EXTERN(__imp__sub_823237F8);
-extern "C" REX_FUNC(sub_823237F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1435].fetch_add(1, std::memory_order_relaxed); __imp__sub_823237F8(ctx, base); }
+extern "C" REX_FUNC(sub_823237F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1434].fetch_add(1, std::memory_order_relaxed); __imp__sub_823237F8(ctx, base); }
 REX_EXTERN(__imp__sub_82323860);
-extern "C" REX_FUNC(sub_82323860) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1436].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323860(ctx, base); }
+extern "C" REX_FUNC(sub_82323860) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1435].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323860(ctx, base); }
 REX_EXTERN(__imp__sub_823238C8);
-extern "C" REX_FUNC(sub_823238C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1437].fetch_add(1, std::memory_order_relaxed); __imp__sub_823238C8(ctx, base); }
+extern "C" REX_FUNC(sub_823238C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1436].fetch_add(1, std::memory_order_relaxed); __imp__sub_823238C8(ctx, base); }
 REX_EXTERN(__imp__sub_82323930);
-extern "C" REX_FUNC(sub_82323930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1438].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323930(ctx, base); }
+extern "C" REX_FUNC(sub_82323930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1437].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323930(ctx, base); }
 REX_EXTERN(__imp__sub_82323998);
-extern "C" REX_FUNC(sub_82323998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1439].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323998(ctx, base); }
+extern "C" REX_FUNC(sub_82323998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1438].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323998(ctx, base); }
 REX_EXTERN(__imp__sub_82323A00);
-extern "C" REX_FUNC(sub_82323A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1440].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A00(ctx, base); }
+extern "C" REX_FUNC(sub_82323A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1439].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A00(ctx, base); }
 REX_EXTERN(__imp__sub_82323A38);
-extern "C" REX_FUNC(sub_82323A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1441].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A38(ctx, base); }
+extern "C" REX_FUNC(sub_82323A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1440].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A38(ctx, base); }
 REX_EXTERN(__imp__sub_82323A68);
-extern "C" REX_FUNC(sub_82323A68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1442].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A68(ctx, base); }
+extern "C" REX_FUNC(sub_82323A68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1441].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323A68(ctx, base); }
 REX_EXTERN(__imp__sub_82323AC8);
-extern "C" REX_FUNC(sub_82323AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1443].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323AC8(ctx, base); }
+extern "C" REX_FUNC(sub_82323AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1442].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323AC8(ctx, base); }
 REX_EXTERN(__imp__sub_82323AF8);
-extern "C" REX_FUNC(sub_82323AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1444].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323AF8(ctx, base); }
+extern "C" REX_FUNC(sub_82323AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1443].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323AF8(ctx, base); }
 REX_EXTERN(__imp__sub_82323BF8);
-extern "C" REX_FUNC(sub_82323BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1445].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323BF8(ctx, base); }
+extern "C" REX_FUNC(sub_82323BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1444].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323BF8(ctx, base); }
 REX_EXTERN(__imp__sub_82323C40);
-extern "C" REX_FUNC(sub_82323C40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1446].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323C40(ctx, base); }
+extern "C" REX_FUNC(sub_82323C40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1445].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323C40(ctx, base); }
 REX_EXTERN(__imp__sub_82323CB0);
-extern "C" REX_FUNC(sub_82323CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1447].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323CB0(ctx, base); }
+extern "C" REX_FUNC(sub_82323CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1446].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323CB0(ctx, base); }
 REX_EXTERN(__imp__sub_82323D10);
-extern "C" REX_FUNC(sub_82323D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1448].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323D10(ctx, base); }
+extern "C" REX_FUNC(sub_82323D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1447].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323D10(ctx, base); }
 REX_EXTERN(__imp__sub_82323DD8);
-extern "C" REX_FUNC(sub_82323DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1449].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323DD8(ctx, base); }
+extern "C" REX_FUNC(sub_82323DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1448].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323DD8(ctx, base); }
 REX_EXTERN(__imp__sub_82323E28);
-extern "C" REX_FUNC(sub_82323E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1450].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323E28(ctx, base); }
+extern "C" REX_FUNC(sub_82323E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1449].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323E28(ctx, base); }
 REX_EXTERN(__imp__sub_82323E80);
-extern "C" REX_FUNC(sub_82323E80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1451].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323E80(ctx, base); }
+extern "C" REX_FUNC(sub_82323E80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1450].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323E80(ctx, base); }
 REX_EXTERN(__imp__sub_82323F60);
-extern "C" REX_FUNC(sub_82323F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1452].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323F60(ctx, base); }
+extern "C" REX_FUNC(sub_82323F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1451].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323F60(ctx, base); }
 REX_EXTERN(__imp__sub_82323FB8);
-extern "C" REX_FUNC(sub_82323FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1453].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323FB8(ctx, base); }
+extern "C" REX_FUNC(sub_82323FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1452].fetch_add(1, std::memory_order_relaxed); __imp__sub_82323FB8(ctx, base); }
 REX_EXTERN(__imp__sub_82324000);
-extern "C" REX_FUNC(sub_82324000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1454].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324000(ctx, base); }
+extern "C" REX_FUNC(sub_82324000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1453].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324000(ctx, base); }
 REX_EXTERN(__imp__sub_82324098);
-extern "C" REX_FUNC(sub_82324098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1455].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324098(ctx, base); }
+extern "C" REX_FUNC(sub_82324098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1454].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324098(ctx, base); }
 REX_EXTERN(__imp__sub_823240D0);
-extern "C" REX_FUNC(sub_823240D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1456].fetch_add(1, std::memory_order_relaxed); __imp__sub_823240D0(ctx, base); }
+extern "C" REX_FUNC(sub_823240D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1455].fetch_add(1, std::memory_order_relaxed); __imp__sub_823240D0(ctx, base); }
 REX_EXTERN(__imp__sub_82324108);
-extern "C" REX_FUNC(sub_82324108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1457].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324108(ctx, base); }
+extern "C" REX_FUNC(sub_82324108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1456].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324108(ctx, base); }
 REX_EXTERN(__imp__sub_82324140);
-extern "C" REX_FUNC(sub_82324140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1458].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324140(ctx, base); }
+extern "C" REX_FUNC(sub_82324140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1457].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324140(ctx, base); }
 REX_EXTERN(__imp__sub_82324188);
-extern "C" REX_FUNC(sub_82324188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1459].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324188(ctx, base); }
+extern "C" REX_FUNC(sub_82324188) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1458].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324188(ctx, base); }
 REX_EXTERN(__imp__sub_823242A8);
-extern "C" REX_FUNC(sub_823242A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1460].fetch_add(1, std::memory_order_relaxed); __imp__sub_823242A8(ctx, base); }
+extern "C" REX_FUNC(sub_823242A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1459].fetch_add(1, std::memory_order_relaxed); __imp__sub_823242A8(ctx, base); }
 REX_EXTERN(__imp__sub_823242F0);
-extern "C" REX_FUNC(sub_823242F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1461].fetch_add(1, std::memory_order_relaxed); __imp__sub_823242F0(ctx, base); }
+extern "C" REX_FUNC(sub_823242F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1460].fetch_add(1, std::memory_order_relaxed); __imp__sub_823242F0(ctx, base); }
 REX_EXTERN(__imp__sub_82324338);
-extern "C" REX_FUNC(sub_82324338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1462].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324338(ctx, base); }
+extern "C" REX_FUNC(sub_82324338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1461].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324338(ctx, base); }
 REX_EXTERN(__imp__sub_82324370);
-extern "C" REX_FUNC(sub_82324370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1463].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324370(ctx, base); }
+extern "C" REX_FUNC(sub_82324370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1462].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324370(ctx, base); }
 REX_EXTERN(__imp__sub_823243A8);
-extern "C" REX_FUNC(sub_823243A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1464].fetch_add(1, std::memory_order_relaxed); __imp__sub_823243A8(ctx, base); }
+extern "C" REX_FUNC(sub_823243A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1463].fetch_add(1, std::memory_order_relaxed); __imp__sub_823243A8(ctx, base); }
 REX_EXTERN(__imp__sub_823243E0);
-extern "C" REX_FUNC(sub_823243E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1465].fetch_add(1, std::memory_order_relaxed); __imp__sub_823243E0(ctx, base); }
+extern "C" REX_FUNC(sub_823243E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1464].fetch_add(1, std::memory_order_relaxed); __imp__sub_823243E0(ctx, base); }
 REX_EXTERN(__imp__sub_82324620);
-extern "C" REX_FUNC(sub_82324620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1466].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324620(ctx, base); }
+extern "C" REX_FUNC(sub_82324620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1465].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324620(ctx, base); }
 REX_EXTERN(__imp__sub_82324658);
-extern "C" REX_FUNC(sub_82324658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1467].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324658(ctx, base); }
+extern "C" REX_FUNC(sub_82324658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1466].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324658(ctx, base); }
 REX_EXTERN(__imp__sub_82324690);
-extern "C" REX_FUNC(sub_82324690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1468].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324690(ctx, base); }
+extern "C" REX_FUNC(sub_82324690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1467].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324690(ctx, base); }
 REX_EXTERN(__imp__sub_823246C8);
-extern "C" REX_FUNC(sub_823246C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1469].fetch_add(1, std::memory_order_relaxed); __imp__sub_823246C8(ctx, base); }
+extern "C" REX_FUNC(sub_823246C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1468].fetch_add(1, std::memory_order_relaxed); __imp__sub_823246C8(ctx, base); }
 REX_EXTERN(__imp__sub_82324700);
-extern "C" REX_FUNC(sub_82324700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1470].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324700(ctx, base); }
+extern "C" REX_FUNC(sub_82324700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1469].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324700(ctx, base); }
 REX_EXTERN(__imp__sub_82324748);
-extern "C" REX_FUNC(sub_82324748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1471].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324748(ctx, base); }
+extern "C" REX_FUNC(sub_82324748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1470].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324748(ctx, base); }
 REX_EXTERN(__imp__sub_823247D8);
-extern "C" REX_FUNC(sub_823247D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1472].fetch_add(1, std::memory_order_relaxed); __imp__sub_823247D8(ctx, base); }
+extern "C" REX_FUNC(sub_823247D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1471].fetch_add(1, std::memory_order_relaxed); __imp__sub_823247D8(ctx, base); }
 REX_EXTERN(__imp__sub_82324880);
-extern "C" REX_FUNC(sub_82324880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1473].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324880(ctx, base); }
+extern "C" REX_FUNC(sub_82324880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1472].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324880(ctx, base); }
 REX_EXTERN(__imp__sub_82324AC8);
-extern "C" REX_FUNC(sub_82324AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1474].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324AC8(ctx, base); }
+extern "C" REX_FUNC(sub_82324AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1473].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324AC8(ctx, base); }
 REX_EXTERN(__imp__sub_82324B00);
-extern "C" REX_FUNC(sub_82324B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1475].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324B00(ctx, base); }
+extern "C" REX_FUNC(sub_82324B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1474].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324B00(ctx, base); }
 REX_EXTERN(__imp__sub_82324BB0);
-extern "C" REX_FUNC(sub_82324BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1476].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324BB0(ctx, base); }
+extern "C" REX_FUNC(sub_82324BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1475].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324BB0(ctx, base); }
 REX_EXTERN(__imp__sub_82324C60);
-extern "C" REX_FUNC(sub_82324C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1477].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324C60(ctx, base); }
+extern "C" REX_FUNC(sub_82324C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1476].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324C60(ctx, base); }
 REX_EXTERN(__imp__sub_82324C98);
-extern "C" REX_FUNC(sub_82324C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1478].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324C98(ctx, base); }
+extern "C" REX_FUNC(sub_82324C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1477].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324C98(ctx, base); }
 REX_EXTERN(__imp__sub_82324CF0);
-extern "C" REX_FUNC(sub_82324CF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1479].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324CF0(ctx, base); }
+extern "C" REX_FUNC(sub_82324CF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1478].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324CF0(ctx, base); }
 REX_EXTERN(__imp__sub_82324D60);
-extern "C" REX_FUNC(sub_82324D60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1480].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324D60(ctx, base); }
+extern "C" REX_FUNC(sub_82324D60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1479].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324D60(ctx, base); }
 REX_EXTERN(__imp__sub_82324DD0);
-extern "C" REX_FUNC(sub_82324DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1481].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324DD0(ctx, base); }
+extern "C" REX_FUNC(sub_82324DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1480].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324DD0(ctx, base); }
 REX_EXTERN(__imp__sub_82324EB0);
-extern "C" REX_FUNC(sub_82324EB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1482].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324EB0(ctx, base); }
+extern "C" REX_FUNC(sub_82324EB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1481].fetch_add(1, std::memory_order_relaxed); __imp__sub_82324EB0(ctx, base); }
 REX_EXTERN(__imp__sub_82325000);
-extern "C" REX_FUNC(sub_82325000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1483].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325000(ctx, base); }
+extern "C" REX_FUNC(sub_82325000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1482].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325000(ctx, base); }
 REX_EXTERN(__imp__sub_82325040);
-extern "C" REX_FUNC(sub_82325040) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1484].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325040(ctx, base); }
+extern "C" REX_FUNC(sub_82325040) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1483].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325040(ctx, base); }
 REX_EXTERN(__imp__sub_82325080);
-extern "C" REX_FUNC(sub_82325080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1485].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325080(ctx, base); }
+extern "C" REX_FUNC(sub_82325080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1484].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325080(ctx, base); }
 REX_EXTERN(__imp__sub_823250C0);
-extern "C" REX_FUNC(sub_823250C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1486].fetch_add(1, std::memory_order_relaxed); __imp__sub_823250C0(ctx, base); }
+extern "C" REX_FUNC(sub_823250C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1485].fetch_add(1, std::memory_order_relaxed); __imp__sub_823250C0(ctx, base); }
 REX_EXTERN(__imp__sub_82325100);
-extern "C" REX_FUNC(sub_82325100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1487].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325100(ctx, base); }
+extern "C" REX_FUNC(sub_82325100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1486].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325100(ctx, base); }
 REX_EXTERN(__imp__sub_82325140);
-extern "C" REX_FUNC(sub_82325140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1488].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325140(ctx, base); }
+extern "C" REX_FUNC(sub_82325140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1487].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325140(ctx, base); }
 REX_EXTERN(__imp__sub_82325180);
-extern "C" REX_FUNC(sub_82325180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1489].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325180(ctx, base); }
+extern "C" REX_FUNC(sub_82325180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1488].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325180(ctx, base); }
 REX_EXTERN(__imp__sub_823251C0);
-extern "C" REX_FUNC(sub_823251C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1490].fetch_add(1, std::memory_order_relaxed); __imp__sub_823251C0(ctx, base); }
+extern "C" REX_FUNC(sub_823251C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1489].fetch_add(1, std::memory_order_relaxed); __imp__sub_823251C0(ctx, base); }
 REX_EXTERN(__imp__sub_823251F8);
-extern "C" REX_FUNC(sub_823251F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1491].fetch_add(1, std::memory_order_relaxed); __imp__sub_823251F8(ctx, base); }
+extern "C" REX_FUNC(sub_823251F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1490].fetch_add(1, std::memory_order_relaxed); __imp__sub_823251F8(ctx, base); }
 REX_EXTERN(__imp__sub_82325230);
-extern "C" REX_FUNC(sub_82325230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1492].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325230(ctx, base); }
+extern "C" REX_FUNC(sub_82325230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1491].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325230(ctx, base); }
 REX_EXTERN(__imp__sub_82325278);
-extern "C" REX_FUNC(sub_82325278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1493].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325278(ctx, base); }
+extern "C" REX_FUNC(sub_82325278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1492].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325278(ctx, base); }
 REX_EXTERN(__imp__sub_823252B0);
-extern "C" REX_FUNC(sub_823252B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1494].fetch_add(1, std::memory_order_relaxed); __imp__sub_823252B0(ctx, base); }
+extern "C" REX_FUNC(sub_823252B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1493].fetch_add(1, std::memory_order_relaxed); __imp__sub_823252B0(ctx, base); }
 REX_EXTERN(__imp__sub_82325310);
-extern "C" REX_FUNC(sub_82325310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1495].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325310(ctx, base); }
+extern "C" REX_FUNC(sub_82325310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1494].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325310(ctx, base); }
 REX_EXTERN(__imp__sub_82325358);
-extern "C" REX_FUNC(sub_82325358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1496].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325358(ctx, base); }
+extern "C" REX_FUNC(sub_82325358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1495].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325358(ctx, base); }
 REX_EXTERN(__imp__sub_823253A0);
-extern "C" REX_FUNC(sub_823253A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1497].fetch_add(1, std::memory_order_relaxed); __imp__sub_823253A0(ctx, base); }
+extern "C" REX_FUNC(sub_823253A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1496].fetch_add(1, std::memory_order_relaxed); __imp__sub_823253A0(ctx, base); }
 REX_EXTERN(__imp__sub_823253D8);
-extern "C" REX_FUNC(sub_823253D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1498].fetch_add(1, std::memory_order_relaxed); __imp__sub_823253D8(ctx, base); }
+extern "C" REX_FUNC(sub_823253D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1497].fetch_add(1, std::memory_order_relaxed); __imp__sub_823253D8(ctx, base); }
 REX_EXTERN(__imp__sub_82325410);
-extern "C" REX_FUNC(sub_82325410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1499].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325410(ctx, base); }
+extern "C" REX_FUNC(sub_82325410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1498].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325410(ctx, base); }
 REX_EXTERN(__imp__sub_82325448);
-extern "C" REX_FUNC(sub_82325448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1500].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325448(ctx, base); }
+extern "C" REX_FUNC(sub_82325448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1499].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325448(ctx, base); }
 REX_EXTERN(__imp__sub_82325480);
-extern "C" REX_FUNC(sub_82325480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1501].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325480(ctx, base); }
+extern "C" REX_FUNC(sub_82325480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1500].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325480(ctx, base); }
 REX_EXTERN(__imp__sub_823254B8);
-extern "C" REX_FUNC(sub_823254B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1502].fetch_add(1, std::memory_order_relaxed); __imp__sub_823254B8(ctx, base); }
+extern "C" REX_FUNC(sub_823254B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1501].fetch_add(1, std::memory_order_relaxed); __imp__sub_823254B8(ctx, base); }
 REX_EXTERN(__imp__sub_823254F0);
-extern "C" REX_FUNC(sub_823254F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1503].fetch_add(1, std::memory_order_relaxed); __imp__sub_823254F0(ctx, base); }
+extern "C" REX_FUNC(sub_823254F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1502].fetch_add(1, std::memory_order_relaxed); __imp__sub_823254F0(ctx, base); }
 REX_EXTERN(__imp__sub_82325538);
-extern "C" REX_FUNC(sub_82325538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1504].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325538(ctx, base); }
+extern "C" REX_FUNC(sub_82325538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1503].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325538(ctx, base); }
 REX_EXTERN(__imp__sub_82325580);
-extern "C" REX_FUNC(sub_82325580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1505].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325580(ctx, base); }
+extern "C" REX_FUNC(sub_82325580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1504].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325580(ctx, base); }
 REX_EXTERN(__imp__sub_823255C8);
-extern "C" REX_FUNC(sub_823255C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1506].fetch_add(1, std::memory_order_relaxed); __imp__sub_823255C8(ctx, base); }
+extern "C" REX_FUNC(sub_823255C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1505].fetch_add(1, std::memory_order_relaxed); __imp__sub_823255C8(ctx, base); }
 REX_EXTERN(__imp__sub_82325600);
-extern "C" REX_FUNC(sub_82325600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1507].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325600(ctx, base); }
+extern "C" REX_FUNC(sub_82325600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1506].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325600(ctx, base); }
 REX_EXTERN(__imp__sub_82325638);
-extern "C" REX_FUNC(sub_82325638) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1508].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325638(ctx, base); }
+extern "C" REX_FUNC(sub_82325638) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1507].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325638(ctx, base); }
 REX_EXTERN(__imp__sub_82325688);
-extern "C" REX_FUNC(sub_82325688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1509].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325688(ctx, base); }
+extern "C" REX_FUNC(sub_82325688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1508].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325688(ctx, base); }
 REX_EXTERN(__imp__sub_823256C8);
-extern "C" REX_FUNC(sub_823256C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1510].fetch_add(1, std::memory_order_relaxed); __imp__sub_823256C8(ctx, base); }
+extern "C" REX_FUNC(sub_823256C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1509].fetch_add(1, std::memory_order_relaxed); __imp__sub_823256C8(ctx, base); }
 REX_EXTERN(__imp__sub_82325708);
-extern "C" REX_FUNC(sub_82325708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1511].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325708(ctx, base); }
+extern "C" REX_FUNC(sub_82325708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1510].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325708(ctx, base); }
 REX_EXTERN(__imp__sub_82325740);
-extern "C" REX_FUNC(sub_82325740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1512].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325740(ctx, base); }
+extern "C" REX_FUNC(sub_82325740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1511].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325740(ctx, base); }
 REX_EXTERN(__imp__sub_82325778);
-extern "C" REX_FUNC(sub_82325778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1513].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325778(ctx, base); }
+extern "C" REX_FUNC(sub_82325778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1512].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325778(ctx, base); }
 REX_EXTERN(__imp__sub_823257B0);
-extern "C" REX_FUNC(sub_823257B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1514].fetch_add(1, std::memory_order_relaxed); __imp__sub_823257B0(ctx, base); }
+extern "C" REX_FUNC(sub_823257B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1513].fetch_add(1, std::memory_order_relaxed); __imp__sub_823257B0(ctx, base); }
 REX_EXTERN(__imp__sub_823257F8);
-extern "C" REX_FUNC(sub_823257F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1515].fetch_add(1, std::memory_order_relaxed); __imp__sub_823257F8(ctx, base); }
+extern "C" REX_FUNC(sub_823257F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1514].fetch_add(1, std::memory_order_relaxed); __imp__sub_823257F8(ctx, base); }
 REX_EXTERN(__imp__sub_82325898);
-extern "C" REX_FUNC(sub_82325898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1516].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325898(ctx, base); }
+extern "C" REX_FUNC(sub_82325898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1515].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325898(ctx, base); }
 REX_EXTERN(__imp__sub_82325938);
-extern "C" REX_FUNC(sub_82325938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1517].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325938(ctx, base); }
+extern "C" REX_FUNC(sub_82325938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1516].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325938(ctx, base); }
 REX_EXTERN(__imp__sub_823259D8);
-extern "C" REX_FUNC(sub_823259D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1518].fetch_add(1, std::memory_order_relaxed); __imp__sub_823259D8(ctx, base); }
+extern "C" REX_FUNC(sub_823259D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1517].fetch_add(1, std::memory_order_relaxed); __imp__sub_823259D8(ctx, base); }
 REX_EXTERN(__imp__sub_82325A78);
-extern "C" REX_FUNC(sub_82325A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1519].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325A78(ctx, base); }
+extern "C" REX_FUNC(sub_82325A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1518].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325A78(ctx, base); }
 REX_EXTERN(__imp__sub_82325B18);
-extern "C" REX_FUNC(sub_82325B18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1520].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325B18(ctx, base); }
+extern "C" REX_FUNC(sub_82325B18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1519].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325B18(ctx, base); }
 REX_EXTERN(__imp__sub_82325BB8);
-extern "C" REX_FUNC(sub_82325BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1521].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325BB8(ctx, base); }
+extern "C" REX_FUNC(sub_82325BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1520].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325BB8(ctx, base); }
 REX_EXTERN(__imp__sub_82325C58);
-extern "C" REX_FUNC(sub_82325C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1522].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325C58(ctx, base); }
+extern "C" REX_FUNC(sub_82325C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1521].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325C58(ctx, base); }
 REX_EXTERN(__imp__sub_82325CF8);
-extern "C" REX_FUNC(sub_82325CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1523].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82325CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1522].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82325D98);
-extern "C" REX_FUNC(sub_82325D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1524].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325D98(ctx, base); }
+extern "C" REX_FUNC(sub_82325D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1523].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325D98(ctx, base); }
 REX_EXTERN(__imp__sub_82325E38);
-extern "C" REX_FUNC(sub_82325E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1525].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325E38(ctx, base); }
+extern "C" REX_FUNC(sub_82325E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1524].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325E38(ctx, base); }
 REX_EXTERN(__imp__sub_82325ED8);
-extern "C" REX_FUNC(sub_82325ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1526].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325ED8(ctx, base); }
+extern "C" REX_FUNC(sub_82325ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1525].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325ED8(ctx, base); }
 REX_EXTERN(__imp__sub_82325F20);
-extern "C" REX_FUNC(sub_82325F20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1527].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325F20(ctx, base); }
+extern "C" REX_FUNC(sub_82325F20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1526].fetch_add(1, std::memory_order_relaxed); __imp__sub_82325F20(ctx, base); }
 REX_EXTERN(__imp__sub_82326160);
-extern "C" REX_FUNC(sub_82326160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1528].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326160(ctx, base); }
+extern "C" REX_FUNC(sub_82326160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1527].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326160(ctx, base); }
 REX_EXTERN(__imp__sub_823261F0);
-extern "C" REX_FUNC(sub_823261F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1529].fetch_add(1, std::memory_order_relaxed); __imp__sub_823261F0(ctx, base); }
+extern "C" REX_FUNC(sub_823261F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1528].fetch_add(1, std::memory_order_relaxed); __imp__sub_823261F0(ctx, base); }
 REX_EXTERN(__imp__sub_82326238);
-extern "C" REX_FUNC(sub_82326238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1530].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326238(ctx, base); }
+extern "C" REX_FUNC(sub_82326238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1529].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326238(ctx, base); }
 REX_EXTERN(__imp__sub_82326270);
-extern "C" REX_FUNC(sub_82326270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1531].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326270(ctx, base); }
+extern "C" REX_FUNC(sub_82326270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1530].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326270(ctx, base); }
 REX_EXTERN(__imp__sub_823262B8);
-extern "C" REX_FUNC(sub_823262B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1532].fetch_add(1, std::memory_order_relaxed); __imp__sub_823262B8(ctx, base); }
+extern "C" REX_FUNC(sub_823262B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1531].fetch_add(1, std::memory_order_relaxed); __imp__sub_823262B8(ctx, base); }
 REX_EXTERN(__imp__sub_82326308);
-extern "C" REX_FUNC(sub_82326308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1533].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326308(ctx, base); }
+extern "C" REX_FUNC(sub_82326308) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1532].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326308(ctx, base); }
 REX_EXTERN(__imp__sub_82326340);
-extern "C" REX_FUNC(sub_82326340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1534].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326340(ctx, base); }
+extern "C" REX_FUNC(sub_82326340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1533].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326340(ctx, base); }
 REX_EXTERN(__imp__sub_82326388);
-extern "C" REX_FUNC(sub_82326388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1535].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326388(ctx, base); }
+extern "C" REX_FUNC(sub_82326388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1534].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326388(ctx, base); }
 REX_EXTERN(__imp__sub_823263D0);
-extern "C" REX_FUNC(sub_823263D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1536].fetch_add(1, std::memory_order_relaxed); __imp__sub_823263D0(ctx, base); }
+extern "C" REX_FUNC(sub_823263D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1535].fetch_add(1, std::memory_order_relaxed); __imp__sub_823263D0(ctx, base); }
 REX_EXTERN(__imp__sub_82326420);
-extern "C" REX_FUNC(sub_82326420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1537].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326420(ctx, base); }
+extern "C" REX_FUNC(sub_82326420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1536].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326420(ctx, base); }
 REX_EXTERN(__imp__sub_823264B0);
-extern "C" REX_FUNC(sub_823264B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1538].fetch_add(1, std::memory_order_relaxed); __imp__sub_823264B0(ctx, base); }
+extern "C" REX_FUNC(sub_823264B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1537].fetch_add(1, std::memory_order_relaxed); __imp__sub_823264B0(ctx, base); }
 REX_EXTERN(__imp__sub_82326500);
-extern "C" REX_FUNC(sub_82326500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1539].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326500(ctx, base); }
+extern "C" REX_FUNC(sub_82326500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1538].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326500(ctx, base); }
 REX_EXTERN(__imp__sub_82326590);
-extern "C" REX_FUNC(sub_82326590) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1540].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326590(ctx, base); }
+extern "C" REX_FUNC(sub_82326590) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1539].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326590(ctx, base); }
 REX_EXTERN(__imp__sub_823265E0);
-extern "C" REX_FUNC(sub_823265E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1541].fetch_add(1, std::memory_order_relaxed); __imp__sub_823265E0(ctx, base); }
+extern "C" REX_FUNC(sub_823265E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1540].fetch_add(1, std::memory_order_relaxed); __imp__sub_823265E0(ctx, base); }
 REX_EXTERN(__imp__sub_82326670);
-extern "C" REX_FUNC(sub_82326670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1542].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326670(ctx, base); }
+extern "C" REX_FUNC(sub_82326670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1541].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326670(ctx, base); }
 REX_EXTERN(__imp__sub_823266C0);
-extern "C" REX_FUNC(sub_823266C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1543].fetch_add(1, std::memory_order_relaxed); __imp__sub_823266C0(ctx, base); }
+extern "C" REX_FUNC(sub_823266C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1542].fetch_add(1, std::memory_order_relaxed); __imp__sub_823266C0(ctx, base); }
 REX_EXTERN(__imp__sub_82326750);
-extern "C" REX_FUNC(sub_82326750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1544].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326750(ctx, base); }
+extern "C" REX_FUNC(sub_82326750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1543].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326750(ctx, base); }
 REX_EXTERN(__imp__sub_823267A0);
-extern "C" REX_FUNC(sub_823267A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1545].fetch_add(1, std::memory_order_relaxed); __imp__sub_823267A0(ctx, base); }
+extern "C" REX_FUNC(sub_823267A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1544].fetch_add(1, std::memory_order_relaxed); __imp__sub_823267A0(ctx, base); }
 REX_EXTERN(__imp__sub_823267F0);
-extern "C" REX_FUNC(sub_823267F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1546].fetch_add(1, std::memory_order_relaxed); __imp__sub_823267F0(ctx, base); }
+extern "C" REX_FUNC(sub_823267F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1545].fetch_add(1, std::memory_order_relaxed); __imp__sub_823267F0(ctx, base); }
 REX_EXTERN(__imp__sub_82326840);
-extern "C" REX_FUNC(sub_82326840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1547].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326840(ctx, base); }
+extern "C" REX_FUNC(sub_82326840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1546].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326840(ctx, base); }
 REX_EXTERN(__imp__sub_82326890);
-extern "C" REX_FUNC(sub_82326890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1548].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326890(ctx, base); }
+extern "C" REX_FUNC(sub_82326890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1547].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326890(ctx, base); }
 REX_EXTERN(__imp__sub_823268E0);
-extern "C" REX_FUNC(sub_823268E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1549].fetch_add(1, std::memory_order_relaxed); __imp__sub_823268E0(ctx, base); }
+extern "C" REX_FUNC(sub_823268E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1548].fetch_add(1, std::memory_order_relaxed); __imp__sub_823268E0(ctx, base); }
 REX_EXTERN(__imp__sub_82326930);
-extern "C" REX_FUNC(sub_82326930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1550].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326930(ctx, base); }
+extern "C" REX_FUNC(sub_82326930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1549].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326930(ctx, base); }
 REX_EXTERN(__imp__sub_823269F0);
-extern "C" REX_FUNC(sub_823269F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1551].fetch_add(1, std::memory_order_relaxed); __imp__sub_823269F0(ctx, base); }
+extern "C" REX_FUNC(sub_823269F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1550].fetch_add(1, std::memory_order_relaxed); __imp__sub_823269F0(ctx, base); }
 REX_EXTERN(__imp__sub_82326AD0);
-extern "C" REX_FUNC(sub_82326AD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1552].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326AD0(ctx, base); }
+extern "C" REX_FUNC(sub_82326AD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1551].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326AD0(ctx, base); }
 REX_EXTERN(__imp__sub_82326B90);
-extern "C" REX_FUNC(sub_82326B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1553].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326B90(ctx, base); }
+extern "C" REX_FUNC(sub_82326B90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1552].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326B90(ctx, base); }
 REX_EXTERN(__imp__sub_82326C70);
-extern "C" REX_FUNC(sub_82326C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1554].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326C70(ctx, base); }
+extern "C" REX_FUNC(sub_82326C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1553].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326C70(ctx, base); }
 REX_EXTERN(__imp__sub_82326CF8);
-extern "C" REX_FUNC(sub_82326CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1555].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82326CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1554].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82326D48);
-extern "C" REX_FUNC(sub_82326D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1556].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326D48(ctx, base); }
+extern "C" REX_FUNC(sub_82326D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1555].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326D48(ctx, base); }
 REX_EXTERN(__imp__sub_82326D98);
-extern "C" REX_FUNC(sub_82326D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1557].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326D98(ctx, base); }
+extern "C" REX_FUNC(sub_82326D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1556].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326D98(ctx, base); }
 REX_EXTERN(__imp__sub_82326DE8);
-extern "C" REX_FUNC(sub_82326DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1558].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326DE8(ctx, base); }
+extern "C" REX_FUNC(sub_82326DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1557].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326DE8(ctx, base); }
 REX_EXTERN(__imp__sub_82326E60);
-extern "C" REX_FUNC(sub_82326E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1559].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326E60(ctx, base); }
+extern "C" REX_FUNC(sub_82326E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1558].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326E60(ctx, base); }
 REX_EXTERN(__imp__sub_82326EC0);
-extern "C" REX_FUNC(sub_82326EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1560].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326EC0(ctx, base); }
+extern "C" REX_FUNC(sub_82326EC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1559].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326EC0(ctx, base); }
 REX_EXTERN(__imp__sub_82326F40);
-extern "C" REX_FUNC(sub_82326F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1561].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326F40(ctx, base); }
+extern "C" REX_FUNC(sub_82326F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1560].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326F40(ctx, base); }
 REX_EXTERN(__imp__sub_82326F90);
-extern "C" REX_FUNC(sub_82326F90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1562].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326F90(ctx, base); }
+extern "C" REX_FUNC(sub_82326F90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1561].fetch_add(1, std::memory_order_relaxed); __imp__sub_82326F90(ctx, base); }
 REX_EXTERN(__imp__sub_82327010);
-extern "C" REX_FUNC(sub_82327010) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1563].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327010(ctx, base); }
+extern "C" REX_FUNC(sub_82327010) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1562].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327010(ctx, base); }
 REX_EXTERN(__imp__sub_82327098);
-extern "C" REX_FUNC(sub_82327098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1564].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327098(ctx, base); }
+extern "C" REX_FUNC(sub_82327098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1563].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327098(ctx, base); }
 REX_EXTERN(__imp__sub_82327120);
-extern "C" REX_FUNC(sub_82327120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1565].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327120(ctx, base); }
+extern "C" REX_FUNC(sub_82327120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1564].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327120(ctx, base); }
 REX_EXTERN(__imp__sub_823271B8);
-extern "C" REX_FUNC(sub_823271B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1566].fetch_add(1, std::memory_order_relaxed); __imp__sub_823271B8(ctx, base); }
+extern "C" REX_FUNC(sub_823271B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1565].fetch_add(1, std::memory_order_relaxed); __imp__sub_823271B8(ctx, base); }
 REX_EXTERN(__imp__sub_82327238);
-extern "C" REX_FUNC(sub_82327238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1567].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327238(ctx, base); }
+extern "C" REX_FUNC(sub_82327238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1566].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327238(ctx, base); }
 REX_EXTERN(__imp__sub_823272B8);
-extern "C" REX_FUNC(sub_823272B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1568].fetch_add(1, std::memory_order_relaxed); __imp__sub_823272B8(ctx, base); }
+extern "C" REX_FUNC(sub_823272B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1567].fetch_add(1, std::memory_order_relaxed); __imp__sub_823272B8(ctx, base); }
 REX_EXTERN(__imp__sub_82327338);
-extern "C" REX_FUNC(sub_82327338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1569].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327338(ctx, base); }
+extern "C" REX_FUNC(sub_82327338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1568].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327338(ctx, base); }
 REX_EXTERN(__imp__sub_82327398);
-extern "C" REX_FUNC(sub_82327398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1570].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327398(ctx, base); }
+extern "C" REX_FUNC(sub_82327398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1569].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327398(ctx, base); }
 REX_EXTERN(__imp__sub_823273F8);
-extern "C" REX_FUNC(sub_823273F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1571].fetch_add(1, std::memory_order_relaxed); __imp__sub_823273F8(ctx, base); }
+extern "C" REX_FUNC(sub_823273F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1570].fetch_add(1, std::memory_order_relaxed); __imp__sub_823273F8(ctx, base); }
 REX_EXTERN(__imp__sub_82327470);
-extern "C" REX_FUNC(sub_82327470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1572].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327470(ctx, base); }
+extern "C" REX_FUNC(sub_82327470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1571].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327470(ctx, base); }
 REX_EXTERN(__imp__sub_823274D0);
-extern "C" REX_FUNC(sub_823274D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1573].fetch_add(1, std::memory_order_relaxed); __imp__sub_823274D0(ctx, base); }
+extern "C" REX_FUNC(sub_823274D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1572].fetch_add(1, std::memory_order_relaxed); __imp__sub_823274D0(ctx, base); }
 REX_EXTERN(__imp__sub_82327548);
-extern "C" REX_FUNC(sub_82327548) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1574].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327548(ctx, base); }
+extern "C" REX_FUNC(sub_82327548) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1573].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327548(ctx, base); }
 REX_EXTERN(__imp__sub_823275A8);
-extern "C" REX_FUNC(sub_823275A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1575].fetch_add(1, std::memory_order_relaxed); __imp__sub_823275A8(ctx, base); }
+extern "C" REX_FUNC(sub_823275A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1574].fetch_add(1, std::memory_order_relaxed); __imp__sub_823275A8(ctx, base); }
 REX_EXTERN(__imp__sub_82327608);
-extern "C" REX_FUNC(sub_82327608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1576].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327608(ctx, base); }
+extern "C" REX_FUNC(sub_82327608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1575].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327608(ctx, base); }
 REX_EXTERN(__imp__sub_82327668);
-extern "C" REX_FUNC(sub_82327668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1577].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327668(ctx, base); }
+extern "C" REX_FUNC(sub_82327668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1576].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327668(ctx, base); }
 REX_EXTERN(__imp__sub_823276C8);
-extern "C" REX_FUNC(sub_823276C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1578].fetch_add(1, std::memory_order_relaxed); __imp__sub_823276C8(ctx, base); }
+extern "C" REX_FUNC(sub_823276C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1577].fetch_add(1, std::memory_order_relaxed); __imp__sub_823276C8(ctx, base); }
 REX_EXTERN(__imp__sub_82327728);
-extern "C" REX_FUNC(sub_82327728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1579].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327728(ctx, base); }
+extern "C" REX_FUNC(sub_82327728) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1578].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327728(ctx, base); }
 REX_EXTERN(__imp__sub_82327788);
-extern "C" REX_FUNC(sub_82327788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1580].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327788(ctx, base); }
+extern "C" REX_FUNC(sub_82327788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1579].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327788(ctx, base); }
 REX_EXTERN(__imp__sub_823277E8);
-extern "C" REX_FUNC(sub_823277E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1581].fetch_add(1, std::memory_order_relaxed); __imp__sub_823277E8(ctx, base); }
+extern "C" REX_FUNC(sub_823277E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1580].fetch_add(1, std::memory_order_relaxed); __imp__sub_823277E8(ctx, base); }
 REX_EXTERN(__imp__sub_82327848);
-extern "C" REX_FUNC(sub_82327848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1582].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327848(ctx, base); }
+extern "C" REX_FUNC(sub_82327848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1581].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327848(ctx, base); }
 REX_EXTERN(__imp__sub_823278D0);
-extern "C" REX_FUNC(sub_823278D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1583].fetch_add(1, std::memory_order_relaxed); __imp__sub_823278D0(ctx, base); }
+extern "C" REX_FUNC(sub_823278D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1582].fetch_add(1, std::memory_order_relaxed); __imp__sub_823278D0(ctx, base); }
 REX_EXTERN(__imp__sub_82327930);
-extern "C" REX_FUNC(sub_82327930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1584].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327930(ctx, base); }
+extern "C" REX_FUNC(sub_82327930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1583].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327930(ctx, base); }
 REX_EXTERN(__imp__sub_82327990);
-extern "C" REX_FUNC(sub_82327990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1585].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327990(ctx, base); }
+extern "C" REX_FUNC(sub_82327990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1584].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327990(ctx, base); }
 REX_EXTERN(__imp__sub_823279F0);
-extern "C" REX_FUNC(sub_823279F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1586].fetch_add(1, std::memory_order_relaxed); __imp__sub_823279F0(ctx, base); }
+extern "C" REX_FUNC(sub_823279F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1585].fetch_add(1, std::memory_order_relaxed); __imp__sub_823279F0(ctx, base); }
 REX_EXTERN(__imp__sub_82327A50);
-extern "C" REX_FUNC(sub_82327A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1587].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327A50(ctx, base); }
+extern "C" REX_FUNC(sub_82327A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1586].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327A50(ctx, base); }
 REX_EXTERN(__imp__sub_82327AB0);
-extern "C" REX_FUNC(sub_82327AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1588].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327AB0(ctx, base); }
+extern "C" REX_FUNC(sub_82327AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1587].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327AB0(ctx, base); }
 REX_EXTERN(__imp__sub_82327AF0);
-extern "C" REX_FUNC(sub_82327AF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1589].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327AF0(ctx, base); }
+extern "C" REX_FUNC(sub_82327AF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1588].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327AF0(ctx, base); }
 REX_EXTERN(__imp__sub_82327B28);
-extern "C" REX_FUNC(sub_82327B28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1590].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327B28(ctx, base); }
+extern "C" REX_FUNC(sub_82327B28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1589].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327B28(ctx, base); }
 REX_EXTERN(__imp__sub_82327B60);
-extern "C" REX_FUNC(sub_82327B60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1591].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327B60(ctx, base); }
+extern "C" REX_FUNC(sub_82327B60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1590].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327B60(ctx, base); }
 REX_EXTERN(__imp__sub_82327BD8);
-extern "C" REX_FUNC(sub_82327BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1592].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327BD8(ctx, base); }
+extern "C" REX_FUNC(sub_82327BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1591].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327BD8(ctx, base); }
 REX_EXTERN(__imp__sub_82327C60);
-extern "C" REX_FUNC(sub_82327C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1593].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327C60(ctx, base); }
+extern "C" REX_FUNC(sub_82327C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1592].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327C60(ctx, base); }
 REX_EXTERN(__imp__sub_82327CC0);
-extern "C" REX_FUNC(sub_82327CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1594].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327CC0(ctx, base); }
+extern "C" REX_FUNC(sub_82327CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1593].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327CC0(ctx, base); }
 REX_EXTERN(__imp__sub_82327D18);
-extern "C" REX_FUNC(sub_82327D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1595].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327D18(ctx, base); }
+extern "C" REX_FUNC(sub_82327D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1594].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327D18(ctx, base); }
 REX_EXTERN(__imp__sub_82327DE8);
-extern "C" REX_FUNC(sub_82327DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1596].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327DE8(ctx, base); }
+extern "C" REX_FUNC(sub_82327DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1595].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327DE8(ctx, base); }
 REX_EXTERN(__imp__sub_82327E38);
-extern "C" REX_FUNC(sub_82327E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1597].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327E38(ctx, base); }
+extern "C" REX_FUNC(sub_82327E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1596].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327E38(ctx, base); }
 REX_EXTERN(__imp__sub_82327E88);
-extern "C" REX_FUNC(sub_82327E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1598].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327E88(ctx, base); }
+extern "C" REX_FUNC(sub_82327E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1597].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327E88(ctx, base); }
 REX_EXTERN(__imp__sub_82327EE8);
-extern "C" REX_FUNC(sub_82327EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1599].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327EE8(ctx, base); }
+extern "C" REX_FUNC(sub_82327EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1598].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327EE8(ctx, base); }
 REX_EXTERN(__imp__sub_82327F48);
-extern "C" REX_FUNC(sub_82327F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1600].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327F48(ctx, base); }
+extern "C" REX_FUNC(sub_82327F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1599].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327F48(ctx, base); }
 REX_EXTERN(__imp__sub_82327F80);
-extern "C" REX_FUNC(sub_82327F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1601].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327F80(ctx, base); }
+extern "C" REX_FUNC(sub_82327F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1600].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327F80(ctx, base); }
 REX_EXTERN(__imp__sub_82327FD0);
-extern "C" REX_FUNC(sub_82327FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1602].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327FD0(ctx, base); }
+extern "C" REX_FUNC(sub_82327FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1601].fetch_add(1, std::memory_order_relaxed); __imp__sub_82327FD0(ctx, base); }
 REX_EXTERN(__imp__sub_82328020);
-extern "C" REX_FUNC(sub_82328020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1603].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328020(ctx, base); }
+extern "C" REX_FUNC(sub_82328020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1602].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328020(ctx, base); }
 REX_EXTERN(__imp__sub_82328090);
-extern "C" REX_FUNC(sub_82328090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1604].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328090(ctx, base); }
+extern "C" REX_FUNC(sub_82328090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1603].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328090(ctx, base); }
 REX_EXTERN(__imp__sub_823280D8);
-extern "C" REX_FUNC(sub_823280D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1605].fetch_add(1, std::memory_order_relaxed); __imp__sub_823280D8(ctx, base); }
+extern "C" REX_FUNC(sub_823280D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1604].fetch_add(1, std::memory_order_relaxed); __imp__sub_823280D8(ctx, base); }
 REX_EXTERN(__imp__sub_82328120);
-extern "C" REX_FUNC(sub_82328120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1606].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328120(ctx, base); }
+extern "C" REX_FUNC(sub_82328120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1605].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328120(ctx, base); }
 REX_EXTERN(__imp__sub_82328160);
-extern "C" REX_FUNC(sub_82328160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1607].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328160(ctx, base); }
+extern "C" REX_FUNC(sub_82328160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1606].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328160(ctx, base); }
 REX_EXTERN(__imp__sub_82328198);
-extern "C" REX_FUNC(sub_82328198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1608].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328198(ctx, base); }
+extern "C" REX_FUNC(sub_82328198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1607].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328198(ctx, base); }
 REX_EXTERN(__imp__sub_823281F0);
-extern "C" REX_FUNC(sub_823281F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1609].fetch_add(1, std::memory_order_relaxed); __imp__sub_823281F0(ctx, base); }
+extern "C" REX_FUNC(sub_823281F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1608].fetch_add(1, std::memory_order_relaxed); __imp__sub_823281F0(ctx, base); }
 REX_EXTERN(__imp__sub_82328228);
-extern "C" REX_FUNC(sub_82328228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1610].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328228(ctx, base); }
+extern "C" REX_FUNC(sub_82328228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1609].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328228(ctx, base); }
 REX_EXTERN(__imp__sub_82328260);
-extern "C" REX_FUNC(sub_82328260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1611].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328260(ctx, base); }
+extern "C" REX_FUNC(sub_82328260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1610].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328260(ctx, base); }
 REX_EXTERN(__imp__sub_82328298);
-extern "C" REX_FUNC(sub_82328298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1612].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328298(ctx, base); }
+extern "C" REX_FUNC(sub_82328298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1611].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328298(ctx, base); }
 REX_EXTERN(__imp__sub_823282E0);
-extern "C" REX_FUNC(sub_823282E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1613].fetch_add(1, std::memory_order_relaxed); __imp__sub_823282E0(ctx, base); }
+extern "C" REX_FUNC(sub_823282E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1612].fetch_add(1, std::memory_order_relaxed); __imp__sub_823282E0(ctx, base); }
 REX_EXTERN(__imp__sub_82328328);
-extern "C" REX_FUNC(sub_82328328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1614].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328328(ctx, base); }
+extern "C" REX_FUNC(sub_82328328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1613].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328328(ctx, base); }
 REX_EXTERN(__imp__sub_82328370);
-extern "C" REX_FUNC(sub_82328370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1615].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328370(ctx, base); }
+extern "C" REX_FUNC(sub_82328370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1614].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328370(ctx, base); }
 REX_EXTERN(__imp__sub_823283A8);
-extern "C" REX_FUNC(sub_823283A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1616].fetch_add(1, std::memory_order_relaxed); __imp__sub_823283A8(ctx, base); }
+extern "C" REX_FUNC(sub_823283A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1615].fetch_add(1, std::memory_order_relaxed); __imp__sub_823283A8(ctx, base); }
 REX_EXTERN(__imp__sub_823283E0);
-extern "C" REX_FUNC(sub_823283E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1617].fetch_add(1, std::memory_order_relaxed); __imp__sub_823283E0(ctx, base); }
+extern "C" REX_FUNC(sub_823283E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1616].fetch_add(1, std::memory_order_relaxed); __imp__sub_823283E0(ctx, base); }
 REX_EXTERN(__imp__sub_82328418);
-extern "C" REX_FUNC(sub_82328418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1618].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328418(ctx, base); }
+extern "C" REX_FUNC(sub_82328418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1617].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328418(ctx, base); }
 REX_EXTERN(__imp__sub_82328480);
-extern "C" REX_FUNC(sub_82328480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1619].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328480(ctx, base); }
+extern "C" REX_FUNC(sub_82328480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1618].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328480(ctx, base); }
 REX_EXTERN(__imp__sub_823284E8);
-extern "C" REX_FUNC(sub_823284E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1620].fetch_add(1, std::memory_order_relaxed); __imp__sub_823284E8(ctx, base); }
+extern "C" REX_FUNC(sub_823284E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1619].fetch_add(1, std::memory_order_relaxed); __imp__sub_823284E8(ctx, base); }
 REX_EXTERN(__imp__sub_82328610);
-extern "C" REX_FUNC(sub_82328610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1621].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328610(ctx, base); }
+extern "C" REX_FUNC(sub_82328610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1620].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328610(ctx, base); }
 REX_EXTERN(__imp__sub_823287E0);
-extern "C" REX_FUNC(sub_823287E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1622].fetch_add(1, std::memory_order_relaxed); __imp__sub_823287E0(ctx, base); }
+extern "C" REX_FUNC(sub_823287E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1621].fetch_add(1, std::memory_order_relaxed); __imp__sub_823287E0(ctx, base); }
 REX_EXTERN(__imp__sub_82328880);
-extern "C" REX_FUNC(sub_82328880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1623].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328880(ctx, base); }
+extern "C" REX_FUNC(sub_82328880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1622].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328880(ctx, base); }
 REX_EXTERN(__imp__sub_82328908);
-extern "C" REX_FUNC(sub_82328908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1624].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328908(ctx, base); }
+extern "C" REX_FUNC(sub_82328908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1623].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328908(ctx, base); }
 REX_EXTERN(__imp__sub_82328960);
-extern "C" REX_FUNC(sub_82328960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1625].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328960(ctx, base); }
+extern "C" REX_FUNC(sub_82328960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1624].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328960(ctx, base); }
 REX_EXTERN(__imp__sub_82328A38);
-extern "C" REX_FUNC(sub_82328A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1626].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328A38(ctx, base); }
+extern "C" REX_FUNC(sub_82328A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1625].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328A38(ctx, base); }
 REX_EXTERN(__imp__sub_82328A80);
-extern "C" REX_FUNC(sub_82328A80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1627].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328A80(ctx, base); }
+extern "C" REX_FUNC(sub_82328A80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1626].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328A80(ctx, base); }
 REX_EXTERN(__imp__sub_82328AE8);
-extern "C" REX_FUNC(sub_82328AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1628].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328AE8(ctx, base); }
+extern "C" REX_FUNC(sub_82328AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1627].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328AE8(ctx, base); }
 REX_EXTERN(__imp__sub_82328B30);
-extern "C" REX_FUNC(sub_82328B30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1629].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328B30(ctx, base); }
+extern "C" REX_FUNC(sub_82328B30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1628].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328B30(ctx, base); }
 REX_EXTERN(__imp__sub_82328B78);
-extern "C" REX_FUNC(sub_82328B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1630].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328B78(ctx, base); }
+extern "C" REX_FUNC(sub_82328B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1629].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328B78(ctx, base); }
 REX_EXTERN(__imp__sub_82328BD0);
-extern "C" REX_FUNC(sub_82328BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1631].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82328BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1630].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82328C18);
-extern "C" REX_FUNC(sub_82328C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1632].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328C18(ctx, base); }
+extern "C" REX_FUNC(sub_82328C18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1631].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328C18(ctx, base); }
 REX_EXTERN(__imp__sub_82328C60);
-extern "C" REX_FUNC(sub_82328C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1633].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328C60(ctx, base); }
+extern "C" REX_FUNC(sub_82328C60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1632].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328C60(ctx, base); }
 REX_EXTERN(__imp__sub_82328D08);
-extern "C" REX_FUNC(sub_82328D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1634].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328D08(ctx, base); }
+extern "C" REX_FUNC(sub_82328D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1633].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328D08(ctx, base); }
 REX_EXTERN(__imp__sub_82328DB0);
-extern "C" REX_FUNC(sub_82328DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1635].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328DB0(ctx, base); }
+extern "C" REX_FUNC(sub_82328DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1634].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328DB0(ctx, base); }
 REX_EXTERN(__imp__sub_82328DE8);
-extern "C" REX_FUNC(sub_82328DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1636].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328DE8(ctx, base); }
+extern "C" REX_FUNC(sub_82328DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1635].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328DE8(ctx, base); }
 REX_EXTERN(__imp__sub_82328E30);
-extern "C" REX_FUNC(sub_82328E30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1637].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328E30(ctx, base); }
+extern "C" REX_FUNC(sub_82328E30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1636].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328E30(ctx, base); }
 REX_EXTERN(__imp__sub_82328E68);
-extern "C" REX_FUNC(sub_82328E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1638].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328E68(ctx, base); }
+extern "C" REX_FUNC(sub_82328E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1637].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328E68(ctx, base); }
 REX_EXTERN(__imp__sub_82328EA0);
-extern "C" REX_FUNC(sub_82328EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1639].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328EA0(ctx, base); }
+extern "C" REX_FUNC(sub_82328EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1638].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328EA0(ctx, base); }
 REX_EXTERN(__imp__sub_82328ED8);
-extern "C" REX_FUNC(sub_82328ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1640].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328ED8(ctx, base); }
+extern "C" REX_FUNC(sub_82328ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1639].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328ED8(ctx, base); }
 REX_EXTERN(__imp__sub_82328EF8);
-extern "C" REX_FUNC(sub_82328EF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1641].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328EF8(ctx, base); }
+extern "C" REX_FUNC(sub_82328EF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1640].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328EF8(ctx, base); }
 REX_EXTERN(__imp__sub_82328F08);
-extern "C" REX_FUNC(sub_82328F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1642].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328F08(ctx, base); }
+extern "C" REX_FUNC(sub_82328F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1641].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328F08(ctx, base); }
 REX_EXTERN(__imp__sub_82328F28);
-extern "C" REX_FUNC(sub_82328F28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1643].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328F28(ctx, base); }
+extern "C" REX_FUNC(sub_82328F28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1642].fetch_add(1, std::memory_order_relaxed); __imp__sub_82328F28(ctx, base); }
 REX_EXTERN(__imp__sub_82329128);
-extern "C" REX_FUNC(sub_82329128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1644].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329128(ctx, base); }
+extern "C" REX_FUNC(sub_82329128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1643].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329128(ctx, base); }
 REX_EXTERN(__imp__sub_82329198);
-extern "C" REX_FUNC(sub_82329198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1645].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329198(ctx, base); }
+extern "C" REX_FUNC(sub_82329198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1644].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329198(ctx, base); }
 REX_EXTERN(__imp__sub_82329278);
-extern "C" REX_FUNC(sub_82329278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1646].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329278(ctx, base); }
+extern "C" REX_FUNC(sub_82329278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1645].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329278(ctx, base); }
 REX_EXTERN(__imp__sub_82329298);
-extern "C" REX_FUNC(sub_82329298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1647].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329298(ctx, base); }
+extern "C" REX_FUNC(sub_82329298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1646].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329298(ctx, base); }
 REX_EXTERN(__imp__sub_82329400);
-extern "C" REX_FUNC(sub_82329400) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1648].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329400(ctx, base); }
+extern "C" REX_FUNC(sub_82329400) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1647].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329400(ctx, base); }
 REX_EXTERN(__imp__sub_823295D8);
-extern "C" REX_FUNC(sub_823295D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1649].fetch_add(1, std::memory_order_relaxed); __imp__sub_823295D8(ctx, base); }
+extern "C" REX_FUNC(sub_823295D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1648].fetch_add(1, std::memory_order_relaxed); __imp__sub_823295D8(ctx, base); }
 REX_EXTERN(__imp__sub_823296E8);
-extern "C" REX_FUNC(sub_823296E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1650].fetch_add(1, std::memory_order_relaxed); __imp__sub_823296E8(ctx, base); }
+extern "C" REX_FUNC(sub_823296E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1649].fetch_add(1, std::memory_order_relaxed); __imp__sub_823296E8(ctx, base); }
 REX_EXTERN(__imp__sub_82329840);
-extern "C" REX_FUNC(sub_82329840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1651].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329840(ctx, base); }
+extern "C" REX_FUNC(sub_82329840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1650].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329840(ctx, base); }
 REX_EXTERN(__imp__sub_82329890);
-extern "C" REX_FUNC(sub_82329890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1652].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329890(ctx, base); }
+extern "C" REX_FUNC(sub_82329890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1651].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329890(ctx, base); }
 REX_EXTERN(__imp__sub_823298D8);
-extern "C" REX_FUNC(sub_823298D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1653].fetch_add(1, std::memory_order_relaxed); __imp__sub_823298D8(ctx, base); }
+extern "C" REX_FUNC(sub_823298D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1652].fetch_add(1, std::memory_order_relaxed); __imp__sub_823298D8(ctx, base); }
 REX_EXTERN(__imp__sub_82329920);
-extern "C" REX_FUNC(sub_82329920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1654].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329920(ctx, base); }
+extern "C" REX_FUNC(sub_82329920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1653].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329920(ctx, base); }
 REX_EXTERN(__imp__sub_82329968);
-extern "C" REX_FUNC(sub_82329968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1655].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329968(ctx, base); }
+extern "C" REX_FUNC(sub_82329968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1654].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329968(ctx, base); }
 REX_EXTERN(__imp__sub_823299B0);
-extern "C" REX_FUNC(sub_823299B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1656].fetch_add(1, std::memory_order_relaxed); __imp__sub_823299B0(ctx, base); }
+extern "C" REX_FUNC(sub_823299B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1655].fetch_add(1, std::memory_order_relaxed); __imp__sub_823299B0(ctx, base); }
 REX_EXTERN(__imp__sub_823299F8);
-extern "C" REX_FUNC(sub_823299F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1657].fetch_add(1, std::memory_order_relaxed); __imp__sub_823299F8(ctx, base); }
+extern "C" REX_FUNC(sub_823299F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1656].fetch_add(1, std::memory_order_relaxed); __imp__sub_823299F8(ctx, base); }
 REX_EXTERN(__imp__sub_82329A30);
-extern "C" REX_FUNC(sub_82329A30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1658].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329A30(ctx, base); }
+extern "C" REX_FUNC(sub_82329A30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1657].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329A30(ctx, base); }
 REX_EXTERN(__imp__sub_82329A68);
-extern "C" REX_FUNC(sub_82329A68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1659].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329A68(ctx, base); }
+extern "C" REX_FUNC(sub_82329A68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1658].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329A68(ctx, base); }
 REX_EXTERN(__imp__sub_82329AB8);
-extern "C" REX_FUNC(sub_82329AB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1660].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329AB8(ctx, base); }
+extern "C" REX_FUNC(sub_82329AB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1659].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329AB8(ctx, base); }
 REX_EXTERN(__imp__sub_82329B08);
-extern "C" REX_FUNC(sub_82329B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1661].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B08(ctx, base); }
+extern "C" REX_FUNC(sub_82329B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1660].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B08(ctx, base); }
 REX_EXTERN(__imp__sub_82329B50);
-extern "C" REX_FUNC(sub_82329B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1662].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B50(ctx, base); }
+extern "C" REX_FUNC(sub_82329B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1661].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B50(ctx, base); }
 REX_EXTERN(__imp__sub_82329B98);
-extern "C" REX_FUNC(sub_82329B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1663].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B98(ctx, base); }
+extern "C" REX_FUNC(sub_82329B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1662].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329B98(ctx, base); }
 REX_EXTERN(__imp__sub_82329CC8);
-extern "C" REX_FUNC(sub_82329CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1664].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329CC8(ctx, base); }
+extern "C" REX_FUNC(sub_82329CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1663].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329CC8(ctx, base); }
 REX_EXTERN(__imp__sub_82329D00);
-extern "C" REX_FUNC(sub_82329D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1665].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D00(ctx, base); }
+extern "C" REX_FUNC(sub_82329D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1664].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D00(ctx, base); }
 REX_EXTERN(__imp__sub_82329D38);
-extern "C" REX_FUNC(sub_82329D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1666].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D38(ctx, base); }
+extern "C" REX_FUNC(sub_82329D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1665].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D38(ctx, base); }
 REX_EXTERN(__imp__sub_82329D70);
-extern "C" REX_FUNC(sub_82329D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1667].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D70(ctx, base); }
+extern "C" REX_FUNC(sub_82329D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1666].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329D70(ctx, base); }
 REX_EXTERN(__imp__sub_82329DB8);
-extern "C" REX_FUNC(sub_82329DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1668].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329DB8(ctx, base); }
+extern "C" REX_FUNC(sub_82329DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1667].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329DB8(ctx, base); }
 REX_EXTERN(__imp__sub_82329E00);
-extern "C" REX_FUNC(sub_82329E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1669].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E00(ctx, base); }
+extern "C" REX_FUNC(sub_82329E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1668].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E00(ctx, base); }
 REX_EXTERN(__imp__sub_82329E48);
-extern "C" REX_FUNC(sub_82329E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1670].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E48(ctx, base); }
+extern "C" REX_FUNC(sub_82329E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1669].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E48(ctx, base); }
 REX_EXTERN(__imp__sub_82329E90);
-extern "C" REX_FUNC(sub_82329E90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1671].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E90(ctx, base); }
+extern "C" REX_FUNC(sub_82329E90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1670].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329E90(ctx, base); }
 REX_EXTERN(__imp__sub_82329EC8);
-extern "C" REX_FUNC(sub_82329EC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1672].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329EC8(ctx, base); }
+extern "C" REX_FUNC(sub_82329EC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1671].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329EC8(ctx, base); }
 REX_EXTERN(__imp__sub_82329F00);
-extern "C" REX_FUNC(sub_82329F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1673].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F00(ctx, base); }
+extern "C" REX_FUNC(sub_82329F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1672].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F00(ctx, base); }
 REX_EXTERN(__imp__sub_82329F38);
-extern "C" REX_FUNC(sub_82329F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1674].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F38(ctx, base); }
+extern "C" REX_FUNC(sub_82329F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1673].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F38(ctx, base); }
 REX_EXTERN(__imp__sub_82329F80);
-extern "C" REX_FUNC(sub_82329F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1675].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F80(ctx, base); }
+extern "C" REX_FUNC(sub_82329F80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1674].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329F80(ctx, base); }
 REX_EXTERN(__imp__sub_82329FB8);
-extern "C" REX_FUNC(sub_82329FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1676].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329FB8(ctx, base); }
+extern "C" REX_FUNC(sub_82329FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1675].fetch_add(1, std::memory_order_relaxed); __imp__sub_82329FB8(ctx, base); }
 REX_EXTERN(__imp__sub_8232A000);
-extern "C" REX_FUNC(sub_8232A000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1677].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A000(ctx, base); }
+extern "C" REX_FUNC(sub_8232A000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1676].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A000(ctx, base); }
 REX_EXTERN(__imp__sub_8232A048);
-extern "C" REX_FUNC(sub_8232A048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1678].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A048(ctx, base); }
+extern "C" REX_FUNC(sub_8232A048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1677].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A048(ctx, base); }
 REX_EXTERN(__imp__sub_8232A090);
-extern "C" REX_FUNC(sub_8232A090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1679].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A090(ctx, base); }
+extern "C" REX_FUNC(sub_8232A090) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1678].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A090(ctx, base); }
 REX_EXTERN(__imp__sub_8232A0D8);
-extern "C" REX_FUNC(sub_8232A0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1680].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A0D8(ctx, base); }
+extern "C" REX_FUNC(sub_8232A0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1679].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A0D8(ctx, base); }
 REX_EXTERN(__imp__sub_8232A110);
-extern "C" REX_FUNC(sub_8232A110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1681].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A110(ctx, base); }
+extern "C" REX_FUNC(sub_8232A110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1680].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A110(ctx, base); }
 REX_EXTERN(__imp__sub_8232A158);
-extern "C" REX_FUNC(sub_8232A158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1682].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A158(ctx, base); }
+extern "C" REX_FUNC(sub_8232A158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1681].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A158(ctx, base); }
 REX_EXTERN(__imp__sub_8232A1F8);
-extern "C" REX_FUNC(sub_8232A1F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1683].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A1F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232A1F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1682].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A1F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232A240);
-extern "C" REX_FUNC(sub_8232A240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1684].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A240(ctx, base); }
+extern "C" REX_FUNC(sub_8232A240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1683].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A240(ctx, base); }
 REX_EXTERN(__imp__sub_8232A288);
-extern "C" REX_FUNC(sub_8232A288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1685].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A288(ctx, base); }
+extern "C" REX_FUNC(sub_8232A288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1684].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A288(ctx, base); }
 REX_EXTERN(__imp__sub_8232A2C0);
-extern "C" REX_FUNC(sub_8232A2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1686].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A2C0(ctx, base); }
+extern "C" REX_FUNC(sub_8232A2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1685].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A2C0(ctx, base); }
 REX_EXTERN(__imp__sub_8232A2F8);
-extern "C" REX_FUNC(sub_8232A2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1687].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A2F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232A2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1686].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A2F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232A338);
-extern "C" REX_FUNC(sub_8232A338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1688].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A338(ctx, base); }
+extern "C" REX_FUNC(sub_8232A338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1687].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A338(ctx, base); }
 REX_EXTERN(__imp__sub_8232A370);
-extern "C" REX_FUNC(sub_8232A370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1689].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A370(ctx, base); }
+extern "C" REX_FUNC(sub_8232A370) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1688].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A370(ctx, base); }
 REX_EXTERN(__imp__sub_8232A3A8);
-extern "C" REX_FUNC(sub_8232A3A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1690].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A3A8(ctx, base); }
+extern "C" REX_FUNC(sub_8232A3A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1689].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A3A8(ctx, base); }
 REX_EXTERN(__imp__sub_8232A3F0);
-extern "C" REX_FUNC(sub_8232A3F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1691].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A3F0(ctx, base); }
+extern "C" REX_FUNC(sub_8232A3F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1690].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A3F0(ctx, base); }
 REX_EXTERN(__imp__sub_8232A438);
-extern "C" REX_FUNC(sub_8232A438) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1692].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A438(ctx, base); }
+extern "C" REX_FUNC(sub_8232A438) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1691].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A438(ctx, base); }
 REX_EXTERN(__imp__sub_8232A490);
-extern "C" REX_FUNC(sub_8232A490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1693].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A490(ctx, base); }
+extern "C" REX_FUNC(sub_8232A490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1692].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A490(ctx, base); }
 REX_EXTERN(__imp__sub_8232A540);
-extern "C" REX_FUNC(sub_8232A540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1694].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A540(ctx, base); }
+extern "C" REX_FUNC(sub_8232A540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1693].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A540(ctx, base); }
 REX_EXTERN(__imp__sub_8232A5B0);
-extern "C" REX_FUNC(sub_8232A5B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1695].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A5B0(ctx, base); }
+extern "C" REX_FUNC(sub_8232A5B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1694].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A5B0(ctx, base); }
 REX_EXTERN(__imp__sub_8232A690);
-extern "C" REX_FUNC(sub_8232A690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1696].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A690(ctx, base); }
+extern "C" REX_FUNC(sub_8232A690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1695].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A690(ctx, base); }
 REX_EXTERN(__imp__sub_8232A6D0);
-extern "C" REX_FUNC(sub_8232A6D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1697].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A6D0(ctx, base); }
+extern "C" REX_FUNC(sub_8232A6D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1696].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A6D0(ctx, base); }
 REX_EXTERN(__imp__sub_8232A708);
-extern "C" REX_FUNC(sub_8232A708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1698].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A708(ctx, base); }
+extern "C" REX_FUNC(sub_8232A708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1697].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A708(ctx, base); }
 REX_EXTERN(__imp__sub_8232A838);
-extern "C" REX_FUNC(sub_8232A838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1699].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A838(ctx, base); }
+extern "C" REX_FUNC(sub_8232A838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1698].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A838(ctx, base); }
 REX_EXTERN(__imp__sub_8232A870);
-extern "C" REX_FUNC(sub_8232A870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1700].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A870(ctx, base); }
+extern "C" REX_FUNC(sub_8232A870) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1699].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A870(ctx, base); }
 REX_EXTERN(__imp__sub_8232A8B8);
-extern "C" REX_FUNC(sub_8232A8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1701].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A8B8(ctx, base); }
+extern "C" REX_FUNC(sub_8232A8B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1700].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232A8B8(ctx, base); }
 REX_EXTERN(__imp__sub_8232AAC0);
-extern "C" REX_FUNC(sub_8232AAC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1702].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AAC0(ctx, base); }
+extern "C" REX_FUNC(sub_8232AAC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1701].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AAC0(ctx, base); }
 REX_EXTERN(__imp__sub_8232AC18);
-extern "C" REX_FUNC(sub_8232AC18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1703].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AC18(ctx, base); }
+extern "C" REX_FUNC(sub_8232AC18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1702].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AC18(ctx, base); }
 REX_EXTERN(__imp__sub_8232AC80);
-extern "C" REX_FUNC(sub_8232AC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1704].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AC80(ctx, base); }
+extern "C" REX_FUNC(sub_8232AC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1703].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AC80(ctx, base); }
 REX_EXTERN(__imp__sub_8232ACE0);
-extern "C" REX_FUNC(sub_8232ACE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1705].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ACE0(ctx, base); }
+extern "C" REX_FUNC(sub_8232ACE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1704].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ACE0(ctx, base); }
 REX_EXTERN(__imp__sub_8232AD38);
-extern "C" REX_FUNC(sub_8232AD38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1706].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AD38(ctx, base); }
+extern "C" REX_FUNC(sub_8232AD38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1705].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AD38(ctx, base); }
 REX_EXTERN(__imp__sub_8232ADA8);
-extern "C" REX_FUNC(sub_8232ADA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1707].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ADA8(ctx, base); }
+extern "C" REX_FUNC(sub_8232ADA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1706].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ADA8(ctx, base); }
 REX_EXTERN(__imp__sub_8232AEA8);
-extern "C" REX_FUNC(sub_8232AEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1708].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AEA8(ctx, base); }
+extern "C" REX_FUNC(sub_8232AEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1707].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AEA8(ctx, base); }
 REX_EXTERN(__imp__sub_8232AFB8);
-extern "C" REX_FUNC(sub_8232AFB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1709].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AFB8(ctx, base); }
+extern "C" REX_FUNC(sub_8232AFB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1708].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232AFB8(ctx, base); }
 REX_EXTERN(__imp__sub_8232B078);
-extern "C" REX_FUNC(sub_8232B078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1710].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B078(ctx, base); }
+extern "C" REX_FUNC(sub_8232B078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1709].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B078(ctx, base); }
 REX_EXTERN(__imp__sub_8232B150);
-extern "C" REX_FUNC(sub_8232B150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1711].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B150(ctx, base); }
+extern "C" REX_FUNC(sub_8232B150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1710].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B150(ctx, base); }
 REX_EXTERN(__imp__sub_8232B248);
-extern "C" REX_FUNC(sub_8232B248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1712].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B248(ctx, base); }
+extern "C" REX_FUNC(sub_8232B248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1711].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B248(ctx, base); }
 REX_EXTERN(__imp__sub_8232B450);
-extern "C" REX_FUNC(sub_8232B450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1713].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B450(ctx, base); }
+extern "C" REX_FUNC(sub_8232B450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1712].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B450(ctx, base); }
 REX_EXTERN(__imp__sub_8232B580);
-extern "C" REX_FUNC(sub_8232B580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1714].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B580(ctx, base); }
+extern "C" REX_FUNC(sub_8232B580) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1713].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B580(ctx, base); }
 REX_EXTERN(__imp__sub_8232B640);
-extern "C" REX_FUNC(sub_8232B640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1715].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B640(ctx, base); }
+extern "C" REX_FUNC(sub_8232B640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1714].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B640(ctx, base); }
 REX_EXTERN(__imp__sub_8232B700);
-extern "C" REX_FUNC(sub_8232B700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1716].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B700(ctx, base); }
+extern "C" REX_FUNC(sub_8232B700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1715].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B700(ctx, base); }
 REX_EXTERN(__imp__sub_8232B858);
-extern "C" REX_FUNC(sub_8232B858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1717].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B858(ctx, base); }
+extern "C" REX_FUNC(sub_8232B858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1716].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B858(ctx, base); }
 REX_EXTERN(__imp__sub_8232B958);
-extern "C" REX_FUNC(sub_8232B958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1718].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B958(ctx, base); }
+extern "C" REX_FUNC(sub_8232B958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1717].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232B958(ctx, base); }
 REX_EXTERN(__imp__sub_8232BA58);
-extern "C" REX_FUNC(sub_8232BA58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1719].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BA58(ctx, base); }
+extern "C" REX_FUNC(sub_8232BA58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1718].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BA58(ctx, base); }
 REX_EXTERN(__imp__sub_8232BB38);
-extern "C" REX_FUNC(sub_8232BB38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1720].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BB38(ctx, base); }
+extern "C" REX_FUNC(sub_8232BB38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1719].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BB38(ctx, base); }
 REX_EXTERN(__imp__sub_8232BC10);
-extern "C" REX_FUNC(sub_8232BC10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1721].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BC10(ctx, base); }
+extern "C" REX_FUNC(sub_8232BC10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1720].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BC10(ctx, base); }
 REX_EXTERN(__imp__sub_8232BCE8);
-extern "C" REX_FUNC(sub_8232BCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1722].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BCE8(ctx, base); }
+extern "C" REX_FUNC(sub_8232BCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1721].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BCE8(ctx, base); }
 REX_EXTERN(__imp__sub_8232BD00);
-extern "C" REX_FUNC(sub_8232BD00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1723].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD00(ctx, base); }
+extern "C" REX_FUNC(sub_8232BD00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1722].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD00(ctx, base); }
 REX_EXTERN(__imp__sub_8232BD08);
-extern "C" REX_FUNC(sub_8232BD08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1724].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD08(ctx, base); }
+extern "C" REX_FUNC(sub_8232BD08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1723].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD08(ctx, base); }
 REX_EXTERN(__imp__sub_8232BD20);
-extern "C" REX_FUNC(sub_8232BD20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1725].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD20(ctx, base); }
+extern "C" REX_FUNC(sub_8232BD20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1724].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD20(ctx, base); }
 REX_EXTERN(__imp__sub_8232BD28);
-extern "C" REX_FUNC(sub_8232BD28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1726].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD28(ctx, base); }
+extern "C" REX_FUNC(sub_8232BD28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1725].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BD28(ctx, base); }
 REX_EXTERN(__imp__sub_8232BE50);
-extern "C" REX_FUNC(sub_8232BE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1727].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BE50(ctx, base); }
+extern "C" REX_FUNC(sub_8232BE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1726].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BE50(ctx, base); }
 REX_EXTERN(__imp__sub_8232BF60);
-extern "C" REX_FUNC(sub_8232BF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1728].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BF60(ctx, base); }
+extern "C" REX_FUNC(sub_8232BF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1727].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232BF60(ctx, base); }
 REX_EXTERN(__imp__sub_8232C108);
-extern "C" REX_FUNC(sub_8232C108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1729].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C108(ctx, base); }
+extern "C" REX_FUNC(sub_8232C108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1728].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C108(ctx, base); }
 REX_EXTERN(__imp__sub_8232C1B0);
-extern "C" REX_FUNC(sub_8232C1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1730].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C1B0(ctx, base); }
+extern "C" REX_FUNC(sub_8232C1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1729].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C1B0(ctx, base); }
 // sub_8232C3F8: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_8232C478);
-extern "C" REX_FUNC(sub_8232C478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1732].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C478(ctx, base); }
+extern "C" REX_FUNC(sub_8232C478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1731].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C478(ctx, base); }
 REX_EXTERN(__imp__sub_8232C4C8);
-extern "C" REX_FUNC(sub_8232C4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1733].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C4C8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1732].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C4C8(ctx, base); }
 REX_EXTERN(__imp__sub_8232C530);
-extern "C" REX_FUNC(sub_8232C530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1734].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C530(ctx, base); }
+extern "C" REX_FUNC(sub_8232C530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1733].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C530(ctx, base); }
 REX_EXTERN(__imp__sub_8232C550);
-extern "C" REX_FUNC(sub_8232C550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1735].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C550(ctx, base); }
+extern "C" REX_FUNC(sub_8232C550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1734].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C550(ctx, base); }
 REX_EXTERN(__imp__sub_8232C558);
-extern "C" REX_FUNC(sub_8232C558) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1736].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C558(ctx, base); }
+extern "C" REX_FUNC(sub_8232C558) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1735].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C558(ctx, base); }
 REX_EXTERN(__imp__sub_8232C5E8);
-extern "C" REX_FUNC(sub_8232C5E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1737].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C5E8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C5E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1736].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C5E8(ctx, base); }
 REX_EXTERN(__imp__sub_8232C5F8);
-extern "C" REX_FUNC(sub_8232C5F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1738].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C5F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C5F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1737].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C5F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232C600);
-extern "C" REX_FUNC(sub_8232C600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1739].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C600(ctx, base); }
+extern "C" REX_FUNC(sub_8232C600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1738].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C600(ctx, base); }
 REX_EXTERN(__imp__sub_8232C650);
-extern "C" REX_FUNC(sub_8232C650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1740].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C650(ctx, base); }
+extern "C" REX_FUNC(sub_8232C650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1739].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C650(ctx, base); }
 REX_EXTERN(__imp__sub_8232C658);
-extern "C" REX_FUNC(sub_8232C658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1741].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C658(ctx, base); }
+extern "C" REX_FUNC(sub_8232C658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1740].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C658(ctx, base); }
 REX_EXTERN(__imp__sub_8232C670);
-extern "C" REX_FUNC(sub_8232C670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1742].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C670(ctx, base); }
+extern "C" REX_FUNC(sub_8232C670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1741].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C670(ctx, base); }
 REX_EXTERN(__imp__sub_8232C6A0);
-extern "C" REX_FUNC(sub_8232C6A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1743].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6A0(ctx, base); }
+extern "C" REX_FUNC(sub_8232C6A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1742].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6A0(ctx, base); }
 REX_EXTERN(__imp__sub_8232C6A8);
-extern "C" REX_FUNC(sub_8232C6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1744].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6A8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1743].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6A8(ctx, base); }
 REX_EXTERN(__imp__sub_8232C6F8);
-extern "C" REX_FUNC(sub_8232C6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1745].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1744].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C6F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232C830);
-extern "C" REX_FUNC(sub_8232C830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1746].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C830(ctx, base); }
+extern "C" REX_FUNC(sub_8232C830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1745].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C830(ctx, base); }
 REX_EXTERN(__imp__sub_8232C8D0);
-extern "C" REX_FUNC(sub_8232C8D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1747].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C8D0(ctx, base); }
+extern "C" REX_FUNC(sub_8232C8D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1746].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C8D0(ctx, base); }
 REX_EXTERN(__imp__sub_8232C908);
-extern "C" REX_FUNC(sub_8232C908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1748].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C908(ctx, base); }
+extern "C" REX_FUNC(sub_8232C908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1747].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C908(ctx, base); }
 REX_EXTERN(__imp__sub_8232C970);
-extern "C" REX_FUNC(sub_8232C970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1749].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C970(ctx, base); }
+extern "C" REX_FUNC(sub_8232C970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1748].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C970(ctx, base); }
 REX_EXTERN(__imp__sub_8232C9E8);
-extern "C" REX_FUNC(sub_8232C9E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1750].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C9E8(ctx, base); }
+extern "C" REX_FUNC(sub_8232C9E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1749].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232C9E8(ctx, base); }
 REX_EXTERN(__imp__sub_8232CA80);
-extern "C" REX_FUNC(sub_8232CA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1751].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CA80(ctx, base); }
+extern "C" REX_FUNC(sub_8232CA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1750].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CA80(ctx, base); }
 REX_EXTERN(__imp__sub_8232CBB8);
-extern "C" REX_FUNC(sub_8232CBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1752].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CBB8(ctx, base); }
+extern "C" REX_FUNC(sub_8232CBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1751].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CBB8(ctx, base); }
 REX_EXTERN(__imp__sub_8232CFA8);
-extern "C" REX_FUNC(sub_8232CFA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1753].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CFA8(ctx, base); }
+extern "C" REX_FUNC(sub_8232CFA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1752].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232CFA8(ctx, base); }
 REX_EXTERN(__imp__sub_8232D068);
-extern "C" REX_FUNC(sub_8232D068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1754].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D068(ctx, base); }
+extern "C" REX_FUNC(sub_8232D068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1753].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D068(ctx, base); }
 REX_EXTERN(__imp__sub_8232D0F8);
-extern "C" REX_FUNC(sub_8232D0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1755].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D0F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232D0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1754].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D0F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232D11C);
-extern "C" REX_FUNC(sub_8232D11C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1756].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D11C(ctx, base); }
+extern "C" REX_FUNC(sub_8232D11C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1755].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D11C(ctx, base); }
 REX_EXTERN(__imp__sub_8232D120);
-extern "C" REX_FUNC(sub_8232D120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1757].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D120(ctx, base); }
+extern "C" REX_FUNC(sub_8232D120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1756].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D120(ctx, base); }
 REX_EXTERN(__imp__sub_8232D6A8);
-extern "C" REX_FUNC(sub_8232D6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1758].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D6A8(ctx, base); }
+extern "C" REX_FUNC(sub_8232D6A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1757].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D6A8(ctx, base); }
 REX_EXTERN(__imp__sub_8232D6E8);
-extern "C" REX_FUNC(sub_8232D6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1759].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D6E8(ctx, base); }
+extern "C" REX_FUNC(sub_8232D6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1758].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D6E8(ctx, base); }
 REX_EXTERN(__imp__sub_8232D70C);
-extern "C" REX_FUNC(sub_8232D70C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1760].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D70C(ctx, base); }
+extern "C" REX_FUNC(sub_8232D70C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1759].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D70C(ctx, base); }
 REX_EXTERN(__imp__sub_8232D710);
-extern "C" REX_FUNC(sub_8232D710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1761].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D710(ctx, base); }
+extern "C" REX_FUNC(sub_8232D710) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1760].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D710(ctx, base); }
 REX_EXTERN(__imp__sub_8232D778);
-extern "C" REX_FUNC(sub_8232D778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1762].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D778(ctx, base); }
+extern "C" REX_FUNC(sub_8232D778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1761].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D778(ctx, base); }
 REX_EXTERN(__imp__sub_8232D788);
-extern "C" REX_FUNC(sub_8232D788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1763].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D788(ctx, base); }
+extern "C" REX_FUNC(sub_8232D788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1762].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D788(ctx, base); }
 REX_EXTERN(__imp__sub_8232D7E0);
-extern "C" REX_FUNC(sub_8232D7E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1764].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D7E0(ctx, base); }
+extern "C" REX_FUNC(sub_8232D7E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1763].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232D7E0(ctx, base); }
 REX_EXTERN(__imp__sub_8232DB40);
-extern "C" REX_FUNC(sub_8232DB40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1765].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DB40(ctx, base); }
+extern "C" REX_FUNC(sub_8232DB40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1764].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DB40(ctx, base); }
 REX_EXTERN(__imp__sub_8232DDF0);
-extern "C" REX_FUNC(sub_8232DDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1766].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DDF0(ctx, base); }
+extern "C" REX_FUNC(sub_8232DDF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1765].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DDF0(ctx, base); }
 REX_EXTERN(__imp__sub_8232DDF8);
-extern "C" REX_FUNC(sub_8232DDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1767].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DDF8(ctx, base); }
+extern "C" REX_FUNC(sub_8232DDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1766].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DDF8(ctx, base); }
 REX_EXTERN(__imp__sub_8232DE20);
-extern "C" REX_FUNC(sub_8232DE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1768].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE20(ctx, base); }
+extern "C" REX_FUNC(sub_8232DE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1767].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE20(ctx, base); }
 REX_EXTERN(__imp__sub_8232DE68);
-extern "C" REX_FUNC(sub_8232DE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1769].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE68(ctx, base); }
+extern "C" REX_FUNC(sub_8232DE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1768].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE68(ctx, base); }
 REX_EXTERN(__imp__sub_8232DE78);
-extern "C" REX_FUNC(sub_8232DE78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1770].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE78(ctx, base); }
+extern "C" REX_FUNC(sub_8232DE78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1769].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE78(ctx, base); }
 REX_EXTERN(__imp__sub_8232DE88);
-extern "C" REX_FUNC(sub_8232DE88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1771].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE88(ctx, base); }
+extern "C" REX_FUNC(sub_8232DE88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1770].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE88(ctx, base); }
 REX_EXTERN(__imp__sub_8232DE90);
-extern "C" REX_FUNC(sub_8232DE90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1772].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE90(ctx, base); }
+extern "C" REX_FUNC(sub_8232DE90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1771].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DE90(ctx, base); }
 REX_EXTERN(__imp__sub_8232DEA8);
-extern "C" REX_FUNC(sub_8232DEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1773].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DEA8(ctx, base); }
+extern "C" REX_FUNC(sub_8232DEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1772].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DEA8(ctx, base); }
 REX_EXTERN(__imp__sub_8232DEB0);
-extern "C" REX_FUNC(sub_8232DEB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1774].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DEB0(ctx, base); }
+extern "C" REX_FUNC(sub_8232DEB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1773].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DEB0(ctx, base); }
 REX_EXTERN(__imp__sub_8232DF18);
-extern "C" REX_FUNC(sub_8232DF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1775].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF18(ctx, base); }
+extern "C" REX_FUNC(sub_8232DF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1774].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF18(ctx, base); }
 REX_EXTERN(__imp__sub_8232DF30);
-extern "C" REX_FUNC(sub_8232DF30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1776].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF30(ctx, base); }
+extern "C" REX_FUNC(sub_8232DF30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1775].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF30(ctx, base); }
 REX_EXTERN(__imp__sub_8232DF90);
-extern "C" REX_FUNC(sub_8232DF90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1777].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF90(ctx, base); }
+extern "C" REX_FUNC(sub_8232DF90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1776].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DF90(ctx, base); }
 REX_EXTERN(__imp__sub_8232DFC8);
-extern "C" REX_FUNC(sub_8232DFC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1778].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DFC8(ctx, base); }
+extern "C" REX_FUNC(sub_8232DFC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1777].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232DFC8(ctx, base); }
 REX_EXTERN(__imp__sub_8232E000);
-extern "C" REX_FUNC(sub_8232E000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1779].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E000(ctx, base); }
+extern "C" REX_FUNC(sub_8232E000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1778].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E000(ctx, base); }
 REX_EXTERN(__imp__sub_8232E088);
-extern "C" REX_FUNC(sub_8232E088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1780].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E088(ctx, base); }
+extern "C" REX_FUNC(sub_8232E088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1779].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E088(ctx, base); }
 REX_EXTERN(__imp__sub_8232E150);
-extern "C" REX_FUNC(sub_8232E150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1781].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E150(ctx, base); }
+extern "C" REX_FUNC(sub_8232E150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1780].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E150(ctx, base); }
 REX_EXTERN(__imp__sub_8232E1B0);
-extern "C" REX_FUNC(sub_8232E1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1782].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E1B0(ctx, base); }
+extern "C" REX_FUNC(sub_8232E1B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1781].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E1B0(ctx, base); }
 REX_EXTERN(__imp__sub_8232E2E8);
-extern "C" REX_FUNC(sub_8232E2E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1783].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E2E8(ctx, base); }
+extern "C" REX_FUNC(sub_8232E2E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1782].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E2E8(ctx, base); }
 REX_EXTERN(__imp__sub_8232E390);
-extern "C" REX_FUNC(sub_8232E390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1784].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E390(ctx, base); }
+extern "C" REX_FUNC(sub_8232E390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1783].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E390(ctx, base); }
 REX_EXTERN(__imp__sub_8232E4C8);
-extern "C" REX_FUNC(sub_8232E4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1785].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E4C8(ctx, base); }
+extern "C" REX_FUNC(sub_8232E4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1784].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E4C8(ctx, base); }
 REX_EXTERN(__imp__sub_8232E570);
-extern "C" REX_FUNC(sub_8232E570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1786].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E570(ctx, base); }
+extern "C" REX_FUNC(sub_8232E570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1785].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E570(ctx, base); }
 REX_EXTERN(__imp__sub_8232E5C0);
-extern "C" REX_FUNC(sub_8232E5C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1787].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E5C0(ctx, base); }
+extern "C" REX_FUNC(sub_8232E5C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1786].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E5C0(ctx, base); }
 REX_EXTERN(__imp__sub_8232E660);
-extern "C" REX_FUNC(sub_8232E660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1788].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E660(ctx, base); }
+extern "C" REX_FUNC(sub_8232E660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1787].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E660(ctx, base); }
 REX_EXTERN(__imp__sub_8232E668);
-extern "C" REX_FUNC(sub_8232E668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1789].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E668(ctx, base); }
+extern "C" REX_FUNC(sub_8232E668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1788].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E668(ctx, base); }
 REX_EXTERN(__imp__sub_8232E718);
-extern "C" REX_FUNC(sub_8232E718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1790].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E718(ctx, base); }
+extern "C" REX_FUNC(sub_8232E718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1789].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E718(ctx, base); }
 REX_EXTERN(__imp__sub_8232E778);
-extern "C" REX_FUNC(sub_8232E778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1791].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E778(ctx, base); }
+extern "C" REX_FUNC(sub_8232E778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1790].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E778(ctx, base); }
 REX_EXTERN(__imp__sub_8232E878);
-extern "C" REX_FUNC(sub_8232E878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1792].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E878(ctx, base); }
+extern "C" REX_FUNC(sub_8232E878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1791].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E878(ctx, base); }
 REX_EXTERN(__imp__sub_8232E938);
-extern "C" REX_FUNC(sub_8232E938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1793].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E938(ctx, base); }
+extern "C" REX_FUNC(sub_8232E938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1792].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E938(ctx, base); }
 REX_EXTERN(__imp__sub_8232E998);
-extern "C" REX_FUNC(sub_8232E998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1794].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E998(ctx, base); }
+extern "C" REX_FUNC(sub_8232E998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1793].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E998(ctx, base); }
 REX_EXTERN(__imp__sub_8232E9F8);
-extern "C" REX_FUNC(sub_8232E9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1795].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E9F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232E9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1794].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232E9F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232EAF8);
-extern "C" REX_FUNC(sub_8232EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1796].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EAF8(ctx, base); }
+extern "C" REX_FUNC(sub_8232EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1795].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EAF8(ctx, base); }
 REX_EXTERN(__imp__sub_8232EB98);
-extern "C" REX_FUNC(sub_8232EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1797].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EB98(ctx, base); }
+extern "C" REX_FUNC(sub_8232EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1796].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EB98(ctx, base); }
 REX_EXTERN(__imp__sub_8232EBB8);
-extern "C" REX_FUNC(sub_8232EBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1798].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EBB8(ctx, base); }
+extern "C" REX_FUNC(sub_8232EBB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1797].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EBB8(ctx, base); }
 REX_EXTERN(__imp__sub_8232EC50);
-extern "C" REX_FUNC(sub_8232EC50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1799].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EC50(ctx, base); }
+extern "C" REX_FUNC(sub_8232EC50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1798].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EC50(ctx, base); }
 REX_EXTERN(__imp__sub_8232EC98);
-extern "C" REX_FUNC(sub_8232EC98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1800].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EC98(ctx, base); }
+extern "C" REX_FUNC(sub_8232EC98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1799].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EC98(ctx, base); }
 REX_EXTERN(__imp__sub_8232ECD8);
-extern "C" REX_FUNC(sub_8232ECD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1801].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ECD8(ctx, base); }
+extern "C" REX_FUNC(sub_8232ECD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1800].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ECD8(ctx, base); }
 REX_EXTERN(__imp__sub_8232ED20);
-extern "C" REX_FUNC(sub_8232ED20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1802].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED20(ctx, base); }
+extern "C" REX_FUNC(sub_8232ED20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1801].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED20(ctx, base); }
 REX_EXTERN(__imp__sub_8232ED40);
-extern "C" REX_FUNC(sub_8232ED40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1803].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED40(ctx, base); }
+extern "C" REX_FUNC(sub_8232ED40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1802].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED40(ctx, base); }
 REX_EXTERN(__imp__sub_8232ED98);
-extern "C" REX_FUNC(sub_8232ED98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1804].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED98(ctx, base); }
+extern "C" REX_FUNC(sub_8232ED98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1803].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232ED98(ctx, base); }
 REX_EXTERN(__imp__sub_8232EDE8);
-extern "C" REX_FUNC(sub_8232EDE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1805].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EDE8(ctx, base); }
+extern "C" REX_FUNC(sub_8232EDE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1804].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EDE8(ctx, base); }
 REX_EXTERN(__imp__sub_8232EE68);
-extern "C" REX_FUNC(sub_8232EE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1806].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EE68(ctx, base); }
+extern "C" REX_FUNC(sub_8232EE68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1805].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EE68(ctx, base); }
 REX_EXTERN(__imp__sub_8232EEC0);
-extern "C" REX_FUNC(sub_8232EEC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1807].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EEC0(ctx, base); }
+extern "C" REX_FUNC(sub_8232EEC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1806].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EEC0(ctx, base); }
 REX_EXTERN(__imp__sub_8232EED8);
-extern "C" REX_FUNC(sub_8232EED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1808].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EED8(ctx, base); }
+extern "C" REX_FUNC(sub_8232EED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1807].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EED8(ctx, base); }
 REX_EXTERN(__imp__sub_8232EF38);
-extern "C" REX_FUNC(sub_8232EF38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1809].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EF38(ctx, base); }
+extern "C" REX_FUNC(sub_8232EF38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1808].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EF38(ctx, base); }
 REX_EXTERN(__imp__sub_8232EF98);
-extern "C" REX_FUNC(sub_8232EF98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1810].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EF98(ctx, base); }
+extern "C" REX_FUNC(sub_8232EF98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1809].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EF98(ctx, base); }
 REX_EXTERN(__imp__sub_8232EFC0);
-extern "C" REX_FUNC(sub_8232EFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1811].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EFC0(ctx, base); }
+extern "C" REX_FUNC(sub_8232EFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1810].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232EFC0(ctx, base); }
 REX_EXTERN(__imp__sub_8232F068);
-extern "C" REX_FUNC(sub_8232F068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1812].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F068(ctx, base); }
+extern "C" REX_FUNC(sub_8232F068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1811].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F068(ctx, base); }
 REX_EXTERN(__imp__sub_8232F0C0);
-extern "C" REX_FUNC(sub_8232F0C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1813].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F0C0(ctx, base); }
+extern "C" REX_FUNC(sub_8232F0C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1812].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F0C0(ctx, base); }
 REX_EXTERN(__imp__sub_8232F168);
-extern "C" REX_FUNC(sub_8232F168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1814].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F168(ctx, base); }
+extern "C" REX_FUNC(sub_8232F168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1813].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F168(ctx, base); }
 REX_EXTERN(__imp__sub_8232F210);
-extern "C" REX_FUNC(sub_8232F210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1815].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F210(ctx, base); }
+extern "C" REX_FUNC(sub_8232F210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1814].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F210(ctx, base); }
 REX_EXTERN(__imp__sub_8232F2D0);
-extern "C" REX_FUNC(sub_8232F2D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1816].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F2D0(ctx, base); }
+extern "C" REX_FUNC(sub_8232F2D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1815].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F2D0(ctx, base); }
 REX_EXTERN(__imp__sub_8232F398);
-extern "C" REX_FUNC(sub_8232F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1817].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F398(ctx, base); }
+extern "C" REX_FUNC(sub_8232F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1816].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F398(ctx, base); }
 REX_EXTERN(__imp__sub_8232F420);
-extern "C" REX_FUNC(sub_8232F420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1818].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F420(ctx, base); }
+extern "C" REX_FUNC(sub_8232F420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1817].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F420(ctx, base); }
 REX_EXTERN(__imp__sub_8232F628);
-extern "C" REX_FUNC(sub_8232F628) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1819].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F628(ctx, base); }
+extern "C" REX_FUNC(sub_8232F628) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1818].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F628(ctx, base); }
 REX_EXTERN(__imp__sub_8232F688);
-extern "C" REX_FUNC(sub_8232F688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1820].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F688(ctx, base); }
+extern "C" REX_FUNC(sub_8232F688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1819].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F688(ctx, base); }
 REX_EXTERN(__imp__sub_8232F6E0);
-extern "C" REX_FUNC(sub_8232F6E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1821].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F6E0(ctx, base); }
+extern "C" REX_FUNC(sub_8232F6E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1820].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F6E0(ctx, base); }
 REX_EXTERN(__imp__sub_8232F6E8);
-extern "C" REX_FUNC(sub_8232F6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1822].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F6E8(ctx, base); }
+extern "C" REX_FUNC(sub_8232F6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1821].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F6E8(ctx, base); }
 REX_EXTERN(__imp__sub_8232F748);
-extern "C" REX_FUNC(sub_8232F748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1823].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F748(ctx, base); }
+extern "C" REX_FUNC(sub_8232F748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1822].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F748(ctx, base); }
 REX_EXTERN(__imp__sub_8232F750);
-extern "C" REX_FUNC(sub_8232F750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1824].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F750(ctx, base); }
+extern "C" REX_FUNC(sub_8232F750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1823].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F750(ctx, base); }
 REX_EXTERN(__imp__sub_8232F758);
-extern "C" REX_FUNC(sub_8232F758) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1825].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F758(ctx, base); }
+extern "C" REX_FUNC(sub_8232F758) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1824].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F758(ctx, base); }
 REX_EXTERN(__imp__sub_8232F760);
-extern "C" REX_FUNC(sub_8232F760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1826].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F760(ctx, base); }
+extern "C" REX_FUNC(sub_8232F760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1825].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F760(ctx, base); }
 REX_EXTERN(__imp__sub_8232F768);
-extern "C" REX_FUNC(sub_8232F768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1827].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F768(ctx, base); }
+extern "C" REX_FUNC(sub_8232F768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1826].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F768(ctx, base); }
 REX_EXTERN(__imp__sub_8232F770);
-extern "C" REX_FUNC(sub_8232F770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1828].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F770(ctx, base); }
+extern "C" REX_FUNC(sub_8232F770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1827].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F770(ctx, base); }
 REX_EXTERN(__imp__sub_8232F778);
-extern "C" REX_FUNC(sub_8232F778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1829].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F778(ctx, base); }
+extern "C" REX_FUNC(sub_8232F778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1828].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F778(ctx, base); }
 REX_EXTERN(__imp__sub_8232F7C8);
-extern "C" REX_FUNC(sub_8232F7C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1830].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F7C8(ctx, base); }
+extern "C" REX_FUNC(sub_8232F7C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1829].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F7C8(ctx, base); }
 REX_EXTERN(__imp__sub_8232F810);
-extern "C" REX_FUNC(sub_8232F810) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1831].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F810(ctx, base); }
+extern "C" REX_FUNC(sub_8232F810) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1830].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F810(ctx, base); }
 REX_EXTERN(__imp__sub_8232F890);
-extern "C" REX_FUNC(sub_8232F890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1832].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F890(ctx, base); }
+extern "C" REX_FUNC(sub_8232F890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1831].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F890(ctx, base); }
 REX_EXTERN(__imp__sub_8232F8F8);
-extern "C" REX_FUNC(sub_8232F8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1833].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F8F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232F8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1832].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F8F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232F9B8);
-extern "C" REX_FUNC(sub_8232F9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1834].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F9B8(ctx, base); }
+extern "C" REX_FUNC(sub_8232F9B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1833].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F9B8(ctx, base); }
 REX_EXTERN(__imp__sub_8232F9F8);
-extern "C" REX_FUNC(sub_8232F9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1835].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F9F8(ctx, base); }
+extern "C" REX_FUNC(sub_8232F9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1834].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232F9F8(ctx, base); }
 REX_EXTERN(__imp__sub_8232FAA0);
-extern "C" REX_FUNC(sub_8232FAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1836].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FAA0(ctx, base); }
+extern "C" REX_FUNC(sub_8232FAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1835].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FAA0(ctx, base); }
 REX_EXTERN(__imp__sub_8232FB48);
-extern "C" REX_FUNC(sub_8232FB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1837].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FB48(ctx, base); }
+extern "C" REX_FUNC(sub_8232FB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1836].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FB48(ctx, base); }
 REX_EXTERN(__imp__sub_8232FBF0);
-extern "C" REX_FUNC(sub_8232FBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1838].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FBF0(ctx, base); }
+extern "C" REX_FUNC(sub_8232FBF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1837].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FBF0(ctx, base); }
 REX_EXTERN(__imp__sub_8232FCC0);
-extern "C" REX_FUNC(sub_8232FCC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1839].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FCC0(ctx, base); }
+extern "C" REX_FUNC(sub_8232FCC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1838].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FCC0(ctx, base); }
 REX_EXTERN(__imp__sub_8232FD80);
-extern "C" REX_FUNC(sub_8232FD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1840].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FD80(ctx, base); }
+extern "C" REX_FUNC(sub_8232FD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1839].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FD80(ctx, base); }
 REX_EXTERN(__imp__sub_8232FDB8);
-extern "C" REX_FUNC(sub_8232FDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1841].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FDB8(ctx, base); }
+extern "C" REX_FUNC(sub_8232FDB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1840].fetch_add(1, std::memory_order_relaxed); __imp__sub_8232FDB8(ctx, base); }
 REX_EXTERN(__imp__sub_82330020);
-extern "C" REX_FUNC(sub_82330020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1842].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330020(ctx, base); }
+extern "C" REX_FUNC(sub_82330020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1841].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330020(ctx, base); }
 REX_EXTERN(__imp__sub_82330078);
-extern "C" REX_FUNC(sub_82330078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1843].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330078(ctx, base); }
+extern "C" REX_FUNC(sub_82330078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1842].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330078(ctx, base); }
 REX_EXTERN(__imp__sub_823301E0);
-extern "C" REX_FUNC(sub_823301E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1844].fetch_add(1, std::memory_order_relaxed); __imp__sub_823301E0(ctx, base); }
+extern "C" REX_FUNC(sub_823301E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1843].fetch_add(1, std::memory_order_relaxed); __imp__sub_823301E0(ctx, base); }
 REX_EXTERN(__imp__sub_823302C8);
-extern "C" REX_FUNC(sub_823302C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1845].fetch_add(1, std::memory_order_relaxed); __imp__sub_823302C8(ctx, base); }
+extern "C" REX_FUNC(sub_823302C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1844].fetch_add(1, std::memory_order_relaxed); __imp__sub_823302C8(ctx, base); }
 REX_EXTERN(__imp__sub_82330390);
-extern "C" REX_FUNC(sub_82330390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1846].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330390(ctx, base); }
+extern "C" REX_FUNC(sub_82330390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1845].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330390(ctx, base); }
 REX_EXTERN(__imp__sub_82330998);
-extern "C" REX_FUNC(sub_82330998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1847].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330998(ctx, base); }
+extern "C" REX_FUNC(sub_82330998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1846].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330998(ctx, base); }
 REX_EXTERN(__imp__sub_823309C0);
-extern "C" REX_FUNC(sub_823309C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1848].fetch_add(1, std::memory_order_relaxed); __imp__sub_823309C0(ctx, base); }
+extern "C" REX_FUNC(sub_823309C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1847].fetch_add(1, std::memory_order_relaxed); __imp__sub_823309C0(ctx, base); }
 REX_EXTERN(__imp__sub_823309E0);
-extern "C" REX_FUNC(sub_823309E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1849].fetch_add(1, std::memory_order_relaxed); __imp__sub_823309E0(ctx, base); }
+extern "C" REX_FUNC(sub_823309E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1848].fetch_add(1, std::memory_order_relaxed); __imp__sub_823309E0(ctx, base); }
 REX_EXTERN(__imp__sub_82330A08);
-extern "C" REX_FUNC(sub_82330A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1850].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330A08(ctx, base); }
+extern "C" REX_FUNC(sub_82330A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1849].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330A08(ctx, base); }
 REX_EXTERN(__imp__sub_82330A50);
-extern "C" REX_FUNC(sub_82330A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1851].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330A50(ctx, base); }
+extern "C" REX_FUNC(sub_82330A50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1850].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330A50(ctx, base); }
 REX_EXTERN(__imp__sub_82330AC0);
-extern "C" REX_FUNC(sub_82330AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1852].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330AC0(ctx, base); }
+extern "C" REX_FUNC(sub_82330AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1851].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330AC0(ctx, base); }
 REX_EXTERN(__imp__sub_82330B48);
-extern "C" REX_FUNC(sub_82330B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1853].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330B48(ctx, base); }
+extern "C" REX_FUNC(sub_82330B48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1852].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330B48(ctx, base); }
 REX_EXTERN(__imp__sub_82330B80);
-extern "C" REX_FUNC(sub_82330B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1854].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330B80(ctx, base); }
+extern "C" REX_FUNC(sub_82330B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1853].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330B80(ctx, base); }
 REX_EXTERN(__imp__sub_82330C10);
-extern "C" REX_FUNC(sub_82330C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1855].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330C10(ctx, base); }
+extern "C" REX_FUNC(sub_82330C10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1854].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330C10(ctx, base); }
 REX_EXTERN(__imp__sub_82330D48);
-extern "C" REX_FUNC(sub_82330D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1856].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330D48(ctx, base); }
+extern "C" REX_FUNC(sub_82330D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1855].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330D48(ctx, base); }
 REX_EXTERN(__imp__sub_82330DA8);
-extern "C" REX_FUNC(sub_82330DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1857].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330DA8(ctx, base); }
+extern "C" REX_FUNC(sub_82330DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1856].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330DA8(ctx, base); }
 REX_EXTERN(__imp__sub_82330E48);
-extern "C" REX_FUNC(sub_82330E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1858].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330E48(ctx, base); }
+extern "C" REX_FUNC(sub_82330E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1857].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330E48(ctx, base); }
 REX_EXTERN(__imp__sub_82330E98);
-extern "C" REX_FUNC(sub_82330E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1859].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330E98(ctx, base); }
+extern "C" REX_FUNC(sub_82330E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1858].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330E98(ctx, base); }
 REX_EXTERN(__imp__sub_82330FD0);
-extern "C" REX_FUNC(sub_82330FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1860].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330FD0(ctx, base); }
+extern "C" REX_FUNC(sub_82330FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1859].fetch_add(1, std::memory_order_relaxed); __imp__sub_82330FD0(ctx, base); }
 REX_EXTERN(__imp__sub_823310C0);
-extern "C" REX_FUNC(sub_823310C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1861].fetch_add(1, std::memory_order_relaxed); __imp__sub_823310C0(ctx, base); }
+extern "C" REX_FUNC(sub_823310C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1860].fetch_add(1, std::memory_order_relaxed); __imp__sub_823310C0(ctx, base); }
 REX_EXTERN(__imp__sub_82331190);
-extern "C" REX_FUNC(sub_82331190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1862].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331190(ctx, base); }
+extern "C" REX_FUNC(sub_82331190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1861].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331190(ctx, base); }
 REX_EXTERN(__imp__sub_82331260);
-extern "C" REX_FUNC(sub_82331260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1863].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331260(ctx, base); }
+extern "C" REX_FUNC(sub_82331260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1862].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331260(ctx, base); }
 REX_EXTERN(__imp__sub_82331330);
-extern "C" REX_FUNC(sub_82331330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1864].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331330(ctx, base); }
+extern "C" REX_FUNC(sub_82331330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1863].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331330(ctx, base); }
 REX_EXTERN(__imp__sub_823313E0);
-extern "C" REX_FUNC(sub_823313E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1865].fetch_add(1, std::memory_order_relaxed); __imp__sub_823313E0(ctx, base); }
+extern "C" REX_FUNC(sub_823313E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1864].fetch_add(1, std::memory_order_relaxed); __imp__sub_823313E0(ctx, base); }
 REX_EXTERN(__imp__sub_823314A8);
-extern "C" REX_FUNC(sub_823314A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1866].fetch_add(1, std::memory_order_relaxed); __imp__sub_823314A8(ctx, base); }
+extern "C" REX_FUNC(sub_823314A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1865].fetch_add(1, std::memory_order_relaxed); __imp__sub_823314A8(ctx, base); }
 REX_EXTERN(__imp__sub_823315D8);
-extern "C" REX_FUNC(sub_823315D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1867].fetch_add(1, std::memory_order_relaxed); __imp__sub_823315D8(ctx, base); }
+extern "C" REX_FUNC(sub_823315D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1866].fetch_add(1, std::memory_order_relaxed); __imp__sub_823315D8(ctx, base); }
 REX_EXTERN(__imp__sub_82331640);
-extern "C" REX_FUNC(sub_82331640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1868].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331640(ctx, base); }
+extern "C" REX_FUNC(sub_82331640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1867].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331640(ctx, base); }
 REX_EXTERN(__imp__sub_82331658);
-extern "C" REX_FUNC(sub_82331658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1869].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331658(ctx, base); }
+extern "C" REX_FUNC(sub_82331658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1868].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331658(ctx, base); }
 REX_EXTERN(__imp__sub_82331688);
-extern "C" REX_FUNC(sub_82331688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1870].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331688(ctx, base); }
+extern "C" REX_FUNC(sub_82331688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1869].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331688(ctx, base); }
 REX_EXTERN(__imp__sub_823316A0);
-extern "C" REX_FUNC(sub_823316A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1871].fetch_add(1, std::memory_order_relaxed); __imp__sub_823316A0(ctx, base); }
+extern "C" REX_FUNC(sub_823316A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1870].fetch_add(1, std::memory_order_relaxed); __imp__sub_823316A0(ctx, base); }
 REX_EXTERN(__imp__sub_823316F0);
-extern "C" REX_FUNC(sub_823316F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1872].fetch_add(1, std::memory_order_relaxed); __imp__sub_823316F0(ctx, base); }
+extern "C" REX_FUNC(sub_823316F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1871].fetch_add(1, std::memory_order_relaxed); __imp__sub_823316F0(ctx, base); }
 REX_EXTERN(__imp__sub_82331708);
-extern "C" REX_FUNC(sub_82331708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1873].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331708(ctx, base); }
+extern "C" REX_FUNC(sub_82331708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1872].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331708(ctx, base); }
 REX_EXTERN(__imp__sub_82331748);
-extern "C" REX_FUNC(sub_82331748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1874].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331748(ctx, base); }
+extern "C" REX_FUNC(sub_82331748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1873].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331748(ctx, base); }
 REX_EXTERN(__imp__sub_82331788);
-extern "C" REX_FUNC(sub_82331788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1875].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331788(ctx, base); }
+extern "C" REX_FUNC(sub_82331788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1874].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331788(ctx, base); }
 REX_EXTERN(__imp__sub_823317D8);
-extern "C" REX_FUNC(sub_823317D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1876].fetch_add(1, std::memory_order_relaxed); __imp__sub_823317D8(ctx, base); }
+extern "C" REX_FUNC(sub_823317D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1875].fetch_add(1, std::memory_order_relaxed); __imp__sub_823317D8(ctx, base); }
 REX_EXTERN(__imp__sub_82331838);
-extern "C" REX_FUNC(sub_82331838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1877].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331838(ctx, base); }
+extern "C" REX_FUNC(sub_82331838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1876].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331838(ctx, base); }
 REX_EXTERN(__imp__sub_82331850);
-extern "C" REX_FUNC(sub_82331850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1878].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331850(ctx, base); }
+extern "C" REX_FUNC(sub_82331850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1877].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331850(ctx, base); }
 REX_EXTERN(__imp__sub_823318A8);
-extern "C" REX_FUNC(sub_823318A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1879].fetch_add(1, std::memory_order_relaxed); __imp__sub_823318A8(ctx, base); }
+extern "C" REX_FUNC(sub_823318A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1878].fetch_add(1, std::memory_order_relaxed); __imp__sub_823318A8(ctx, base); }
 REX_EXTERN(__imp__sub_823318F0);
-extern "C" REX_FUNC(sub_823318F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1880].fetch_add(1, std::memory_order_relaxed); __imp__sub_823318F0(ctx, base); }
+extern "C" REX_FUNC(sub_823318F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1879].fetch_add(1, std::memory_order_relaxed); __imp__sub_823318F0(ctx, base); }
 REX_EXTERN(__imp__sub_82331968);
-extern "C" REX_FUNC(sub_82331968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1881].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331968(ctx, base); }
+extern "C" REX_FUNC(sub_82331968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1880].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331968(ctx, base); }
 REX_EXTERN(__imp__sub_823319D0);
-extern "C" REX_FUNC(sub_823319D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1882].fetch_add(1, std::memory_order_relaxed); __imp__sub_823319D0(ctx, base); }
+extern "C" REX_FUNC(sub_823319D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1881].fetch_add(1, std::memory_order_relaxed); __imp__sub_823319D0(ctx, base); }
 REX_EXTERN(__imp__sub_823319E0);
-extern "C" REX_FUNC(sub_823319E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1883].fetch_add(1, std::memory_order_relaxed); __imp__sub_823319E0(ctx, base); }
+extern "C" REX_FUNC(sub_823319E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1882].fetch_add(1, std::memory_order_relaxed); __imp__sub_823319E0(ctx, base); }
 REX_EXTERN(__imp__sub_82331A28);
-extern "C" REX_FUNC(sub_82331A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1884].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331A28(ctx, base); }
+extern "C" REX_FUNC(sub_82331A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1883].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331A28(ctx, base); }
 REX_EXTERN(__imp__sub_82331A90);
-extern "C" REX_FUNC(sub_82331A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1885].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331A90(ctx, base); }
+extern "C" REX_FUNC(sub_82331A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1884].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331A90(ctx, base); }
 REX_EXTERN(__imp__sub_82331B20);
-extern "C" REX_FUNC(sub_82331B20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1886].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331B20(ctx, base); }
+extern "C" REX_FUNC(sub_82331B20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1885].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331B20(ctx, base); }
 REX_EXTERN(__imp__sub_82331B70);
-extern "C" REX_FUNC(sub_82331B70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1887].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331B70(ctx, base); }
+extern "C" REX_FUNC(sub_82331B70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1886].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331B70(ctx, base); }
 REX_EXTERN(__imp__sub_82331BD8);
-extern "C" REX_FUNC(sub_82331BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1888].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331BD8(ctx, base); }
+extern "C" REX_FUNC(sub_82331BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1887].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331BD8(ctx, base); }
 REX_EXTERN(__imp__sub_82331D20);
-extern "C" REX_FUNC(sub_82331D20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1889].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331D20(ctx, base); }
+extern "C" REX_FUNC(sub_82331D20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1888].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331D20(ctx, base); }
 REX_EXTERN(__imp__sub_82331DA0);
-extern "C" REX_FUNC(sub_82331DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1890].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331DA0(ctx, base); }
+extern "C" REX_FUNC(sub_82331DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1889].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331DA0(ctx, base); }
 REX_EXTERN(__imp__sub_82331F58);
-extern "C" REX_FUNC(sub_82331F58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1891].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331F58(ctx, base); }
+extern "C" REX_FUNC(sub_82331F58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1890].fetch_add(1, std::memory_order_relaxed); __imp__sub_82331F58(ctx, base); }
 REX_EXTERN(__imp__sub_82332110);
-extern "C" REX_FUNC(sub_82332110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1892].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332110(ctx, base); }
+extern "C" REX_FUNC(sub_82332110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1891].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332110(ctx, base); }
 REX_EXTERN(__imp__sub_82332138);
-extern "C" REX_FUNC(sub_82332138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1893].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332138(ctx, base); }
+extern "C" REX_FUNC(sub_82332138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1892].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332138(ctx, base); }
 REX_EXTERN(__imp__sub_82332178);
-extern "C" REX_FUNC(sub_82332178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1894].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332178(ctx, base); }
+extern "C" REX_FUNC(sub_82332178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1893].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332178(ctx, base); }
 REX_EXTERN(__imp__sub_823321C8);
-extern "C" REX_FUNC(sub_823321C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1895].fetch_add(1, std::memory_order_relaxed); __imp__sub_823321C8(ctx, base); }
+extern "C" REX_FUNC(sub_823321C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1894].fetch_add(1, std::memory_order_relaxed); __imp__sub_823321C8(ctx, base); }
 REX_EXTERN(__imp__sub_82332208);
-extern "C" REX_FUNC(sub_82332208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1896].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332208(ctx, base); }
+extern "C" REX_FUNC(sub_82332208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1895].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332208(ctx, base); }
 REX_EXTERN(__imp__sub_82332258);
-extern "C" REX_FUNC(sub_82332258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1897].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332258(ctx, base); }
+extern "C" REX_FUNC(sub_82332258) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1896].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332258(ctx, base); }
 REX_EXTERN(__imp__sub_82332270);
-extern "C" REX_FUNC(sub_82332270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1898].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332270(ctx, base); }
+extern "C" REX_FUNC(sub_82332270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1897].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332270(ctx, base); }
 REX_EXTERN(__imp__sub_823322C8);
-extern "C" REX_FUNC(sub_823322C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1899].fetch_add(1, std::memory_order_relaxed); __imp__sub_823322C8(ctx, base); }
+extern "C" REX_FUNC(sub_823322C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1898].fetch_add(1, std::memory_order_relaxed); __imp__sub_823322C8(ctx, base); }
 REX_EXTERN(__imp__sub_823322E8);
-extern "C" REX_FUNC(sub_823322E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1900].fetch_add(1, std::memory_order_relaxed); __imp__sub_823322E8(ctx, base); }
+extern "C" REX_FUNC(sub_823322E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1899].fetch_add(1, std::memory_order_relaxed); __imp__sub_823322E8(ctx, base); }
 REX_EXTERN(__imp__sub_82332328);
-extern "C" REX_FUNC(sub_82332328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1901].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332328(ctx, base); }
+extern "C" REX_FUNC(sub_82332328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1900].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332328(ctx, base); }
 REX_EXTERN(__imp__sub_823324E0);
-extern "C" REX_FUNC(sub_823324E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1902].fetch_add(1, std::memory_order_relaxed); __imp__sub_823324E0(ctx, base); }
+extern "C" REX_FUNC(sub_823324E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1901].fetch_add(1, std::memory_order_relaxed); __imp__sub_823324E0(ctx, base); }
 REX_EXTERN(__imp__sub_82332678);
-extern "C" REX_FUNC(sub_82332678) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1903].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332678(ctx, base); }
+extern "C" REX_FUNC(sub_82332678) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1902].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332678(ctx, base); }
 REX_EXTERN(__imp__sub_82332738);
-extern "C" REX_FUNC(sub_82332738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1904].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332738(ctx, base); }
+extern "C" REX_FUNC(sub_82332738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1903].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332738(ctx, base); }
 REX_EXTERN(__imp__sub_82332848);
-extern "C" REX_FUNC(sub_82332848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1905].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332848(ctx, base); }
+extern "C" REX_FUNC(sub_82332848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1904].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332848(ctx, base); }
 REX_EXTERN(__imp__sub_82332858);
-extern "C" REX_FUNC(sub_82332858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1906].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332858(ctx, base); }
+extern "C" REX_FUNC(sub_82332858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1905].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332858(ctx, base); }
 REX_EXTERN(__imp__sub_823329A8);
-extern "C" REX_FUNC(sub_823329A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1907].fetch_add(1, std::memory_order_relaxed); __imp__sub_823329A8(ctx, base); }
+extern "C" REX_FUNC(sub_823329A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1906].fetch_add(1, std::memory_order_relaxed); __imp__sub_823329A8(ctx, base); }
 REX_EXTERN(__imp__sub_823329B8);
-extern "C" REX_FUNC(sub_823329B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1908].fetch_add(1, std::memory_order_relaxed); __imp__sub_823329B8(ctx, base); }
+extern "C" REX_FUNC(sub_823329B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1907].fetch_add(1, std::memory_order_relaxed); __imp__sub_823329B8(ctx, base); }
 REX_EXTERN(__imp__sub_82332B08);
-extern "C" REX_FUNC(sub_82332B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1909].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332B08(ctx, base); }
+extern "C" REX_FUNC(sub_82332B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1908].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332B08(ctx, base); }
 REX_EXTERN(__imp__sub_82332C20);
-extern "C" REX_FUNC(sub_82332C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1910].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332C20(ctx, base); }
+extern "C" REX_FUNC(sub_82332C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1909].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332C20(ctx, base); }
 REX_EXTERN(__imp__sub_82332C28);
-extern "C" REX_FUNC(sub_82332C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1911].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332C28(ctx, base); }
+extern "C" REX_FUNC(sub_82332C28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1910].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332C28(ctx, base); }
 REX_EXTERN(__imp__sub_82332D78);
-extern "C" REX_FUNC(sub_82332D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1912].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332D78(ctx, base); }
+extern "C" REX_FUNC(sub_82332D78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1911].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332D78(ctx, base); }
 REX_EXTERN(__imp__sub_82332D80);
-extern "C" REX_FUNC(sub_82332D80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1913].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332D80(ctx, base); }
+extern "C" REX_FUNC(sub_82332D80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1912].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332D80(ctx, base); }
 REX_EXTERN(__imp__sub_82332E78);
-extern "C" REX_FUNC(sub_82332E78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1914].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332E78(ctx, base); }
+extern "C" REX_FUNC(sub_82332E78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1913].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332E78(ctx, base); }
 REX_EXTERN(__imp__sub_82332EE8);
-extern "C" REX_FUNC(sub_82332EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1915].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332EE8(ctx, base); }
+extern "C" REX_FUNC(sub_82332EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1914].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332EE8(ctx, base); }
 REX_EXTERN(__imp__sub_82332F38);
-extern "C" REX_FUNC(sub_82332F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1916].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332F38(ctx, base); }
+extern "C" REX_FUNC(sub_82332F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1915].fetch_add(1, std::memory_order_relaxed); __imp__sub_82332F38(ctx, base); }
 REX_EXTERN(__imp__sub_82333088);
-extern "C" REX_FUNC(sub_82333088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1917].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333088(ctx, base); }
+extern "C" REX_FUNC(sub_82333088) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1916].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333088(ctx, base); }
 REX_EXTERN(__imp__sub_82333330);
-extern "C" REX_FUNC(sub_82333330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1918].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333330(ctx, base); }
+extern "C" REX_FUNC(sub_82333330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1917].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333330(ctx, base); }
 REX_EXTERN(__imp__sub_82333690);
-extern "C" REX_FUNC(sub_82333690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1919].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333690(ctx, base); }
+extern "C" REX_FUNC(sub_82333690) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1918].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333690(ctx, base); }
 REX_EXTERN(__imp__sub_82333808);
-extern "C" REX_FUNC(sub_82333808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1920].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333808(ctx, base); }
+extern "C" REX_FUNC(sub_82333808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1919].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333808(ctx, base); }
 REX_EXTERN(__imp__sub_82333980);
-extern "C" REX_FUNC(sub_82333980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1921].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333980(ctx, base); }
+extern "C" REX_FUNC(sub_82333980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1920].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333980(ctx, base); }
 REX_EXTERN(__imp__sub_82333990);
-extern "C" REX_FUNC(sub_82333990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1922].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333990(ctx, base); }
+extern "C" REX_FUNC(sub_82333990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1921].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333990(ctx, base); }
 REX_EXTERN(__imp__sub_82333A78);
-extern "C" REX_FUNC(sub_82333A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1923].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333A78(ctx, base); }
+extern "C" REX_FUNC(sub_82333A78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1922].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333A78(ctx, base); }
 REX_EXTERN(__imp__sub_82333CB8);
-extern "C" REX_FUNC(sub_82333CB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1924].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333CB8(ctx, base); }
+extern "C" REX_FUNC(sub_82333CB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1923].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333CB8(ctx, base); }
 REX_EXTERN(__imp__sub_82333D48);
-extern "C" REX_FUNC(sub_82333D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1925].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333D48(ctx, base); }
+extern "C" REX_FUNC(sub_82333D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1924].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333D48(ctx, base); }
 REX_EXTERN(__imp__sub_82333D98);
-extern "C" REX_FUNC(sub_82333D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1926].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333D98(ctx, base); }
+extern "C" REX_FUNC(sub_82333D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1925].fetch_add(1, std::memory_order_relaxed); __imp__sub_82333D98(ctx, base); }
 REX_EXTERN(__imp__sub_823341F8);
-extern "C" REX_FUNC(sub_823341F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1927].fetch_add(1, std::memory_order_relaxed); __imp__sub_823341F8(ctx, base); }
+extern "C" REX_FUNC(sub_823341F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1926].fetch_add(1, std::memory_order_relaxed); __imp__sub_823341F8(ctx, base); }
 REX_EXTERN(__imp__sub_82334228);
-extern "C" REX_FUNC(sub_82334228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1928].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334228(ctx, base); }
+extern "C" REX_FUNC(sub_82334228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1927].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334228(ctx, base); }
 REX_EXTERN(__imp__sub_82334270);
-extern "C" REX_FUNC(sub_82334270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1929].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334270(ctx, base); }
+extern "C" REX_FUNC(sub_82334270) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1928].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334270(ctx, base); }
 REX_EXTERN(__imp__sub_82334358);
-extern "C" REX_FUNC(sub_82334358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1930].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334358(ctx, base); }
+extern "C" REX_FUNC(sub_82334358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1929].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334358(ctx, base); }
 REX_EXTERN(__imp__sub_823343D0);
-extern "C" REX_FUNC(sub_823343D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1931].fetch_add(1, std::memory_order_relaxed); __imp__sub_823343D0(ctx, base); }
+extern "C" REX_FUNC(sub_823343D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1930].fetch_add(1, std::memory_order_relaxed); __imp__sub_823343D0(ctx, base); }
 REX_EXTERN(__imp__sub_82334440);
-extern "C" REX_FUNC(sub_82334440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1932].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334440(ctx, base); }
+extern "C" REX_FUNC(sub_82334440) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1931].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334440(ctx, base); }
 REX_EXTERN(__imp__sub_823344B8);
-extern "C" REX_FUNC(sub_823344B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1933].fetch_add(1, std::memory_order_relaxed); __imp__sub_823344B8(ctx, base); }
+extern "C" REX_FUNC(sub_823344B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1932].fetch_add(1, std::memory_order_relaxed); __imp__sub_823344B8(ctx, base); }
 REX_EXTERN(__imp__sub_823345D8);
-extern "C" REX_FUNC(sub_823345D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1934].fetch_add(1, std::memory_order_relaxed); __imp__sub_823345D8(ctx, base); }
+extern "C" REX_FUNC(sub_823345D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1933].fetch_add(1, std::memory_order_relaxed); __imp__sub_823345D8(ctx, base); }
 REX_EXTERN(__imp__sub_823346B8);
-extern "C" REX_FUNC(sub_823346B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1935].fetch_add(1, std::memory_order_relaxed); __imp__sub_823346B8(ctx, base); }
+extern "C" REX_FUNC(sub_823346B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1934].fetch_add(1, std::memory_order_relaxed); __imp__sub_823346B8(ctx, base); }
 REX_EXTERN(__imp__sub_82334848);
-extern "C" REX_FUNC(sub_82334848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1936].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334848(ctx, base); }
+extern "C" REX_FUNC(sub_82334848) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1935].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334848(ctx, base); }
 REX_EXTERN(__imp__sub_823349F0);
-extern "C" REX_FUNC(sub_823349F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1937].fetch_add(1, std::memory_order_relaxed); __imp__sub_823349F0(ctx, base); }
+extern "C" REX_FUNC(sub_823349F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1936].fetch_add(1, std::memory_order_relaxed); __imp__sub_823349F0(ctx, base); }
 REX_EXTERN(__imp__sub_82334BF8);
-extern "C" REX_FUNC(sub_82334BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1938].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334BF8(ctx, base); }
+extern "C" REX_FUNC(sub_82334BF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1937].fetch_add(1, std::memory_order_relaxed); __imp__sub_82334BF8(ctx, base); }
 REX_EXTERN(__imp__sub_82335038);
-extern "C" REX_FUNC(sub_82335038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1939].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335038(ctx, base); }
+extern "C" REX_FUNC(sub_82335038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1938].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335038(ctx, base); }
 REX_EXTERN(__imp__sub_82335048);
-extern "C" REX_FUNC(sub_82335048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1940].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335048(ctx, base); }
+extern "C" REX_FUNC(sub_82335048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1939].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335048(ctx, base); }
 REX_EXTERN(__imp__sub_823350D0);
-extern "C" REX_FUNC(sub_823350D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1941].fetch_add(1, std::memory_order_relaxed); __imp__sub_823350D0(ctx, base); }
+extern "C" REX_FUNC(sub_823350D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1940].fetch_add(1, std::memory_order_relaxed); __imp__sub_823350D0(ctx, base); }
 REX_EXTERN(__imp__sub_82335160);
-extern "C" REX_FUNC(sub_82335160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1942].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335160(ctx, base); }
+extern "C" REX_FUNC(sub_82335160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1941].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335160(ctx, base); }
 REX_EXTERN(__imp__sub_82335208);
-extern "C" REX_FUNC(sub_82335208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1943].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335208(ctx, base); }
+extern "C" REX_FUNC(sub_82335208) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1942].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335208(ctx, base); }
 REX_EXTERN(__imp__sub_82335240);
-extern "C" REX_FUNC(sub_82335240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1944].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335240(ctx, base); }
+extern "C" REX_FUNC(sub_82335240) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1943].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335240(ctx, base); }
 REX_EXTERN(__imp__sub_82335248);
-extern "C" REX_FUNC(sub_82335248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1945].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335248(ctx, base); }
+extern "C" REX_FUNC(sub_82335248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1944].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335248(ctx, base); }
 REX_EXTERN(__imp__sub_82335280);
-extern "C" REX_FUNC(sub_82335280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1946].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335280(ctx, base); }
+extern "C" REX_FUNC(sub_82335280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1945].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335280(ctx, base); }
 REX_EXTERN(__imp__sub_823352B8);
-extern "C" REX_FUNC(sub_823352B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1947].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352B8(ctx, base); }
+extern "C" REX_FUNC(sub_823352B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1946].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352B8(ctx, base); }
 REX_EXTERN(__imp__sub_823352C8);
-extern "C" REX_FUNC(sub_823352C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1948].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352C8(ctx, base); }
+extern "C" REX_FUNC(sub_823352C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1947].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352C8(ctx, base); }
 REX_EXTERN(__imp__sub_823352D0);
-extern "C" REX_FUNC(sub_823352D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1949].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352D0(ctx, base); }
+extern "C" REX_FUNC(sub_823352D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1948].fetch_add(1, std::memory_order_relaxed); __imp__sub_823352D0(ctx, base); }
 REX_EXTERN(__imp__sub_82335348);
-extern "C" REX_FUNC(sub_82335348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1950].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335348(ctx, base); }
+extern "C" REX_FUNC(sub_82335348) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1949].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335348(ctx, base); }
 REX_EXTERN(__imp__sub_82335398);
-extern "C" REX_FUNC(sub_82335398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1951].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335398(ctx, base); }
+extern "C" REX_FUNC(sub_82335398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1950].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335398(ctx, base); }
 REX_EXTERN(__imp__sub_82335430);
-extern "C" REX_FUNC(sub_82335430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1952].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335430(ctx, base); }
+extern "C" REX_FUNC(sub_82335430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1951].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335430(ctx, base); }
 REX_EXTERN(__imp__sub_82335670);
-extern "C" REX_FUNC(sub_82335670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1953].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335670(ctx, base); }
+extern "C" REX_FUNC(sub_82335670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1952].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335670(ctx, base); }
 REX_EXTERN(__imp__sub_823358A8);
-extern "C" REX_FUNC(sub_823358A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1954].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358A8(ctx, base); }
+extern "C" REX_FUNC(sub_823358A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1953].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358A8(ctx, base); }
 REX_EXTERN(__imp__sub_823358C0);
-extern "C" REX_FUNC(sub_823358C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1955].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358C0(ctx, base); }
+extern "C" REX_FUNC(sub_823358C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1954].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358C0(ctx, base); }
 REX_EXTERN(__imp__sub_823358C8);
-extern "C" REX_FUNC(sub_823358C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1956].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358C8(ctx, base); }
+extern "C" REX_FUNC(sub_823358C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1955].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358C8(ctx, base); }
 REX_EXTERN(__imp__sub_823358D0);
-extern "C" REX_FUNC(sub_823358D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1957].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358D0(ctx, base); }
+extern "C" REX_FUNC(sub_823358D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1956].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358D0(ctx, base); }
 REX_EXTERN(__imp__sub_823358E0);
-extern "C" REX_FUNC(sub_823358E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1958].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358E0(ctx, base); }
+extern "C" REX_FUNC(sub_823358E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1957].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358E0(ctx, base); }
 REX_EXTERN(__imp__sub_823358FC);
-extern "C" REX_FUNC(sub_823358FC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1959].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358FC(ctx, base); }
+extern "C" REX_FUNC(sub_823358FC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1958].fetch_add(1, std::memory_order_relaxed); __imp__sub_823358FC(ctx, base); }
 REX_EXTERN(__imp__sub_82335900);
-extern "C" REX_FUNC(sub_82335900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1960].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335900(ctx, base); }
+extern "C" REX_FUNC(sub_82335900) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1959].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335900(ctx, base); }
 REX_EXTERN(__imp__sub_82335940);
-extern "C" REX_FUNC(sub_82335940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1961].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335940(ctx, base); }
+extern "C" REX_FUNC(sub_82335940) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1960].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335940(ctx, base); }
 REX_EXTERN(__imp__sub_82335958);
-extern "C" REX_FUNC(sub_82335958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1962].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335958(ctx, base); }
+extern "C" REX_FUNC(sub_82335958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1961].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335958(ctx, base); }
 REX_EXTERN(__imp__sub_82335978);
-extern "C" REX_FUNC(sub_82335978) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1963].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335978(ctx, base); }
+extern "C" REX_FUNC(sub_82335978) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1962].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335978(ctx, base); }
 REX_EXTERN(__imp__sub_82335998);
-extern "C" REX_FUNC(sub_82335998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1964].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335998(ctx, base); }
+extern "C" REX_FUNC(sub_82335998) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1963].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335998(ctx, base); }
 REX_EXTERN(__imp__sub_823359B0);
-extern "C" REX_FUNC(sub_823359B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1965].fetch_add(1, std::memory_order_relaxed); __imp__sub_823359B0(ctx, base); }
+extern "C" REX_FUNC(sub_823359B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1964].fetch_add(1, std::memory_order_relaxed); __imp__sub_823359B0(ctx, base); }
 REX_EXTERN(__imp__sub_823359C8);
-extern "C" REX_FUNC(sub_823359C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1966].fetch_add(1, std::memory_order_relaxed); __imp__sub_823359C8(ctx, base); }
+extern "C" REX_FUNC(sub_823359C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1965].fetch_add(1, std::memory_order_relaxed); __imp__sub_823359C8(ctx, base); }
 REX_EXTERN(__imp__sub_82335AB0);
-extern "C" REX_FUNC(sub_82335AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1967].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335AB0(ctx, base); }
+extern "C" REX_FUNC(sub_82335AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1966].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335AB0(ctx, base); }
 REX_EXTERN(__imp__sub_82335B40);
-extern "C" REX_FUNC(sub_82335B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1968].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335B40(ctx, base); }
+extern "C" REX_FUNC(sub_82335B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1967].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335B40(ctx, base); }
 REX_EXTERN(__imp__sub_82335B80);
-extern "C" REX_FUNC(sub_82335B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1969].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335B80(ctx, base); }
+extern "C" REX_FUNC(sub_82335B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1968].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335B80(ctx, base); }
 REX_EXTERN(__imp__sub_82335C38);
-extern "C" REX_FUNC(sub_82335C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1970].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335C38(ctx, base); }
+extern "C" REX_FUNC(sub_82335C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1969].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335C38(ctx, base); }
 REX_EXTERN(__imp__sub_82335D00);
-extern "C" REX_FUNC(sub_82335D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1971].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335D00(ctx, base); }
+extern "C" REX_FUNC(sub_82335D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1970].fetch_add(1, std::memory_order_relaxed); __imp__sub_82335D00(ctx, base); }
 REX_EXTERN(__imp__sub_82336078);
-extern "C" REX_FUNC(sub_82336078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1972].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336078(ctx, base); }
+extern "C" REX_FUNC(sub_82336078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1971].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336078(ctx, base); }
 REX_EXTERN(__imp__sub_82336160);
-extern "C" REX_FUNC(sub_82336160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1973].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336160(ctx, base); }
+extern "C" REX_FUNC(sub_82336160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1972].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336160(ctx, base); }
 REX_EXTERN(__imp__sub_82336180);
-extern "C" REX_FUNC(sub_82336180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1974].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336180(ctx, base); }
+extern "C" REX_FUNC(sub_82336180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1973].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336180(ctx, base); }
 REX_EXTERN(__imp__sub_82336220);
-extern "C" REX_FUNC(sub_82336220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1975].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336220(ctx, base); }
+extern "C" REX_FUNC(sub_82336220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1974].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336220(ctx, base); }
 REX_EXTERN(__imp__sub_82336278);
-extern "C" REX_FUNC(sub_82336278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1976].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336278(ctx, base); }
+extern "C" REX_FUNC(sub_82336278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1975].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336278(ctx, base); }
 REX_EXTERN(__imp__sub_823362C0);
-extern "C" REX_FUNC(sub_823362C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1977].fetch_add(1, std::memory_order_relaxed); __imp__sub_823362C0(ctx, base); }
+extern "C" REX_FUNC(sub_823362C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1976].fetch_add(1, std::memory_order_relaxed); __imp__sub_823362C0(ctx, base); }
 REX_EXTERN(__imp__sub_82336368);
-extern "C" REX_FUNC(sub_82336368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1978].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336368(ctx, base); }
+extern "C" REX_FUNC(sub_82336368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1977].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336368(ctx, base); }
 REX_EXTERN(__imp__sub_823363D8);
-extern "C" REX_FUNC(sub_823363D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1979].fetch_add(1, std::memory_order_relaxed); __imp__sub_823363D8(ctx, base); }
+extern "C" REX_FUNC(sub_823363D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1978].fetch_add(1, std::memory_order_relaxed); __imp__sub_823363D8(ctx, base); }
 REX_EXTERN(__imp__sub_82336428);
-extern "C" REX_FUNC(sub_82336428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1980].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336428(ctx, base); }
+extern "C" REX_FUNC(sub_82336428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1979].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336428(ctx, base); }
 REX_EXTERN(__imp__sub_82336470);
-extern "C" REX_FUNC(sub_82336470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1981].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336470(ctx, base); }
+extern "C" REX_FUNC(sub_82336470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1980].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336470(ctx, base); }
 REX_EXTERN(__imp__sub_823367B8);
-extern "C" REX_FUNC(sub_823367B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1982].fetch_add(1, std::memory_order_relaxed); __imp__sub_823367B8(ctx, base); }
+extern "C" REX_FUNC(sub_823367B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1981].fetch_add(1, std::memory_order_relaxed); __imp__sub_823367B8(ctx, base); }
 REX_EXTERN(__imp__sub_82336890);
-extern "C" REX_FUNC(sub_82336890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1983].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336890(ctx, base); }
+extern "C" REX_FUNC(sub_82336890) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1982].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336890(ctx, base); }
 REX_EXTERN(__imp__sub_82336A28);
-extern "C" REX_FUNC(sub_82336A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1984].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336A28(ctx, base); }
+extern "C" REX_FUNC(sub_82336A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1983].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336A28(ctx, base); }
 REX_EXTERN(__imp__sub_82336B40);
-extern "C" REX_FUNC(sub_82336B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1985].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336B40(ctx, base); }
+extern "C" REX_FUNC(sub_82336B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1984].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336B40(ctx, base); }
 REX_EXTERN(__imp__sub_82336CE0);
-extern "C" REX_FUNC(sub_82336CE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1986].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336CE0(ctx, base); }
+extern "C" REX_FUNC(sub_82336CE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1985].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336CE0(ctx, base); }
 REX_EXTERN(__imp__sub_82336DD8);
-extern "C" REX_FUNC(sub_82336DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1987].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336DD8(ctx, base); }
+extern "C" REX_FUNC(sub_82336DD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1986].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336DD8(ctx, base); }
 REX_EXTERN(__imp__sub_82336E10);
-extern "C" REX_FUNC(sub_82336E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1988].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336E10(ctx, base); }
+extern "C" REX_FUNC(sub_82336E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1987].fetch_add(1, std::memory_order_relaxed); __imp__sub_82336E10(ctx, base); }
 REX_EXTERN(__imp__sub_82337000);
-extern "C" REX_FUNC(sub_82337000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1989].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337000(ctx, base); }
+extern "C" REX_FUNC(sub_82337000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1988].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337000(ctx, base); }
 REX_EXTERN(__imp__sub_823372F0);
-extern "C" REX_FUNC(sub_823372F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1990].fetch_add(1, std::memory_order_relaxed); __imp__sub_823372F0(ctx, base); }
+extern "C" REX_FUNC(sub_823372F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1989].fetch_add(1, std::memory_order_relaxed); __imp__sub_823372F0(ctx, base); }
 REX_EXTERN(__imp__sub_82337660);
-extern "C" REX_FUNC(sub_82337660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1991].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337660(ctx, base); }
+extern "C" REX_FUNC(sub_82337660) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1990].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337660(ctx, base); }
 REX_EXTERN(__imp__sub_823379D0);
-extern "C" REX_FUNC(sub_823379D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1992].fetch_add(1, std::memory_order_relaxed); __imp__sub_823379D0(ctx, base); }
+extern "C" REX_FUNC(sub_823379D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1991].fetch_add(1, std::memory_order_relaxed); __imp__sub_823379D0(ctx, base); }
 REX_EXTERN(__imp__sub_823379F8);
-extern "C" REX_FUNC(sub_823379F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1993].fetch_add(1, std::memory_order_relaxed); __imp__sub_823379F8(ctx, base); }
+extern "C" REX_FUNC(sub_823379F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1992].fetch_add(1, std::memory_order_relaxed); __imp__sub_823379F8(ctx, base); }
 REX_EXTERN(__imp__sub_82337A08);
-extern "C" REX_FUNC(sub_82337A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1994].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337A08(ctx, base); }
+extern "C" REX_FUNC(sub_82337A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1993].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337A08(ctx, base); }
 REX_EXTERN(__imp__sub_82337A18);
-extern "C" REX_FUNC(sub_82337A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1995].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337A18(ctx, base); }
+extern "C" REX_FUNC(sub_82337A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1994].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337A18(ctx, base); }
 REX_EXTERN(__imp__sub_82337AF0);
-extern "C" REX_FUNC(sub_82337AF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1996].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337AF0(ctx, base); }
+extern "C" REX_FUNC(sub_82337AF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1995].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337AF0(ctx, base); }
 REX_EXTERN(__imp__sub_82337B38);
-extern "C" REX_FUNC(sub_82337B38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1997].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337B38(ctx, base); }
+extern "C" REX_FUNC(sub_82337B38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1996].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337B38(ctx, base); }
 REX_EXTERN(__imp__sub_82337C70);
-extern "C" REX_FUNC(sub_82337C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1998].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337C70(ctx, base); }
+extern "C" REX_FUNC(sub_82337C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1997].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337C70(ctx, base); }
 REX_EXTERN(__imp__sub_82337C80);
-extern "C" REX_FUNC(sub_82337C80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1999].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337C80(ctx, base); }
+extern "C" REX_FUNC(sub_82337C80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1998].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337C80(ctx, base); }
 REX_EXTERN(__imp__sub_82337CD0);
-extern "C" REX_FUNC(sub_82337CD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2000].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337CD0(ctx, base); }
+extern "C" REX_FUNC(sub_82337CD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1999].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337CD0(ctx, base); }
 REX_EXTERN(__imp__sub_82337D38);
-extern "C" REX_FUNC(sub_82337D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2001].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337D38(ctx, base); }
+extern "C" REX_FUNC(sub_82337D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2000].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337D38(ctx, base); }
 REX_EXTERN(__imp__sub_82337D90);
-extern "C" REX_FUNC(sub_82337D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2002].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337D90(ctx, base); }
+extern "C" REX_FUNC(sub_82337D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2001].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337D90(ctx, base); }
 REX_EXTERN(__imp__sub_82337DE8);
-extern "C" REX_FUNC(sub_82337DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2003].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337DE8(ctx, base); }
+extern "C" REX_FUNC(sub_82337DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2002].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337DE8(ctx, base); }
 REX_EXTERN(__imp__sub_82337E50);
-extern "C" REX_FUNC(sub_82337E50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2004].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337E50(ctx, base); }
+extern "C" REX_FUNC(sub_82337E50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2003].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337E50(ctx, base); }
 REX_EXTERN(__imp__sub_82337EA8);
-extern "C" REX_FUNC(sub_82337EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2005].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82337EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2004].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82337F30);
-extern "C" REX_FUNC(sub_82337F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2006].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337F30(ctx, base); }
+extern "C" REX_FUNC(sub_82337F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2005].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337F30(ctx, base); }
 REX_EXTERN(__imp__sub_82337FA0);
-extern "C" REX_FUNC(sub_82337FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2007].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337FA0(ctx, base); }
+extern "C" REX_FUNC(sub_82337FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2006].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337FA0(ctx, base); }
 REX_EXTERN(__imp__sub_82337FF8);
-extern "C" REX_FUNC(sub_82337FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2008].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337FF8(ctx, base); }
+extern "C" REX_FUNC(sub_82337FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2007].fetch_add(1, std::memory_order_relaxed); __imp__sub_82337FF8(ctx, base); }
 REX_EXTERN(__imp__sub_823380F8);
-extern "C" REX_FUNC(sub_823380F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2009].fetch_add(1, std::memory_order_relaxed); __imp__sub_823380F8(ctx, base); }
+extern "C" REX_FUNC(sub_823380F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2008].fetch_add(1, std::memory_order_relaxed); __imp__sub_823380F8(ctx, base); }
 REX_EXTERN(__imp__sub_82338150);
-extern "C" REX_FUNC(sub_82338150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2010].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338150(ctx, base); }
+extern "C" REX_FUNC(sub_82338150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2009].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338150(ctx, base); }
 REX_EXTERN(__imp__sub_82338190);
-extern "C" REX_FUNC(sub_82338190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2011].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338190(ctx, base); }
+extern "C" REX_FUNC(sub_82338190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2010].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338190(ctx, base); }
 REX_EXTERN(__imp__sub_82338198);
-extern "C" REX_FUNC(sub_82338198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2012].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338198(ctx, base); }
+extern "C" REX_FUNC(sub_82338198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2011].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338198(ctx, base); }
 REX_EXTERN(__imp__sub_82338228);
-extern "C" REX_FUNC(sub_82338228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2013].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338228(ctx, base); }
+extern "C" REX_FUNC(sub_82338228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2012].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338228(ctx, base); }
 REX_EXTERN(__imp__sub_823384E0);
-extern "C" REX_FUNC(sub_823384E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2014].fetch_add(1, std::memory_order_relaxed); __imp__sub_823384E0(ctx, base); }
+extern "C" REX_FUNC(sub_823384E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2013].fetch_add(1, std::memory_order_relaxed); __imp__sub_823384E0(ctx, base); }
 REX_EXTERN(__imp__sub_82338550);
-extern "C" REX_FUNC(sub_82338550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2015].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338550(ctx, base); }
+extern "C" REX_FUNC(sub_82338550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2014].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338550(ctx, base); }
 REX_EXTERN(__imp__sub_823385C0);
-extern "C" REX_FUNC(sub_823385C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2016].fetch_add(1, std::memory_order_relaxed); __imp__sub_823385C0(ctx, base); }
+extern "C" REX_FUNC(sub_823385C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2015].fetch_add(1, std::memory_order_relaxed); __imp__sub_823385C0(ctx, base); }
 REX_EXTERN(__imp__sub_82338608);
-extern "C" REX_FUNC(sub_82338608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2017].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338608(ctx, base); }
+extern "C" REX_FUNC(sub_82338608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2016].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338608(ctx, base); }
 REX_EXTERN(__imp__sub_82338808);
-extern "C" REX_FUNC(sub_82338808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2018].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338808(ctx, base); }
+extern "C" REX_FUNC(sub_82338808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2017].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338808(ctx, base); }
 REX_EXTERN(__imp__sub_82338878);
-extern "C" REX_FUNC(sub_82338878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2019].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338878(ctx, base); }
+extern "C" REX_FUNC(sub_82338878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2018].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338878(ctx, base); }
 REX_EXTERN(__imp__sub_823388A0);
-extern "C" REX_FUNC(sub_823388A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2020].fetch_add(1, std::memory_order_relaxed); __imp__sub_823388A0(ctx, base); }
+extern "C" REX_FUNC(sub_823388A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2019].fetch_add(1, std::memory_order_relaxed); __imp__sub_823388A0(ctx, base); }
 REX_EXTERN(__imp__sub_82338930);
-extern "C" REX_FUNC(sub_82338930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2021].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338930(ctx, base); }
+extern "C" REX_FUNC(sub_82338930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2020].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338930(ctx, base); }
 REX_EXTERN(__imp__sub_82338A70);
-extern "C" REX_FUNC(sub_82338A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2022].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338A70(ctx, base); }
+extern "C" REX_FUNC(sub_82338A70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2021].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338A70(ctx, base); }
 REX_EXTERN(__imp__sub_82338B80);
-extern "C" REX_FUNC(sub_82338B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2023].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338B80(ctx, base); }
+extern "C" REX_FUNC(sub_82338B80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2022].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338B80(ctx, base); }
 REX_EXTERN(__imp__sub_82338D58);
-extern "C" REX_FUNC(sub_82338D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2024].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D58(ctx, base); }
+extern "C" REX_FUNC(sub_82338D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2023].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D58(ctx, base); }
 REX_EXTERN(__imp__sub_82338D68);
-extern "C" REX_FUNC(sub_82338D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2025].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D68(ctx, base); }
+extern "C" REX_FUNC(sub_82338D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2024].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D68(ctx, base); }
 REX_EXTERN(__imp__sub_82338D90);
-extern "C" REX_FUNC(sub_82338D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2026].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D90(ctx, base); }
+extern "C" REX_FUNC(sub_82338D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2025].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338D90(ctx, base); }
 REX_EXTERN(__imp__sub_82338DB0);
-extern "C" REX_FUNC(sub_82338DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2027].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338DB0(ctx, base); }
+extern "C" REX_FUNC(sub_82338DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2026].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338DB0(ctx, base); }
 REX_EXTERN(__imp__sub_82338DB8);
-extern "C" REX_FUNC(sub_82338DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2028].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338DB8(ctx, base); }
+extern "C" REX_FUNC(sub_82338DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2027].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338DB8(ctx, base); }
 REX_EXTERN(__imp__sub_82338E10);
-extern "C" REX_FUNC(sub_82338E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2029].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338E10(ctx, base); }
+extern "C" REX_FUNC(sub_82338E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2028].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338E10(ctx, base); }
 REX_EXTERN(__imp__sub_82338E68);
-extern "C" REX_FUNC(sub_82338E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2030].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338E68(ctx, base); }
+extern "C" REX_FUNC(sub_82338E68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2029].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338E68(ctx, base); }
 REX_EXTERN(__imp__sub_82338ED0);
-extern "C" REX_FUNC(sub_82338ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2031].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338ED0(ctx, base); }
+extern "C" REX_FUNC(sub_82338ED0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2030].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338ED0(ctx, base); }
 REX_EXTERN(__imp__sub_82338F38);
-extern "C" REX_FUNC(sub_82338F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2032].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338F38(ctx, base); }
+extern "C" REX_FUNC(sub_82338F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2031].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338F38(ctx, base); }
 REX_EXTERN(__imp__sub_82338FA0);
-extern "C" REX_FUNC(sub_82338FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2033].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338FA0(ctx, base); }
+extern "C" REX_FUNC(sub_82338FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2032].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338FA0(ctx, base); }
 REX_EXTERN(__imp__sub_82338FE8);
-extern "C" REX_FUNC(sub_82338FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2034].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338FE8(ctx, base); }
+extern "C" REX_FUNC(sub_82338FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2033].fetch_add(1, std::memory_order_relaxed); __imp__sub_82338FE8(ctx, base); }
 REX_EXTERN(__imp__sub_823390D8);
-extern "C" REX_FUNC(sub_823390D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2035].fetch_add(1, std::memory_order_relaxed); __imp__sub_823390D8(ctx, base); }
+extern "C" REX_FUNC(sub_823390D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2034].fetch_add(1, std::memory_order_relaxed); __imp__sub_823390D8(ctx, base); }
 REX_EXTERN(__imp__sub_823390F0);
-extern "C" REX_FUNC(sub_823390F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2036].fetch_add(1, std::memory_order_relaxed); __imp__sub_823390F0(ctx, base); }
+extern "C" REX_FUNC(sub_823390F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2035].fetch_add(1, std::memory_order_relaxed); __imp__sub_823390F0(ctx, base); }
 REX_EXTERN(__imp__sub_82339108);
-extern "C" REX_FUNC(sub_82339108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2037].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339108(ctx, base); }
+extern "C" REX_FUNC(sub_82339108) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2036].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339108(ctx, base); }
 REX_EXTERN(__imp__sub_82339138);
-extern "C" REX_FUNC(sub_82339138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2038].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339138(ctx, base); }
+extern "C" REX_FUNC(sub_82339138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2037].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339138(ctx, base); }
 REX_EXTERN(__imp__sub_823391A0);
-extern "C" REX_FUNC(sub_823391A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2039].fetch_add(1, std::memory_order_relaxed); __imp__sub_823391A0(ctx, base); }
+extern "C" REX_FUNC(sub_823391A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2038].fetch_add(1, std::memory_order_relaxed); __imp__sub_823391A0(ctx, base); }
 REX_EXTERN(__imp__sub_823391F0);
-extern "C" REX_FUNC(sub_823391F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2040].fetch_add(1, std::memory_order_relaxed); __imp__sub_823391F0(ctx, base); }
+extern "C" REX_FUNC(sub_823391F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2039].fetch_add(1, std::memory_order_relaxed); __imp__sub_823391F0(ctx, base); }
 REX_EXTERN(__imp__sub_82339238);
-extern "C" REX_FUNC(sub_82339238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2041].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339238(ctx, base); }
+extern "C" REX_FUNC(sub_82339238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2040].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339238(ctx, base); }
 REX_EXTERN(__imp__sub_82339290);
-extern "C" REX_FUNC(sub_82339290) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2042].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339290(ctx, base); }
+extern "C" REX_FUNC(sub_82339290) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2041].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339290(ctx, base); }
 REX_EXTERN(__imp__sub_82339310);
-extern "C" REX_FUNC(sub_82339310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2043].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339310(ctx, base); }
+extern "C" REX_FUNC(sub_82339310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2042].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339310(ctx, base); }
 REX_EXTERN(__imp__sub_823393C0);
-extern "C" REX_FUNC(sub_823393C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2044].fetch_add(1, std::memory_order_relaxed); __imp__sub_823393C0(ctx, base); }
+extern "C" REX_FUNC(sub_823393C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2043].fetch_add(1, std::memory_order_relaxed); __imp__sub_823393C0(ctx, base); }
 REX_EXTERN(__imp__sub_82339430);
-extern "C" REX_FUNC(sub_82339430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2045].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339430(ctx, base); }
+extern "C" REX_FUNC(sub_82339430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2044].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339430(ctx, base); }
 REX_EXTERN(__imp__sub_82339460);
-extern "C" REX_FUNC(sub_82339460) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2046].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339460(ctx, base); }
+extern "C" REX_FUNC(sub_82339460) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2045].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339460(ctx, base); }
 REX_EXTERN(__imp__sub_823394D0);
-extern "C" REX_FUNC(sub_823394D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2047].fetch_add(1, std::memory_order_relaxed); __imp__sub_823394D0(ctx, base); }
+extern "C" REX_FUNC(sub_823394D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2046].fetch_add(1, std::memory_order_relaxed); __imp__sub_823394D0(ctx, base); }
 REX_EXTERN(__imp__sub_823394F8);
-extern "C" REX_FUNC(sub_823394F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2048].fetch_add(1, std::memory_order_relaxed); __imp__sub_823394F8(ctx, base); }
+extern "C" REX_FUNC(sub_823394F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2047].fetch_add(1, std::memory_order_relaxed); __imp__sub_823394F8(ctx, base); }
 REX_EXTERN(__imp__sub_82339528);
-extern "C" REX_FUNC(sub_82339528) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2049].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339528(ctx, base); }
+extern "C" REX_FUNC(sub_82339528) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2048].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339528(ctx, base); }
 REX_EXTERN(__imp__sub_82339550);
-extern "C" REX_FUNC(sub_82339550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2050].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339550(ctx, base); }
+extern "C" REX_FUNC(sub_82339550) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2049].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339550(ctx, base); }
 REX_EXTERN(__imp__sub_823395B8);
-extern "C" REX_FUNC(sub_823395B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2051].fetch_add(1, std::memory_order_relaxed); __imp__sub_823395B8(ctx, base); }
+extern "C" REX_FUNC(sub_823395B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2050].fetch_add(1, std::memory_order_relaxed); __imp__sub_823395B8(ctx, base); }
 REX_EXTERN(__imp__sub_82339610);
-extern "C" REX_FUNC(sub_82339610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2052].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339610(ctx, base); }
+extern "C" REX_FUNC(sub_82339610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2051].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339610(ctx, base); }
 REX_EXTERN(__imp__sub_82339670);
-extern "C" REX_FUNC(sub_82339670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2053].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339670(ctx, base); }
+extern "C" REX_FUNC(sub_82339670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2052].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339670(ctx, base); }
 REX_EXTERN(__imp__sub_823396E0);
-extern "C" REX_FUNC(sub_823396E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2054].fetch_add(1, std::memory_order_relaxed); __imp__sub_823396E0(ctx, base); }
+extern "C" REX_FUNC(sub_823396E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2053].fetch_add(1, std::memory_order_relaxed); __imp__sub_823396E0(ctx, base); }
 REX_EXTERN(__imp__sub_82339788);
-extern "C" REX_FUNC(sub_82339788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2055].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339788(ctx, base); }
+extern "C" REX_FUNC(sub_82339788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2054].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339788(ctx, base); }
 REX_EXTERN(__imp__sub_82339840);
-extern "C" REX_FUNC(sub_82339840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2056].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339840(ctx, base); }
+extern "C" REX_FUNC(sub_82339840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2055].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339840(ctx, base); }
 REX_EXTERN(__imp__sub_82339888);
-extern "C" REX_FUNC(sub_82339888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2057].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339888(ctx, base); }
+extern "C" REX_FUNC(sub_82339888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2056].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339888(ctx, base); }
 REX_EXTERN(__imp__sub_823398C0);
-extern "C" REX_FUNC(sub_823398C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2058].fetch_add(1, std::memory_order_relaxed); __imp__sub_823398C0(ctx, base); }
+extern "C" REX_FUNC(sub_823398C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2057].fetch_add(1, std::memory_order_relaxed); __imp__sub_823398C0(ctx, base); }
 REX_EXTERN(__imp__sub_82339920);
-extern "C" REX_FUNC(sub_82339920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2059].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339920(ctx, base); }
+extern "C" REX_FUNC(sub_82339920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2058].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339920(ctx, base); }
 REX_EXTERN(__imp__sub_82339970);
-extern "C" REX_FUNC(sub_82339970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2060].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339970(ctx, base); }
+extern "C" REX_FUNC(sub_82339970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2059].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339970(ctx, base); }
 REX_EXTERN(__imp__sub_823399A0);
-extern "C" REX_FUNC(sub_823399A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2061].fetch_add(1, std::memory_order_relaxed); __imp__sub_823399A0(ctx, base); }
+extern "C" REX_FUNC(sub_823399A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2060].fetch_add(1, std::memory_order_relaxed); __imp__sub_823399A0(ctx, base); }
 REX_EXTERN(__imp__sub_823399A8);
-extern "C" REX_FUNC(sub_823399A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2062].fetch_add(1, std::memory_order_relaxed); __imp__sub_823399A8(ctx, base); }
+extern "C" REX_FUNC(sub_823399A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2061].fetch_add(1, std::memory_order_relaxed); __imp__sub_823399A8(ctx, base); }
 REX_EXTERN(__imp__sub_82339A00);
-extern "C" REX_FUNC(sub_82339A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2063].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A00(ctx, base); }
+extern "C" REX_FUNC(sub_82339A00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2062].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A00(ctx, base); }
 REX_EXTERN(__imp__sub_82339A18);
-extern "C" REX_FUNC(sub_82339A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2064].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A18(ctx, base); }
+extern "C" REX_FUNC(sub_82339A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2063].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A18(ctx, base); }
 REX_EXTERN(__imp__sub_82339A98);
-extern "C" REX_FUNC(sub_82339A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2065].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A98(ctx, base); }
+extern "C" REX_FUNC(sub_82339A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2064].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339A98(ctx, base); }
 REX_EXTERN(__imp__sub_82339B08);
-extern "C" REX_FUNC(sub_82339B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2066].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B08(ctx, base); }
+extern "C" REX_FUNC(sub_82339B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2065].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B08(ctx, base); }
 REX_EXTERN(__imp__sub_82339B10);
-extern "C" REX_FUNC(sub_82339B10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2067].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B10(ctx, base); }
+extern "C" REX_FUNC(sub_82339B10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2066].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B10(ctx, base); }
 REX_EXTERN(__imp__sub_82339B50);
-extern "C" REX_FUNC(sub_82339B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2068].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B50(ctx, base); }
+extern "C" REX_FUNC(sub_82339B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2067].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339B50(ctx, base); }
 REX_EXTERN(__imp__sub_82339BC8);
-extern "C" REX_FUNC(sub_82339BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2069].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339BC8(ctx, base); }
+extern "C" REX_FUNC(sub_82339BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2068].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339BC8(ctx, base); }
 REX_EXTERN(__imp__sub_82339C38);
-extern "C" REX_FUNC(sub_82339C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2070].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C38(ctx, base); }
+extern "C" REX_FUNC(sub_82339C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2069].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C38(ctx, base); }
 REX_EXTERN(__imp__sub_82339C70);
-extern "C" REX_FUNC(sub_82339C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2071].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C70(ctx, base); }
+extern "C" REX_FUNC(sub_82339C70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2070].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C70(ctx, base); }
 REX_EXTERN(__imp__sub_82339C98);
-extern "C" REX_FUNC(sub_82339C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2072].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C98(ctx, base); }
+extern "C" REX_FUNC(sub_82339C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2071].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339C98(ctx, base); }
 REX_EXTERN(__imp__sub_82339CD8);
-extern "C" REX_FUNC(sub_82339CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2073].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339CD8(ctx, base); }
+extern "C" REX_FUNC(sub_82339CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2072].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339CD8(ctx, base); }
 REX_EXTERN(__imp__sub_82339D18);
-extern "C" REX_FUNC(sub_82339D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2074].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339D18(ctx, base); }
+extern "C" REX_FUNC(sub_82339D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2073].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339D18(ctx, base); }
 REX_EXTERN(__imp__sub_82339D68);
-extern "C" REX_FUNC(sub_82339D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2075].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339D68(ctx, base); }
+extern "C" REX_FUNC(sub_82339D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2074].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339D68(ctx, base); }
 REX_EXTERN(__imp__sub_82339DB0);
-extern "C" REX_FUNC(sub_82339DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2076].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DB0(ctx, base); }
+extern "C" REX_FUNC(sub_82339DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2075].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DB0(ctx, base); }
 REX_EXTERN(__imp__sub_82339DD0);
-extern "C" REX_FUNC(sub_82339DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2077].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DD0(ctx, base); }
+extern "C" REX_FUNC(sub_82339DD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2076].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DD0(ctx, base); }
 REX_EXTERN(__imp__sub_82339DF0);
-extern "C" REX_FUNC(sub_82339DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2078].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DF0(ctx, base); }
+extern "C" REX_FUNC(sub_82339DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2077].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339DF0(ctx, base); }
 REX_EXTERN(__imp__sub_82339E00);
-extern "C" REX_FUNC(sub_82339E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2079].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E00(ctx, base); }
+extern "C" REX_FUNC(sub_82339E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2078].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E00(ctx, base); }
 REX_EXTERN(__imp__sub_82339E28);
-extern "C" REX_FUNC(sub_82339E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2080].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E28(ctx, base); }
+extern "C" REX_FUNC(sub_82339E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2079].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E28(ctx, base); }
 REX_EXTERN(__imp__sub_82339E48);
-extern "C" REX_FUNC(sub_82339E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2081].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E48(ctx, base); }
+extern "C" REX_FUNC(sub_82339E48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2080].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E48(ctx, base); }
 REX_EXTERN(__imp__sub_82339E88);
-extern "C" REX_FUNC(sub_82339E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2082].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E88(ctx, base); }
+extern "C" REX_FUNC(sub_82339E88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2081].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E88(ctx, base); }
 REX_EXTERN(__imp__sub_82339E98);
-extern "C" REX_FUNC(sub_82339E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2083].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E98(ctx, base); }
+extern "C" REX_FUNC(sub_82339E98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2082].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339E98(ctx, base); }
 REX_EXTERN(__imp__sub_82339EA8);
-extern "C" REX_FUNC(sub_82339EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2084].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82339EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2083].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82339F18);
-extern "C" REX_FUNC(sub_82339F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2085].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339F18(ctx, base); }
+extern "C" REX_FUNC(sub_82339F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2084].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339F18(ctx, base); }
 REX_EXTERN(__imp__sub_82339FD0);
-extern "C" REX_FUNC(sub_82339FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2086].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339FD0(ctx, base); }
+extern "C" REX_FUNC(sub_82339FD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2085].fetch_add(1, std::memory_order_relaxed); __imp__sub_82339FD0(ctx, base); }
 REX_EXTERN(__imp__sub_8233A6C8);
-extern "C" REX_FUNC(sub_8233A6C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2087].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A6C8(ctx, base); }
+extern "C" REX_FUNC(sub_8233A6C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2086].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A6C8(ctx, base); }
 REX_EXTERN(__imp__sub_8233A7D8);
-extern "C" REX_FUNC(sub_8233A7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2088].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A7D8(ctx, base); }
+extern "C" REX_FUNC(sub_8233A7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2087].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A7D8(ctx, base); }
 REX_EXTERN(__imp__sub_8233A830);
-extern "C" REX_FUNC(sub_8233A830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2089].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A830(ctx, base); }
+extern "C" REX_FUNC(sub_8233A830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2088].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A830(ctx, base); }
 REX_EXTERN(__imp__sub_8233A8D8);
-extern "C" REX_FUNC(sub_8233A8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2090].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A8D8(ctx, base); }
+extern "C" REX_FUNC(sub_8233A8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2089].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A8D8(ctx, base); }
 REX_EXTERN(__imp__sub_8233A968);
-extern "C" REX_FUNC(sub_8233A968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2091].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A968(ctx, base); }
+extern "C" REX_FUNC(sub_8233A968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2090].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233A968(ctx, base); }
 REX_EXTERN(__imp__sub_8233AAA0);
-extern "C" REX_FUNC(sub_8233AAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2092].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233AAA0(ctx, base); }
+extern "C" REX_FUNC(sub_8233AAA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2091].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233AAA0(ctx, base); }
 // sub_8233AB08: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_8233AFB0);
-extern "C" REX_FUNC(sub_8233AFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2094].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233AFB0(ctx, base); }
+extern "C" REX_FUNC(sub_8233AFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2093].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233AFB0(ctx, base); }
 REX_EXTERN(__imp__sub_8233B268);
-extern "C" REX_FUNC(sub_8233B268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2095].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B268(ctx, base); }
+extern "C" REX_FUNC(sub_8233B268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2094].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B268(ctx, base); }
 REX_EXTERN(__imp__sub_8233B340);
-extern "C" REX_FUNC(sub_8233B340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2096].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B340(ctx, base); }
+extern "C" REX_FUNC(sub_8233B340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2095].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B340(ctx, base); }
 REX_EXTERN(__imp__sub_8233B640);
-extern "C" REX_FUNC(sub_8233B640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2097].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B640(ctx, base); }
+extern "C" REX_FUNC(sub_8233B640) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2096].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233B640(ctx, base); }
 REX_EXTERN(__imp__sub_8233BAD0);
-extern "C" REX_FUNC(sub_8233BAD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2098].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233BAD0(ctx, base); }
+extern "C" REX_FUNC(sub_8233BAD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2097].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233BAD0(ctx, base); }
 REX_EXTERN(__imp__sub_8233BFD8);
-extern "C" REX_FUNC(sub_8233BFD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2099].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233BFD8(ctx, base); }
+extern "C" REX_FUNC(sub_8233BFD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2098].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233BFD8(ctx, base); }
 REX_EXTERN(__imp__sub_8233C0D8);
-extern "C" REX_FUNC(sub_8233C0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2100].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C0D8(ctx, base); }
+extern "C" REX_FUNC(sub_8233C0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2099].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C0D8(ctx, base); }
 REX_EXTERN(__imp__sub_8233C1B8);
-extern "C" REX_FUNC(sub_8233C1B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2101].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C1B8(ctx, base); }
+extern "C" REX_FUNC(sub_8233C1B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2100].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C1B8(ctx, base); }
 REX_EXTERN(__imp__sub_8233C228);
-extern "C" REX_FUNC(sub_8233C228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2102].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C228(ctx, base); }
+extern "C" REX_FUNC(sub_8233C228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2101].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C228(ctx, base); }
 // sub_8233C2D8: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_8233C570);
-extern "C" REX_FUNC(sub_8233C570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2104].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C570(ctx, base); }
+extern "C" REX_FUNC(sub_8233C570) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2103].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C570(ctx, base); }
 REX_EXTERN(__imp__sub_8233C648);
-extern "C" REX_FUNC(sub_8233C648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2105].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C648(ctx, base); }
+extern "C" REX_FUNC(sub_8233C648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2104].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C648(ctx, base); }
 REX_EXTERN(__imp__sub_8233C778);
-extern "C" REX_FUNC(sub_8233C778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2106].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C778(ctx, base); }
+extern "C" REX_FUNC(sub_8233C778) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2105].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C778(ctx, base); }
 REX_EXTERN(__imp__sub_8233C868);
-extern "C" REX_FUNC(sub_8233C868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2107].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C868(ctx, base); }
+extern "C" REX_FUNC(sub_8233C868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2106].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233C868(ctx, base); }
 REX_EXTERN(__imp__sub_8233CB60);
-extern "C" REX_FUNC(sub_8233CB60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2108].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CB60(ctx, base); }
+extern "C" REX_FUNC(sub_8233CB60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2107].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CB60(ctx, base); }
 REX_EXTERN(__imp__sub_8233CCA0);
-extern "C" REX_FUNC(sub_8233CCA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2109].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CCA0(ctx, base); }
+extern "C" REX_FUNC(sub_8233CCA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2108].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CCA0(ctx, base); }
 REX_EXTERN(__imp__sub_8233CCE8);
-extern "C" REX_FUNC(sub_8233CCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2110].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CCE8(ctx, base); }
+extern "C" REX_FUNC(sub_8233CCE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2109].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CCE8(ctx, base); }
 REX_EXTERN(__imp__sub_8233CD50);
-extern "C" REX_FUNC(sub_8233CD50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2111].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CD50(ctx, base); }
+extern "C" REX_FUNC(sub_8233CD50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2110].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CD50(ctx, base); }
 REX_EXTERN(__imp__sub_8233CD98);
-extern "C" REX_FUNC(sub_8233CD98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2112].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CD98(ctx, base); }
+extern "C" REX_FUNC(sub_8233CD98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2111].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CD98(ctx, base); }
 REX_EXTERN(__imp__sub_8233CDE0);
-extern "C" REX_FUNC(sub_8233CDE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2113].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CDE0(ctx, base); }
+extern "C" REX_FUNC(sub_8233CDE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2112].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CDE0(ctx, base); }
 REX_EXTERN(__imp__sub_8233CF48);
-extern "C" REX_FUNC(sub_8233CF48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2114].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CF48(ctx, base); }
+extern "C" REX_FUNC(sub_8233CF48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2113].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233CF48(ctx, base); }
 REX_EXTERN(__imp__sub_8233D098);
-extern "C" REX_FUNC(sub_8233D098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2115].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D098(ctx, base); }
+extern "C" REX_FUNC(sub_8233D098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2114].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D098(ctx, base); }
 REX_EXTERN(__imp__sub_8233D1E0);
-extern "C" REX_FUNC(sub_8233D1E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2116].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D1E0(ctx, base); }
+extern "C" REX_FUNC(sub_8233D1E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2115].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D1E0(ctx, base); }
 REX_EXTERN(__imp__sub_8233D2C0);
-extern "C" REX_FUNC(sub_8233D2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2117].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D2C0(ctx, base); }
+extern "C" REX_FUNC(sub_8233D2C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2116].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D2C0(ctx, base); }
 REX_EXTERN(__imp__sub_8233D388);
-extern "C" REX_FUNC(sub_8233D388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2118].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D388(ctx, base); }
+extern "C" REX_FUNC(sub_8233D388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2117].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D388(ctx, base); }
 REX_EXTERN(__imp__sub_8233D450);
-extern "C" REX_FUNC(sub_8233D450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2119].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D450(ctx, base); }
+extern "C" REX_FUNC(sub_8233D450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2118].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D450(ctx, base); }
 REX_EXTERN(__imp__sub_8233D4C8);
-extern "C" REX_FUNC(sub_8233D4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2120].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D4C8(ctx, base); }
+extern "C" REX_FUNC(sub_8233D4C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2119].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D4C8(ctx, base); }
 REX_EXTERN(__imp__sub_8233D510);
-extern "C" REX_FUNC(sub_8233D510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2121].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D510(ctx, base); }
+extern "C" REX_FUNC(sub_8233D510) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2120].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D510(ctx, base); }
 REX_EXTERN(__imp__sub_8233D630);
-extern "C" REX_FUNC(sub_8233D630) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2122].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D630(ctx, base); }
+extern "C" REX_FUNC(sub_8233D630) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2121].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D630(ctx, base); }
 REX_EXTERN(__imp__sub_8233D708);
-extern "C" REX_FUNC(sub_8233D708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2123].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D708(ctx, base); }
+extern "C" REX_FUNC(sub_8233D708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2122].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D708(ctx, base); }
 REX_EXTERN(__imp__sub_8233D850);
-extern "C" REX_FUNC(sub_8233D850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2124].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D850(ctx, base); }
+extern "C" REX_FUNC(sub_8233D850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2123].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233D850(ctx, base); }
 // sub_8233D950: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_8233DFC0);
-extern "C" REX_FUNC(sub_8233DFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2126].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233DFC0(ctx, base); }
+extern "C" REX_FUNC(sub_8233DFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2125].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233DFC0(ctx, base); }
 REX_EXTERN(__imp__sub_8233E150);
-extern "C" REX_FUNC(sub_8233E150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2127].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E150(ctx, base); }
+extern "C" REX_FUNC(sub_8233E150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2126].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E150(ctx, base); }
 REX_EXTERN(__imp__sub_8233E198);
-extern "C" REX_FUNC(sub_8233E198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2128].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E198(ctx, base); }
+extern "C" REX_FUNC(sub_8233E198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2127].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E198(ctx, base); }
 REX_EXTERN(__imp__sub_8233E298);
-extern "C" REX_FUNC(sub_8233E298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2129].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E298(ctx, base); }
+extern "C" REX_FUNC(sub_8233E298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2128].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E298(ctx, base); }
 REX_EXTERN(__imp__sub_8233E3D8);
-extern "C" REX_FUNC(sub_8233E3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2130].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E3D8(ctx, base); }
+extern "C" REX_FUNC(sub_8233E3D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2129].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E3D8(ctx, base); }
 REX_EXTERN(__imp__sub_8233E420);
-extern "C" REX_FUNC(sub_8233E420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2131].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E420(ctx, base); }
+extern "C" REX_FUNC(sub_8233E420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2130].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E420(ctx, base); }
 REX_EXTERN(__imp__sub_8233E790);
-extern "C" REX_FUNC(sub_8233E790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2132].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E790(ctx, base); }
+extern "C" REX_FUNC(sub_8233E790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2131].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E790(ctx, base); }
 REX_EXTERN(__imp__sub_8233E868);
-extern "C" REX_FUNC(sub_8233E868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2133].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E868(ctx, base); }
+extern "C" REX_FUNC(sub_8233E868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2132].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E868(ctx, base); }
 REX_EXTERN(__imp__sub_8233E8D8);
-extern "C" REX_FUNC(sub_8233E8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2134].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E8D8(ctx, base); }
+extern "C" REX_FUNC(sub_8233E8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2133].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E8D8(ctx, base); }
 REX_EXTERN(__imp__sub_8233E990);
-extern "C" REX_FUNC(sub_8233E990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2135].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E990(ctx, base); }
+extern "C" REX_FUNC(sub_8233E990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2134].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233E990(ctx, base); }
 REX_EXTERN(__imp__sub_8233EA30);
-extern "C" REX_FUNC(sub_8233EA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2136].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EA30(ctx, base); }
+extern "C" REX_FUNC(sub_8233EA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2135].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EA30(ctx, base); }
 REX_EXTERN(__imp__sub_8233EAF8);
-extern "C" REX_FUNC(sub_8233EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2137].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EAF8(ctx, base); }
+extern "C" REX_FUNC(sub_8233EAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2136].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EAF8(ctx, base); }
 REX_EXTERN(__imp__sub_8233EBD8);
-extern "C" REX_FUNC(sub_8233EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2138].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EBD8(ctx, base); }
+extern "C" REX_FUNC(sub_8233EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2137].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EBD8(ctx, base); }
 REX_EXTERN(__imp__sub_8233ECE0);
-extern "C" REX_FUNC(sub_8233ECE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2139].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233ECE0(ctx, base); }
+extern "C" REX_FUNC(sub_8233ECE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2138].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233ECE0(ctx, base); }
 REX_EXTERN(__imp__sub_8233EEE0);
-extern "C" REX_FUNC(sub_8233EEE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2140].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EEE0(ctx, base); }
+extern "C" REX_FUNC(sub_8233EEE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2139].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EEE0(ctx, base); }
 REX_EXTERN(__imp__sub_8233EFB8);
-extern "C" REX_FUNC(sub_8233EFB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2141].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EFB8(ctx, base); }
+extern "C" REX_FUNC(sub_8233EFB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2140].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233EFB8(ctx, base); }
 REX_EXTERN(__imp__sub_8233F1F0);
-extern "C" REX_FUNC(sub_8233F1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2142].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F1F0(ctx, base); }
+extern "C" REX_FUNC(sub_8233F1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2141].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F1F0(ctx, base); }
 REX_EXTERN(__imp__sub_8233F428);
-extern "C" REX_FUNC(sub_8233F428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2143].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F428(ctx, base); }
+extern "C" REX_FUNC(sub_8233F428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2142].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F428(ctx, base); }
 REX_EXTERN(__imp__sub_8233F630);
-extern "C" REX_FUNC(sub_8233F630) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2144].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F630(ctx, base); }
+extern "C" REX_FUNC(sub_8233F630) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2143].fetch_add(1, std::memory_order_relaxed); __imp__sub_8233F630(ctx, base); }
 REX_EXTERN(__imp__sub_82340198);
-extern "C" REX_FUNC(sub_82340198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2145].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340198(ctx, base); }
+extern "C" REX_FUNC(sub_82340198) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2144].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340198(ctx, base); }
 REX_EXTERN(__imp__sub_82340388);
-extern "C" REX_FUNC(sub_82340388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2146].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340388(ctx, base); }
+extern "C" REX_FUNC(sub_82340388) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2145].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340388(ctx, base); }
 REX_EXTERN(__imp__sub_82340408);
-extern "C" REX_FUNC(sub_82340408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2147].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340408(ctx, base); }
+extern "C" REX_FUNC(sub_82340408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2146].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340408(ctx, base); }
 REX_EXTERN(__imp__sub_82340450);
-extern "C" REX_FUNC(sub_82340450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2148].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340450(ctx, base); }
+extern "C" REX_FUNC(sub_82340450) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2147].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340450(ctx, base); }
 REX_EXTERN(__imp__sub_82340530);
-extern "C" REX_FUNC(sub_82340530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2149].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340530(ctx, base); }
+extern "C" REX_FUNC(sub_82340530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2148].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340530(ctx, base); }
 REX_EXTERN(__imp__sub_823406A0);
-extern "C" REX_FUNC(sub_823406A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2150].fetch_add(1, std::memory_order_relaxed); __imp__sub_823406A0(ctx, base); }
+extern "C" REX_FUNC(sub_823406A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2149].fetch_add(1, std::memory_order_relaxed); __imp__sub_823406A0(ctx, base); }
 REX_EXTERN(__imp__sub_82340770);
-extern "C" REX_FUNC(sub_82340770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2151].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340770(ctx, base); }
+extern "C" REX_FUNC(sub_82340770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2150].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340770(ctx, base); }
 REX_EXTERN(__imp__sub_82340968);
-extern "C" REX_FUNC(sub_82340968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2152].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340968(ctx, base); }
+extern "C" REX_FUNC(sub_82340968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2151].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340968(ctx, base); }
 REX_EXTERN(__imp__sub_82340C00);
-extern "C" REX_FUNC(sub_82340C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2153].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340C00(ctx, base); }
+extern "C" REX_FUNC(sub_82340C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2152].fetch_add(1, std::memory_order_relaxed); __imp__sub_82340C00(ctx, base); }
 // sub_82340CF0: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_82341230);
-extern "C" REX_FUNC(sub_82341230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2155].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341230(ctx, base); }
+extern "C" REX_FUNC(sub_82341230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2154].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341230(ctx, base); }
 REX_EXTERN(__imp__sub_82341340);
-extern "C" REX_FUNC(sub_82341340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2156].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341340(ctx, base); }
+extern "C" REX_FUNC(sub_82341340) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2155].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341340(ctx, base); }
 REX_EXTERN(__imp__sub_82341410);
-extern "C" REX_FUNC(sub_82341410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2157].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341410(ctx, base); }
+extern "C" REX_FUNC(sub_82341410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2156].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341410(ctx, base); }
 REX_EXTERN(__imp__sub_82341530);
-extern "C" REX_FUNC(sub_82341530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2158].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341530(ctx, base); }
+extern "C" REX_FUNC(sub_82341530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2157].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341530(ctx, base); }
 REX_EXTERN(__imp__sub_82341600);
-extern "C" REX_FUNC(sub_82341600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2159].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341600(ctx, base); }
+extern "C" REX_FUNC(sub_82341600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2158].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341600(ctx, base); }
 // sub_82341710: hooked in fps_timer_trace.h, which counts it here
 // sub_82341A48: hooked in fps_timer_trace.h, which counts it here
 REX_EXTERN(__imp__sub_82341BC0);
-extern "C" REX_FUNC(sub_82341BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2162].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341BC0(ctx, base); }
+extern "C" REX_FUNC(sub_82341BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2161].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341BC0(ctx, base); }
 REX_EXTERN(__imp__sub_82341CE8);
-extern "C" REX_FUNC(sub_82341CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2163].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341CE8(ctx, base); }
+extern "C" REX_FUNC(sub_82341CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2162].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341CE8(ctx, base); }
 REX_EXTERN(__imp__sub_82341E08);
-extern "C" REX_FUNC(sub_82341E08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2164].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341E08(ctx, base); }
+extern "C" REX_FUNC(sub_82341E08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2163].fetch_add(1, std::memory_order_relaxed); __imp__sub_82341E08(ctx, base); }
 REX_EXTERN(__imp__sub_82342048);
-extern "C" REX_FUNC(sub_82342048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2165].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342048(ctx, base); }
+extern "C" REX_FUNC(sub_82342048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2164].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342048(ctx, base); }
 REX_EXTERN(__imp__sub_82342118);
-extern "C" REX_FUNC(sub_82342118) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2166].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342118(ctx, base); }
+extern "C" REX_FUNC(sub_82342118) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2165].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342118(ctx, base); }
 REX_EXTERN(__imp__sub_82342328);
-extern "C" REX_FUNC(sub_82342328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2167].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342328(ctx, base); }
+extern "C" REX_FUNC(sub_82342328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2166].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342328(ctx, base); }
 REX_EXTERN(__imp__sub_823424A0);
-extern "C" REX_FUNC(sub_823424A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2168].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424A0(ctx, base); }
+extern "C" REX_FUNC(sub_823424A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2167].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424A0(ctx, base); }
 REX_EXTERN(__imp__sub_823424B0);
-extern "C" REX_FUNC(sub_823424B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2169].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424B0(ctx, base); }
+extern "C" REX_FUNC(sub_823424B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2168].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424B0(ctx, base); }
 REX_EXTERN(__imp__sub_823424F8);
-extern "C" REX_FUNC(sub_823424F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2170].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424F8(ctx, base); }
+extern "C" REX_FUNC(sub_823424F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2169].fetch_add(1, std::memory_order_relaxed); __imp__sub_823424F8(ctx, base); }
 REX_EXTERN(__imp__sub_82342540);
-extern "C" REX_FUNC(sub_82342540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2171].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342540(ctx, base); }
+extern "C" REX_FUNC(sub_82342540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2170].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342540(ctx, base); }
 REX_EXTERN(__imp__sub_82342588);
-extern "C" REX_FUNC(sub_82342588) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2172].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342588(ctx, base); }
+extern "C" REX_FUNC(sub_82342588) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2171].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342588(ctx, base); }
 REX_EXTERN(__imp__sub_823425D0);
-extern "C" REX_FUNC(sub_823425D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2173].fetch_add(1, std::memory_order_relaxed); __imp__sub_823425D0(ctx, base); }
+extern "C" REX_FUNC(sub_823425D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2172].fetch_add(1, std::memory_order_relaxed); __imp__sub_823425D0(ctx, base); }
 REX_EXTERN(__imp__sub_823426A0);
-extern "C" REX_FUNC(sub_823426A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2174].fetch_add(1, std::memory_order_relaxed); __imp__sub_823426A0(ctx, base); }
+extern "C" REX_FUNC(sub_823426A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2173].fetch_add(1, std::memory_order_relaxed); __imp__sub_823426A0(ctx, base); }
 REX_EXTERN(__imp__sub_82342770);
-extern "C" REX_FUNC(sub_82342770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2175].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342770(ctx, base); }
+extern "C" REX_FUNC(sub_82342770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2174].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342770(ctx, base); }
 REX_EXTERN(__imp__sub_823427A8);
-extern "C" REX_FUNC(sub_823427A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2176].fetch_add(1, std::memory_order_relaxed); __imp__sub_823427A8(ctx, base); }
+extern "C" REX_FUNC(sub_823427A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2175].fetch_add(1, std::memory_order_relaxed); __imp__sub_823427A8(ctx, base); }
 REX_EXTERN(__imp__sub_823427F0);
-extern "C" REX_FUNC(sub_823427F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2177].fetch_add(1, std::memory_order_relaxed); __imp__sub_823427F0(ctx, base); }
+extern "C" REX_FUNC(sub_823427F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2176].fetch_add(1, std::memory_order_relaxed); __imp__sub_823427F0(ctx, base); }
 REX_EXTERN(__imp__sub_82342838);
-extern "C" REX_FUNC(sub_82342838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2178].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342838(ctx, base); }
+extern "C" REX_FUNC(sub_82342838) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2177].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342838(ctx, base); }
 REX_EXTERN(__imp__sub_82342880);
-extern "C" REX_FUNC(sub_82342880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2179].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342880(ctx, base); }
+extern "C" REX_FUNC(sub_82342880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2178].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342880(ctx, base); }
 REX_EXTERN(__imp__sub_823428C8);
-extern "C" REX_FUNC(sub_823428C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2180].fetch_add(1, std::memory_order_relaxed); __imp__sub_823428C8(ctx, base); }
+extern "C" REX_FUNC(sub_823428C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2179].fetch_add(1, std::memory_order_relaxed); __imp__sub_823428C8(ctx, base); }
 REX_EXTERN(__imp__sub_82342910);
-extern "C" REX_FUNC(sub_82342910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2181].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342910(ctx, base); }
+extern "C" REX_FUNC(sub_82342910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2180].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342910(ctx, base); }
 REX_EXTERN(__imp__sub_82342958);
-extern "C" REX_FUNC(sub_82342958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2182].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342958(ctx, base); }
+extern "C" REX_FUNC(sub_82342958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2181].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342958(ctx, base); }
 REX_EXTERN(__imp__sub_823429A0);
-extern "C" REX_FUNC(sub_823429A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2183].fetch_add(1, std::memory_order_relaxed); __imp__sub_823429A0(ctx, base); }
+extern "C" REX_FUNC(sub_823429A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2182].fetch_add(1, std::memory_order_relaxed); __imp__sub_823429A0(ctx, base); }
 REX_EXTERN(__imp__sub_823429E8);
-extern "C" REX_FUNC(sub_823429E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2184].fetch_add(1, std::memory_order_relaxed); __imp__sub_823429E8(ctx, base); }
+extern "C" REX_FUNC(sub_823429E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2183].fetch_add(1, std::memory_order_relaxed); __imp__sub_823429E8(ctx, base); }
 REX_EXTERN(__imp__sub_82342A30);
-extern "C" REX_FUNC(sub_82342A30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2185].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342A30(ctx, base); }
+extern "C" REX_FUNC(sub_82342A30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2184].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342A30(ctx, base); }
 REX_EXTERN(__imp__sub_82342A80);
-extern "C" REX_FUNC(sub_82342A80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2186].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342A80(ctx, base); }
+extern "C" REX_FUNC(sub_82342A80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2185].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342A80(ctx, base); }
 REX_EXTERN(__imp__sub_82342AC0);
-extern "C" REX_FUNC(sub_82342AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2187].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342AC0(ctx, base); }
+extern "C" REX_FUNC(sub_82342AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2186].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342AC0(ctx, base); }
 REX_EXTERN(__imp__sub_82342B00);
-extern "C" REX_FUNC(sub_82342B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2188].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B00(ctx, base); }
+extern "C" REX_FUNC(sub_82342B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2187].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B00(ctx, base); }
 REX_EXTERN(__imp__sub_82342B40);
-extern "C" REX_FUNC(sub_82342B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2189].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B40(ctx, base); }
+extern "C" REX_FUNC(sub_82342B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2188].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B40(ctx, base); }
 REX_EXTERN(__imp__sub_82342B78);
-extern "C" REX_FUNC(sub_82342B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2190].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B78(ctx, base); }
+extern "C" REX_FUNC(sub_82342B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2189].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342B78(ctx, base); }
 REX_EXTERN(__imp__sub_82342BB0);
-extern "C" REX_FUNC(sub_82342BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2191].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342BB0(ctx, base); }
+extern "C" REX_FUNC(sub_82342BB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2190].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342BB0(ctx, base); }
 REX_EXTERN(__imp__sub_82342BE8);
-extern "C" REX_FUNC(sub_82342BE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2192].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342BE8(ctx, base); }
+extern "C" REX_FUNC(sub_82342BE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2191].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342BE8(ctx, base); }
 REX_EXTERN(__imp__sub_82342C20);
-extern "C" REX_FUNC(sub_82342C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2193].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C20(ctx, base); }
+extern "C" REX_FUNC(sub_82342C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2192].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C20(ctx, base); }
 REX_EXTERN(__imp__sub_82342C58);
-extern "C" REX_FUNC(sub_82342C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2194].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C58(ctx, base); }
+extern "C" REX_FUNC(sub_82342C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2193].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C58(ctx, base); }
 REX_EXTERN(__imp__sub_82342C90);
-extern "C" REX_FUNC(sub_82342C90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2195].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C90(ctx, base); }
+extern "C" REX_FUNC(sub_82342C90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2194].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342C90(ctx, base); }
 REX_EXTERN(__imp__sub_82342CC8);
-extern "C" REX_FUNC(sub_82342CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2196].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342CC8(ctx, base); }
+extern "C" REX_FUNC(sub_82342CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2195].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342CC8(ctx, base); }
 REX_EXTERN(__imp__sub_82342D00);
-extern "C" REX_FUNC(sub_82342D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2197].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342D00(ctx, base); }
+extern "C" REX_FUNC(sub_82342D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2196].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342D00(ctx, base); }
 REX_EXTERN(__imp__sub_82342D40);
-extern "C" REX_FUNC(sub_82342D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2198].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342D40(ctx, base); }
+extern "C" REX_FUNC(sub_82342D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2197].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342D40(ctx, base); }
 REX_EXTERN(__imp__sub_82342DA0);
-extern "C" REX_FUNC(sub_82342DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2199].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342DA0(ctx, base); }
+extern "C" REX_FUNC(sub_82342DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2198].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342DA0(ctx, base); }
 REX_EXTERN(__imp__sub_82342DB0);
-extern "C" REX_FUNC(sub_82342DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2200].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342DB0(ctx, base); }
+extern "C" REX_FUNC(sub_82342DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2199].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342DB0(ctx, base); }
 REX_EXTERN(__imp__sub_82342E38);
-extern "C" REX_FUNC(sub_82342E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2201].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342E38(ctx, base); }
+extern "C" REX_FUNC(sub_82342E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2200].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342E38(ctx, base); }
 REX_EXTERN(__imp__sub_82342E60);
-extern "C" REX_FUNC(sub_82342E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2202].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342E60(ctx, base); }
+extern "C" REX_FUNC(sub_82342E60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2201].fetch_add(1, std::memory_order_relaxed); __imp__sub_82342E60(ctx, base); }
 REX_EXTERN(__imp__sub_82343000);
-extern "C" REX_FUNC(sub_82343000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2203].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343000(ctx, base); }
+extern "C" REX_FUNC(sub_82343000) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2202].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343000(ctx, base); }
 REX_EXTERN(__imp__sub_82343248);
-extern "C" REX_FUNC(sub_82343248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2204].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343248(ctx, base); }
+extern "C" REX_FUNC(sub_82343248) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2203].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343248(ctx, base); }
 REX_EXTERN(__imp__sub_823432E8);
-extern "C" REX_FUNC(sub_823432E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2205].fetch_add(1, std::memory_order_relaxed); __imp__sub_823432E8(ctx, base); }
+extern "C" REX_FUNC(sub_823432E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2204].fetch_add(1, std::memory_order_relaxed); __imp__sub_823432E8(ctx, base); }
 REX_EXTERN(__imp__sub_823433D8);
-extern "C" REX_FUNC(sub_823433D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2206].fetch_add(1, std::memory_order_relaxed); __imp__sub_823433D8(ctx, base); }
+extern "C" REX_FUNC(sub_823433D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2205].fetch_add(1, std::memory_order_relaxed); __imp__sub_823433D8(ctx, base); }
 REX_EXTERN(__imp__sub_82343448);
-extern "C" REX_FUNC(sub_82343448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2207].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343448(ctx, base); }
+extern "C" REX_FUNC(sub_82343448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2206].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343448(ctx, base); }
 REX_EXTERN(__imp__sub_823434B8);
-extern "C" REX_FUNC(sub_823434B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2208].fetch_add(1, std::memory_order_relaxed); __imp__sub_823434B8(ctx, base); }
+extern "C" REX_FUNC(sub_823434B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2207].fetch_add(1, std::memory_order_relaxed); __imp__sub_823434B8(ctx, base); }
 REX_EXTERN(__imp__sub_82343560);
-extern "C" REX_FUNC(sub_82343560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2209].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343560(ctx, base); }
+extern "C" REX_FUNC(sub_82343560) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2208].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343560(ctx, base); }
 REX_EXTERN(__imp__sub_82343658);
-extern "C" REX_FUNC(sub_82343658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2210].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343658(ctx, base); }
+extern "C" REX_FUNC(sub_82343658) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2209].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343658(ctx, base); }
 REX_EXTERN(__imp__sub_823436C8);
-extern "C" REX_FUNC(sub_823436C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2211].fetch_add(1, std::memory_order_relaxed); __imp__sub_823436C8(ctx, base); }
+extern "C" REX_FUNC(sub_823436C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2210].fetch_add(1, std::memory_order_relaxed); __imp__sub_823436C8(ctx, base); }
 REX_EXTERN(__imp__sub_82343768);
-extern "C" REX_FUNC(sub_82343768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2212].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343768(ctx, base); }
+extern "C" REX_FUNC(sub_82343768) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2211].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343768(ctx, base); }
 REX_EXTERN(__imp__sub_823437F8);
-extern "C" REX_FUNC(sub_823437F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2213].fetch_add(1, std::memory_order_relaxed); __imp__sub_823437F8(ctx, base); }
+extern "C" REX_FUNC(sub_823437F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2212].fetch_add(1, std::memory_order_relaxed); __imp__sub_823437F8(ctx, base); }
 REX_EXTERN(__imp__sub_82343A88);
-extern "C" REX_FUNC(sub_82343A88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2214].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343A88(ctx, base); }
+extern "C" REX_FUNC(sub_82343A88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2213].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343A88(ctx, base); }
 REX_EXTERN(__imp__sub_82343B58);
-extern "C" REX_FUNC(sub_82343B58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2215].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343B58(ctx, base); }
+extern "C" REX_FUNC(sub_82343B58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2214].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343B58(ctx, base); }
 REX_EXTERN(__imp__sub_82343BD0);
-extern "C" REX_FUNC(sub_82343BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2216].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82343BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2215].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82343C38);
-extern "C" REX_FUNC(sub_82343C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2217].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343C38(ctx, base); }
+extern "C" REX_FUNC(sub_82343C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2216].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343C38(ctx, base); }
 REX_EXTERN(__imp__sub_82343D40);
-extern "C" REX_FUNC(sub_82343D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2218].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343D40(ctx, base); }
+extern "C" REX_FUNC(sub_82343D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2217].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343D40(ctx, base); }
 REX_EXTERN(__imp__sub_82343EA8);
-extern "C" REX_FUNC(sub_82343EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2219].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82343EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2218].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82343F08);
-extern "C" REX_FUNC(sub_82343F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2220].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F08(ctx, base); }
+extern "C" REX_FUNC(sub_82343F08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2219].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F08(ctx, base); }
 REX_EXTERN(__imp__sub_82343F24);
-extern "C" REX_FUNC(sub_82343F24) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2221].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F24(ctx, base); }
+extern "C" REX_FUNC(sub_82343F24) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2220].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F24(ctx, base); }
 REX_EXTERN(__imp__sub_82343F28);
-extern "C" REX_FUNC(sub_82343F28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2222].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F28(ctx, base); }
+extern "C" REX_FUNC(sub_82343F28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2221].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F28(ctx, base); }
 REX_EXTERN(__imp__sub_82343F58);
-extern "C" REX_FUNC(sub_82343F58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2223].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F58(ctx, base); }
+extern "C" REX_FUNC(sub_82343F58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2222].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F58(ctx, base); }
 REX_EXTERN(__imp__sub_82343F88);
-extern "C" REX_FUNC(sub_82343F88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2224].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F88(ctx, base); }
+extern "C" REX_FUNC(sub_82343F88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2223].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F88(ctx, base); }
 REX_EXTERN(__imp__sub_82343F98);
-extern "C" REX_FUNC(sub_82343F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2225].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F98(ctx, base); }
+extern "C" REX_FUNC(sub_82343F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2224].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343F98(ctx, base); }
 REX_EXTERN(__imp__sub_82343FE8);
-extern "C" REX_FUNC(sub_82343FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2226].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343FE8(ctx, base); }
+extern "C" REX_FUNC(sub_82343FE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2225].fetch_add(1, std::memory_order_relaxed); __imp__sub_82343FE8(ctx, base); }
 REX_EXTERN(__imp__sub_82344120);
-extern "C" REX_FUNC(sub_82344120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2227].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344120(ctx, base); }
+extern "C" REX_FUNC(sub_82344120) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2226].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344120(ctx, base); }
 REX_EXTERN(__imp__sub_82344200);
-extern "C" REX_FUNC(sub_82344200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2228].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344200(ctx, base); }
+extern "C" REX_FUNC(sub_82344200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2227].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344200(ctx, base); }
 REX_EXTERN(__imp__sub_82344360);
-extern "C" REX_FUNC(sub_82344360) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2229].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344360(ctx, base); }
+extern "C" REX_FUNC(sub_82344360) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2228].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344360(ctx, base); }
 REX_EXTERN(__imp__sub_82344480);
-extern "C" REX_FUNC(sub_82344480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2230].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344480(ctx, base); }
+extern "C" REX_FUNC(sub_82344480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2229].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344480(ctx, base); }
 REX_EXTERN(__imp__sub_823446D0);
-extern "C" REX_FUNC(sub_823446D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2231].fetch_add(1, std::memory_order_relaxed); __imp__sub_823446D0(ctx, base); }
+extern "C" REX_FUNC(sub_823446D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2230].fetch_add(1, std::memory_order_relaxed); __imp__sub_823446D0(ctx, base); }
 REX_EXTERN(__imp__sub_82344788);
-extern "C" REX_FUNC(sub_82344788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2232].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344788(ctx, base); }
+extern "C" REX_FUNC(sub_82344788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2231].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344788(ctx, base); }
 REX_EXTERN(__imp__sub_82344830);
-extern "C" REX_FUNC(sub_82344830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2233].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344830(ctx, base); }
+extern "C" REX_FUNC(sub_82344830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2232].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344830(ctx, base); }
 REX_EXTERN(__imp__sub_82344878);
-extern "C" REX_FUNC(sub_82344878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2234].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344878(ctx, base); }
+extern "C" REX_FUNC(sub_82344878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2233].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344878(ctx, base); }
 REX_EXTERN(__imp__sub_82344960);
-extern "C" REX_FUNC(sub_82344960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2235].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344960(ctx, base); }
+extern "C" REX_FUNC(sub_82344960) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2234].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344960(ctx, base); }
 REX_EXTERN(__imp__sub_82344AE0);
-extern "C" REX_FUNC(sub_82344AE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2236].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344AE0(ctx, base); }
+extern "C" REX_FUNC(sub_82344AE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2235].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344AE0(ctx, base); }
 REX_EXTERN(__imp__sub_82344B30);
-extern "C" REX_FUNC(sub_82344B30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2237].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B30(ctx, base); }
+extern "C" REX_FUNC(sub_82344B30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2236].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B30(ctx, base); }
 REX_EXTERN(__imp__sub_82344B40);
-extern "C" REX_FUNC(sub_82344B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2238].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B40(ctx, base); }
+extern "C" REX_FUNC(sub_82344B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2237].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B40(ctx, base); }
 REX_EXTERN(__imp__sub_82344B50);
-extern "C" REX_FUNC(sub_82344B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2239].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B50(ctx, base); }
+extern "C" REX_FUNC(sub_82344B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2238].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B50(ctx, base); }
 REX_EXTERN(__imp__sub_82344B68);
-extern "C" REX_FUNC(sub_82344B68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2240].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B68(ctx, base); }
+extern "C" REX_FUNC(sub_82344B68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2239].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B68(ctx, base); }
 REX_EXTERN(__imp__sub_82344B70);
-extern "C" REX_FUNC(sub_82344B70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2241].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B70(ctx, base); }
+extern "C" REX_FUNC(sub_82344B70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2240].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344B70(ctx, base); }
 REX_EXTERN(__imp__sub_82344BD0);
-extern "C" REX_FUNC(sub_82344BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2242].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82344BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2241].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82344C48);
-extern "C" REX_FUNC(sub_82344C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2243].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344C48(ctx, base); }
+extern "C" REX_FUNC(sub_82344C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2242].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344C48(ctx, base); }
 REX_EXTERN(__imp__sub_82344CA0);
-extern "C" REX_FUNC(sub_82344CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2244].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344CA0(ctx, base); }
+extern "C" REX_FUNC(sub_82344CA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2243].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344CA0(ctx, base); }
 REX_EXTERN(__imp__sub_82344D68);
-extern "C" REX_FUNC(sub_82344D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2245].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344D68(ctx, base); }
+extern "C" REX_FUNC(sub_82344D68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2244].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344D68(ctx, base); }
 REX_EXTERN(__imp__sub_82344D98);
-extern "C" REX_FUNC(sub_82344D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2246].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344D98(ctx, base); }
+extern "C" REX_FUNC(sub_82344D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2245].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344D98(ctx, base); }
 REX_EXTERN(__imp__sub_82344F18);
-extern "C" REX_FUNC(sub_82344F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2247].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344F18(ctx, base); }
+extern "C" REX_FUNC(sub_82344F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2246].fetch_add(1, std::memory_order_relaxed); __imp__sub_82344F18(ctx, base); }
 REX_EXTERN(__imp__sub_82345298);
-extern "C" REX_FUNC(sub_82345298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2248].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345298(ctx, base); }
+extern "C" REX_FUNC(sub_82345298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2247].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345298(ctx, base); }
 REX_EXTERN(__imp__sub_82345368);
-extern "C" REX_FUNC(sub_82345368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2249].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345368(ctx, base); }
+extern "C" REX_FUNC(sub_82345368) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2248].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345368(ctx, base); }
 REX_EXTERN(__imp__sub_82345760);
-extern "C" REX_FUNC(sub_82345760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2250].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345760(ctx, base); }
+extern "C" REX_FUNC(sub_82345760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2249].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345760(ctx, base); }
 REX_EXTERN(__imp__sub_823458D8);
-extern "C" REX_FUNC(sub_823458D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2251].fetch_add(1, std::memory_order_relaxed); __imp__sub_823458D8(ctx, base); }
+extern "C" REX_FUNC(sub_823458D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2250].fetch_add(1, std::memory_order_relaxed); __imp__sub_823458D8(ctx, base); }
 REX_EXTERN(__imp__sub_82345948);
-extern "C" REX_FUNC(sub_82345948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2252].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345948(ctx, base); }
+extern "C" REX_FUNC(sub_82345948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2251].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345948(ctx, base); }
 REX_EXTERN(__imp__sub_823459D0);
-extern "C" REX_FUNC(sub_823459D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2253].fetch_add(1, std::memory_order_relaxed); __imp__sub_823459D0(ctx, base); }
+extern "C" REX_FUNC(sub_823459D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2252].fetch_add(1, std::memory_order_relaxed); __imp__sub_823459D0(ctx, base); }
 REX_EXTERN(__imp__sub_82345A08);
-extern "C" REX_FUNC(sub_82345A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2254].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A08(ctx, base); }
+extern "C" REX_FUNC(sub_82345A08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2253].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A08(ctx, base); }
 REX_EXTERN(__imp__sub_82345A18);
-extern "C" REX_FUNC(sub_82345A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2255].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A18(ctx, base); }
+extern "C" REX_FUNC(sub_82345A18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2254].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A18(ctx, base); }
 REX_EXTERN(__imp__sub_82345A28);
-extern "C" REX_FUNC(sub_82345A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2256].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A28(ctx, base); }
+extern "C" REX_FUNC(sub_82345A28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2255].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A28(ctx, base); }
 REX_EXTERN(__imp__sub_82345A38);
-extern "C" REX_FUNC(sub_82345A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2257].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A38(ctx, base); }
+extern "C" REX_FUNC(sub_82345A38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2256].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A38(ctx, base); }
 REX_EXTERN(__imp__sub_82345A48);
-extern "C" REX_FUNC(sub_82345A48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2258].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A48(ctx, base); }
+extern "C" REX_FUNC(sub_82345A48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2257].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A48(ctx, base); }
 REX_EXTERN(__imp__sub_82345A58);
-extern "C" REX_FUNC(sub_82345A58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2259].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A58(ctx, base); }
+extern "C" REX_FUNC(sub_82345A58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2258].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A58(ctx, base); }
 REX_EXTERN(__imp__sub_82345A98);
-extern "C" REX_FUNC(sub_82345A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2260].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A98(ctx, base); }
+extern "C" REX_FUNC(sub_82345A98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2259].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345A98(ctx, base); }
 REX_EXTERN(__imp__sub_82345B98);
-extern "C" REX_FUNC(sub_82345B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2261].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345B98(ctx, base); }
+extern "C" REX_FUNC(sub_82345B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2260].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345B98(ctx, base); }
 REX_EXTERN(__imp__sub_82345BA8);
-extern "C" REX_FUNC(sub_82345BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2262].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345BA8(ctx, base); }
+extern "C" REX_FUNC(sub_82345BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2261].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345BA8(ctx, base); }
 REX_EXTERN(__imp__sub_82345C88);
-extern "C" REX_FUNC(sub_82345C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2263].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345C88(ctx, base); }
+extern "C" REX_FUNC(sub_82345C88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2262].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345C88(ctx, base); }
 REX_EXTERN(__imp__sub_82345CB8);
-extern "C" REX_FUNC(sub_82345CB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2264].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345CB8(ctx, base); }
+extern "C" REX_FUNC(sub_82345CB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2263].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345CB8(ctx, base); }
 REX_EXTERN(__imp__sub_82345D58);
-extern "C" REX_FUNC(sub_82345D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2265].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345D58(ctx, base); }
+extern "C" REX_FUNC(sub_82345D58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2264].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345D58(ctx, base); }
 REX_EXTERN(__imp__sub_82345E00);
-extern "C" REX_FUNC(sub_82345E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2266].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345E00(ctx, base); }
+extern "C" REX_FUNC(sub_82345E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2265].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345E00(ctx, base); }
 REX_EXTERN(__imp__sub_82345EA0);
-extern "C" REX_FUNC(sub_82345EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2267].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EA0(ctx, base); }
+extern "C" REX_FUNC(sub_82345EA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2266].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EA0(ctx, base); }
 REX_EXTERN(__imp__sub_82345EC8);
-extern "C" REX_FUNC(sub_82345EC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2268].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EC8(ctx, base); }
+extern "C" REX_FUNC(sub_82345EC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2267].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EC8(ctx, base); }
 REX_EXTERN(__imp__sub_82345ED8);
-extern "C" REX_FUNC(sub_82345ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2269].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345ED8(ctx, base); }
+extern "C" REX_FUNC(sub_82345ED8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2268].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345ED8(ctx, base); }
 REX_EXTERN(__imp__sub_82345EE0);
-extern "C" REX_FUNC(sub_82345EE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2270].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EE0(ctx, base); }
+extern "C" REX_FUNC(sub_82345EE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2269].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345EE0(ctx, base); }
 REX_EXTERN(__imp__sub_82345F30);
-extern "C" REX_FUNC(sub_82345F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2271].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345F30(ctx, base); }
+extern "C" REX_FUNC(sub_82345F30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2270].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345F30(ctx, base); }
 REX_EXTERN(__imp__sub_82345FA0);
-extern "C" REX_FUNC(sub_82345FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2272].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345FA0(ctx, base); }
+extern "C" REX_FUNC(sub_82345FA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2271].fetch_add(1, std::memory_order_relaxed); __imp__sub_82345FA0(ctx, base); }
 REX_EXTERN(__imp__sub_82346070);
-extern "C" REX_FUNC(sub_82346070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2273].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346070(ctx, base); }
+extern "C" REX_FUNC(sub_82346070) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2272].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346070(ctx, base); }
 REX_EXTERN(__imp__sub_82346280);
-extern "C" REX_FUNC(sub_82346280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2274].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346280(ctx, base); }
+extern "C" REX_FUNC(sub_82346280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2273].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346280(ctx, base); }
 REX_EXTERN(__imp__sub_82346420);
-extern "C" REX_FUNC(sub_82346420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2275].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346420(ctx, base); }
+extern "C" REX_FUNC(sub_82346420) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2274].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346420(ctx, base); }
 REX_EXTERN(__imp__sub_82346988);
-extern "C" REX_FUNC(sub_82346988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2276].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346988(ctx, base); }
+extern "C" REX_FUNC(sub_82346988) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2275].fetch_add(1, std::memory_order_relaxed); __imp__sub_82346988(ctx, base); }
 REX_EXTERN(__imp__sub_82347138);
-extern "C" REX_FUNC(sub_82347138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2277].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347138(ctx, base); }
+extern "C" REX_FUNC(sub_82347138) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2276].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347138(ctx, base); }
 REX_EXTERN(__imp__sub_82347278);
-extern "C" REX_FUNC(sub_82347278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2278].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347278(ctx, base); }
+extern "C" REX_FUNC(sub_82347278) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2277].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347278(ctx, base); }
 REX_EXTERN(__imp__sub_82347378);
-extern "C" REX_FUNC(sub_82347378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2279].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347378(ctx, base); }
+extern "C" REX_FUNC(sub_82347378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2278].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347378(ctx, base); }
 REX_EXTERN(__imp__sub_823474F0);
-extern "C" REX_FUNC(sub_823474F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2280].fetch_add(1, std::memory_order_relaxed); __imp__sub_823474F0(ctx, base); }
+extern "C" REX_FUNC(sub_823474F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2279].fetch_add(1, std::memory_order_relaxed); __imp__sub_823474F0(ctx, base); }
 REX_EXTERN(__imp__sub_82347538);
-extern "C" REX_FUNC(sub_82347538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2281].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347538(ctx, base); }
+extern "C" REX_FUNC(sub_82347538) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2280].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347538(ctx, base); }
 REX_EXTERN(__imp__sub_82347618);
-extern "C" REX_FUNC(sub_82347618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2282].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347618(ctx, base); }
+extern "C" REX_FUNC(sub_82347618) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2281].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347618(ctx, base); }
 REX_EXTERN(__imp__sub_82347720);
-extern "C" REX_FUNC(sub_82347720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2283].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347720(ctx, base); }
+extern "C" REX_FUNC(sub_82347720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2282].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347720(ctx, base); }
 REX_EXTERN(__imp__sub_82347880);
-extern "C" REX_FUNC(sub_82347880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2284].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347880(ctx, base); }
+extern "C" REX_FUNC(sub_82347880) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2283].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347880(ctx, base); }
 REX_EXTERN(__imp__sub_82347928);
-extern "C" REX_FUNC(sub_82347928) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2285].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347928(ctx, base); }
+extern "C" REX_FUNC(sub_82347928) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2284].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347928(ctx, base); }
 REX_EXTERN(__imp__sub_82347930);
-extern "C" REX_FUNC(sub_82347930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2286].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347930(ctx, base); }
+extern "C" REX_FUNC(sub_82347930) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2285].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347930(ctx, base); }
 REX_EXTERN(__imp__sub_82347938);
-extern "C" REX_FUNC(sub_82347938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2287].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347938(ctx, base); }
+extern "C" REX_FUNC(sub_82347938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2286].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347938(ctx, base); }
 REX_EXTERN(__imp__sub_823479A8);
-extern "C" REX_FUNC(sub_823479A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2288].fetch_add(1, std::memory_order_relaxed); __imp__sub_823479A8(ctx, base); }
+extern "C" REX_FUNC(sub_823479A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2287].fetch_add(1, std::memory_order_relaxed); __imp__sub_823479A8(ctx, base); }
 REX_EXTERN(__imp__sub_82347A90);
-extern "C" REX_FUNC(sub_82347A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2289].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347A90(ctx, base); }
+extern "C" REX_FUNC(sub_82347A90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2288].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347A90(ctx, base); }
 REX_EXTERN(__imp__sub_82347AF8);
-extern "C" REX_FUNC(sub_82347AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2290].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347AF8(ctx, base); }
+extern "C" REX_FUNC(sub_82347AF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2289].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347AF8(ctx, base); }
 REX_EXTERN(__imp__sub_82347BD8);
-extern "C" REX_FUNC(sub_82347BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2291].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347BD8(ctx, base); }
+extern "C" REX_FUNC(sub_82347BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2290].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347BD8(ctx, base); }
 REX_EXTERN(__imp__sub_82347D40);
-extern "C" REX_FUNC(sub_82347D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2292].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347D40(ctx, base); }
+extern "C" REX_FUNC(sub_82347D40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2291].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347D40(ctx, base); }
 REX_EXTERN(__imp__sub_82347DF0);
-extern "C" REX_FUNC(sub_82347DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2293].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347DF0(ctx, base); }
+extern "C" REX_FUNC(sub_82347DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2292].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347DF0(ctx, base); }
 REX_EXTERN(__imp__sub_82347F98);
-extern "C" REX_FUNC(sub_82347F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2294].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347F98(ctx, base); }
+extern "C" REX_FUNC(sub_82347F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2293].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347F98(ctx, base); }
 REX_EXTERN(__imp__sub_82347FF0);
-extern "C" REX_FUNC(sub_82347FF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2295].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347FF0(ctx, base); }
+extern "C" REX_FUNC(sub_82347FF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2294].fetch_add(1, std::memory_order_relaxed); __imp__sub_82347FF0(ctx, base); }
 REX_EXTERN(__imp__sub_82348150);
-extern "C" REX_FUNC(sub_82348150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2296].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348150(ctx, base); }
+extern "C" REX_FUNC(sub_82348150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2295].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348150(ctx, base); }
 REX_EXTERN(__imp__sub_823481C8);
-extern "C" REX_FUNC(sub_823481C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2297].fetch_add(1, std::memory_order_relaxed); __imp__sub_823481C8(ctx, base); }
+extern "C" REX_FUNC(sub_823481C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2296].fetch_add(1, std::memory_order_relaxed); __imp__sub_823481C8(ctx, base); }
 REX_EXTERN(__imp__sub_823481D8);
-extern "C" REX_FUNC(sub_823481D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2298].fetch_add(1, std::memory_order_relaxed); __imp__sub_823481D8(ctx, base); }
+extern "C" REX_FUNC(sub_823481D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2297].fetch_add(1, std::memory_order_relaxed); __imp__sub_823481D8(ctx, base); }
 REX_EXTERN(__imp__sub_82348200);
-extern "C" REX_FUNC(sub_82348200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2299].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348200(ctx, base); }
+extern "C" REX_FUNC(sub_82348200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2298].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348200(ctx, base); }
 REX_EXTERN(__imp__sub_82348268);
-extern "C" REX_FUNC(sub_82348268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2300].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348268(ctx, base); }
+extern "C" REX_FUNC(sub_82348268) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2299].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348268(ctx, base); }
 REX_EXTERN(__imp__sub_823482D0);
-extern "C" REX_FUNC(sub_823482D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2301].fetch_add(1, std::memory_order_relaxed); __imp__sub_823482D0(ctx, base); }
+extern "C" REX_FUNC(sub_823482D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2300].fetch_add(1, std::memory_order_relaxed); __imp__sub_823482D0(ctx, base); }
 REX_EXTERN(__imp__sub_82348310);
-extern "C" REX_FUNC(sub_82348310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2302].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348310(ctx, base); }
+extern "C" REX_FUNC(sub_82348310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2301].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348310(ctx, base); }
 REX_EXTERN(__imp__sub_82348338);
-extern "C" REX_FUNC(sub_82348338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2303].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348338(ctx, base); }
+extern "C" REX_FUNC(sub_82348338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2302].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348338(ctx, base); }
 REX_EXTERN(__imp__sub_823483A8);
-extern "C" REX_FUNC(sub_823483A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2304].fetch_add(1, std::memory_order_relaxed); __imp__sub_823483A8(ctx, base); }
+extern "C" REX_FUNC(sub_823483A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2303].fetch_add(1, std::memory_order_relaxed); __imp__sub_823483A8(ctx, base); }
 REX_EXTERN(__imp__sub_823483D8);
-extern "C" REX_FUNC(sub_823483D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2305].fetch_add(1, std::memory_order_relaxed); __imp__sub_823483D8(ctx, base); }
+extern "C" REX_FUNC(sub_823483D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2304].fetch_add(1, std::memory_order_relaxed); __imp__sub_823483D8(ctx, base); }
 REX_EXTERN(__imp__sub_82348418);
-extern "C" REX_FUNC(sub_82348418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2306].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348418(ctx, base); }
+extern "C" REX_FUNC(sub_82348418) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2305].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348418(ctx, base); }
 REX_EXTERN(__imp__sub_823485E0);
-extern "C" REX_FUNC(sub_823485E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2307].fetch_add(1, std::memory_order_relaxed); __imp__sub_823485E0(ctx, base); }
+extern "C" REX_FUNC(sub_823485E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2306].fetch_add(1, std::memory_order_relaxed); __imp__sub_823485E0(ctx, base); }
 REX_EXTERN(__imp__sub_823487D0);
-extern "C" REX_FUNC(sub_823487D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2308].fetch_add(1, std::memory_order_relaxed); __imp__sub_823487D0(ctx, base); }
+extern "C" REX_FUNC(sub_823487D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2307].fetch_add(1, std::memory_order_relaxed); __imp__sub_823487D0(ctx, base); }
 REX_EXTERN(__imp__sub_82348898);
-extern "C" REX_FUNC(sub_82348898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2309].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348898(ctx, base); }
+extern "C" REX_FUNC(sub_82348898) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2308].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348898(ctx, base); }
 REX_EXTERN(__imp__sub_823488F0);
-extern "C" REX_FUNC(sub_823488F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2310].fetch_add(1, std::memory_order_relaxed); __imp__sub_823488F0(ctx, base); }
+extern "C" REX_FUNC(sub_823488F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2309].fetch_add(1, std::memory_order_relaxed); __imp__sub_823488F0(ctx, base); }
 REX_EXTERN(__imp__sub_82348908);
-extern "C" REX_FUNC(sub_82348908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2311].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348908(ctx, base); }
+extern "C" REX_FUNC(sub_82348908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2310].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348908(ctx, base); }
 REX_EXTERN(__imp__sub_82348948);
-extern "C" REX_FUNC(sub_82348948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2312].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348948(ctx, base); }
+extern "C" REX_FUNC(sub_82348948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2311].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348948(ctx, base); }
 REX_EXTERN(__imp__sub_82348A40);
-extern "C" REX_FUNC(sub_82348A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2313].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348A40(ctx, base); }
+extern "C" REX_FUNC(sub_82348A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2312].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348A40(ctx, base); }
 REX_EXTERN(__imp__sub_82348AC0);
-extern "C" REX_FUNC(sub_82348AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2314].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348AC0(ctx, base); }
+extern "C" REX_FUNC(sub_82348AC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2313].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348AC0(ctx, base); }
 REX_EXTERN(__imp__sub_82348BF0);
-extern "C" REX_FUNC(sub_82348BF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2315].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348BF0(ctx, base); }
+extern "C" REX_FUNC(sub_82348BF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2314].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348BF0(ctx, base); }
 REX_EXTERN(__imp__sub_82348C20);
-extern "C" REX_FUNC(sub_82348C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2316].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C20(ctx, base); }
+extern "C" REX_FUNC(sub_82348C20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2315].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C20(ctx, base); }
 REX_EXTERN(__imp__sub_82348C50);
-extern "C" REX_FUNC(sub_82348C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2317].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C50(ctx, base); }
+extern "C" REX_FUNC(sub_82348C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2316].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C50(ctx, base); }
 REX_EXTERN(__imp__sub_82348C98);
-extern "C" REX_FUNC(sub_82348C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2318].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C98(ctx, base); }
+extern "C" REX_FUNC(sub_82348C98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2317].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348C98(ctx, base); }
 REX_EXTERN(__imp__sub_82348CE8);
-extern "C" REX_FUNC(sub_82348CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2319].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348CE8(ctx, base); }
+extern "C" REX_FUNC(sub_82348CE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2318].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348CE8(ctx, base); }
 REX_EXTERN(__imp__sub_82348D80);
-extern "C" REX_FUNC(sub_82348D80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2320].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348D80(ctx, base); }
+extern "C" REX_FUNC(sub_82348D80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2319].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348D80(ctx, base); }
 REX_EXTERN(__imp__sub_82348E00);
-extern "C" REX_FUNC(sub_82348E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2321].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348E00(ctx, base); }
+extern "C" REX_FUNC(sub_82348E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2320].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348E00(ctx, base); }
 REX_EXTERN(__imp__sub_82348FB8);
-extern "C" REX_FUNC(sub_82348FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2322].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348FB8(ctx, base); }
+extern "C" REX_FUNC(sub_82348FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2321].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348FB8(ctx, base); }
 REX_EXTERN(__imp__sub_82349098);
-extern "C" REX_FUNC(sub_82349098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2323].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349098(ctx, base); }
+extern "C" REX_FUNC(sub_82349098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2322].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349098(ctx, base); }
 REX_EXTERN(__imp__sub_82349110);
-extern "C" REX_FUNC(sub_82349110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2324].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349110(ctx, base); }
+extern "C" REX_FUNC(sub_82349110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2323].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349110(ctx, base); }
 REX_EXTERN(__imp__sub_82349180);
-extern "C" REX_FUNC(sub_82349180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2325].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349180(ctx, base); }
+extern "C" REX_FUNC(sub_82349180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2324].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349180(ctx, base); }
 REX_EXTERN(__imp__sub_82349330);
-extern "C" REX_FUNC(sub_82349330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2326].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349330(ctx, base); }
+extern "C" REX_FUNC(sub_82349330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2325].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349330(ctx, base); }
 REX_EXTERN(__imp__sub_82349338);
-extern "C" REX_FUNC(sub_82349338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2327].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349338(ctx, base); }
+extern "C" REX_FUNC(sub_82349338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2326].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349338(ctx, base); }
 REX_EXTERN(__imp__sub_823493A8);
-extern "C" REX_FUNC(sub_823493A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2328].fetch_add(1, std::memory_order_relaxed); __imp__sub_823493A8(ctx, base); }
+extern "C" REX_FUNC(sub_823493A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2327].fetch_add(1, std::memory_order_relaxed); __imp__sub_823493A8(ctx, base); }
 REX_EXTERN(__imp__sub_82349408);
-extern "C" REX_FUNC(sub_82349408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2329].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349408(ctx, base); }
+extern "C" REX_FUNC(sub_82349408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2328].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349408(ctx, base); }
 REX_EXTERN(__imp__sub_823494C8);
-extern "C" REX_FUNC(sub_823494C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2330].fetch_add(1, std::memory_order_relaxed); __imp__sub_823494C8(ctx, base); }
+extern "C" REX_FUNC(sub_823494C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2329].fetch_add(1, std::memory_order_relaxed); __imp__sub_823494C8(ctx, base); }
 REX_EXTERN(__imp__sub_82349700);
-extern "C" REX_FUNC(sub_82349700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2331].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349700(ctx, base); }
+extern "C" REX_FUNC(sub_82349700) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2330].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349700(ctx, base); }
 REX_EXTERN(__imp__sub_823497F0);
-extern "C" REX_FUNC(sub_823497F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2332].fetch_add(1, std::memory_order_relaxed); __imp__sub_823497F0(ctx, base); }
+extern "C" REX_FUNC(sub_823497F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2331].fetch_add(1, std::memory_order_relaxed); __imp__sub_823497F0(ctx, base); }
 REX_EXTERN(__imp__sub_82349BC0);
-extern "C" REX_FUNC(sub_82349BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2333].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349BC0(ctx, base); }
+extern "C" REX_FUNC(sub_82349BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2332].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349BC0(ctx, base); }
 REX_EXTERN(__imp__sub_82349D90);
-extern "C" REX_FUNC(sub_82349D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2334].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349D90(ctx, base); }
+extern "C" REX_FUNC(sub_82349D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2333].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349D90(ctx, base); }
 REX_EXTERN(__imp__sub_82349E40);
-extern "C" REX_FUNC(sub_82349E40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2335].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349E40(ctx, base); }
+extern "C" REX_FUNC(sub_82349E40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2334].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349E40(ctx, base); }
 REX_EXTERN(__imp__sub_82349EE8);
-extern "C" REX_FUNC(sub_82349EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2336].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349EE8(ctx, base); }
+extern "C" REX_FUNC(sub_82349EE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2335].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349EE8(ctx, base); }
 REX_EXTERN(__imp__sub_82349F40);
-extern "C" REX_FUNC(sub_82349F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2337].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349F40(ctx, base); }
+extern "C" REX_FUNC(sub_82349F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2336].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349F40(ctx, base); }
 REX_EXTERN(__imp__sub_8234A060);
-extern "C" REX_FUNC(sub_8234A060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2338].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A060(ctx, base); }
+extern "C" REX_FUNC(sub_8234A060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2337].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A060(ctx, base); }
 REX_EXTERN(__imp__sub_8234A0E8);
-extern "C" REX_FUNC(sub_8234A0E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2339].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A0E8(ctx, base); }
+extern "C" REX_FUNC(sub_8234A0E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2338].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A0E8(ctx, base); }
 REX_EXTERN(__imp__sub_8234A200);
-extern "C" REX_FUNC(sub_8234A200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2340].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A200(ctx, base); }
+extern "C" REX_FUNC(sub_8234A200) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2339].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A200(ctx, base); }
 REX_EXTERN(__imp__sub_8234A260);
-extern "C" REX_FUNC(sub_8234A260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2341].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A260(ctx, base); }
+extern "C" REX_FUNC(sub_8234A260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2340].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A260(ctx, base); }
 REX_EXTERN(__imp__sub_8234A480);
-extern "C" REX_FUNC(sub_8234A480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2342].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A480(ctx, base); }
+extern "C" REX_FUNC(sub_8234A480) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2341].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A480(ctx, base); }
 REX_EXTERN(__imp__sub_8234A508);
-extern "C" REX_FUNC(sub_8234A508) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2343].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A508(ctx, base); }
+extern "C" REX_FUNC(sub_8234A508) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2342].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A508(ctx, base); }
 REX_EXTERN(__imp__sub_8234A650);
-extern "C" REX_FUNC(sub_8234A650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2344].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A650(ctx, base); }
+extern "C" REX_FUNC(sub_8234A650) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2343].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A650(ctx, base); }
 REX_EXTERN(__imp__sub_8234A688);
-extern "C" REX_FUNC(sub_8234A688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2345].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A688(ctx, base); }
+extern "C" REX_FUNC(sub_8234A688) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2344].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A688(ctx, base); }
 REX_EXTERN(__imp__sub_8234A6E8);
-extern "C" REX_FUNC(sub_8234A6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2346].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A6E8(ctx, base); }
+extern "C" REX_FUNC(sub_8234A6E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2345].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A6E8(ctx, base); }
 REX_EXTERN(__imp__sub_8234A7D8);
-extern "C" REX_FUNC(sub_8234A7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2347].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A7D8(ctx, base); }
+extern "C" REX_FUNC(sub_8234A7D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2346].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A7D8(ctx, base); }
 REX_EXTERN(__imp__sub_8234A920);
-extern "C" REX_FUNC(sub_8234A920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2348].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A920(ctx, base); }
+extern "C" REX_FUNC(sub_8234A920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2347].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A920(ctx, base); }
 REX_EXTERN(__imp__sub_8234A968);
-extern "C" REX_FUNC(sub_8234A968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2349].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A968(ctx, base); }
+extern "C" REX_FUNC(sub_8234A968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2348].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234A968(ctx, base); }
 REX_EXTERN(__imp__sub_8234AB78);
-extern "C" REX_FUNC(sub_8234AB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2350].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AB78(ctx, base); }
+extern "C" REX_FUNC(sub_8234AB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2349].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AB78(ctx, base); }
 REX_EXTERN(__imp__sub_8234AC28);
-extern "C" REX_FUNC(sub_8234AC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2351].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AC28(ctx, base); }
+extern "C" REX_FUNC(sub_8234AC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2350].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AC28(ctx, base); }
 REX_EXTERN(__imp__sub_8234AD20);
-extern "C" REX_FUNC(sub_8234AD20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2352].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AD20(ctx, base); }
+extern "C" REX_FUNC(sub_8234AD20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2351].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AD20(ctx, base); }
 REX_EXTERN(__imp__sub_8234AD98);
-extern "C" REX_FUNC(sub_8234AD98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2353].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AD98(ctx, base); }
+extern "C" REX_FUNC(sub_8234AD98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2352].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AD98(ctx, base); }
 REX_EXTERN(__imp__sub_8234ADF0);
-extern "C" REX_FUNC(sub_8234ADF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2354].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ADF0(ctx, base); }
+extern "C" REX_FUNC(sub_8234ADF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2353].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ADF0(ctx, base); }
 REX_EXTERN(__imp__sub_8234AE48);
-extern "C" REX_FUNC(sub_8234AE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2355].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AE48(ctx, base); }
+extern "C" REX_FUNC(sub_8234AE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2354].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AE48(ctx, base); }
 REX_EXTERN(__imp__sub_8234AE60);
-extern "C" REX_FUNC(sub_8234AE60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2356].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AE60(ctx, base); }
+extern "C" REX_FUNC(sub_8234AE60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2355].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AE60(ctx, base); }
 REX_EXTERN(__imp__sub_8234AF08);
-extern "C" REX_FUNC(sub_8234AF08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2357].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AF08(ctx, base); }
+extern "C" REX_FUNC(sub_8234AF08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2356].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AF08(ctx, base); }
 REX_EXTERN(__imp__sub_8234AF60);
-extern "C" REX_FUNC(sub_8234AF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2358].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AF60(ctx, base); }
+extern "C" REX_FUNC(sub_8234AF60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2357].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AF60(ctx, base); }
 REX_EXTERN(__imp__sub_8234AFC0);
-extern "C" REX_FUNC(sub_8234AFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2359].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AFC0(ctx, base); }
+extern "C" REX_FUNC(sub_8234AFC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2358].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234AFC0(ctx, base); }
 REX_EXTERN(__imp__sub_8234B030);
-extern "C" REX_FUNC(sub_8234B030) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2360].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B030(ctx, base); }
+extern "C" REX_FUNC(sub_8234B030) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2359].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B030(ctx, base); }
 REX_EXTERN(__imp__sub_8234B168);
-extern "C" REX_FUNC(sub_8234B168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2361].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B168(ctx, base); }
+extern "C" REX_FUNC(sub_8234B168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2360].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B168(ctx, base); }
 REX_EXTERN(__imp__sub_8234B178);
-extern "C" REX_FUNC(sub_8234B178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2362].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B178(ctx, base); }
+extern "C" REX_FUNC(sub_8234B178) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2361].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B178(ctx, base); }
 REX_EXTERN(__imp__sub_8234B1C8);
-extern "C" REX_FUNC(sub_8234B1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2363].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B1C8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2362].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B1C8(ctx, base); }
 REX_EXTERN(__imp__sub_8234B1F0);
-extern "C" REX_FUNC(sub_8234B1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2364].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B1F0(ctx, base); }
+extern "C" REX_FUNC(sub_8234B1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2363].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B1F0(ctx, base); }
 REX_EXTERN(__imp__sub_8234B298);
-extern "C" REX_FUNC(sub_8234B298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2365].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B298(ctx, base); }
+extern "C" REX_FUNC(sub_8234B298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2364].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B298(ctx, base); }
 REX_EXTERN(__imp__sub_8234B428);
-extern "C" REX_FUNC(sub_8234B428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2366].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B428(ctx, base); }
+extern "C" REX_FUNC(sub_8234B428) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2365].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B428(ctx, base); }
 REX_EXTERN(__imp__sub_8234B490);
-extern "C" REX_FUNC(sub_8234B490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2367].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B490(ctx, base); }
+extern "C" REX_FUNC(sub_8234B490) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2366].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B490(ctx, base); }
 REX_EXTERN(__imp__sub_8234B4F0);
-extern "C" REX_FUNC(sub_8234B4F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2368].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B4F0(ctx, base); }
+extern "C" REX_FUNC(sub_8234B4F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2367].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B4F0(ctx, base); }
 REX_EXTERN(__imp__sub_8234B500);
-extern "C" REX_FUNC(sub_8234B500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2369].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B500(ctx, base); }
+extern "C" REX_FUNC(sub_8234B500) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2368].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B500(ctx, base); }
 REX_EXTERN(__imp__sub_8234B540);
-extern "C" REX_FUNC(sub_8234B540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2370].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B540(ctx, base); }
+extern "C" REX_FUNC(sub_8234B540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2369].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B540(ctx, base); }
 REX_EXTERN(__imp__sub_8234B5A8);
-extern "C" REX_FUNC(sub_8234B5A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2371].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B5A8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B5A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2370].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B5A8(ctx, base); }
 REX_EXTERN(__imp__sub_8234B5D8);
-extern "C" REX_FUNC(sub_8234B5D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2372].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B5D8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B5D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2371].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B5D8(ctx, base); }
 REX_EXTERN(__imp__sub_8234B610);
-extern "C" REX_FUNC(sub_8234B610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2373].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B610(ctx, base); }
+extern "C" REX_FUNC(sub_8234B610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2372].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B610(ctx, base); }
 REX_EXTERN(__imp__sub_8234B6B0);
-extern "C" REX_FUNC(sub_8234B6B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2374].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B6B0(ctx, base); }
+extern "C" REX_FUNC(sub_8234B6B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2373].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B6B0(ctx, base); }
 REX_EXTERN(__imp__sub_8234B750);
-extern "C" REX_FUNC(sub_8234B750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2375].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B750(ctx, base); }
+extern "C" REX_FUNC(sub_8234B750) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2374].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B750(ctx, base); }
 REX_EXTERN(__imp__sub_8234B7F8);
-extern "C" REX_FUNC(sub_8234B7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2376].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B7F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2375].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B7F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234B820);
-extern "C" REX_FUNC(sub_8234B820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2377].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B820(ctx, base); }
+extern "C" REX_FUNC(sub_8234B820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2376].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B820(ctx, base); }
 REX_EXTERN(__imp__sub_8234B850);
-extern "C" REX_FUNC(sub_8234B850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2378].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B850(ctx, base); }
+extern "C" REX_FUNC(sub_8234B850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2377].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B850(ctx, base); }
 REX_EXTERN(__imp__sub_8234B8F8);
-extern "C" REX_FUNC(sub_8234B8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2379].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B8F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2378].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B8F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234B938);
-extern "C" REX_FUNC(sub_8234B938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2380].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B938(ctx, base); }
+extern "C" REX_FUNC(sub_8234B938) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2379].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B938(ctx, base); }
 REX_EXTERN(__imp__sub_8234B970);
-extern "C" REX_FUNC(sub_8234B970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2381].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B970(ctx, base); }
+extern "C" REX_FUNC(sub_8234B970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2380].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B970(ctx, base); }
 REX_EXTERN(__imp__sub_8234B9C8);
-extern "C" REX_FUNC(sub_8234B9C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2382].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B9C8(ctx, base); }
+extern "C" REX_FUNC(sub_8234B9C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2381].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234B9C8(ctx, base); }
 REX_EXTERN(__imp__sub_8234BA28);
-extern "C" REX_FUNC(sub_8234BA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2383].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BA28(ctx, base); }
+extern "C" REX_FUNC(sub_8234BA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2382].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BA28(ctx, base); }
 REX_EXTERN(__imp__sub_8234BAA8);
-extern "C" REX_FUNC(sub_8234BAA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2384].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BAA8(ctx, base); }
+extern "C" REX_FUNC(sub_8234BAA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2383].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BAA8(ctx, base); }
 REX_EXTERN(__imp__sub_8234BB78);
-extern "C" REX_FUNC(sub_8234BB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2385].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BB78(ctx, base); }
+extern "C" REX_FUNC(sub_8234BB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2384].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BB78(ctx, base); }
 REX_EXTERN(__imp__sub_8234BC28);
-extern "C" REX_FUNC(sub_8234BC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2386].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BC28(ctx, base); }
+extern "C" REX_FUNC(sub_8234BC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2385].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BC28(ctx, base); }
 REX_EXTERN(__imp__sub_8234C1C8);
-extern "C" REX_FUNC(sub_8234C1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2387].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234C1C8(ctx, base); }
+extern "C" REX_FUNC(sub_8234C1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2386].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234C1C8(ctx, base); }
 REX_EXTERN(__imp__sub_8234C9F8);
-extern "C" REX_FUNC(sub_8234C9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2388].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234C9F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234C9F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2387].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234C9F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234CA70);
-extern "C" REX_FUNC(sub_8234CA70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2389].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CA70(ctx, base); }
+extern "C" REX_FUNC(sub_8234CA70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2388].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CA70(ctx, base); }
 REX_EXTERN(__imp__sub_8234CAD8);
-extern "C" REX_FUNC(sub_8234CAD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2390].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CAD8(ctx, base); }
+extern "C" REX_FUNC(sub_8234CAD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2389].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CAD8(ctx, base); }
 REX_EXTERN(__imp__sub_8234CB78);
-extern "C" REX_FUNC(sub_8234CB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2391].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CB78(ctx, base); }
+extern "C" REX_FUNC(sub_8234CB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2390].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CB78(ctx, base); }
 REX_EXTERN(__imp__sub_8234CCF8);
-extern "C" REX_FUNC(sub_8234CCF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2392].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CCF8(ctx, base); }
+extern "C" REX_FUNC(sub_8234CCF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2391].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CCF8(ctx, base); }
 REX_EXTERN(__imp__sub_8234CE00);
-extern "C" REX_FUNC(sub_8234CE00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2393].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CE00(ctx, base); }
+extern "C" REX_FUNC(sub_8234CE00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2392].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CE00(ctx, base); }
 REX_EXTERN(__imp__sub_8234CEB0);
-extern "C" REX_FUNC(sub_8234CEB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2394].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CEB0(ctx, base); }
+extern "C" REX_FUNC(sub_8234CEB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2393].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234CEB0(ctx, base); }
 REX_EXTERN(__imp__sub_8234D400);
-extern "C" REX_FUNC(sub_8234D400) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2395].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234D400(ctx, base); }
+extern "C" REX_FUNC(sub_8234D400) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2394].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234D400(ctx, base); }
 REX_EXTERN(__imp__sub_8234D448);
-extern "C" REX_FUNC(sub_8234D448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2396].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234D448(ctx, base); }
+extern "C" REX_FUNC(sub_8234D448) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2395].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234D448(ctx, base); }
 REX_EXTERN(__imp__sub_8234DA18);
-extern "C" REX_FUNC(sub_8234DA18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2397].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DA18(ctx, base); }
+extern "C" REX_FUNC(sub_8234DA18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2396].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DA18(ctx, base); }
 REX_EXTERN(__imp__sub_8234DAC0);
-extern "C" REX_FUNC(sub_8234DAC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2398].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DAC0(ctx, base); }
+extern "C" REX_FUNC(sub_8234DAC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2397].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DAC0(ctx, base); }
 REX_EXTERN(__imp__sub_8234DB10);
-extern "C" REX_FUNC(sub_8234DB10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2399].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DB10(ctx, base); }
+extern "C" REX_FUNC(sub_8234DB10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2398].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DB10(ctx, base); }
 REX_EXTERN(__imp__sub_8234DB58);
-extern "C" REX_FUNC(sub_8234DB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2400].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DB58(ctx, base); }
+extern "C" REX_FUNC(sub_8234DB58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2399].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DB58(ctx, base); }
 REX_EXTERN(__imp__sub_8234DC00);
-extern "C" REX_FUNC(sub_8234DC00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2401].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DC00(ctx, base); }
+extern "C" REX_FUNC(sub_8234DC00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2400].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DC00(ctx, base); }
 REX_EXTERN(__imp__sub_8234DC90);
-extern "C" REX_FUNC(sub_8234DC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2402].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DC90(ctx, base); }
+extern "C" REX_FUNC(sub_8234DC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2401].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DC90(ctx, base); }
 REX_EXTERN(__imp__sub_8234DE58);
-extern "C" REX_FUNC(sub_8234DE58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2403].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DE58(ctx, base); }
+extern "C" REX_FUNC(sub_8234DE58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2402].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DE58(ctx, base); }
 REX_EXTERN(__imp__sub_8234DF08);
-extern "C" REX_FUNC(sub_8234DF08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2404].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF08(ctx, base); }
+extern "C" REX_FUNC(sub_8234DF08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2403].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF08(ctx, base); }
 REX_EXTERN(__imp__sub_8234DF48);
-extern "C" REX_FUNC(sub_8234DF48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2405].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF48(ctx, base); }
+extern "C" REX_FUNC(sub_8234DF48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2404].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF48(ctx, base); }
 REX_EXTERN(__imp__sub_8234DF50);
-extern "C" REX_FUNC(sub_8234DF50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2406].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF50(ctx, base); }
+extern "C" REX_FUNC(sub_8234DF50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2405].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DF50(ctx, base); }
 REX_EXTERN(__imp__sub_8234DFD0);
-extern "C" REX_FUNC(sub_8234DFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2407].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DFD0(ctx, base); }
+extern "C" REX_FUNC(sub_8234DFD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2406].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234DFD0(ctx, base); }
 REX_EXTERN(__imp__sub_8234E028);
-extern "C" REX_FUNC(sub_8234E028) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2408].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E028(ctx, base); }
+extern "C" REX_FUNC(sub_8234E028) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2407].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E028(ctx, base); }
 REX_EXTERN(__imp__sub_8234E0E0);
-extern "C" REX_FUNC(sub_8234E0E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2409].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E0E0(ctx, base); }
+extern "C" REX_FUNC(sub_8234E0E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2408].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E0E0(ctx, base); }
 REX_EXTERN(__imp__sub_8234E130);
-extern "C" REX_FUNC(sub_8234E130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2410].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E130(ctx, base); }
+extern "C" REX_FUNC(sub_8234E130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2409].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E130(ctx, base); }
 REX_EXTERN(__imp__sub_8234E160);
-extern "C" REX_FUNC(sub_8234E160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2411].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E160(ctx, base); }
+extern "C" REX_FUNC(sub_8234E160) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2410].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E160(ctx, base); }
 REX_EXTERN(__imp__sub_8234E2F0);
-extern "C" REX_FUNC(sub_8234E2F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2412].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E2F0(ctx, base); }
+extern "C" REX_FUNC(sub_8234E2F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2411].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E2F0(ctx, base); }
 REX_EXTERN(__imp__sub_8234E378);
-extern "C" REX_FUNC(sub_8234E378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2413].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E378(ctx, base); }
+extern "C" REX_FUNC(sub_8234E378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2412].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E378(ctx, base); }
 REX_EXTERN(__imp__sub_8234E458);
-extern "C" REX_FUNC(sub_8234E458) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2414].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E458(ctx, base); }
+extern "C" REX_FUNC(sub_8234E458) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2413].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E458(ctx, base); }
 REX_EXTERN(__imp__sub_8234E4E0);
-extern "C" REX_FUNC(sub_8234E4E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2415].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E4E0(ctx, base); }
+extern "C" REX_FUNC(sub_8234E4E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2414].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E4E0(ctx, base); }
 REX_EXTERN(__imp__sub_8234E568);
-extern "C" REX_FUNC(sub_8234E568) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2416].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E568(ctx, base); }
+extern "C" REX_FUNC(sub_8234E568) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2415].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E568(ctx, base); }
 REX_EXTERN(__imp__sub_8234E5F0);
-extern "C" REX_FUNC(sub_8234E5F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2417].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E5F0(ctx, base); }
+extern "C" REX_FUNC(sub_8234E5F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2416].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E5F0(ctx, base); }
 REX_EXTERN(__imp__sub_8234E668);
-extern "C" REX_FUNC(sub_8234E668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2418].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E668(ctx, base); }
+extern "C" REX_FUNC(sub_8234E668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2417].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E668(ctx, base); }
 REX_EXTERN(__imp__sub_8234E6F8);
-extern "C" REX_FUNC(sub_8234E6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2419].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E6F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234E6F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2418].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E6F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234E850);
-extern "C" REX_FUNC(sub_8234E850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2420].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E850(ctx, base); }
+extern "C" REX_FUNC(sub_8234E850) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2419].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E850(ctx, base); }
 REX_EXTERN(__imp__sub_8234E8E0);
-extern "C" REX_FUNC(sub_8234E8E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2421].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E8E0(ctx, base); }
+extern "C" REX_FUNC(sub_8234E8E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2420].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234E8E0(ctx, base); }
 REX_EXTERN(__imp__sub_8234EA30);
-extern "C" REX_FUNC(sub_8234EA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2422].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EA30(ctx, base); }
+extern "C" REX_FUNC(sub_8234EA30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2421].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EA30(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB30);
-extern "C" REX_FUNC(sub_8234EB30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2423].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB30(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2422].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB30(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB4C);
-extern "C" REX_FUNC(sub_8234EB4C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2424].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB4C(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB4C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2423].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB4C(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB50);
-extern "C" REX_FUNC(sub_8234EB50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2425].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB50(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2424].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB50(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB6C);
-extern "C" REX_FUNC(sub_8234EB6C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2426].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB6C(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB6C) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2425].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB6C(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB70);
-extern "C" REX_FUNC(sub_8234EB70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2427].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB70(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2426].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB70(ctx, base); }
 REX_EXTERN(__imp__sub_8234EB98);
-extern "C" REX_FUNC(sub_8234EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2428].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB98(ctx, base); }
+extern "C" REX_FUNC(sub_8234EB98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2427].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EB98(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBC0);
-extern "C" REX_FUNC(sub_8234EBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2429].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBC0(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2428].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBC0(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBC8);
-extern "C" REX_FUNC(sub_8234EBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2430].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBC8(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2429].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBC8(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBD0);
-extern "C" REX_FUNC(sub_8234EBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2431].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBD0(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2430].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBD0(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBD8);
-extern "C" REX_FUNC(sub_8234EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2432].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBD8(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2431].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBD8(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBE0);
-extern "C" REX_FUNC(sub_8234EBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2433].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBE0(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2432].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBE0(ctx, base); }
 REX_EXTERN(__imp__sub_8234EBF8);
-extern "C" REX_FUNC(sub_8234EBF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2434].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBF8(ctx, base); }
+extern "C" REX_FUNC(sub_8234EBF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2433].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EBF8(ctx, base); }
 REX_EXTERN(__imp__sub_8234EC50);
-extern "C" REX_FUNC(sub_8234EC50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2435].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC50(ctx, base); }
+extern "C" REX_FUNC(sub_8234EC50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2434].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC50(ctx, base); }
 REX_EXTERN(__imp__sub_8234EC78);
-extern "C" REX_FUNC(sub_8234EC78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2436].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC78(ctx, base); }
+extern "C" REX_FUNC(sub_8234EC78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2435].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC78(ctx, base); }
 REX_EXTERN(__imp__sub_8234EC98);
-extern "C" REX_FUNC(sub_8234EC98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2437].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC98(ctx, base); }
+extern "C" REX_FUNC(sub_8234EC98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2436].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EC98(ctx, base); }
 REX_EXTERN(__imp__sub_8234ED10);
-extern "C" REX_FUNC(sub_8234ED10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2438].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED10(ctx, base); }
+extern "C" REX_FUNC(sub_8234ED10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2437].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED10(ctx, base); }
 REX_EXTERN(__imp__sub_8234ED28);
-extern "C" REX_FUNC(sub_8234ED28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2439].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED28(ctx, base); }
+extern "C" REX_FUNC(sub_8234ED28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2438].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED28(ctx, base); }
 REX_EXTERN(__imp__sub_8234ED50);
-extern "C" REX_FUNC(sub_8234ED50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2440].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED50(ctx, base); }
+extern "C" REX_FUNC(sub_8234ED50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2439].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234ED50(ctx, base); }
 REX_EXTERN(__imp__sub_8234EE50);
-extern "C" REX_FUNC(sub_8234EE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2441].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EE50(ctx, base); }
+extern "C" REX_FUNC(sub_8234EE50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2440].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EE50(ctx, base); }
 REX_EXTERN(__imp__sub_8234EF80);
-extern "C" REX_FUNC(sub_8234EF80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2442].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EF80(ctx, base); }
+extern "C" REX_FUNC(sub_8234EF80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2441].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EF80(ctx, base); }
 REX_EXTERN(__imp__sub_8234EFA8);
-extern "C" REX_FUNC(sub_8234EFA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2443].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EFA8(ctx, base); }
+extern "C" REX_FUNC(sub_8234EFA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2442].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234EFA8(ctx, base); }
 REX_EXTERN(__imp__sub_8234F030);
-extern "C" REX_FUNC(sub_8234F030) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2444].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F030(ctx, base); }
+extern "C" REX_FUNC(sub_8234F030) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2443].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F030(ctx, base); }
 REX_EXTERN(__imp__sub_8234F080);
-extern "C" REX_FUNC(sub_8234F080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2445].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F080(ctx, base); }
+extern "C" REX_FUNC(sub_8234F080) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2444].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F080(ctx, base); }
 REX_EXTERN(__imp__sub_8234F150);
-extern "C" REX_FUNC(sub_8234F150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2446].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F150(ctx, base); }
+extern "C" REX_FUNC(sub_8234F150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2445].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F150(ctx, base); }
 REX_EXTERN(__imp__sub_8234F1C8);
-extern "C" REX_FUNC(sub_8234F1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2447].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F1C8(ctx, base); }
+extern "C" REX_FUNC(sub_8234F1C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2446].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F1C8(ctx, base); }
 REX_EXTERN(__imp__sub_8234F230);
-extern "C" REX_FUNC(sub_8234F230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2448].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F230(ctx, base); }
+extern "C" REX_FUNC(sub_8234F230) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2447].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F230(ctx, base); }
 REX_EXTERN(__imp__sub_8234F328);
-extern "C" REX_FUNC(sub_8234F328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2449].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F328(ctx, base); }
+extern "C" REX_FUNC(sub_8234F328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2448].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F328(ctx, base); }
 REX_EXTERN(__imp__sub_8234F390);
-extern "C" REX_FUNC(sub_8234F390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2450].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F390(ctx, base); }
+extern "C" REX_FUNC(sub_8234F390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2449].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F390(ctx, base); }
 REX_EXTERN(__imp__sub_8234F478);
-extern "C" REX_FUNC(sub_8234F478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2451].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F478(ctx, base); }
+extern "C" REX_FUNC(sub_8234F478) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2450].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F478(ctx, base); }
 REX_EXTERN(__imp__sub_8234F4F0);
-extern "C" REX_FUNC(sub_8234F4F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2452].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F4F0(ctx, base); }
+extern "C" REX_FUNC(sub_8234F4F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2451].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F4F0(ctx, base); }
 REX_EXTERN(__imp__sub_8234F5D0);
-extern "C" REX_FUNC(sub_8234F5D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2453].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F5D0(ctx, base); }
+extern "C" REX_FUNC(sub_8234F5D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2452].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F5D0(ctx, base); }
 REX_EXTERN(__imp__sub_8234F620);
-extern "C" REX_FUNC(sub_8234F620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2454].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F620(ctx, base); }
+extern "C" REX_FUNC(sub_8234F620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2453].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F620(ctx, base); }
 REX_EXTERN(__imp__sub_8234F680);
-extern "C" REX_FUNC(sub_8234F680) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2455].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F680(ctx, base); }
+extern "C" REX_FUNC(sub_8234F680) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2454].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F680(ctx, base); }
 REX_EXTERN(__imp__sub_8234F790);
-extern "C" REX_FUNC(sub_8234F790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2456].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F790(ctx, base); }
+extern "C" REX_FUNC(sub_8234F790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2455].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F790(ctx, base); }
 REX_EXTERN(__imp__sub_8234F7F8);
-extern "C" REX_FUNC(sub_8234F7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2457].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F7F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234F7F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2456].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F7F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234F868);
-extern "C" REX_FUNC(sub_8234F868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2458].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F868(ctx, base); }
+extern "C" REX_FUNC(sub_8234F868) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2457].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F868(ctx, base); }
 REX_EXTERN(__imp__sub_8234F8F8);
-extern "C" REX_FUNC(sub_8234F8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2459].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F8F8(ctx, base); }
+extern "C" REX_FUNC(sub_8234F8F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2458].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234F8F8(ctx, base); }
 REX_EXTERN(__imp__sub_8234FB90);
-extern "C" REX_FUNC(sub_8234FB90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2460].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FB90(ctx, base); }
+extern "C" REX_FUNC(sub_8234FB90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2459].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FB90(ctx, base); }
 REX_EXTERN(__imp__sub_8234FC10);
-extern "C" REX_FUNC(sub_8234FC10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2461].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FC10(ctx, base); }
+extern "C" REX_FUNC(sub_8234FC10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2460].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FC10(ctx, base); }
 REX_EXTERN(__imp__sub_8234FC90);
-extern "C" REX_FUNC(sub_8234FC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2462].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FC90(ctx, base); }
+extern "C" REX_FUNC(sub_8234FC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2461].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FC90(ctx, base); }
 REX_EXTERN(__imp__sub_8234FCD8);
-extern "C" REX_FUNC(sub_8234FCD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2463].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FCD8(ctx, base); }
+extern "C" REX_FUNC(sub_8234FCD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2462].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FCD8(ctx, base); }
 REX_EXTERN(__imp__sub_8234FD88);
-extern "C" REX_FUNC(sub_8234FD88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2464].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FD88(ctx, base); }
+extern "C" REX_FUNC(sub_8234FD88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2463].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FD88(ctx, base); }
 REX_EXTERN(__imp__sub_8234FD90);
-extern "C" REX_FUNC(sub_8234FD90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2465].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FD90(ctx, base); }
+extern "C" REX_FUNC(sub_8234FD90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2464].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FD90(ctx, base); }
 REX_EXTERN(__imp__sub_8234FE28);
-extern "C" REX_FUNC(sub_8234FE28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2466].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FE28(ctx, base); }
+extern "C" REX_FUNC(sub_8234FE28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2465].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FE28(ctx, base); }
 REX_EXTERN(__imp__sub_8234FEE8);
-extern "C" REX_FUNC(sub_8234FEE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2467].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FEE8(ctx, base); }
+extern "C" REX_FUNC(sub_8234FEE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2466].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FEE8(ctx, base); }
 REX_EXTERN(__imp__sub_8234FF90);
-extern "C" REX_FUNC(sub_8234FF90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2468].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FF90(ctx, base); }
+extern "C" REX_FUNC(sub_8234FF90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2467].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234FF90(ctx, base); }
 REX_EXTERN(__imp__sub_82350058);
-extern "C" REX_FUNC(sub_82350058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2469].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350058(ctx, base); }
+extern "C" REX_FUNC(sub_82350058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2468].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350058(ctx, base); }
 REX_EXTERN(__imp__sub_82350260);
-extern "C" REX_FUNC(sub_82350260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2470].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350260(ctx, base); }
+extern "C" REX_FUNC(sub_82350260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2469].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350260(ctx, base); }
 REX_EXTERN(__imp__sub_82350330);
-extern "C" REX_FUNC(sub_82350330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2471].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350330(ctx, base); }
+extern "C" REX_FUNC(sub_82350330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2470].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350330(ctx, base); }
 REX_EXTERN(__imp__sub_823503B8);
-extern "C" REX_FUNC(sub_823503B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2472].fetch_add(1, std::memory_order_relaxed); __imp__sub_823503B8(ctx, base); }
+extern "C" REX_FUNC(sub_823503B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2471].fetch_add(1, std::memory_order_relaxed); __imp__sub_823503B8(ctx, base); }
 REX_EXTERN(__imp__sub_82350458);
-extern "C" REX_FUNC(sub_82350458) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2473].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350458(ctx, base); }
+extern "C" REX_FUNC(sub_82350458) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2472].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350458(ctx, base); }
 REX_EXTERN(__imp__sub_823504B0);
-extern "C" REX_FUNC(sub_823504B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2474].fetch_add(1, std::memory_order_relaxed); __imp__sub_823504B0(ctx, base); }
+extern "C" REX_FUNC(sub_823504B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2473].fetch_add(1, std::memory_order_relaxed); __imp__sub_823504B0(ctx, base); }
 REX_EXTERN(__imp__sub_82350540);
-extern "C" REX_FUNC(sub_82350540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2475].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350540(ctx, base); }
+extern "C" REX_FUNC(sub_82350540) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2474].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350540(ctx, base); }
 REX_EXTERN(__imp__sub_823506D0);
-extern "C" REX_FUNC(sub_823506D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2476].fetch_add(1, std::memory_order_relaxed); __imp__sub_823506D0(ctx, base); }
+extern "C" REX_FUNC(sub_823506D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2475].fetch_add(1, std::memory_order_relaxed); __imp__sub_823506D0(ctx, base); }
 REX_EXTERN(__imp__sub_82350888);
-extern "C" REX_FUNC(sub_82350888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2477].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350888(ctx, base); }
+extern "C" REX_FUNC(sub_82350888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2476].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350888(ctx, base); }
 REX_EXTERN(__imp__sub_82350918);
-extern "C" REX_FUNC(sub_82350918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2478].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350918(ctx, base); }
+extern "C" REX_FUNC(sub_82350918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2477].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350918(ctx, base); }
 REX_EXTERN(__imp__sub_823509E8);
-extern "C" REX_FUNC(sub_823509E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2479].fetch_add(1, std::memory_order_relaxed); __imp__sub_823509E8(ctx, base); }
+extern "C" REX_FUNC(sub_823509E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2478].fetch_add(1, std::memory_order_relaxed); __imp__sub_823509E8(ctx, base); }
 REX_EXTERN(__imp__sub_823509F0);
-extern "C" REX_FUNC(sub_823509F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2480].fetch_add(1, std::memory_order_relaxed); __imp__sub_823509F0(ctx, base); }
+extern "C" REX_FUNC(sub_823509F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2479].fetch_add(1, std::memory_order_relaxed); __imp__sub_823509F0(ctx, base); }
 REX_EXTERN(__imp__sub_82350B78);
-extern "C" REX_FUNC(sub_82350B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2481].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350B78(ctx, base); }
+extern "C" REX_FUNC(sub_82350B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2480].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350B78(ctx, base); }
 REX_EXTERN(__imp__sub_82350CB0);
-extern "C" REX_FUNC(sub_82350CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2482].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350CB0(ctx, base); }
+extern "C" REX_FUNC(sub_82350CB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2481].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350CB0(ctx, base); }
 REX_EXTERN(__imp__sub_82350CF0);
-extern "C" REX_FUNC(sub_82350CF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2483].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350CF0(ctx, base); }
+extern "C" REX_FUNC(sub_82350CF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2482].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350CF0(ctx, base); }
 REX_EXTERN(__imp__sub_82350D00);
-extern "C" REX_FUNC(sub_82350D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2484].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D00(ctx, base); }
+extern "C" REX_FUNC(sub_82350D00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2483].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D00(ctx, base); }
 REX_EXTERN(__imp__sub_82350D08);
-extern "C" REX_FUNC(sub_82350D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2485].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D08(ctx, base); }
+extern "C" REX_FUNC(sub_82350D08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2484].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D08(ctx, base); }
 REX_EXTERN(__imp__sub_82350D10);
-extern "C" REX_FUNC(sub_82350D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2486].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D10(ctx, base); }
+extern "C" REX_FUNC(sub_82350D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2485].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D10(ctx, base); }
 REX_EXTERN(__imp__sub_82350D18);
-extern "C" REX_FUNC(sub_82350D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2487].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D18(ctx, base); }
+extern "C" REX_FUNC(sub_82350D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2486].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D18(ctx, base); }
 REX_EXTERN(__imp__sub_82350D20);
-extern "C" REX_FUNC(sub_82350D20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2488].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D20(ctx, base); }
+extern "C" REX_FUNC(sub_82350D20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2487].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D20(ctx, base); }
 REX_EXTERN(__imp__sub_82350D28);
-extern "C" REX_FUNC(sub_82350D28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2489].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D28(ctx, base); }
+extern "C" REX_FUNC(sub_82350D28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2488].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D28(ctx, base); }
 REX_EXTERN(__imp__sub_82350D30);
-extern "C" REX_FUNC(sub_82350D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2490].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D30(ctx, base); }
+extern "C" REX_FUNC(sub_82350D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2489].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D30(ctx, base); }
 REX_EXTERN(__imp__sub_82350D38);
-extern "C" REX_FUNC(sub_82350D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2491].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D38(ctx, base); }
+extern "C" REX_FUNC(sub_82350D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2490].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D38(ctx, base); }
 REX_EXTERN(__imp__sub_82350D60);
-extern "C" REX_FUNC(sub_82350D60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2492].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D60(ctx, base); }
+extern "C" REX_FUNC(sub_82350D60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2491].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D60(ctx, base); }
 REX_EXTERN(__imp__sub_82350D98);
-extern "C" REX_FUNC(sub_82350D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2493].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D98(ctx, base); }
+extern "C" REX_FUNC(sub_82350D98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2492].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350D98(ctx, base); }
 REX_EXTERN(__imp__sub_82350DE8);
-extern "C" REX_FUNC(sub_82350DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2494].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DE8(ctx, base); }
+extern "C" REX_FUNC(sub_82350DE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2493].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DE8(ctx, base); }
 REX_EXTERN(__imp__sub_82350DF0);
-extern "C" REX_FUNC(sub_82350DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2495].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DF0(ctx, base); }
+extern "C" REX_FUNC(sub_82350DF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2494].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DF0(ctx, base); }
 REX_EXTERN(__imp__sub_82350DF8);
-extern "C" REX_FUNC(sub_82350DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2496].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DF8(ctx, base); }
+extern "C" REX_FUNC(sub_82350DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2495].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350DF8(ctx, base); }
 REX_EXTERN(__imp__sub_82350E00);
-extern "C" REX_FUNC(sub_82350E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2497].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350E00(ctx, base); }
+extern "C" REX_FUNC(sub_82350E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2496].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350E00(ctx, base); }
 REX_EXTERN(__imp__sub_82350EB8);
-extern "C" REX_FUNC(sub_82350EB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2498].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350EB8(ctx, base); }
+extern "C" REX_FUNC(sub_82350EB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2497].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350EB8(ctx, base); }
 REX_EXTERN(__imp__sub_82350F00);
-extern "C" REX_FUNC(sub_82350F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2499].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350F00(ctx, base); }
+extern "C" REX_FUNC(sub_82350F00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2498].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350F00(ctx, base); }
 REX_EXTERN(__imp__sub_82350F40);
-extern "C" REX_FUNC(sub_82350F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2500].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350F40(ctx, base); }
+extern "C" REX_FUNC(sub_82350F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2499].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350F40(ctx, base); }
 REX_EXTERN(__imp__sub_82350FE0);
-extern "C" REX_FUNC(sub_82350FE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2501].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350FE0(ctx, base); }
+extern "C" REX_FUNC(sub_82350FE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2500].fetch_add(1, std::memory_order_relaxed); __imp__sub_82350FE0(ctx, base); }
 REX_EXTERN(__imp__sub_82351068);
-extern "C" REX_FUNC(sub_82351068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2502].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351068(ctx, base); }
+extern "C" REX_FUNC(sub_82351068) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2501].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351068(ctx, base); }
 REX_EXTERN(__imp__sub_823510F0);
-extern "C" REX_FUNC(sub_823510F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2503].fetch_add(1, std::memory_order_relaxed); __imp__sub_823510F0(ctx, base); }
+extern "C" REX_FUNC(sub_823510F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2502].fetch_add(1, std::memory_order_relaxed); __imp__sub_823510F0(ctx, base); }
 REX_EXTERN(__imp__sub_823511A8);
-extern "C" REX_FUNC(sub_823511A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2504].fetch_add(1, std::memory_order_relaxed); __imp__sub_823511A8(ctx, base); }
+extern "C" REX_FUNC(sub_823511A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2503].fetch_add(1, std::memory_order_relaxed); __imp__sub_823511A8(ctx, base); }
 REX_EXTERN(__imp__sub_82351328);
-extern "C" REX_FUNC(sub_82351328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2505].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351328(ctx, base); }
+extern "C" REX_FUNC(sub_82351328) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2504].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351328(ctx, base); }
 REX_EXTERN(__imp__sub_823515F0);
-extern "C" REX_FUNC(sub_823515F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2506].fetch_add(1, std::memory_order_relaxed); __imp__sub_823515F0(ctx, base); }
+extern "C" REX_FUNC(sub_823515F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2505].fetch_add(1, std::memory_order_relaxed); __imp__sub_823515F0(ctx, base); }
 REX_EXTERN(__imp__sub_823517D8);
-extern "C" REX_FUNC(sub_823517D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2507].fetch_add(1, std::memory_order_relaxed); __imp__sub_823517D8(ctx, base); }
+extern "C" REX_FUNC(sub_823517D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2506].fetch_add(1, std::memory_order_relaxed); __imp__sub_823517D8(ctx, base); }
 REX_EXTERN(__imp__sub_82351910);
-extern "C" REX_FUNC(sub_82351910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2508].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351910(ctx, base); }
+extern "C" REX_FUNC(sub_82351910) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2507].fetch_add(1, std::memory_order_relaxed); __imp__sub_82351910(ctx, base); }
 REX_EXTERN(__imp__sub_82352260);
-extern "C" REX_FUNC(sub_82352260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2509].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352260(ctx, base); }
+extern "C" REX_FUNC(sub_82352260) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2508].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352260(ctx, base); }
 REX_EXTERN(__imp__sub_82352310);
-extern "C" REX_FUNC(sub_82352310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2510].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352310(ctx, base); }
+extern "C" REX_FUNC(sub_82352310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2509].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352310(ctx, base); }
 REX_EXTERN(__imp__sub_823523A0);
-extern "C" REX_FUNC(sub_823523A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2511].fetch_add(1, std::memory_order_relaxed); __imp__sub_823523A0(ctx, base); }
+extern "C" REX_FUNC(sub_823523A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2510].fetch_add(1, std::memory_order_relaxed); __imp__sub_823523A0(ctx, base); }
 REX_EXTERN(__imp__sub_823524A8);
-extern "C" REX_FUNC(sub_823524A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2512].fetch_add(1, std::memory_order_relaxed); __imp__sub_823524A8(ctx, base); }
+extern "C" REX_FUNC(sub_823524A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2511].fetch_add(1, std::memory_order_relaxed); __imp__sub_823524A8(ctx, base); }
 REX_EXTERN(__imp__sub_82352598);
-extern "C" REX_FUNC(sub_82352598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2513].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352598(ctx, base); }
+extern "C" REX_FUNC(sub_82352598) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2512].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352598(ctx, base); }
 REX_EXTERN(__imp__sub_82352790);
-extern "C" REX_FUNC(sub_82352790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2514].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352790(ctx, base); }
+extern "C" REX_FUNC(sub_82352790) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2513].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352790(ctx, base); }
 REX_EXTERN(__imp__sub_82352830);
-extern "C" REX_FUNC(sub_82352830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2515].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352830(ctx, base); }
+extern "C" REX_FUNC(sub_82352830) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2514].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352830(ctx, base); }
 REX_EXTERN(__imp__sub_82352888);
-extern "C" REX_FUNC(sub_82352888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2516].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352888(ctx, base); }
+extern "C" REX_FUNC(sub_82352888) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2515].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352888(ctx, base); }
 REX_EXTERN(__imp__sub_823529C8);
-extern "C" REX_FUNC(sub_823529C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2517].fetch_add(1, std::memory_order_relaxed); __imp__sub_823529C8(ctx, base); }
+extern "C" REX_FUNC(sub_823529C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2516].fetch_add(1, std::memory_order_relaxed); __imp__sub_823529C8(ctx, base); }
 REX_EXTERN(__imp__sub_82352A40);
-extern "C" REX_FUNC(sub_82352A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2518].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352A40(ctx, base); }
+extern "C" REX_FUNC(sub_82352A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2517].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352A40(ctx, base); }
 REX_EXTERN(__imp__sub_82352A48);
-extern "C" REX_FUNC(sub_82352A48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2519].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352A48(ctx, base); }
+extern "C" REX_FUNC(sub_82352A48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2518].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352A48(ctx, base); }
 REX_EXTERN(__imp__sub_82352AB0);
-extern "C" REX_FUNC(sub_82352AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2520].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AB0(ctx, base); }
+extern "C" REX_FUNC(sub_82352AB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2519].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AB0(ctx, base); }
 REX_EXTERN(__imp__sub_82352AC8);
-extern "C" REX_FUNC(sub_82352AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2521].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AC8(ctx, base); }
+extern "C" REX_FUNC(sub_82352AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2520].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AC8(ctx, base); }
 REX_EXTERN(__imp__sub_82352AD8);
-extern "C" REX_FUNC(sub_82352AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2522].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AD8(ctx, base); }
+extern "C" REX_FUNC(sub_82352AD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2521].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AD8(ctx, base); }
 REX_EXTERN(__imp__sub_82352AE8);
-extern "C" REX_FUNC(sub_82352AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2523].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AE8(ctx, base); }
+extern "C" REX_FUNC(sub_82352AE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2522].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352AE8(ctx, base); }
 REX_EXTERN(__imp__sub_82352B00);
-extern "C" REX_FUNC(sub_82352B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2524].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B00(ctx, base); }
+extern "C" REX_FUNC(sub_82352B00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2523].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B00(ctx, base); }
 REX_EXTERN(__imp__sub_82352B50);
-extern "C" REX_FUNC(sub_82352B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2525].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B50(ctx, base); }
+extern "C" REX_FUNC(sub_82352B50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2524].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B50(ctx, base); }
 REX_EXTERN(__imp__sub_82352B78);
-extern "C" REX_FUNC(sub_82352B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2526].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B78(ctx, base); }
+extern "C" REX_FUNC(sub_82352B78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2525].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B78(ctx, base); }
 REX_EXTERN(__imp__sub_82352B88);
-extern "C" REX_FUNC(sub_82352B88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2527].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B88(ctx, base); }
+extern "C" REX_FUNC(sub_82352B88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2526].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B88(ctx, base); }
 REX_EXTERN(__imp__sub_82352B98);
-extern "C" REX_FUNC(sub_82352B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2528].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B98(ctx, base); }
+extern "C" REX_FUNC(sub_82352B98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2527].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352B98(ctx, base); }
 REX_EXTERN(__imp__sub_82352BA8);
-extern "C" REX_FUNC(sub_82352BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2529].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BA8(ctx, base); }
+extern "C" REX_FUNC(sub_82352BA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2528].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BA8(ctx, base); }
 REX_EXTERN(__imp__sub_82352BB8);
-extern "C" REX_FUNC(sub_82352BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2530].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BB8(ctx, base); }
+extern "C" REX_FUNC(sub_82352BB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2529].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BB8(ctx, base); }
 REX_EXTERN(__imp__sub_82352BC0);
-extern "C" REX_FUNC(sub_82352BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2531].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BC0(ctx, base); }
+extern "C" REX_FUNC(sub_82352BC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2530].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BC0(ctx, base); }
 REX_EXTERN(__imp__sub_82352BD0);
-extern "C" REX_FUNC(sub_82352BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2532].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BD0(ctx, base); }
+extern "C" REX_FUNC(sub_82352BD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2531].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352BD0(ctx, base); }
 REX_EXTERN(__imp__sub_82352C00);
-extern "C" REX_FUNC(sub_82352C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2533].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352C00(ctx, base); }
+extern "C" REX_FUNC(sub_82352C00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2532].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352C00(ctx, base); }
 REX_EXTERN(__imp__sub_82352C50);
-extern "C" REX_FUNC(sub_82352C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2534].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352C50(ctx, base); }
+extern "C" REX_FUNC(sub_82352C50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2533].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352C50(ctx, base); }
 REX_EXTERN(__imp__sub_82352CC0);
-extern "C" REX_FUNC(sub_82352CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2535].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352CC0(ctx, base); }
+extern "C" REX_FUNC(sub_82352CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2534].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352CC0(ctx, base); }
 REX_EXTERN(__imp__sub_82352D30);
-extern "C" REX_FUNC(sub_82352D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2536].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352D30(ctx, base); }
+extern "C" REX_FUNC(sub_82352D30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2535].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352D30(ctx, base); }
 REX_EXTERN(__imp__sub_82352D48);
-extern "C" REX_FUNC(sub_82352D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2537].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352D48(ctx, base); }
+extern "C" REX_FUNC(sub_82352D48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2536].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352D48(ctx, base); }
 REX_EXTERN(__imp__sub_82352F38);
-extern "C" REX_FUNC(sub_82352F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2538].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352F38(ctx, base); }
+extern "C" REX_FUNC(sub_82352F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2537].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352F38(ctx, base); }
 REX_EXTERN(__imp__sub_82352FA8);
-extern "C" REX_FUNC(sub_82352FA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2539].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352FA8(ctx, base); }
+extern "C" REX_FUNC(sub_82352FA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2538].fetch_add(1, std::memory_order_relaxed); __imp__sub_82352FA8(ctx, base); }
 REX_EXTERN(__imp__sub_82353058);
-extern "C" REX_FUNC(sub_82353058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2540].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353058(ctx, base); }
+extern "C" REX_FUNC(sub_82353058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2539].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353058(ctx, base); }
 REX_EXTERN(__imp__sub_82353098);
-extern "C" REX_FUNC(sub_82353098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2541].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353098(ctx, base); }
+extern "C" REX_FUNC(sub_82353098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2540].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353098(ctx, base); }
 REX_EXTERN(__imp__sub_823530D8);
-extern "C" REX_FUNC(sub_823530D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2542].fetch_add(1, std::memory_order_relaxed); __imp__sub_823530D8(ctx, base); }
+extern "C" REX_FUNC(sub_823530D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2541].fetch_add(1, std::memory_order_relaxed); __imp__sub_823530D8(ctx, base); }
 REX_EXTERN(__imp__sub_82353128);
-extern "C" REX_FUNC(sub_82353128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2543].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353128(ctx, base); }
+extern "C" REX_FUNC(sub_82353128) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2542].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353128(ctx, base); }
 REX_EXTERN(__imp__sub_82353168);
-extern "C" REX_FUNC(sub_82353168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2544].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353168(ctx, base); }
+extern "C" REX_FUNC(sub_82353168) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2543].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353168(ctx, base); }
 REX_EXTERN(__imp__sub_82353C38);
-extern "C" REX_FUNC(sub_82353C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2545].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C38(ctx, base); }
+extern "C" REX_FUNC(sub_82353C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2544].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C38(ctx, base); }
 REX_EXTERN(__imp__sub_82353C48);
-extern "C" REX_FUNC(sub_82353C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2546].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C48(ctx, base); }
+extern "C" REX_FUNC(sub_82353C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2545].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C48(ctx, base); }
 REX_EXTERN(__imp__sub_82353C58);
-extern "C" REX_FUNC(sub_82353C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2547].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C58(ctx, base); }
+extern "C" REX_FUNC(sub_82353C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2546].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353C58(ctx, base); }
 REX_EXTERN(__imp__sub_82353D10);
-extern "C" REX_FUNC(sub_82353D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2548].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353D10(ctx, base); }
+extern "C" REX_FUNC(sub_82353D10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2547].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353D10(ctx, base); }
 REX_EXTERN(__imp__sub_82353DA8);
-extern "C" REX_FUNC(sub_82353DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2549].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353DA8(ctx, base); }
+extern "C" REX_FUNC(sub_82353DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2548].fetch_add(1, std::memory_order_relaxed); __imp__sub_82353DA8(ctx, base); }
 REX_EXTERN(__imp__sub_82354020);
-extern "C" REX_FUNC(sub_82354020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2550].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354020(ctx, base); }
+extern "C" REX_FUNC(sub_82354020) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2549].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354020(ctx, base); }
 REX_EXTERN(__imp__sub_823541E8);
-extern "C" REX_FUNC(sub_823541E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2551].fetch_add(1, std::memory_order_relaxed); __imp__sub_823541E8(ctx, base); }
+extern "C" REX_FUNC(sub_823541E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2550].fetch_add(1, std::memory_order_relaxed); __imp__sub_823541E8(ctx, base); }
 REX_EXTERN(__imp__sub_82354310);
-extern "C" REX_FUNC(sub_82354310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2552].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354310(ctx, base); }
+extern "C" REX_FUNC(sub_82354310) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2551].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354310(ctx, base); }
 REX_EXTERN(__imp__sub_82354AA0);
-extern "C" REX_FUNC(sub_82354AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2553].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354AA0(ctx, base); }
+extern "C" REX_FUNC(sub_82354AA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2552].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354AA0(ctx, base); }
 REX_EXTERN(__imp__sub_82354B28);
-extern "C" REX_FUNC(sub_82354B28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2554].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354B28(ctx, base); }
+extern "C" REX_FUNC(sub_82354B28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2553].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354B28(ctx, base); }
 REX_EXTERN(__imp__sub_82354CF8);
-extern "C" REX_FUNC(sub_82354CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2555].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354CF8(ctx, base); }
+extern "C" REX_FUNC(sub_82354CF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2554].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354CF8(ctx, base); }
 REX_EXTERN(__imp__sub_82354D50);
-extern "C" REX_FUNC(sub_82354D50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2556].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354D50(ctx, base); }
+extern "C" REX_FUNC(sub_82354D50) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2555].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354D50(ctx, base); }
 REX_EXTERN(__imp__sub_82354DA8);
-extern "C" REX_FUNC(sub_82354DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2557].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354DA8(ctx, base); }
+extern "C" REX_FUNC(sub_82354DA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2556].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354DA8(ctx, base); }
 REX_EXTERN(__imp__sub_82354DB8);
-extern "C" REX_FUNC(sub_82354DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2558].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354DB8(ctx, base); }
+extern "C" REX_FUNC(sub_82354DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2557].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354DB8(ctx, base); }
 REX_EXTERN(__imp__sub_82354E28);
-extern "C" REX_FUNC(sub_82354E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2559].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354E28(ctx, base); }
+extern "C" REX_FUNC(sub_82354E28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2558].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354E28(ctx, base); }
 REX_EXTERN(__imp__sub_82354E38);
-extern "C" REX_FUNC(sub_82354E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2560].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354E38(ctx, base); }
+extern "C" REX_FUNC(sub_82354E38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2559].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354E38(ctx, base); }
 REX_EXTERN(__imp__sub_82354EA8);
-extern "C" REX_FUNC(sub_82354EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2561].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82354EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2560].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82354F18);
-extern "C" REX_FUNC(sub_82354F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2562].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354F18(ctx, base); }
+extern "C" REX_FUNC(sub_82354F18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2561].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354F18(ctx, base); }
 REX_EXTERN(__imp__sub_82354F68);
-extern "C" REX_FUNC(sub_82354F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2563].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354F68(ctx, base); }
+extern "C" REX_FUNC(sub_82354F68) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2562].fetch_add(1, std::memory_order_relaxed); __imp__sub_82354F68(ctx, base); }
 REX_EXTERN(__imp__sub_82355018);
-extern "C" REX_FUNC(sub_82355018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2564].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355018(ctx, base); }
+extern "C" REX_FUNC(sub_82355018) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2563].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355018(ctx, base); }
 REX_EXTERN(__imp__sub_823550E8);
-extern "C" REX_FUNC(sub_823550E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2565].fetch_add(1, std::memory_order_relaxed); __imp__sub_823550E8(ctx, base); }
+extern "C" REX_FUNC(sub_823550E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2564].fetch_add(1, std::memory_order_relaxed); __imp__sub_823550E8(ctx, base); }
 REX_EXTERN(__imp__sub_82355118);
-extern "C" REX_FUNC(sub_82355118) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2566].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355118(ctx, base); }
+extern "C" REX_FUNC(sub_82355118) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2565].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355118(ctx, base); }
 REX_EXTERN(__imp__sub_82355250);
-extern "C" REX_FUNC(sub_82355250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2567].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355250(ctx, base); }
+extern "C" REX_FUNC(sub_82355250) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2566].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355250(ctx, base); }
 REX_EXTERN(__imp__sub_823552B8);
-extern "C" REX_FUNC(sub_823552B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2568].fetch_add(1, std::memory_order_relaxed); __imp__sub_823552B8(ctx, base); }
+extern "C" REX_FUNC(sub_823552B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2567].fetch_add(1, std::memory_order_relaxed); __imp__sub_823552B8(ctx, base); }
 REX_EXTERN(__imp__sub_82355408);
-extern "C" REX_FUNC(sub_82355408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2569].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355408(ctx, base); }
+extern "C" REX_FUNC(sub_82355408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2568].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355408(ctx, base); }
 REX_EXTERN(__imp__sub_823554D8);
-extern "C" REX_FUNC(sub_823554D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2570].fetch_add(1, std::memory_order_relaxed); __imp__sub_823554D8(ctx, base); }
+extern "C" REX_FUNC(sub_823554D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2569].fetch_add(1, std::memory_order_relaxed); __imp__sub_823554D8(ctx, base); }
 REX_EXTERN(__imp__sub_823555C8);
-extern "C" REX_FUNC(sub_823555C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2571].fetch_add(1, std::memory_order_relaxed); __imp__sub_823555C8(ctx, base); }
+extern "C" REX_FUNC(sub_823555C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2570].fetch_add(1, std::memory_order_relaxed); __imp__sub_823555C8(ctx, base); }
 REX_EXTERN(__imp__sub_82355610);
-extern "C" REX_FUNC(sub_82355610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2572].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355610(ctx, base); }
+extern "C" REX_FUNC(sub_82355610) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2571].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355610(ctx, base); }
 REX_EXTERN(__imp__sub_82355668);
-extern "C" REX_FUNC(sub_82355668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2573].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355668(ctx, base); }
+extern "C" REX_FUNC(sub_82355668) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2572].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355668(ctx, base); }
 REX_EXTERN(__imp__sub_82355670);
-extern "C" REX_FUNC(sub_82355670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2574].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355670(ctx, base); }
+extern "C" REX_FUNC(sub_82355670) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2573].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355670(ctx, base); }
 REX_EXTERN(__imp__sub_82355678);
-extern "C" REX_FUNC(sub_82355678) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2575].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355678(ctx, base); }
+extern "C" REX_FUNC(sub_82355678) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2574].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355678(ctx, base); }
 REX_EXTERN(__imp__sub_82355718);
-extern "C" REX_FUNC(sub_82355718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2576].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355718(ctx, base); }
+extern "C" REX_FUNC(sub_82355718) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2575].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355718(ctx, base); }
 REX_EXTERN(__imp__sub_82355780);
-extern "C" REX_FUNC(sub_82355780) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2577].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355780(ctx, base); }
+extern "C" REX_FUNC(sub_82355780) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2576].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355780(ctx, base); }
 REX_EXTERN(__imp__sub_82355788);
-extern "C" REX_FUNC(sub_82355788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2578].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355788(ctx, base); }
+extern "C" REX_FUNC(sub_82355788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2577].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355788(ctx, base); }
 REX_EXTERN(__imp__sub_82355798);
-extern "C" REX_FUNC(sub_82355798) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2579].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355798(ctx, base); }
+extern "C" REX_FUNC(sub_82355798) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2578].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355798(ctx, base); }
 REX_EXTERN(__imp__sub_823557BC);
-extern "C" REX_FUNC(sub_823557BC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2580].fetch_add(1, std::memory_order_relaxed); __imp__sub_823557BC(ctx, base); }
+extern "C" REX_FUNC(sub_823557BC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2579].fetch_add(1, std::memory_order_relaxed); __imp__sub_823557BC(ctx, base); }
 REX_EXTERN(__imp__sub_823557C0);
-extern "C" REX_FUNC(sub_823557C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2581].fetch_add(1, std::memory_order_relaxed); __imp__sub_823557C0(ctx, base); }
+extern "C" REX_FUNC(sub_823557C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2580].fetch_add(1, std::memory_order_relaxed); __imp__sub_823557C0(ctx, base); }
 REX_EXTERN(__imp__sub_82355818);
-extern "C" REX_FUNC(sub_82355818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2582].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355818(ctx, base); }
+extern "C" REX_FUNC(sub_82355818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2581].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355818(ctx, base); }
 REX_EXTERN(__imp__sub_82355858);
-extern "C" REX_FUNC(sub_82355858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2583].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355858(ctx, base); }
+extern "C" REX_FUNC(sub_82355858) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2582].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355858(ctx, base); }
 REX_EXTERN(__imp__sub_82355C38);
-extern "C" REX_FUNC(sub_82355C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2584].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355C38(ctx, base); }
+extern "C" REX_FUNC(sub_82355C38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2583].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355C38(ctx, base); }
 REX_EXTERN(__imp__sub_82355D90);
-extern "C" REX_FUNC(sub_82355D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2585].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355D90(ctx, base); }
+extern "C" REX_FUNC(sub_82355D90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2584].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355D90(ctx, base); }
 REX_EXTERN(__imp__sub_82355DA0);
-extern "C" REX_FUNC(sub_82355DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2586].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DA0(ctx, base); }
+extern "C" REX_FUNC(sub_82355DA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2585].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DA0(ctx, base); }
 REX_EXTERN(__imp__sub_82355DB0);
-extern "C" REX_FUNC(sub_82355DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2587].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DB0(ctx, base); }
+extern "C" REX_FUNC(sub_82355DB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2586].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DB0(ctx, base); }
 REX_EXTERN(__imp__sub_82355DB8);
-extern "C" REX_FUNC(sub_82355DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2588].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DB8(ctx, base); }
+extern "C" REX_FUNC(sub_82355DB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2587].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DB8(ctx, base); }
 REX_EXTERN(__imp__sub_82355DF8);
-extern "C" REX_FUNC(sub_82355DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2589].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DF8(ctx, base); }
+extern "C" REX_FUNC(sub_82355DF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2588].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355DF8(ctx, base); }
 REX_EXTERN(__imp__sub_82355E00);
-extern "C" REX_FUNC(sub_82355E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2590].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E00(ctx, base); }
+extern "C" REX_FUNC(sub_82355E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2589].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E00(ctx, base); }
 REX_EXTERN(__imp__sub_82355E08);
-extern "C" REX_FUNC(sub_82355E08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2591].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E08(ctx, base); }
+extern "C" REX_FUNC(sub_82355E08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2590].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E08(ctx, base); }
 REX_EXTERN(__imp__sub_82355E10);
-extern "C" REX_FUNC(sub_82355E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2592].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E10(ctx, base); }
+extern "C" REX_FUNC(sub_82355E10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2591].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E10(ctx, base); }
 REX_EXTERN(__imp__sub_82355E18);
-extern "C" REX_FUNC(sub_82355E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2593].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E18(ctx, base); }
+extern "C" REX_FUNC(sub_82355E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2592].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355E18(ctx, base); }
 REX_EXTERN(__imp__sub_82355FF8);
-extern "C" REX_FUNC(sub_82355FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2594].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355FF8(ctx, base); }
+extern "C" REX_FUNC(sub_82355FF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2593].fetch_add(1, std::memory_order_relaxed); __imp__sub_82355FF8(ctx, base); }
 REX_EXTERN(__imp__sub_82356060);
-extern "C" REX_FUNC(sub_82356060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2595].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356060(ctx, base); }
+extern "C" REX_FUNC(sub_82356060) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2594].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356060(ctx, base); }
 REX_EXTERN(__imp__sub_823560F0);
-extern "C" REX_FUNC(sub_823560F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2596].fetch_add(1, std::memory_order_relaxed); __imp__sub_823560F0(ctx, base); }
+extern "C" REX_FUNC(sub_823560F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2595].fetch_add(1, std::memory_order_relaxed); __imp__sub_823560F0(ctx, base); }
 REX_EXTERN(__imp__sub_82356148);
-extern "C" REX_FUNC(sub_82356148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2597].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356148(ctx, base); }
+extern "C" REX_FUNC(sub_82356148) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2596].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356148(ctx, base); }
 REX_EXTERN(__imp__sub_82356150);
-extern "C" REX_FUNC(sub_82356150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2598].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356150(ctx, base); }
+extern "C" REX_FUNC(sub_82356150) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2597].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356150(ctx, base); }
 REX_EXTERN(__imp__sub_82356280);
-extern "C" REX_FUNC(sub_82356280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2599].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356280(ctx, base); }
+extern "C" REX_FUNC(sub_82356280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2598].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356280(ctx, base); }
 REX_EXTERN(__imp__sub_82356288);
-extern "C" REX_FUNC(sub_82356288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2600].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356288(ctx, base); }
+extern "C" REX_FUNC(sub_82356288) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2599].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356288(ctx, base); }
 REX_EXTERN(__imp__sub_823562F0);
-extern "C" REX_FUNC(sub_823562F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2601].fetch_add(1, std::memory_order_relaxed); __imp__sub_823562F0(ctx, base); }
+extern "C" REX_FUNC(sub_823562F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2600].fetch_add(1, std::memory_order_relaxed); __imp__sub_823562F0(ctx, base); }
 REX_EXTERN(__imp__sub_823563B0);
-extern "C" REX_FUNC(sub_823563B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2602].fetch_add(1, std::memory_order_relaxed); __imp__sub_823563B0(ctx, base); }
+extern "C" REX_FUNC(sub_823563B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2601].fetch_add(1, std::memory_order_relaxed); __imp__sub_823563B0(ctx, base); }
 REX_EXTERN(__imp__sub_82356470);
-extern "C" REX_FUNC(sub_82356470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2603].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356470(ctx, base); }
+extern "C" REX_FUNC(sub_82356470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2602].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356470(ctx, base); }
 REX_EXTERN(__imp__sub_823565E8);
-extern "C" REX_FUNC(sub_823565E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2604].fetch_add(1, std::memory_order_relaxed); __imp__sub_823565E8(ctx, base); }
+extern "C" REX_FUNC(sub_823565E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2603].fetch_add(1, std::memory_order_relaxed); __imp__sub_823565E8(ctx, base); }
 REX_EXTERN(__imp__sub_82356748);
-extern "C" REX_FUNC(sub_82356748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2605].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356748(ctx, base); }
+extern "C" REX_FUNC(sub_82356748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2604].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356748(ctx, base); }
 REX_EXTERN(__imp__sub_82356810);
-extern "C" REX_FUNC(sub_82356810) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2606].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356810(ctx, base); }
+extern "C" REX_FUNC(sub_82356810) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2605].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356810(ctx, base); }
 REX_EXTERN(__imp__sub_82356B40);
-extern "C" REX_FUNC(sub_82356B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2607].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356B40(ctx, base); }
+extern "C" REX_FUNC(sub_82356B40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2606].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356B40(ctx, base); }
 REX_EXTERN(__imp__sub_82356CD8);
-extern "C" REX_FUNC(sub_82356CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2608].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356CD8(ctx, base); }
+extern "C" REX_FUNC(sub_82356CD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2607].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356CD8(ctx, base); }
 REX_EXTERN(__imp__sub_82356F98);
-extern "C" REX_FUNC(sub_82356F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2609].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356F98(ctx, base); }
+extern "C" REX_FUNC(sub_82356F98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2608].fetch_add(1, std::memory_order_relaxed); __imp__sub_82356F98(ctx, base); }
 REX_EXTERN(__imp__sub_823570B0);
-extern "C" REX_FUNC(sub_823570B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2610].fetch_add(1, std::memory_order_relaxed); __imp__sub_823570B0(ctx, base); }
+extern "C" REX_FUNC(sub_823570B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2609].fetch_add(1, std::memory_order_relaxed); __imp__sub_823570B0(ctx, base); }
 REX_EXTERN(__imp__sub_82357620);
-extern "C" REX_FUNC(sub_82357620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2611].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357620(ctx, base); }
+extern "C" REX_FUNC(sub_82357620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2610].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357620(ctx, base); }
 REX_EXTERN(__imp__sub_82357638);
-extern "C" REX_FUNC(sub_82357638) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2612].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357638(ctx, base); }
+extern "C" REX_FUNC(sub_82357638) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2611].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357638(ctx, base); }
 REX_EXTERN(__imp__sub_82357748);
-extern "C" REX_FUNC(sub_82357748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2613].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357748(ctx, base); }
+extern "C" REX_FUNC(sub_82357748) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2612].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357748(ctx, base); }
 REX_EXTERN(__imp__sub_82357920);
-extern "C" REX_FUNC(sub_82357920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2614].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357920(ctx, base); }
+extern "C" REX_FUNC(sub_82357920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2613].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357920(ctx, base); }
 REX_EXTERN(__imp__sub_82357990);
-extern "C" REX_FUNC(sub_82357990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2615].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357990(ctx, base); }
+extern "C" REX_FUNC(sub_82357990) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2614].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357990(ctx, base); }
 REX_EXTERN(__imp__sub_823579AC);
-extern "C" REX_FUNC(sub_823579AC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2616].fetch_add(1, std::memory_order_relaxed); __imp__sub_823579AC(ctx, base); }
+extern "C" REX_FUNC(sub_823579AC) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2615].fetch_add(1, std::memory_order_relaxed); __imp__sub_823579AC(ctx, base); }
 REX_EXTERN(__imp__sub_82357DE0);
-extern "C" REX_FUNC(sub_82357DE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2617].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357DE0(ctx, base); }
+extern "C" REX_FUNC(sub_82357DE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2616].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357DE0(ctx, base); }
 REX_EXTERN(__imp__sub_82357E70);
-extern "C" REX_FUNC(sub_82357E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2618].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357E70(ctx, base); }
+extern "C" REX_FUNC(sub_82357E70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2617].fetch_add(1, std::memory_order_relaxed); __imp__sub_82357E70(ctx, base); }
 REX_EXTERN(__imp__sub_82358078);
-extern "C" REX_FUNC(sub_82358078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2619].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358078(ctx, base); }
+extern "C" REX_FUNC(sub_82358078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2618].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358078(ctx, base); }
 REX_EXTERN(__imp__sub_82358300);
-extern "C" REX_FUNC(sub_82358300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2620].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358300(ctx, base); }
+extern "C" REX_FUNC(sub_82358300) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2619].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358300(ctx, base); }
 REX_EXTERN(__imp__sub_823584D0);
-extern "C" REX_FUNC(sub_823584D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2621].fetch_add(1, std::memory_order_relaxed); __imp__sub_823584D0(ctx, base); }
+extern "C" REX_FUNC(sub_823584D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2620].fetch_add(1, std::memory_order_relaxed); __imp__sub_823584D0(ctx, base); }
 REX_EXTERN(__imp__sub_823586B8);
-extern "C" REX_FUNC(sub_823586B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2622].fetch_add(1, std::memory_order_relaxed); __imp__sub_823586B8(ctx, base); }
+extern "C" REX_FUNC(sub_823586B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2621].fetch_add(1, std::memory_order_relaxed); __imp__sub_823586B8(ctx, base); }
 REX_EXTERN(__imp__sub_82358950);
-extern "C" REX_FUNC(sub_82358950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2623].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358950(ctx, base); }
+extern "C" REX_FUNC(sub_82358950) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2622].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358950(ctx, base); }
 REX_EXTERN(__imp__sub_82358D18);
-extern "C" REX_FUNC(sub_82358D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2624].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358D18(ctx, base); }
+extern "C" REX_FUNC(sub_82358D18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2623].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358D18(ctx, base); }
 REX_EXTERN(__imp__sub_82358F10);
-extern "C" REX_FUNC(sub_82358F10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2625].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F10(ctx, base); }
+extern "C" REX_FUNC(sub_82358F10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2624].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F10(ctx, base); }
 REX_EXTERN(__imp__sub_82358F38);
-extern "C" REX_FUNC(sub_82358F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2626].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F38(ctx, base); }
+extern "C" REX_FUNC(sub_82358F38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2625].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F38(ctx, base); }
 REX_EXTERN(__imp__sub_82358F40);
-extern "C" REX_FUNC(sub_82358F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2627].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F40(ctx, base); }
+extern "C" REX_FUNC(sub_82358F40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2626].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F40(ctx, base); }
 REX_EXTERN(__imp__sub_82358F48);
-extern "C" REX_FUNC(sub_82358F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2628].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F48(ctx, base); }
+extern "C" REX_FUNC(sub_82358F48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2627].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F48(ctx, base); }
 REX_EXTERN(__imp__sub_82358F60);
-extern "C" REX_FUNC(sub_82358F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2629].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F60(ctx, base); }
+extern "C" REX_FUNC(sub_82358F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2628].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F60(ctx, base); }
 REX_EXTERN(__imp__sub_82358F78);
-extern "C" REX_FUNC(sub_82358F78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2630].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F78(ctx, base); }
+extern "C" REX_FUNC(sub_82358F78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2629].fetch_add(1, std::memory_order_relaxed); __imp__sub_82358F78(ctx, base); }
 REX_EXTERN(__imp__sub_82359048);
-extern "C" REX_FUNC(sub_82359048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2631].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359048(ctx, base); }
+extern "C" REX_FUNC(sub_82359048) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2630].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359048(ctx, base); }
 REX_EXTERN(__imp__sub_823590A8);
-extern "C" REX_FUNC(sub_823590A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2632].fetch_add(1, std::memory_order_relaxed); __imp__sub_823590A8(ctx, base); }
+extern "C" REX_FUNC(sub_823590A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2631].fetch_add(1, std::memory_order_relaxed); __imp__sub_823590A8(ctx, base); }
 REX_EXTERN(__imp__sub_82359158);
-extern "C" REX_FUNC(sub_82359158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2633].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359158(ctx, base); }
+extern "C" REX_FUNC(sub_82359158) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2632].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359158(ctx, base); }
 REX_EXTERN(__imp__sub_82359190);
-extern "C" REX_FUNC(sub_82359190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2634].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359190(ctx, base); }
+extern "C" REX_FUNC(sub_82359190) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2633].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359190(ctx, base); }
 REX_EXTERN(__imp__sub_823591A0);
-extern "C" REX_FUNC(sub_823591A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2635].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591A0(ctx, base); }
+extern "C" REX_FUNC(sub_823591A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2634].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591A0(ctx, base); }
 REX_EXTERN(__imp__sub_823591B8);
-extern "C" REX_FUNC(sub_823591B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2636].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591B8(ctx, base); }
+extern "C" REX_FUNC(sub_823591B8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2635].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591B8(ctx, base); }
 REX_EXTERN(__imp__sub_823591E8);
-extern "C" REX_FUNC(sub_823591E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2637].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591E8(ctx, base); }
+extern "C" REX_FUNC(sub_823591E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2636].fetch_add(1, std::memory_order_relaxed); __imp__sub_823591E8(ctx, base); }
 REX_EXTERN(__imp__sub_82359210);
-extern "C" REX_FUNC(sub_82359210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2638].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359210(ctx, base); }
+extern "C" REX_FUNC(sub_82359210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2637].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359210(ctx, base); }
 REX_EXTERN(__imp__sub_82359238);
-extern "C" REX_FUNC(sub_82359238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2639].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359238(ctx, base); }
+extern "C" REX_FUNC(sub_82359238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2638].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359238(ctx, base); }
 REX_EXTERN(__imp__sub_823592A0);
-extern "C" REX_FUNC(sub_823592A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2640].fetch_add(1, std::memory_order_relaxed); __imp__sub_823592A0(ctx, base); }
+extern "C" REX_FUNC(sub_823592A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2639].fetch_add(1, std::memory_order_relaxed); __imp__sub_823592A0(ctx, base); }
 REX_EXTERN(__imp__sub_82359358);
-extern "C" REX_FUNC(sub_82359358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2641].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359358(ctx, base); }
+extern "C" REX_FUNC(sub_82359358) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2640].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359358(ctx, base); }
 REX_EXTERN(__imp__sub_82359470);
-extern "C" REX_FUNC(sub_82359470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2642].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359470(ctx, base); }
+extern "C" REX_FUNC(sub_82359470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2641].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359470(ctx, base); }
 REX_EXTERN(__imp__sub_823594C0);
-extern "C" REX_FUNC(sub_823594C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2643].fetch_add(1, std::memory_order_relaxed); __imp__sub_823594C0(ctx, base); }
+extern "C" REX_FUNC(sub_823594C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2642].fetch_add(1, std::memory_order_relaxed); __imp__sub_823594C0(ctx, base); }
 REX_EXTERN(__imp__sub_82359708);
-extern "C" REX_FUNC(sub_82359708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2644].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359708(ctx, base); }
+extern "C" REX_FUNC(sub_82359708) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2643].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359708(ctx, base); }
 REX_EXTERN(__imp__sub_82359788);
-extern "C" REX_FUNC(sub_82359788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2645].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359788(ctx, base); }
+extern "C" REX_FUNC(sub_82359788) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2644].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359788(ctx, base); }
 REX_EXTERN(__imp__sub_82359800);
-extern "C" REX_FUNC(sub_82359800) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2646].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359800(ctx, base); }
+extern "C" REX_FUNC(sub_82359800) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2645].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359800(ctx, base); }
 REX_EXTERN(__imp__sub_823598E8);
-extern "C" REX_FUNC(sub_823598E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2647].fetch_add(1, std::memory_order_relaxed); __imp__sub_823598E8(ctx, base); }
+extern "C" REX_FUNC(sub_823598E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2646].fetch_add(1, std::memory_order_relaxed); __imp__sub_823598E8(ctx, base); }
 REX_EXTERN(__imp__sub_82359958);
-extern "C" REX_FUNC(sub_82359958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2648].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359958(ctx, base); }
+extern "C" REX_FUNC(sub_82359958) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2647].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359958(ctx, base); }
 REX_EXTERN(__imp__sub_823599C8);
-extern "C" REX_FUNC(sub_823599C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2649].fetch_add(1, std::memory_order_relaxed); __imp__sub_823599C8(ctx, base); }
+extern "C" REX_FUNC(sub_823599C8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2648].fetch_add(1, std::memory_order_relaxed); __imp__sub_823599C8(ctx, base); }
 REX_EXTERN(__imp__sub_82359A40);
-extern "C" REX_FUNC(sub_82359A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2650].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359A40(ctx, base); }
+extern "C" REX_FUNC(sub_82359A40) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2649].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359A40(ctx, base); }
 REX_EXTERN(__imp__sub_82359AC8);
-extern "C" REX_FUNC(sub_82359AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2651].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359AC8(ctx, base); }
+extern "C" REX_FUNC(sub_82359AC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2650].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359AC8(ctx, base); }
 REX_EXTERN(__imp__sub_82359B18);
-extern "C" REX_FUNC(sub_82359B18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2652].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359B18(ctx, base); }
+extern "C" REX_FUNC(sub_82359B18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2651].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359B18(ctx, base); }
 REX_EXTERN(__imp__sub_82359BC8);
-extern "C" REX_FUNC(sub_82359BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2653].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359BC8(ctx, base); }
+extern "C" REX_FUNC(sub_82359BC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2652].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359BC8(ctx, base); }
 REX_EXTERN(__imp__sub_82359BD8);
-extern "C" REX_FUNC(sub_82359BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2654].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359BD8(ctx, base); }
+extern "C" REX_FUNC(sub_82359BD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2653].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359BD8(ctx, base); }
 REX_EXTERN(__imp__sub_82359C48);
-extern "C" REX_FUNC(sub_82359C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2655].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359C48(ctx, base); }
+extern "C" REX_FUNC(sub_82359C48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2654].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359C48(ctx, base); }
 REX_EXTERN(__imp__sub_82359C58);
-extern "C" REX_FUNC(sub_82359C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2656].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359C58(ctx, base); }
+extern "C" REX_FUNC(sub_82359C58) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2655].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359C58(ctx, base); }
 REX_EXTERN(__imp__sub_82359CC8);
-extern "C" REX_FUNC(sub_82359CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2657].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359CC8(ctx, base); }
+extern "C" REX_FUNC(sub_82359CC8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2656].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359CC8(ctx, base); }
 REX_EXTERN(__imp__sub_82359D38);
-extern "C" REX_FUNC(sub_82359D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2658].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359D38(ctx, base); }
+extern "C" REX_FUNC(sub_82359D38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2657].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359D38(ctx, base); }
 REX_EXTERN(__imp__sub_82359D70);
-extern "C" REX_FUNC(sub_82359D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2659].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359D70(ctx, base); }
+extern "C" REX_FUNC(sub_82359D70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2658].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359D70(ctx, base); }
 REX_EXTERN(__imp__sub_82359E18);
-extern "C" REX_FUNC(sub_82359E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2660].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359E18(ctx, base); }
+extern "C" REX_FUNC(sub_82359E18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2659].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359E18(ctx, base); }
 REX_EXTERN(__imp__sub_82359EA8);
-extern "C" REX_FUNC(sub_82359EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2661].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359EA8(ctx, base); }
+extern "C" REX_FUNC(sub_82359EA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2660].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359EA8(ctx, base); }
 REX_EXTERN(__imp__sub_82359F60);
-extern "C" REX_FUNC(sub_82359F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2662].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359F60(ctx, base); }
+extern "C" REX_FUNC(sub_82359F60) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2661].fetch_add(1, std::memory_order_relaxed); __imp__sub_82359F60(ctx, base); }
 REX_EXTERN(__imp__sub_8235A050);
-extern "C" REX_FUNC(sub_8235A050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2663].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A050(ctx, base); }
+extern "C" REX_FUNC(sub_8235A050) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2662].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A050(ctx, base); }
 REX_EXTERN(__imp__sub_8235A130);
-extern "C" REX_FUNC(sub_8235A130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2664].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A130(ctx, base); }
+extern "C" REX_FUNC(sub_8235A130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2663].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A130(ctx, base); }
 REX_EXTERN(__imp__sub_8235A228);
-extern "C" REX_FUNC(sub_8235A228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2665].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A228(ctx, base); }
+extern "C" REX_FUNC(sub_8235A228) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2664].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A228(ctx, base); }
 REX_EXTERN(__imp__sub_8235A280);
-extern "C" REX_FUNC(sub_8235A280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2666].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A280(ctx, base); }
+extern "C" REX_FUNC(sub_8235A280) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2665].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A280(ctx, base); }
 REX_EXTERN(__imp__sub_8235A3C0);
-extern "C" REX_FUNC(sub_8235A3C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2667].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A3C0(ctx, base); }
+extern "C" REX_FUNC(sub_8235A3C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2666].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A3C0(ctx, base); }
 REX_EXTERN(__imp__sub_8235A608);
-extern "C" REX_FUNC(sub_8235A608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2668].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A608(ctx, base); }
+extern "C" REX_FUNC(sub_8235A608) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2667].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A608(ctx, base); }
 REX_EXTERN(__imp__sub_8235A738);
-extern "C" REX_FUNC(sub_8235A738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2669].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A738(ctx, base); }
+extern "C" REX_FUNC(sub_8235A738) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2668].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A738(ctx, base); }
 REX_EXTERN(__imp__sub_8235A770);
-extern "C" REX_FUNC(sub_8235A770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2670].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A770(ctx, base); }
+extern "C" REX_FUNC(sub_8235A770) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2669].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A770(ctx, base); }
 REX_EXTERN(__imp__sub_8235A818);
-extern "C" REX_FUNC(sub_8235A818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2671].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A818(ctx, base); }
+extern "C" REX_FUNC(sub_8235A818) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2670].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A818(ctx, base); }
 REX_EXTERN(__imp__sub_8235A978);
-extern "C" REX_FUNC(sub_8235A978) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2672].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A978(ctx, base); }
+extern "C" REX_FUNC(sub_8235A978) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2671].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235A978(ctx, base); }
 REX_EXTERN(__imp__sub_8235AB48);
-extern "C" REX_FUNC(sub_8235AB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2673].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AB48(ctx, base); }
+extern "C" REX_FUNC(sub_8235AB48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2672].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AB48(ctx, base); }
 REX_EXTERN(__imp__sub_8235AB90);
-extern "C" REX_FUNC(sub_8235AB90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2674].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AB90(ctx, base); }
+extern "C" REX_FUNC(sub_8235AB90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2673].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AB90(ctx, base); }
 REX_EXTERN(__imp__sub_8235ABA0);
-extern "C" REX_FUNC(sub_8235ABA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2675].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABA0(ctx, base); }
+extern "C" REX_FUNC(sub_8235ABA0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2674].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABA0(ctx, base); }
 REX_EXTERN(__imp__sub_8235ABB0);
-extern "C" REX_FUNC(sub_8235ABB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2676].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABB0(ctx, base); }
+extern "C" REX_FUNC(sub_8235ABB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2675].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABB0(ctx, base); }
 REX_EXTERN(__imp__sub_8235ABB8);
-extern "C" REX_FUNC(sub_8235ABB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2677].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABB8(ctx, base); }
+extern "C" REX_FUNC(sub_8235ABB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2676].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235ABB8(ctx, base); }
 REX_EXTERN(__imp__sub_8235AC78);
-extern "C" REX_FUNC(sub_8235AC78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2678].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC78(ctx, base); }
+extern "C" REX_FUNC(sub_8235AC78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2677].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC78(ctx, base); }
 REX_EXTERN(__imp__sub_8235AC88);
-extern "C" REX_FUNC(sub_8235AC88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2679].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC88(ctx, base); }
+extern "C" REX_FUNC(sub_8235AC88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2678].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC88(ctx, base); }
 REX_EXTERN(__imp__sub_8235AC90);
-extern "C" REX_FUNC(sub_8235AC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2680].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC90(ctx, base); }
+extern "C" REX_FUNC(sub_8235AC90) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2679].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AC90(ctx, base); }
 REX_EXTERN(__imp__sub_8235AE20);
-extern "C" REX_FUNC(sub_8235AE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2681].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AE20(ctx, base); }
+extern "C" REX_FUNC(sub_8235AE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2680].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AE20(ctx, base); }
 REX_EXTERN(__imp__sub_8235AFF8);
-extern "C" REX_FUNC(sub_8235AFF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2682].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AFF8(ctx, base); }
+extern "C" REX_FUNC(sub_8235AFF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2681].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235AFF8(ctx, base); }
 REX_EXTERN(__imp__sub_8235B058);
-extern "C" REX_FUNC(sub_8235B058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2683].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B058(ctx, base); }
+extern "C" REX_FUNC(sub_8235B058) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2682].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B058(ctx, base); }
 REX_EXTERN(__imp__sub_8235B170);
-extern "C" REX_FUNC(sub_8235B170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2684].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B170(ctx, base); }
+extern "C" REX_FUNC(sub_8235B170) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2683].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B170(ctx, base); }
 REX_EXTERN(__imp__sub_8235B1F0);
-extern "C" REX_FUNC(sub_8235B1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2685].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B1F0(ctx, base); }
+extern "C" REX_FUNC(sub_8235B1F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2684].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B1F0(ctx, base); }
 REX_EXTERN(__imp__sub_8235B238);
-extern "C" REX_FUNC(sub_8235B238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2686].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B238(ctx, base); }
+extern "C" REX_FUNC(sub_8235B238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2685].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B238(ctx, base); }
 REX_EXTERN(__imp__sub_8235B330);
-extern "C" REX_FUNC(sub_8235B330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2687].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B330(ctx, base); }
+extern "C" REX_FUNC(sub_8235B330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2686].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B330(ctx, base); }
 REX_EXTERN(__imp__sub_8235B390);
-extern "C" REX_FUNC(sub_8235B390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2688].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B390(ctx, base); }
+extern "C" REX_FUNC(sub_8235B390) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2687].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B390(ctx, base); }
 REX_EXTERN(__imp__sub_8235B408);
-extern "C" REX_FUNC(sub_8235B408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2689].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B408(ctx, base); }
+extern "C" REX_FUNC(sub_8235B408) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2688].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B408(ctx, base); }
 REX_EXTERN(__imp__sub_8235B470);
-extern "C" REX_FUNC(sub_8235B470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2690].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B470(ctx, base); }
+extern "C" REX_FUNC(sub_8235B470) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2689].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B470(ctx, base); }
 REX_EXTERN(__imp__sub_8235B4C0);
-extern "C" REX_FUNC(sub_8235B4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2691].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B4C0(ctx, base); }
+extern "C" REX_FUNC(sub_8235B4C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2690].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B4C0(ctx, base); }
 REX_EXTERN(__imp__sub_8235B528);
-extern "C" REX_FUNC(sub_8235B528) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2692].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B528(ctx, base); }
+extern "C" REX_FUNC(sub_8235B528) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2691].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B528(ctx, base); }
 REX_EXTERN(__imp__sub_8235B648);
-extern "C" REX_FUNC(sub_8235B648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2693].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B648(ctx, base); }
+extern "C" REX_FUNC(sub_8235B648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2692].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B648(ctx, base); }
 REX_EXTERN(__imp__sub_8235B7A0);
-extern "C" REX_FUNC(sub_8235B7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2694].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B7A0(ctx, base); }
+extern "C" REX_FUNC(sub_8235B7A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2693].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B7A0(ctx, base); }
 REX_EXTERN(__imp__sub_8235B968);
-extern "C" REX_FUNC(sub_8235B968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2695].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B968(ctx, base); }
+extern "C" REX_FUNC(sub_8235B968) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2694].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235B968(ctx, base); }
 REX_EXTERN(__imp__sub_8235BAF8);
-extern "C" REX_FUNC(sub_8235BAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2696].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235BAF8(ctx, base); }
+extern "C" REX_FUNC(sub_8235BAF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2695].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235BAF8(ctx, base); }
 REX_EXTERN(__imp__sub_8235C298);
-extern "C" REX_FUNC(sub_8235C298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2697].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C298(ctx, base); }
+extern "C" REX_FUNC(sub_8235C298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2696].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C298(ctx, base); }
 REX_EXTERN(__imp__sub_8235C2F8);
-extern "C" REX_FUNC(sub_8235C2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2698].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C2F8(ctx, base); }
+extern "C" REX_FUNC(sub_8235C2F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2697].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C2F8(ctx, base); }
 REX_EXTERN(__imp__sub_8235C600);
-extern "C" REX_FUNC(sub_8235C600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2699].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C600(ctx, base); }
+extern "C" REX_FUNC(sub_8235C600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2698].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C600(ctx, base); }
 REX_EXTERN(__imp__sub_8235C920);
-extern "C" REX_FUNC(sub_8235C920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2700].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C920(ctx, base); }
+extern "C" REX_FUNC(sub_8235C920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2699].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C920(ctx, base); }
 REX_EXTERN(__imp__sub_8235C980);
-extern "C" REX_FUNC(sub_8235C980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2701].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C980(ctx, base); }
+extern "C" REX_FUNC(sub_8235C980) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2700].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C980(ctx, base); }
 REX_EXTERN(__imp__sub_8235C9A8);
-extern "C" REX_FUNC(sub_8235C9A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2702].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9A8(ctx, base); }
+extern "C" REX_FUNC(sub_8235C9A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2701].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9A8(ctx, base); }
 REX_EXTERN(__imp__sub_8235C9C0);
-extern "C" REX_FUNC(sub_8235C9C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2703].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9C0(ctx, base); }
+extern "C" REX_FUNC(sub_8235C9C0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2702].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9C0(ctx, base); }
 REX_EXTERN(__imp__sub_8235C9D8);
-extern "C" REX_FUNC(sub_8235C9D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2704].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9D8(ctx, base); }
+extern "C" REX_FUNC(sub_8235C9D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2703].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235C9D8(ctx, base); }
 REX_EXTERN(__imp__sub_8235CA80);
-extern "C" REX_FUNC(sub_8235CA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2705].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CA80(ctx, base); }
+extern "C" REX_FUNC(sub_8235CA80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2704].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CA80(ctx, base); }
 REX_EXTERN(__imp__sub_8235CAE8);
-extern "C" REX_FUNC(sub_8235CAE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2706].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CAE8(ctx, base); }
+extern "C" REX_FUNC(sub_8235CAE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2705].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CAE8(ctx, base); }
 REX_EXTERN(__imp__sub_8235CB00);
-extern "C" REX_FUNC(sub_8235CB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2707].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB00(ctx, base); }
+extern "C" REX_FUNC(sub_8235CB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2706].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB00(ctx, base); }
 REX_EXTERN(__imp__sub_8235CB18);
-extern "C" REX_FUNC(sub_8235CB18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2708].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB18(ctx, base); }
+extern "C" REX_FUNC(sub_8235CB18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2707].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB18(ctx, base); }
 REX_EXTERN(__imp__sub_8235CB88);
-extern "C" REX_FUNC(sub_8235CB88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2709].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB88(ctx, base); }
+extern "C" REX_FUNC(sub_8235CB88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2708].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CB88(ctx, base); }
 REX_EXTERN(__imp__sub_8235CC38);
-extern "C" REX_FUNC(sub_8235CC38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2710].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CC38(ctx, base); }
+extern "C" REX_FUNC(sub_8235CC38) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2709].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CC38(ctx, base); }
 REX_EXTERN(__imp__sub_8235CCA8);
-extern "C" REX_FUNC(sub_8235CCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2711].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CCA8(ctx, base); }
+extern "C" REX_FUNC(sub_8235CCA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2710].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CCA8(ctx, base); }
 REX_EXTERN(__imp__sub_8235CD18);
-extern "C" REX_FUNC(sub_8235CD18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2712].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CD18(ctx, base); }
+extern "C" REX_FUNC(sub_8235CD18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2711].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CD18(ctx, base); }
 REX_EXTERN(__imp__sub_8235CD30);
-extern "C" REX_FUNC(sub_8235CD30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2713].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CD30(ctx, base); }
+extern "C" REX_FUNC(sub_8235CD30) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2712].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CD30(ctx, base); }
 REX_EXTERN(__imp__sub_8235CDD0);
-extern "C" REX_FUNC(sub_8235CDD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2714].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDD0(ctx, base); }
+extern "C" REX_FUNC(sub_8235CDD0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2713].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDD0(ctx, base); }
 REX_EXTERN(__imp__sub_8235CDD8);
-extern "C" REX_FUNC(sub_8235CDD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2715].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDD8(ctx, base); }
+extern "C" REX_FUNC(sub_8235CDD8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2714].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDD8(ctx, base); }
 REX_EXTERN(__imp__sub_8235CDE8);
-extern "C" REX_FUNC(sub_8235CDE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2716].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDE8(ctx, base); }
+extern "C" REX_FUNC(sub_8235CDE8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2715].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CDE8(ctx, base); }
 REX_EXTERN(__imp__sub_8235CE48);
-extern "C" REX_FUNC(sub_8235CE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2717].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CE48(ctx, base); }
+extern "C" REX_FUNC(sub_8235CE48) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2716].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CE48(ctx, base); }
 REX_EXTERN(__imp__sub_8235CF10);
-extern "C" REX_FUNC(sub_8235CF10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2718].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CF10(ctx, base); }
+extern "C" REX_FUNC(sub_8235CF10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2717].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235CF10(ctx, base); }
 REX_EXTERN(__imp__sub_8235D100);
-extern "C" REX_FUNC(sub_8235D100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2719].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D100(ctx, base); }
+extern "C" REX_FUNC(sub_8235D100) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2718].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D100(ctx, base); }
 REX_EXTERN(__imp__sub_8235D1A8);
-extern "C" REX_FUNC(sub_8235D1A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2720].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D1A8(ctx, base); }
+extern "C" REX_FUNC(sub_8235D1A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2719].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D1A8(ctx, base); }
 REX_EXTERN(__imp__sub_8235D298);
-extern "C" REX_FUNC(sub_8235D298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2721].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D298(ctx, base); }
+extern "C" REX_FUNC(sub_8235D298) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2720].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D298(ctx, base); }
 REX_EXTERN(__imp__sub_8235D2F0);
-extern "C" REX_FUNC(sub_8235D2F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2722].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D2F0(ctx, base); }
+extern "C" REX_FUNC(sub_8235D2F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2721].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D2F0(ctx, base); }
 REX_EXTERN(__imp__sub_8235D410);
-extern "C" REX_FUNC(sub_8235D410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2723].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D410(ctx, base); }
+extern "C" REX_FUNC(sub_8235D410) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2722].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D410(ctx, base); }
 REX_EXTERN(__imp__sub_8235D430);
-extern "C" REX_FUNC(sub_8235D430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2724].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D430(ctx, base); }
+extern "C" REX_FUNC(sub_8235D430) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2723].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D430(ctx, base); }
 REX_EXTERN(__imp__sub_8235D5D8);
-extern "C" REX_FUNC(sub_8235D5D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2725].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D5D8(ctx, base); }
+extern "C" REX_FUNC(sub_8235D5D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2724].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D5D8(ctx, base); }
 REX_EXTERN(__imp__sub_8235D648);
-extern "C" REX_FUNC(sub_8235D648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2726].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D648(ctx, base); }
+extern "C" REX_FUNC(sub_8235D648) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2725].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D648(ctx, base); }
 REX_EXTERN(__imp__sub_8235D6F0);
-extern "C" REX_FUNC(sub_8235D6F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2727].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D6F0(ctx, base); }
+extern "C" REX_FUNC(sub_8235D6F0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2726].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D6F0(ctx, base); }
 REX_EXTERN(__imp__sub_8235D740);
-extern "C" REX_FUNC(sub_8235D740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2728].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D740(ctx, base); }
+extern "C" REX_FUNC(sub_8235D740) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2727].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D740(ctx, base); }
 REX_EXTERN(__imp__sub_8235D780);
-extern "C" REX_FUNC(sub_8235D780) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2729].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D780(ctx, base); }
+extern "C" REX_FUNC(sub_8235D780) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2728].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D780(ctx, base); }
 REX_EXTERN(__imp__sub_8235D7A8);
-extern "C" REX_FUNC(sub_8235D7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2730].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D7A8(ctx, base); }
+extern "C" REX_FUNC(sub_8235D7A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2729].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D7A8(ctx, base); }
 REX_EXTERN(__imp__sub_8235D7D0);
-extern "C" REX_FUNC(sub_8235D7D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2731].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D7D0(ctx, base); }
+extern "C" REX_FUNC(sub_8235D7D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2730].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D7D0(ctx, base); }
 REX_EXTERN(__imp__sub_8235D808);
-extern "C" REX_FUNC(sub_8235D808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2732].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D808(ctx, base); }
+extern "C" REX_FUNC(sub_8235D808) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2731].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D808(ctx, base); }
 REX_EXTERN(__imp__sub_8235D840);
-extern "C" REX_FUNC(sub_8235D840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2733].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D840(ctx, base); }
+extern "C" REX_FUNC(sub_8235D840) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2732].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D840(ctx, base); }
 REX_EXTERN(__imp__sub_8235D878);
-extern "C" REX_FUNC(sub_8235D878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2734].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D878(ctx, base); }
+extern "C" REX_FUNC(sub_8235D878) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2733].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D878(ctx, base); }
 REX_EXTERN(__imp__sub_8235D8A8);
-extern "C" REX_FUNC(sub_8235D8A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2735].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D8A8(ctx, base); }
+extern "C" REX_FUNC(sub_8235D8A8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2734].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D8A8(ctx, base); }
 REX_EXTERN(__imp__sub_8235D8D8);
-extern "C" REX_FUNC(sub_8235D8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2736].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D8D8(ctx, base); }
+extern "C" REX_FUNC(sub_8235D8D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2735].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D8D8(ctx, base); }
 REX_EXTERN(__imp__sub_8235D920);
-extern "C" REX_FUNC(sub_8235D920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2737].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D920(ctx, base); }
+extern "C" REX_FUNC(sub_8235D920) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2736].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D920(ctx, base); }
 REX_EXTERN(__imp__sub_8235D970);
-extern "C" REX_FUNC(sub_8235D970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2738].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D970(ctx, base); }
+extern "C" REX_FUNC(sub_8235D970) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2737].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D970(ctx, base); }
 REX_EXTERN(__imp__sub_8235D9A0);
-extern "C" REX_FUNC(sub_8235D9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2739].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D9A0(ctx, base); }
+extern "C" REX_FUNC(sub_8235D9A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2738].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D9A0(ctx, base); }
 REX_EXTERN(__imp__sub_8235D9D0);
-extern "C" REX_FUNC(sub_8235D9D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2740].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D9D0(ctx, base); }
+extern "C" REX_FUNC(sub_8235D9D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2739].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235D9D0(ctx, base); }
 REX_EXTERN(__imp__sub_8235DA10);
-extern "C" REX_FUNC(sub_8235DA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2741].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DA10(ctx, base); }
+extern "C" REX_FUNC(sub_8235DA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2740].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DA10(ctx, base); }
 REX_EXTERN(__imp__sub_8235DA88);
-extern "C" REX_FUNC(sub_8235DA88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2742].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DA88(ctx, base); }
+extern "C" REX_FUNC(sub_8235DA88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2741].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DA88(ctx, base); }
 REX_EXTERN(__imp__sub_8235DBC0);
-extern "C" REX_FUNC(sub_8235DBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2743].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DBC0(ctx, base); }
+extern "C" REX_FUNC(sub_8235DBC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2742].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DBC0(ctx, base); }
 REX_EXTERN(__imp__sub_8235DE00);
-extern "C" REX_FUNC(sub_8235DE00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2744].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DE00(ctx, base); }
+extern "C" REX_FUNC(sub_8235DE00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2743].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DE00(ctx, base); }
 REX_EXTERN(__imp__sub_8235DE70);
-extern "C" REX_FUNC(sub_8235DE70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2745].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DE70(ctx, base); }
+extern "C" REX_FUNC(sub_8235DE70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2744].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DE70(ctx, base); }
 REX_EXTERN(__imp__sub_8235DF18);
-extern "C" REX_FUNC(sub_8235DF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2746].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DF18(ctx, base); }
+extern "C" REX_FUNC(sub_8235DF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2745].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DF18(ctx, base); }
 REX_EXTERN(__imp__sub_8235DF88);
-extern "C" REX_FUNC(sub_8235DF88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2747].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DF88(ctx, base); }
+extern "C" REX_FUNC(sub_8235DF88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2746].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DF88(ctx, base); }
 REX_EXTERN(__imp__sub_8235DFE0);
-extern "C" REX_FUNC(sub_8235DFE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2748].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DFE0(ctx, base); }
+extern "C" REX_FUNC(sub_8235DFE0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2747].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235DFE0(ctx, base); }
 REX_EXTERN(__imp__sub_8235E038);
-extern "C" REX_FUNC(sub_8235E038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2749].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E038(ctx, base); }
+extern "C" REX_FUNC(sub_8235E038) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2748].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E038(ctx, base); }
 REX_EXTERN(__imp__sub_8235E078);
-extern "C" REX_FUNC(sub_8235E078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2750].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E078(ctx, base); }
+extern "C" REX_FUNC(sub_8235E078) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2749].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E078(ctx, base); }
 REX_EXTERN(__imp__sub_8235E0D8);
-extern "C" REX_FUNC(sub_8235E0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2751].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0D8(ctx, base); }
+extern "C" REX_FUNC(sub_8235E0D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2750].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0D8(ctx, base); }
 REX_EXTERN(__imp__sub_8235E0E0);
-extern "C" REX_FUNC(sub_8235E0E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2752].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0E0(ctx, base); }
+extern "C" REX_FUNC(sub_8235E0E0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2751].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0E0(ctx, base); }
 REX_EXTERN(__imp__sub_8235E0F8);
-extern "C" REX_FUNC(sub_8235E0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2753].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0F8(ctx, base); }
+extern "C" REX_FUNC(sub_8235E0F8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2752].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E0F8(ctx, base); }
 REX_EXTERN(__imp__sub_8235E140);
-extern "C" REX_FUNC(sub_8235E140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2754].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E140(ctx, base); }
+extern "C" REX_FUNC(sub_8235E140) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2753].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E140(ctx, base); }
 REX_EXTERN(__imp__sub_8235E180);
-extern "C" REX_FUNC(sub_8235E180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2755].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E180(ctx, base); }
+extern "C" REX_FUNC(sub_8235E180) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2754].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E180(ctx, base); }
 REX_EXTERN(__imp__sub_8235E210);
-extern "C" REX_FUNC(sub_8235E210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2756].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E210(ctx, base); }
+extern "C" REX_FUNC(sub_8235E210) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2755].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E210(ctx, base); }
 REX_EXTERN(__imp__sub_8235E220);
-extern "C" REX_FUNC(sub_8235E220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2757].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E220(ctx, base); }
+extern "C" REX_FUNC(sub_8235E220) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2756].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E220(ctx, base); }
 REX_EXTERN(__imp__sub_8235E338);
-extern "C" REX_FUNC(sub_8235E338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2758].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E338(ctx, base); }
+extern "C" REX_FUNC(sub_8235E338) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2757].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E338(ctx, base); }
 REX_EXTERN(__imp__sub_8235E378);
-extern "C" REX_FUNC(sub_8235E378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2759].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E378(ctx, base); }
+extern "C" REX_FUNC(sub_8235E378) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2758].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E378(ctx, base); }
 REX_EXTERN(__imp__sub_8235E3E8);
-extern "C" REX_FUNC(sub_8235E3E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2760].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E3E8(ctx, base); }
+extern "C" REX_FUNC(sub_8235E3E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2759].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E3E8(ctx, base); }
 REX_EXTERN(__imp__sub_8235E4E8);
-extern "C" REX_FUNC(sub_8235E4E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2761].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E4E8(ctx, base); }
+extern "C" REX_FUNC(sub_8235E4E8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2760].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E4E8(ctx, base); }
 REX_EXTERN(__imp__sub_8235E620);
-extern "C" REX_FUNC(sub_8235E620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2762].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E620(ctx, base); }
+extern "C" REX_FUNC(sub_8235E620) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2761].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E620(ctx, base); }
 REX_EXTERN(__imp__sub_8235E720);
-extern "C" REX_FUNC(sub_8235E720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2763].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E720(ctx, base); }
+extern "C" REX_FUNC(sub_8235E720) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2762].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E720(ctx, base); }
 REX_EXTERN(__imp__sub_8235E908);
-extern "C" REX_FUNC(sub_8235E908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2764].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E908(ctx, base); }
+extern "C" REX_FUNC(sub_8235E908) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2763].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235E908(ctx, base); }
 REX_EXTERN(__imp__sub_8235EA10);
-extern "C" REX_FUNC(sub_8235EA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2765].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EA10(ctx, base); }
+extern "C" REX_FUNC(sub_8235EA10) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2764].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EA10(ctx, base); }
 REX_EXTERN(__imp__sub_8235EB70);
-extern "C" REX_FUNC(sub_8235EB70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2766].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EB70(ctx, base); }
+extern "C" REX_FUNC(sub_8235EB70) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2765].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EB70(ctx, base); }
 REX_EXTERN(__imp__sub_8235EDC0);
-extern "C" REX_FUNC(sub_8235EDC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2767].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EDC0(ctx, base); }
+extern "C" REX_FUNC(sub_8235EDC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2766].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EDC0(ctx, base); }
 REX_EXTERN(__imp__sub_8235EF98);
-extern "C" REX_FUNC(sub_8235EF98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2768].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EF98(ctx, base); }
+extern "C" REX_FUNC(sub_8235EF98) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2767].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235EF98(ctx, base); }
 REX_EXTERN(__imp__sub_8235F130);
-extern "C" REX_FUNC(sub_8235F130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2769].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F130(ctx, base); }
+extern "C" REX_FUNC(sub_8235F130) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2768].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F130(ctx, base); }
 REX_EXTERN(__imp__sub_8235F238);
-extern "C" REX_FUNC(sub_8235F238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2770].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F238(ctx, base); }
+extern "C" REX_FUNC(sub_8235F238) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2769].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F238(ctx, base); }
 REX_EXTERN(__imp__sub_8235F398);
-extern "C" REX_FUNC(sub_8235F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2771].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F398(ctx, base); }
+extern "C" REX_FUNC(sub_8235F398) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2770].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F398(ctx, base); }
 REX_EXTERN(__imp__sub_8235F4A0);
-extern "C" REX_FUNC(sub_8235F4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2772].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F4A0(ctx, base); }
+extern "C" REX_FUNC(sub_8235F4A0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2771].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F4A0(ctx, base); }
 REX_EXTERN(__imp__sub_8235F600);
-extern "C" REX_FUNC(sub_8235F600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2773].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F600(ctx, base); }
+extern "C" REX_FUNC(sub_8235F600) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2772].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F600(ctx, base); }
 REX_EXTERN(__imp__sub_8235F760);
-extern "C" REX_FUNC(sub_8235F760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2774].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F760(ctx, base); }
+extern "C" REX_FUNC(sub_8235F760) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2773].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F760(ctx, base); }
 REX_EXTERN(__imp__sub_8235F918);
-extern "C" REX_FUNC(sub_8235F918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2775].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F918(ctx, base); }
+extern "C" REX_FUNC(sub_8235F918) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2774].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235F918(ctx, base); }
 REX_EXTERN(__imp__sub_8235FAF0);
-extern "C" REX_FUNC(sub_8235FAF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2776].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FAF0(ctx, base); }
+extern "C" REX_FUNC(sub_8235FAF0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2775].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FAF0(ctx, base); }
 REX_EXTERN(__imp__sub_8235FC20);
-extern "C" REX_FUNC(sub_8235FC20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2777].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FC20(ctx, base); }
+extern "C" REX_FUNC(sub_8235FC20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2776].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FC20(ctx, base); }
 REX_EXTERN(__imp__sub_8235FD80);
-extern "C" REX_FUNC(sub_8235FD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2778].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FD80(ctx, base); }
+extern "C" REX_FUNC(sub_8235FD80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2777].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FD80(ctx, base); }
 REX_EXTERN(__imp__sub_8235FE88);
-extern "C" REX_FUNC(sub_8235FE88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2779].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FE88(ctx, base); }
+extern "C" REX_FUNC(sub_8235FE88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2778].fetch_add(1, std::memory_order_relaxed); __imp__sub_8235FE88(ctx, base); }

@@ -32,6 +32,7 @@
 #include "venues.h"
 #include "ref_path_trace.h"
 #include "career_roster.h"
+#include "career_slots.h"  // roster careers past a class list's 30th fighter: slot by fighter ID (SLOT30-EXTRA-SLOTS)
 #include "career_dlc.h"
 #include "career_hot_trace.h"
 #include "quick_fight.h"
