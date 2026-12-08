@@ -30,14 +30,16 @@
 // follows the same rule with no code: the per-venue object path (venues.h) loads object/v69/020.pac (WEC belt) and
 // object/v60/020.pac (STRIKEFORCE belt) at those venues.
 //
-// 1. ufc3_titles (default off): a post-hook on sub_82EDBBD8 rewrites +196 / +140 / +380 from the sidecar.
+// 1. ufc3_titles (default on since 12-05; the cvar stays for tests): a post-hook on sub_82EDBBD8 rewrites +196 / +140 / +380 from the sidecar.
 //    Skipped in career (mode 10) and the title modes (20 / 21, see kSkipModes), whose champions are their own.
-// 2. ufc3_title_fight = champion (default) | always | off (needs ufc3_titles): at exhibition match start
+// 2. ufc3_title_fight = off (default since 12-05) | champion | always (needs ufc3_titles): at exhibition match start
 //    (sub_82230488, mode 3) the bout gets title rules: preset 2 (UFC, flags FC00) or 5 (PRIDE, FC80), the bout's
 //    class, round count and round length kept, and ms+0x32978 / +0x3297C = 2 as event mode writes for a title bout
 //    (sub_8234CEB0). "champion" = a 5-round bout (ufc3_rule_rounds 1-5 counts instead of the menu's) where a corner
-//    holds that class's belt in the sidecar. Per fight, X on MATCH OPTIONS cycles AUTO (the setting) / YES / NO
-//    (g_override; back to AUTO after the fight, like the per-fight CUSTOM MATCH RULES).
+//    holds that class's belt in the sidecar. Per fight, X on MATCH OPTIONS cycles NO / YES (g_override 0 / 1; back
+//    to NO after the fight, like the per-fight CUSTOM MATCH RULES). Owner 12-05: a title fight happens only when the
+//    player sets YES; the GAMEPLAY SETTINGS TITLES / TITLE FIGHTS rows are gone, so old saves' lines are ignored.
+//    (champion / always still work from the command line: X then shows AUTO / YES.)
 //    Stock (tfi-stock5r2, 11-21): MATCH OPTIONS 5 ROUNDS loads preset 2 itself (kind 2, flags FC00 = title bit), so
 //    every stock 5-round exhibition is a title bout, and "interim" (+0x32938, below) when the picked fighter is not one
 //    of the seven disc champions. With ufc3_titles on, a bout that is not one of our title fights loses the title bit
@@ -133,13 +135,13 @@
 #include "pride_range.h"
 #include "ufc3_paths.h"
 
-REXCVAR_DEFINE_BOOL(ufc3_titles, false, "ufc3",
+REXCVAR_DEFINE_BOOL(ufc3_titles, true, "ufc3",
                     "Title belts: champions per promotion and weight class come from <user_data_root>/titles.json "
-                    "(seeded from the disc roster); off = the disc champions");
-REXCVAR_DEFINE_STRING(ufc3_title_fight, "champion", "ufc3",
-                      "Exhibition title fights (needs ufc3_titles): champion (default: a 5-round bout with that "
-                      "class's champion in it), always (every bout) or off; X on MATCH OPTIONS sets AUTO / YES / NO "
-                      "for one fight. The result updates titles.json");
+                    "(seeded from the disc roster); off = the disc champions (tests)");
+REXCVAR_DEFINE_STRING(ufc3_title_fight, "off", "ufc3",
+                      "Exhibition title fights (needs ufc3_titles): off (default: only when X on MATCH OPTIONS says "
+                      "YES for that fight), champion (a 5-round bout with that class's champion in it) or always "
+                      "(every bout). The result updates titles.json");
 REXCVAR_DEFINE_BOOL(ufc3_title_champion_red, true, "ufc3",
                     "Title fights: a champion picked in the blue corner is moved to the red corner at match start "
                     "(as in real UFC title bouts). The game gives the belt-carrying cornerman to the red corner's "
@@ -593,6 +595,7 @@ inline bool EnsureLoadedLocked(uint8_t* base) {
   std::ifstream f(FilePath(), std::ios::binary);
   if (f) {
     std::string text((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
+    f.close();  // the seed below renames titles.json.tmp over this file: an open handle makes that "Access is denied"
     uint32_t missing = 0;
     if (ParseTable(text, g_table, &missing)) {
       g_loaded = true;
@@ -800,11 +803,14 @@ inline void RecordResult(int promo, int cls, int red, int blue, int winner_corne
                 kClassKey[cls], win, lose, end_type, b.defenses);
   } else {
     if (b.champion_id) {
+      // A YES title fight between two challengers: the champion lost the belt without fighting. History records
+      // that like a belt set by hand (lost_to 0, end_type 0), not as a loss to the winner.
+      const bool fought = b.Holds(lose);
       Former f;
       f.id = b.champion_id;
       f.defenses = b.defenses;
-      f.lost_to = win;
-      f.end_type = end_type;
+      f.lost_to = fought ? win : 0;
+      f.end_type = fought ? end_type : 0;
       f.date = Today();
       b.history.push_back(f);
     }
@@ -862,11 +868,14 @@ inline int TitleFightSetting() {
   return 0;
 }
 
-// Per-fight choice (X on MATCH OPTIONS, game_menus.h): 0 AUTO = the setting, 1 YES = title fight, 2 NO = none.
-// g_override_used: a match started with it, so the menus put it back to AUTO once the fight is over.
+// Per-fight choice (X on MATCH OPTIONS, game_menus.h): 0 = the setting (NO with the default ufc3_title_fight off),
+// 1 YES = title fight, 2 NO = none (no longer on the X cycle, kept for the API).
+// g_override_used: a match started with it, so the menus put it back to 0 once the fight is over.
 inline std::atomic<int> g_override{0};
 inline std::atomic<bool> g_override_used{false};
 constexpr const char* kOverrideName[3] = {"AUTO", "YES", "NO"};
+// The X legend's word: 0 reads NO unless a test cvar turned automatic title fights on.
+inline const char* OverrideLabel(int v) { return v == 0 && TitleFightSetting() == 0 ? "NO" : kOverrideName[v % 3]; }
 
 // The bout's round count: the rules mixer's ufc3_rule_rounds (1-5) wins over the menu's (rules.h writes it at fight
 // load, after the match start), else the rule block.
@@ -1360,7 +1369,7 @@ extern "C" REX_FUNC(sub_82230488) {
   if (mode != kModeExhibition || !REXCVAR_GET(ufc3_titles)) return;   // titles off: the stock rules, interim and all
   if (g_override) {
     g_override_used = true;
-    REXLOG_INFO("[titles] TITLE FIGHT {} for this fight (X on MATCH OPTIONS)", kOverrideName[g_override.load()]);
+    REXLOG_INFO("[titles] TITLE FIGHT {} for this fight (X on MATCH OPTIONS)", OverrideLabel(g_override.load()));
   }
   uint8_t* r = base + kSettings + kRules;
   int promo = VenuePromo(r[2] == 1), cls = BoutClass(r[3]), red = CornerId(base, 0), blue = CornerId(base, 1);

@@ -135,7 +135,7 @@ class MainForm : Form
 
         var play = new PlayTab();
         var setup = new SetupTab();
-        tabs.AddRange(new ILauncherTab[] { play, setup, new SettingsTab(), new MusicTab(), new ModPackTab() });
+        tabs.AddRange(new ILauncherTab[] { play, setup, new SettingsTab(), new MusicTab(), new FightersTab(), new ModPackTab() });
         const string Title = "Undisputed Ultimate Edition - Launcher " + AppVersion.Launcher;
         play.UpdateFound += r => Text = $"{Title}  (update available: v{r.Version}, see Play)";
         play.Updated += () => Text = Title;

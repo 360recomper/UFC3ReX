@@ -76,15 +76,20 @@ REXCVAR_DEFINE_INT32(ufc3_rule_elbows, -1, "ufc3",
                      "Elbows (PRIDE swaps them for hammer fists and punches): -1 follow ufc3_rules, 0 off, 1 on");
 REXCVAR_DEFINE_INT32(ufc3_rule_standups, -1, "ufc3",
                      "Referee clinch breaks and ground stand-ups: -1 follow ufc3_rules (vale tudo: none), 0 off, 1 on");
+REXCVAR_DEFINE_STRING(ufc3_ref_standups, "quick", "ufc3",
+                      "How patient the referee is before he breaks a stalled clinch or stands a stalled ground fight up: "
+                      "quick (stock), normal (about 2x as long), patient (about 3x), never. Vale tudo / stand-ups off "
+                      "always means never");
 REXCVAR_DEFINE_INT32(ufc3_rule_energy, -1, "ufc3",
                      "Energy settings: -1 the Match Options menu, 0 default, 1 simulation");
 REXCVAR_DEFINE_STRING(ufc3_rules_slot_fill, "", "ufc3",
                       "Research: SLOT=MOVE,... (8-char codes) written into each fighter's move list at fight load");
 REXCVAR_DEFINE_BOOL(ufc3_trace_rules, false, "ufc3", "Log rules-mixer decisions");
-REXCVAR_DEFINE_INT32(ufc3_yellow_card, 0, "ufc3",
-                     "PRIDE yellow cards for stalling (PRIDE rules only): 0 off, 1 log only (who would be warned / "
-                     "carded at each referee stall break, no card on screen, no penalty), 2 on (telop + the card's "
-                     "penalty off the fighter's PRIDE judge totals: 1st card 10%, then 20%)");
+REXCVAR_DEFINE_INT32(ufc3_yellow_card, 2, "ufc3",
+                     "PRIDE yellow cards for stalling (PRIDE rules with FAIR judging only, always on): 0 off (tests), 1 "
+                     "log only (who would be warned / carded at each referee stall break, no card on screen, no "
+                     "penalty), 2 on (telop + card meter; at the decision each yellow takes 10% and each red 20% off "
+                     "the fighter's final PRIDE judge totals; warning, yellow, yellow, red, red ...; no DQ)");
 
 namespace ufc3_rules {
 
@@ -125,6 +130,17 @@ inline int GroundStrikes() { return Element(REXCVAR_GET(ufc3_rule_ground_strikes
 inline int Elbows() { return Element(REXCVAR_GET(ufc3_rule_elbows), 1, 0, 1); }
 // 1 = the referee breaks stalled clinches and stands stalled ground fights up (stock), 0 = never (vale tudo).
 inline int Standups() { return Element(REXCVAR_GET(ufc3_rule_standups), 1, 1, 0); }
+// REF STAND-UPS (ufc3_ref_standups): the stall timer's speed. 0 quick (stock), 1 normal, 2 patient, 3 never.
+enum RefPatience { kRefQuick = 0, kRefNormal = 1, kRefPatient = 2, kRefNever = 3 };
+inline int RefPatienceLevel() {
+  const std::string& s = REXCVAR_GET(ufc3_ref_standups);
+  if (s == "normal") return kRefNormal;
+  if (s == "patient") return kRefPatient;
+  if (s == "never" || s == "off") return kRefNever;
+  return kRefQuick;
+}
+// The referee never resets: the rules (vale tudo preset, rules-mixer stand-ups off) or REF STAND-UPS NEVER.
+inline bool StandupsOff() { return Standups() == 0 || RefPatienceLevel() == kRefNever; }
 // 1 = simulation, 0 = default, -1 = the menu value. Not part of any preset.
 inline int Energy() { int32_t v = REXCVAR_GET(ufc3_rule_energy); return v == 0 || v == 1 ? v : -1; }
 
@@ -471,7 +487,8 @@ REXCVAR_DEFINE_STRING(ufc3_rule_round_format, "", "ufc3",
                       "Round lengths: empty = follow ufc3_rules, game (stock), ufc (all rounds equal), pride (round 1 "
                       "twice as long, the stock PRIDE 10-5-5), custom (only the minute cvars)");
 REXCVAR_DEFINE_INT32(ufc3_rule_rounds, -1, "ufc3", "Number of rounds 1-5 (-1 = the rule screen's)");
-REXCVAR_DEFINE_INT32(ufc3_rule_round_minutes, -1, "ufc3", "Round length in clock minutes 1-99 (-1 = the rule screen's)");
+REXCVAR_DEFINE_INT32(ufc3_rule_round_minutes, -1, "ufc3",
+                     "Round length in clock minutes 1-99, every round (-1 = the rule screen's)");
 REXCVAR_DEFINE_INT32(ufc3_rule_first_round_minutes, -1, "ufc3",
                      "First round length in clock minutes 1-99 (-1 = from the round format)");
 REXCVAR_DEFINE_INT32(ufc3_rule_real_time_clock, -1, "ufc3",
@@ -521,7 +538,14 @@ inline uint32_t RoundSecs(const uint8_t* base, uint32_t rb, int32_t i) {
   RoundFormat f = GetRoundFormat();
   bool long1 = f == RoundFormat::kGame ? stock_long : f == RoundFormat::kPride;
   int32_t rm = RoundMinutes(), fm = REXCVAR_GET(ufc3_rule_first_round_minutes);
-  if (rm >= 1 && rm <= 99) secs = static_cast<uint32_t>(rm) * 60;
+  if (rm >= 1 && rm <= 99) {
+    secs = static_cast<uint32_t>(rm) * 60;
+    // A set ROUND LENGTH (or vale tudo's 30) is every round's length, as the menu row says: no automatic round-1
+    // doubling. PRIDE rules / preset made 10 MIN a 20:00 first round (10 real minutes, no clock shown): players read it
+    // as a round that never ends (QUEUE CUSTOM-ROUND-TIME-NEVER-ENDS 12-05). ufc3_rule_round_format=pride or
+    // ufc3_rule_first_round_minutes still set a longer round 1.
+    if (REXCVAR_GET(ufc3_rule_round_format) != "pride") long1 = false;
+  }
   if (i == 0) {
     if (fm >= 1 && fm <= 99) return static_cast<uint32_t>(fm) * 60;
     if (long1) return secs * 2;
@@ -584,9 +608,13 @@ REX_EXTERN(__imp__sub_82CE6800);
 REX_EXTERN(__imp__sub_82B7BAA8);
 namespace ufc3_rules {
 void YellowCardStallTick(PPCContext& ctx, uint8_t* base);
+void StallPoll(PPCContext& ctx, uint8_t* base);
 void CallStallHidden(PPCContext& ctx, uint8_t* base, void (*orig)(PPCContext&, uint8_t*)) {
-  if (orig == &__imp__sub_82CE6800) YellowCardStallTick(ctx, base);
-  if (Standups() != 0) return orig(ctx, base);
+  if (orig == &__imp__sub_82CE6800) {
+    YellowCardStallTick(ctx, base);
+    if (REXCVAR_GET(ufc3_trace_refstate)) StallPoll(ctx, base);
+  }
+  if (!StandupsOff()) return orig(ctx, base);
   const uint32_t match = L32(base, 0x83574A08);
   if (match < 0x10000) return orig(ctx, base);
   // The characters that carry the request: the two fighters (match slots 95/96, as the walk steps read them) and
@@ -630,15 +658,128 @@ void CallStallHidden(PPCContext& ctx, uint8_t* base, void (*orig)(PPCContext&, u
 }  // namespace ufc3_rules
 extern "C" REX_FUNC(sub_82CE6800) { ufc3_rules::CallStallHidden(ctx, base, &__imp__sub_82CE6800); }
 
+// TRACE (REF-STANDUPS research): every stall event 212 / 247 into the controller message handler, with the guest
+// call chain, and every change of the request on the ref / fighters.
+REX_EXTERN(__imp__sub_82C28058);
+namespace ufc3_rules {
+inline uint32_t StallChar(uint8_t* base, uint32_t ctl) {
+  const uint32_t match = L32(base, 0x83574A08);
+  if (match < 0x10000) return 9;
+  for (int i = 0; i < 2; ++i) {
+    const uint32_t c = L32(base, match + 380 + 4 * i);
+    if (c >= 0x10000 && L32(base, c + 28388) == ctl) return i;
+  }
+  return 2;
+}
+inline void StallEventTrace(PPCContext& ctx, uint8_t* base) {
+  const uint32_t ctl = ctx.r3.u32, pkt = ctx.r4.u32;
+  if (pkt < 0x10000) return;
+  const uint8_t id = base[pkt];
+  if (id != 212 && id != 247) return;
+  std::string chain = fmt::format("{:08X}", uint32_t(ctx.lr));
+  uint32_t sp = ctx.r1.u32;
+  for (int i = 0; i < 10 && sp >= 0x10000; ++i) {
+    const uint32_t up = L32(base, sp);
+    if (up <= sp || up - sp > 0x10000) break;
+    chain += fmt::format(" {:08X}", L32(base, up - 8));
+    sp = up;
+  }
+  REXLOG_INFO("[stall] event {} payload {} ctl {:08X} char {} req {} pkt {:08X} {:08X} {:08X} {:08X} | {}", id,
+              int32_t(L32(base, pkt + 4)), ctl, StallChar(base, ctl), L32(base, ctl + 1264), L32(base, pkt),
+              L32(base, pkt + 4), L32(base, pkt + 8), L32(base, pkt + 12), chain);
+}
+void StallPoll(PPCContext& ctx, uint8_t* base) {
+  const uint32_t match = L32(base, 0x83574A08);
+  if (match < 0x10000) return;
+  PPCContext c = ctx;
+  c.r3.u64 = match;
+  c.r4.u64 = 0;
+  __imp__sub_82B7BAA8(c, base);
+  const uint32_t chars[3] = {L32(base, match + 380), L32(base, match + 384), c.r3.u32};
+  static uint32_t last[3] = {};
+  for (int i = 0; i < 3; ++i) {
+    const uint32_t ctl = chars[i] >= 0x10000 ? L32(base, chars[i] + 28388) : 0;
+    const uint32_t req = ctl >= 0x10000 ? L32(base, ctl + 1264) : 0;
+    if (req == last[i]) continue;
+    REXLOG_INFO("[stall] req char {} ({:08X} ctl {:08X}) {} -> {}", i, chars[i], ctl, last[i], req);
+    last[i] = req;
+  }
+}
+}  // namespace ufc3_rules
+// REF STAND-UPS (FINDINGS-valetudo-standup.md "The stall timer"). The referee manager's state 0 step sub_82CE6B58
+// calls sub_82CE6650(mgr, f1 = frame dt): while a stall watch is on (mgr+0), mgr+8 += rate * dt, rate = sub_82CE6460
+// (max of 1 and the tuning multipliers); at mgr+8 >= threshold mgr+12 (set when the watch starts, sub_82CE5EE8) the
+// reset starts: mgr+56 (resets this fight) + 1, state 1, sub_82CC0E10(ref, 1). NORMAL / PATIENT feed the timer a
+// smaller dt, so the threshold takes 2x / 3x as long and the stock reset (walk over, wave, act) runs unchanged.
+// NEVER / vale tudo / rules-mixer stand-ups off (StandupsOff): the timer step does not run, so no reset ever starts.
+// (With the timer left running, rs-vt / rs-never 12-05: the reset started after the stock 18 s, the ref walked over and
+// played his wave, the hidden request kept him from acting, and he stayed in the reset state for the rest of the fight:
+// the PT-VALETUDO-REF-LOOP picture.) CallStallHidden stays as the second guard.
+REX_EXTERN(__imp__sub_82CE6650);
+namespace ufc3_rules {
+inline double RefPatienceScale(int level) { return level == kRefNormal ? 0.5 : level == kRefPatient ? 1.0 / 3.0 : 1.0; }
+struct StallWatch {
+  uint32_t on = 0, resets = 0;
+  uint32_t frames = 0, counting = 0;   // frames since the watch started / frames the timer moved
+};
+inline StallWatch g_watch;
+// dt is in frames (1.0 a frame at 60 fps), the threshold too (stock 480 = 8 s of stall).
+inline void StallTimerStep(PPCContext& ctx, uint8_t* base) {
+  const uint32_t mgr = ctx.r3.u32;
+  const int level = StandupsOff() ? kRefNever : RefPatienceLevel();
+  const double dt = ctx.f1.f64;
+  if (level == kRefNormal || level == kRefPatient) ctx.f1.f64 = dt * RefPatienceScale(level);
+  const bool trace = REXCVAR_GET(ufc3_trace_refstate) && mgr >= 0x10000;
+  const float acc0 = trace ? LF(base, mgr + 8) : 0.f;
+  if (level != kRefNever) __imp__sub_82CE6650(ctx, base);
+  if (!trace) return;
+  StallWatch& w = g_watch;
+  const uint32_t on = L32(base, mgr), resets = L32(base, mgr + 56);
+  const float acc = LF(base, mgr + 8), thr = LF(base, mgr + 12);
+  if (on && !w.on) {
+    w.frames = w.counting = 0;
+    REXLOG_INFO("[stall] watch on: threshold {:.0f} frames ({:.1f} s), level {}", thr, thr / 60.0, level);
+  }
+  if (on) {
+    ++w.frames;
+    if (acc != acc0) ++w.counting;
+    if (w.frames % 120 == 0)
+      REXLOG_INFO("[stall] watch {:.0f} s: timer {:.0f} / {:.0f} ({} frames paused)", w.frames / 60.0, acc, thr,
+                  w.frames - w.counting);
+  }
+  if (resets > w.resets)
+    REXLOG_INFO("[stall] RESET #{} {:.1f} s after the watch started ({:.1f} s paused), level {}", resets,
+                w.frames / 60.0, (w.frames - w.counting) / 60.0, level);
+  w.resets = resets;
+  if (!on && w.on) REXLOG_INFO("[stall] watch off after {:.1f} s", w.frames / 60.0);
+  w.on = on;
+}
+}  // namespace ufc3_rules
+extern "C" REX_FUNC(sub_82CE6650) {
+  ufc3_sliders::SkipCount(0x82CE6650);
+  ufc3_rules::StallTimerStep(ctx, base);
+}
+
+extern "C" REX_FUNC(sub_82C28058) {
+  ufc3_sliders::SkipCount(0x82C28058);
+  if (REXCVAR_GET(ufc3_trace_refstate)) ufc3_rules::StallEventTrace(ctx, base);
+  __imp__sub_82C28058(ctx, base);
+}
+
 // PRIDE yellow cards (PRIDE-YELLOW-CARD-BUILD, scout notes in QUEUE.md). The game's stall request names no staller
 // (it sits on the referee only), so the staller is our rule, decided at the request's rising edge in the reset step:
 // activity since the last break / round start = judge stat events per corner (sub_82B6EDB8(J, corner, event, scale),
 // J = [0x8344AC80]; every attempt the judges see, landed or not; event 3 = damage, scale = amount). A fighter is
-// passive when the other did >= 2x his events, his rate is under a low floor and he was not taking the damage. First
-// passive break = warning, card from the second. ufc3_yellow_card 1: log only. 2 (STEP2): the telop
-// (yellow_card_telop.h) on every warning / card, and each card takes 10% (1st card) / 20% (later) of the fighter's
-// whole-fight total off his slot 0 in the current round, per judge (the PRIDE decision sub_82B6E700 sums every slot of
-// every round per judge; slot int = [J+8] + judge*412 + round*32 + corner*16 + slot*4, judging.h). No DQ.
+// passive when the other did >= 2x his events, his rate is under a low floor and he was not taking the damage. Ladder
+// per fighter (JUDGING-YC-BUILD, owner 12-05): warning (free), yellow -10%, yellow -10%, red "REPEAT WARNINGS" -20%,
+// every later card red -20%; no DQ. ufc3_yellow_card 1: log only. 2: the telop + card meter (yellow_card_telop.h) on
+// every warning / card; the cards are counted through the fight and their % taken off each judge's FINAL total right
+// before a decision (judging.h result hook), off slot 0 of the last round (the PRIDE decision sub_82B6E700 sums every
+// slot of every round per judge; slot int = [J+8] + judge*412 + round*32 + corner*16 + slot*4, judging.h). Gate:
+// PRIDE-judged fight under FAIR judging only (ufc3_judging::g_cards; review B1: a UFC-judged fight with the PRIDE
+// preset read the penalty as a 10-point-must band). Rates are per minute of fight time = real time summed over the
+// judges' ticks, each step capped at 0.1 s: a pause (no ticks) or a hitch adds nothing (review B2). Not a frame count:
+// jyc-p2-close 12-05 counted 73 s of 60 Hz ticks in a 121 s window (4 games at once, fewer ticks than 60 a second).
 // PRIDE-YELLOW-CARD-TOPSTALLER: on a ground lay-and-pray both fighters sit under the floor, so the top fighter is the
 // staller. Ground side per fighter = the CPU AI's Player.GetSt(36) "ground_side" (0 top, 1 bottom: the AI script
 // weighs its top-defence stats on 0, bottom-defence on 1): snapshot bit 26 written by sub_82BB7C10 from
@@ -648,8 +789,10 @@ extern "C" REX_FUNC(sub_82CE6800) { ufc3_rules::CallStallHidden(ctx, base, &__im
 // it works for pad fighters too. Corner c's char = match slot 95 + [J+16+136c] (as the judges' tick sub_82B6F6C0).
 REX_EXTERN(__imp__sub_82B6EDB8);
 namespace ufc3_yc_telop {
-// yellow_card_telop.h (after titles.h): the telop for corner c; returns "id <n> '<name>'" for the log.
-std::string Show(const PPCContext& ctx, uint8_t* base, int corner, const std::string& line, bool card);
+// yellow_card_telop.h (after titles.h): the telop for corner c (kind 0 warning, 1 yellow, 2 red; meter = the
+// fighter's cards oldest first, 1 yellow / 2 red) for secs; returns "id <n> '<name>'" for the log.
+std::string Show(const PPCContext& ctx, uint8_t* base, int corner, const std::string& line, int kind,
+                 const std::vector<uint8_t>& meter, float secs);
 }
 namespace ufc3_rules {
 // Per judge: the corner's PRIDE total so far (every slot of rounds 0..round), as sub_82B6E700 sums it at the end.
@@ -660,15 +803,18 @@ inline int32_t YcJudgeTotal(const uint8_t* base, uint32_t rows, uint32_t judge, 
       t += static_cast<int32_t>(L32(base, rows + judge * ufc3_judging::kJudgeStride + 32 * r + 16 * c + 4 * s));
   return t;
 }
-// The card's penalty: pct of each judge's total for corner c, off slot 0 of the current round.
-inline void YcPenalty(uint8_t* base, int c, int pct) {
+// The cards' penalty at the decision: pct of each judge's final total for corner c, off slot 0 of the last round.
+inline void YcPenalty(uint8_t* base, int c, int pct, const std::string& cards) {
   const uint32_t j = L32(base, 0x8344AC80);
   if (j < 0x10000) return;
   const uint32_t rows = L32(base, j + 8), judges = L32(base, j + 4);
   const int round = static_cast<int>(L32(base, j + 12));
   if (rows < 0x10000 || judges == 0 || judges > ufc3_judging::kJudges || round < 0 ||
-      round >= int(ufc3_judging::kRounds))
+      round >= int(ufc3_judging::kRounds)) {
+    REXLOG_WARN("[yc] decision penalty {} -{}% not applied (judges {} round {})", c ? "blue" : "red", pct, judges,
+                round);
     return;
+  }
   std::string log;
   for (uint32_t k = 0; k < judges; ++k) {
     const int32_t total = YcJudgeTotal(base, rows, k, round, c);
@@ -679,7 +825,8 @@ inline void YcPenalty(uint8_t* base, int c, int pct) {
     ufc3_judging::Penalty(static_cast<unsigned>(round), static_cast<unsigned>(c), k, pen);
     log += fmt::format(" J{} {}-{}", k + 1, total, pen);
   }
-  REXLOG_INFO("[yc] penalty {} R{} -{}%:{}", c ? "blue" : "red", round + 1, pct, log);
+  REXLOG_INFO("[yc] decision penalty {} R{} -{}% ({}) off final totals:{}", c ? "blue" : "red", round + 1, pct, cards,
+              log);
 }
 // Per judge red-blue totals (log: proof of the card in the decision).
 inline std::string YcTotals(const uint8_t* base) {
@@ -715,20 +862,40 @@ struct YellowCardState {
   float dmg[2] = {};           // event 3 amounts per corner (damage dealt), this window
   uint32_t fight_ev[2] = {};   // whole fight
   int passive[2] = {};         // passive breaks per corner (1st = warning, then cards)
+  std::vector<uint8_t> cards[2];  // cards per corner, oldest first: 1 yellow, 2 red (the meter; % at the decision)
   int breaks = 0, round = -1;
   bool ended = false;
   uint32_t last_req = 0;
+  double fight_secs = 0;       // fight time this window (judges' ticks, capped steps; none while paused)
+  std::chrono::steady_clock::time_point tick{};  // last judges' tick
   int32_t side[2] = {-3, -3};  // last logged ground side per corner (trace on change)
   int32_t pos[2] = {-3, -3};   // last logged body position per corner
   std::chrono::steady_clock::time_point since = std::chrono::steady_clock::now();
 };
 inline YellowCardState g_yc;
 inline std::mutex g_yc_mu;
+constexpr int kYcPct[3] = {0, 10, 20};  // warning, yellow, red
+constexpr double kYcMaxStep = 0.1;  // s per judges' tick at most
 
 inline bool YellowCardOn(const uint8_t* base) {
-  if (REXCVAR_GET(ufc3_yellow_card) <= 0) return false;
+  if (REXCVAR_GET(ufc3_yellow_card) <= 0 || !ufc3_judging::g_cards.load(std::memory_order_acquire)) return false;
   const Preset p = GetPreset();
   return p == Preset::kPride || (p == Preset::kGame && BytePride(base));
+}
+// Card n of a fighter (1 = his 1st passive break): 0 warning, 1 yellow (2nd, 3rd), 2 red (4th on).
+inline int YcKind(int n) { return n <= 1 ? 0 : n <= 3 ? 1 : 2; }
+inline int YcCardsPct(const std::vector<uint8_t>& cards) {
+  int pct = 0;
+  for (uint8_t k : cards) pct += kYcPct[k];
+  return pct;
+}
+// "YELLOW CARD x2 + RED CARD x1" (decision line, log).
+inline std::string YcCardsText(const std::vector<uint8_t>& cards) {
+  int y = 0, r = 0;
+  for (uint8_t k : cards) (k == 2 ? r : y) += 1;
+  std::string s = y ? fmt::format("YELLOW CARD x{}", y) : "";
+  if (r) s += fmt::format("{}RED CARD x{}", s.empty() ? "" : " + ", r);
+  return s;
 }
 
 inline uint32_t YcActivity(int c) {
@@ -743,14 +910,16 @@ inline std::string YcEvents(int c) {
   return s.empty() ? "-" : s;
 }
 // Logs the window (why = "break" / "round end") and starts the next one.
+// The log keeps the wall secs next to the fight secs the rates use.
 inline void YcCloseWindow(const char* why, const char* verdict) {
   const double secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - g_yc.since).count();
-  REXLOG_INFO("[yc] {} #{} R{} {:.0f}s act red {} blue {} | dmg red {:.1f} blue {:.1f} | ev red [{}] blue [{}] | "
-              "fight red {} blue {} -> {}",
-              why, g_yc.breaks, g_yc.round + 1, secs, YcActivity(0), YcActivity(1), g_yc.dmg[0], g_yc.dmg[1],
-              YcEvents(0), YcEvents(1), g_yc.fight_ev[0], g_yc.fight_ev[1], verdict);
+  REXLOG_INFO("[yc] {} #{} R{} {:.0f}s fight {:.0f}s act red {} blue {} | dmg red {:.1f} blue {:.1f} | ev red [{}] "
+              "blue [{}] | fight red {} blue {} -> {}",
+              why, g_yc.breaks, g_yc.round + 1, secs, g_yc.fight_secs, YcActivity(0), YcActivity(1),
+              g_yc.dmg[0], g_yc.dmg[1], YcEvents(0), YcEvents(1), g_yc.fight_ev[0], g_yc.fight_ev[1], verdict);
   std::memset(g_yc.ev, 0, sizeof(g_yc.ev));
   g_yc.dmg[0] = g_yc.dmg[1] = 0.0f;
+  g_yc.fight_secs = 0;
   g_yc.since = std::chrono::steady_clock::now();
 }
 
@@ -772,6 +941,10 @@ void YellowCardFrame(uint8_t* base) {
   const int32_t side[2] = {YcGroundSide(base, chr[0]), YcGroundSide(base, chr[1])};
   const int32_t pos[2] = {YcPos(base, chr[0]), YcPos(base, chr[1])};
   std::lock_guard<std::mutex> lk(g_yc_mu);
+  const auto now = std::chrono::steady_clock::now();
+  if (g_yc.tick.time_since_epoch().count())
+    g_yc.fight_secs += std::min(std::chrono::duration<double>(now - g_yc.tick).count(), kYcMaxStep);
+  g_yc.tick = now;
   if (side[0] == g_yc.side[0] && side[1] == g_yc.side[1] && pos[0] == g_yc.pos[0] && pos[1] == g_yc.pos[1]) return;
   REXLOG_INFO("[yc] pos red {} blue {} | ground side red {} blue {}", pos[0], pos[1], side[0], side[1]);
   for (int c = 0; c < 2; ++c) {
@@ -805,33 +978,41 @@ void YellowCardStallTick(PPCContext& ctx, uint8_t* base) {
   g_yc.last_req = req;
   if (!edge) return;
   ++g_yc.breaks;
-  // Rates per minute of the window (yc1-* runs 12-02: CPU fighters do ~35-65 judge events a minute, mostly strike
-  // attempts; tools/yellow_card_eval.py re-scores a run's log with other numbers).
+  // Rates per minute of the window in fight time (yc1-* runs 12-02: CPU fighters do ~35-65 judge events a minute,
+  // mostly strike attempts; tools/yellow_card_eval.py re-scores a run's log with other numbers).
   constexpr double kFloorPerMin = 10.0;  // passive = at most this many events a minute since the last break
   constexpr double kOtherPerMin = 20.0;  // ... while the other did at least this many and >= 2x
+  constexpr double kTopPerMin = 20.0;    // ground: the top fighter is the staller under this (review F3; was 10)
   constexpr float kTakingDamage = 1.0f;
-  const double mins =
-      std::max(std::chrono::duration<double>(std::chrono::steady_clock::now() - g_yc.since).count(), 1.0) / 60.0;
+  const double mins = std::max(g_yc.fight_secs, 1.0) / 60.0;
   const uint32_t a0 = YcActivity(0), a1 = YcActivity(1);
   std::string verdict = "normal break";
   auto card = [&](int p) {
     const char* name = p ? "blue" : "red";
-    const int n = ++g_yc.passive[p];
-    verdict = n == 1 ? fmt::format("WARNING {}", name)
-                     : fmt::format("YELLOW CARD {} #{} (-{}%)", name, n - 1, n == 2 ? 10 : 20);
+    const int n = ++g_yc.passive[p], kind = YcKind(n);
+    if (kind) g_yc.cards[p].push_back(static_cast<uint8_t>(kind));
+    const std::string line = kind == 0 ? "WARNING" : kind == 1 ? "YELLOW CARD" : "RED CARD: REPEAT WARNINGS";
+    verdict = kind == 0 ? fmt::format("WARNING {}", name)
+                        : fmt::format("{} {} #{} (-{}% at the decision, {}% total)", kind == 1 ? "YELLOW CARD" : "RED CARD",
+                                      name, g_yc.cards[p].size(), kYcPct[kind], YcCardsPct(g_yc.cards[p]));
     if (REXCVAR_GET(ufc3_yellow_card) < 2) return;
-    if (n >= 2) YcPenalty(base, p, n == 2 ? 10 : 20);
-    verdict += " [telop " +
-               ufc3_yc_telop::Show(ctx, base, p,
-                                   n == 1 ? "WARNING" : n == 2 ? "YELLOW CARD" : fmt::format("YELLOW CARD {}", n - 1),
-                                   n >= 2) +
-               "]";
+    verdict += " [telop " + ufc3_yc_telop::Show(ctx, base, p, line, kind, g_yc.cards[p], 4.5f) + "]";
   };
   // On a ground position (both 200-253) the fighter whose ground side is NOT set is on top (GetSt(36) = 1 = bottom:
   // the AI weighs its bottom-defence stats then). Off the ground the side can be stale: no top.
   auto ground = [](int32_t p) { return p >= 200 && p <= 253; };
   const int top = ground(pos[0]) && ground(pos[1]) && (side[0] >= 0) != (side[1] >= 0) ? (side[0] >= 0 ? 1 : 0) : -1;
-  if (a0 != a1) {
+  if (top >= 0) {
+    // Ground break with a known top (review B3): only the top fighter can be carded, the bottom one never (he is the
+    // one held down). Staller = top under kTopPerMin who landed no damage, whatever the bottom did.
+    const uint32_t at = top ? a1 : a0;
+    if (at / mins < kTopPerMin) {
+      if (g_yc.dmg[top] >= kTakingDamage)
+        verdict = fmt::format("{} on top but landing damage, no card", top ? "blue" : "red");
+      else
+        card(top);
+    }
+  } else if (a0 != a1) {
     const int p = a0 < a1 ? 0 : 1, o = 1 - p;
     const uint32_t ap = p ? a1 : a0, ao = o ? a1 : a0;
     const char* name = p ? "blue" : "red";
@@ -842,17 +1023,33 @@ void YellowCardStallTick(PPCContext& ctx, uint8_t* base) {
         card(p);
     }
   }
-  // Both passive on the ground (lay-and-pray): the top fighter is the staller, unless he was landing damage.
-  if (verdict == "normal break" && top >= 0 && a0 / mins <= kFloorPerMin && a1 / mins <= kFloorPerMin) {
-    if (g_yc.dmg[top] >= kTakingDamage)
-      verdict = fmt::format("{} on top but landing damage, no card", top ? "blue" : "red");
-    else
-      card(top);
-  }
   verdict += fmt::format(" | top {} (pos {}/{} side {}/{})", top < 0 ? "-" : top ? "blue" : "red", pos[0], pos[1],
                          side[0], side[1]);
   YcCloseWindow("break", verdict.c_str());
 }
+
+// Result routine before a decision (judging.h g_decision_hook, judging lock held): each carded fighter loses the sum
+// of his cards' % off every judge's final total (review B4: the same card costs the same whenever it came), then the
+// decision line (I2) "YELLOW CARD x1 (-10%)" under his name with the card meter.
+void YellowCardDecision(PPCContext& ctx, uint8_t* base) {
+  if (!YellowCardOn(base) || REXCVAR_GET(ufc3_yellow_card) < 2) return;
+  std::vector<uint8_t> cards[2];
+  {
+    std::lock_guard<std::mutex> lk(g_yc_mu);
+    cards[0] = g_yc.cards[0];
+    cards[1] = g_yc.cards[1];
+  }
+  for (int c = 0; c < 2; ++c) {
+    if (cards[c].empty()) continue;
+    const int pct = YcCardsPct(cards[c]);
+    const std::string text = YcCardsText(cards[c]);
+    YcPenalty(base, c, pct, text);
+    const std::string line = fmt::format("{} (-{}%)", text, pct);
+    const std::string who = ufc3_yc_telop::Show(ctx, base, c, line, cards[c].back(), cards[c], 12.0f);
+    REXLOG_INFO("[yc] decision line {}: {} [telop {}]", c ? "blue" : "red", line, who);
+  }
+}
+inline const bool g_yc_decision_hook_set = (ufc3_judging::g_decision_hook = YellowCardDecision, true);
 }  // namespace ufc3_rules
 
 // Judges' tick (every frame in a fight): the stock function, then the yellow-card position trace.
@@ -953,5 +1150,27 @@ inline std::string FightRulesOriginal(const std::string& cvar) {
   for (const auto& [k, v] : g_fight_saved)
     if (k == cvar) return v;
   return rex::cvar::GetFlagByName(cvar);
+}
+
+// The stock fight rules (ufc3_rules = game, every rule row following it) plus `over` on top: tournament bouts and
+// career fights push these, so the player's saved exhibition preset (MATCH RULES / GAMEPLAY SETTINGS, e.g. VALE TUDO)
+// never reaches them (TOUR-RULES-LEAK, owner 12-06). Clock speed, ref stand-up patience, judging and energy stay the
+// player's.
+using RuleSet = std::vector<std::pair<std::string, std::string>>;
+inline RuleSet StockFightRules(const RuleSet& over = {}) {
+  RuleSet set = {{"ufc3_rules", "game"},
+                 {"ufc3_rule_ground_strikes", "-1"},
+                 {"ufc3_rule_elbows", "-1"},
+                 {"ufc3_rule_standups", "-1"},
+                 {"ufc3_rule_round_format", ""},
+                 {"ufc3_rule_rounds", "-1"},
+                 {"ufc3_rule_round_minutes", "-1"},
+                 {"ufc3_rule_first_round_minutes", "-1"}};
+  for (const auto& [k, v] : over) {
+    auto it = std::find_if(set.begin(), set.end(), [&](const auto& s) { return s.first == k; });
+    if (it != set.end()) it->second = v;
+    else set.emplace_back(k, v);
+  }
+  return set;
 }
 }  // namespace ufc3_rules

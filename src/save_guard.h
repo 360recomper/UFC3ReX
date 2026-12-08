@@ -671,6 +671,7 @@ inline void Commit(const std::string& key, const char* why) {
   }
   if (good) {
     REXLOG_INFO("[save] {}: save complete ({}), flushed and verified in {:.1f} ms", p.name, why, ms);
+    if (ufc3_paths::g_save_committed_hook) ufc3_paths::g_save_committed_hook(p.dir);
   } else {
     // A fully written save the game itself will reject. It stays as the game wrote it while this
     // run goes on (the game's next save rewrites it); the next boot restores the backup.

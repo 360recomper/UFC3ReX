@@ -344,7 +344,7 @@ inline void OnState(uint32_t group, uint32_t state) {
 inline void Roar(uint8_t* base, const char* why) {
   if (!g.loaded || !g.pride || !CrowdVenue(base)) return;
   Start(g.roar, false, false, 0.3f);
-  REXLOG_INFO("[pride-crowd] start roar + {} ({})", g.roar.clip, why);
+  REXLOG_INFO("[pride-crowd] start roar + {} ({}){}", g.roar.clip, why, g.paused ? " PAUSED: silent" : "");
 }
 
 // Called by the PostEvent hook before the event is posted (r24: the crowd director's command, if it is the caller).
@@ -363,6 +363,16 @@ inline bool OnEvent(uint8_t* base, uint32_t id, uint32_t r24) {
     case kEvRoundStart: {
       if (id == kEvFightLoad || !g.loaded) Load();
       std::lock_guard lock(g.m);
+      if (id == kEvFightLoad) {
+        // Quit / restart from the pause menu posts pause_all with no resume_all: the layer stayed paused (Mix holds every
+        // voice at 0), so the next fight's bed and roar were silent though logged (owner ufc3.log 12-03, PRIDE-ROAR-EVERY-ROUND).
+        if (g.paused) {
+          REXLOG_INFO("[pride-crowd] fight load: pause left over from the last fight cleared");
+          g.paused = false;
+          g.voices.clear();  // the last fight's voices, frozen mid fade-out
+        }
+        g.roar_ok = 0;
+      }
       if (!g.loaded || !CrowdVenue(base)) return false;
       if (!BedPlaying()) {
         Start(g.bed, true, true, 0.6f);
@@ -379,14 +389,14 @@ inline bool OnEvent(uint8_t* base, uint32_t id, uint32_t r24) {
       std::lock_guard lock(g.m);
       if (!g.voices.empty()) {
         FadeOut(false, 1.5f);
-        REXLOG_INFO("[pride-crowd] back to the menus: fade out");
+        REXLOG_INFO("[pride-crowd] back to the menus: fade out{}", g.paused ? " (paused)" : "");
       }
       return false;
     }
     case kEvTenSeconds: {
       if (!g.loaded) Load();
       std::lock_guard lock(g.m);
-      if (!g.pride || !g.clapper.data) return false;
+      if (!g.loaded || !g.pride || !g.clapper.data) return false;
       Start(g.clapper, false, false, 0.0f);
       REXLOG_INFO("[pride-crowd] 10 seconds: {} (stock sound not posted)", g.clapper.clip);
       return true;
@@ -394,6 +404,7 @@ inline bool OnEvent(uint8_t* base, uint32_t id, uint32_t r24) {
     case kEvPauseAll:
     case kEvResumeAll: {
       std::lock_guard lock(g.m);
+      if (g.paused != (id == kEvPauseAll)) REXLOG_INFO("[pride-crowd] {}", id == kEvPauseAll ? "pause_all" : "resume_all");
       g.paused = id == kEvPauseAll;
       return false;
     }

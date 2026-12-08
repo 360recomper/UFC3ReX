@@ -87,6 +87,9 @@ inline bool OnlineMode(uint8_t* base, uint32_t select) {
 }
 
 inline std::mutex g_mutex;
+// quick_fight.h (test only): the real attire the select screen must land each side on (-1 = the player rule). A fight
+// reuses the models the select screen already loaded, so a mirror match must be right from the first landing.
+inline std::atomic<int> g_force_real[2] = {-1, -1};
 inline std::unordered_map<uint32_t, uint32_t> g_pick[2];  // fighter index -> attire, per side
 
 // <mods>/DAT/chara/attire_counts.txt, one line per fighter: "<id> <count> [<colour hash> ...]".
@@ -301,6 +304,21 @@ inline void ResetSlots(uint8_t* base, const char* why) {
   g_real[0] = g_real[1] = 0;
   REXLOG_INFO("[attire] extra attires reset ({})", why);
 }
+// quick_fight.h (attire_red/blue 2+, test only): engine attire `engine` of model `id` stands for `real`, as if picked
+// with L3. A listed fighter only (false = not listed / no such attire, nothing changed); the code keeps engine 0/1.
+// `id` is the corner code's id: a record whose model id differs (Fedor 334 -> 260) is not listed and is refused.
+inline bool ForceExtra(uint8_t* base, uint32_t id, uint32_t engine, uint32_t real) {
+  if (AttireCount(id) <= 2 || real >= static_cast<uint32_t>(AttireCount(id))) {
+    REXLOG_WARN("[attire] forced extra: id {} has no attire {} (attire_counts.txt), engine {} left as is", id, real, engine);
+    return false;
+  }
+  std::lock_guard<std::mutex> lock(g_mutex);
+  auto& slot = g_slot[id];
+  slot.real[engine & 1] = static_cast<uint8_t>(real);
+  UpdateCaption(base, id, slot);
+  REXLOG_INFO("[attire] forced extra: id {} engine {} -> real {}", id, engine & 1, real);
+  return true;
+}
 // legacy_roster.h, around its save copy-back: originals out, then ours back.
 inline void CaptionsForSave(uint8_t* base, bool after) {
   std::lock_guard<std::mutex> lock(g_mutex);
@@ -376,6 +394,7 @@ extern "C" REX_FUNC(sub_829A6EB0) {
     }
     auto it = ufc3_attire::g_pick[side].find(id);
     if (it != ufc3_attire::g_pick[side].end()) real = it->second;
+    if (ufc3_attire::g_force_real[side].load() >= 0) real = static_cast<uint32_t>(ufc3_attire::g_force_real[side].load());
   }
   uint32_t attire = real ? 1 : 0;  // what the game sees
   uint32_t other = side ^ 1, oobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[other]);
@@ -653,21 +672,14 @@ void ufc3_attire_load_rename(PPCRegister& r29, PPCRegister& r30, PPCRegister& r3
 // vtable+124 with index 3. It runs every frame, so "already has our tag" is the normal way out.
 // Exe only: the legend table and its labels are data files, and this update has no new mod pack.
 REX_EXTERN(__imp__sub_829669B0);
-extern "C" REX_FUNC(sub_829669B0) {
-  uint32_t bar = ctx.r3.u32, nav = ctx.r4.u32 & 0xFF;
-  __imp__sub_829669B0(ctx, base);
-  if (GetTickCount64() - ufc3_attire::g_select_tick.load(std::memory_order_relaxed) > 500) return;
-  ufc3_ow_plate::g_nav = int(nav);  // the class plates show only under the screen's own legend
-  if (nav != 17) return;  // 17 = SELECT FIGHTER; 19 = venue screen, where the select frame still ticks
-  if (ufc3_attire::g_select_online.load(std::memory_order_relaxed)) return;
-  const bool hints = REXCVAR_GET(ufc3_select_hints) && ufc3_pack::Active();  // L3 / R3 need the pack; open weight doesn't
-  const bool ow = ufc3_ow_plate::g_cls[0] >= 0;
-  if (!hints && !ow) return;
+namespace ufc3_attire {
+// Another screen's extra legend pieces (game_menus.h: "<&Triangle_Y>CUSTOM RULES  " on MATCH OPTIONS); nullptr = none.
+inline const char* (*g_legend_extra)(uint32_t nav) = nullptr;
+// Our tags: the stock legend text ends where the first of them starts (a rebuilt legend has none).
+inline const char* const kLegendTags[] = {"<&L1_LB>", "<&L3_LS>", "<&R3_RS>", "<&Triangle_Y>"};
+// Put `add` after the stock legend text in bar+20132 and set it (vtable+124, index 3), unless it is already there.
+inline void LegendAppend(PPCContext& ctx, uint8_t* base, uint32_t bar, uint32_t nav, const std::vector<const char*>& pieces) {
   constexpr uint32_t kText = 20132, kMax = 128;
-  const bool picker = REXCVAR_GET(ufc3_attire_picker);
-  // Our pieces in order, each starting with its button tag; open weight's LB / RB only while the screen is split.
-  const char* pieces[3] = {ow ? "<&L1_LB><&R1_RB>WEIGHT CLASS  " : nullptr, hints && picker ? "<&L3_LS>ATTIRE  " : nullptr,
-                           hints ? "<&R3_RS>BARE KNUCKLE  " : nullptr};
   uint32_t str = bar + kText, len = 0;
   auto at = [&](uint32_t i) { return static_cast<uint16_t>((base[str + i * 2] << 8) | base[str + i * 2 + 1]); };
   while (len < kMax && at(len)) ++len;
@@ -677,16 +689,16 @@ extern "C" REX_FUNC(sub_829669B0) {
     while (j < n && i + j < len && at(i + j) == static_cast<uint8_t>(t[j])) ++j;
     return j == n;
   };
-  uint32_t stock = len;  // the stock text ends where our first tag starts (a rebuilt legend has none)
-  for (uint32_t i = 0; i + 8 <= len && stock == len; ++i)
-    if (has(i, "<&L1_LB>", 8) || has(i, "<&L3_LS>", 8) || has(i, "<&R3_RS>", 8)) stock = i;
-  std::string add;
+  uint32_t stock = len;
+  for (uint32_t i = 0; i < len && stock == len; ++i)
+    for (const char* t : kLegendTags)
+      if (has(i, t, uint32_t(std::strlen(t)))) { stock = i; break; }
+  std::string add;   // each piece that still fits
   for (const char* p : pieces)
     if (p && stock + add.size() + std::strlen(p) + 1 <= kMax) add += p;
   if (len - stock == add.size() && has(stock, add.c_str(), uint32_t(add.size()))) return;  // already ours
   if (REXCVAR_GET(ufc3_attire_trace) || ufc3_ow::Trace())
-    REXLOG_INFO("[attire] legend nav {} page {} stock {} +{} '{}'", nav, ufc3_attire::Load32(base, bar + 20128), stock,
-                add.size(), add);
+    REXLOG_INFO("[attire] legend nav {} page {} stock {} +{} '{}'", nav, Load32(base, bar + 20128), stock, add.size(), add);
   for (uint32_t i = 0; i <= add.size(); ++i) {
     base[str + (stock + i) * 2] = 0;
     base[str + (stock + i) * 2 + 1] = i < add.size() ? static_cast<uint8_t>(add[i]) : 0;
@@ -695,8 +707,31 @@ extern "C" REX_FUNC(sub_829669B0) {
   ctx.r3.u64 = bar;
   ctx.r4.u64 = 3;
   ctx.r5.u64 = str;
-  uint32_t vtable = ufc3_attire::Load32(base, bar);
-  ctx.ctr.u64 = ufc3_attire::Load32(base, vtable + 124);
+  uint32_t vtable = Load32(base, bar);
+  ctx.ctr.u64 = Load32(base, vtable + 124);
   REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
   ctx = saved;
+}
+}  // namespace ufc3_attire
+extern "C" REX_FUNC(sub_829669B0) {
+  uint32_t bar = ctx.r3.u32, nav = ctx.r4.u32 & 0xFF;
+  __imp__sub_829669B0(ctx, base);
+  if (ufc3_attire::g_legend_extra) {
+    if (const char* extra = ufc3_attire::g_legend_extra(nav)) {
+      ufc3_attire::LegendAppend(ctx, base, bar, nav, {extra});
+      return;
+    }
+  }
+  if (GetTickCount64() - ufc3_attire::g_select_tick.load(std::memory_order_relaxed) > 500) return;
+  ufc3_ow_plate::g_nav = int(nav);  // the class plates show only under the screen's own legend
+  if (nav != 17) return;  // 17 = SELECT FIGHTER; 19 = venue screen, where the select frame still ticks
+  if (ufc3_attire::g_select_online.load(std::memory_order_relaxed)) return;
+  const bool hints = REXCVAR_GET(ufc3_select_hints) && ufc3_pack::Active();  // L3 / R3 need the pack; open weight doesn't
+  const bool ow = ufc3_ow_plate::g_cls[0] >= 0;
+  if (!hints && !ow) return;
+  const bool picker = REXCVAR_GET(ufc3_attire_picker);
+  // Our pieces in order, each starting with its button tag; open weight's LB / RB only while the screen is split.
+  const char* pieces[3] = {ow ? "<&L1_LB><&R1_RB>WEIGHT CLASS  " : nullptr, hints && picker ? "<&L3_LS>ATTIRE  " : nullptr,
+                           hints ? "<&R3_RS>BARE KNUCKLE  " : nullptr};
+  ufc3_attire::LegendAppend(ctx, base, bar, nav, {pieces[0], pieces[1], pieces[2]});
 }

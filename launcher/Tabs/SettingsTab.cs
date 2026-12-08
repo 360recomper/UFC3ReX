@@ -79,6 +79,11 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(Check("ufc3_free_unlock_points", "Unlock shop items are free", false, "Buying does not spend unlock points."));
         col.Controls.Add(Check("ufc3_caf_max_points", "Max stats for created fighters", false, "Create-A-Fighter: raising attributes and skills costs no points, so every stat can go up to its limit for the weight class. Not in career mode. Your save stays valid."));
         col.Controls.Add(Check("ufc3_career_auto_training", "Career: AUTO training gets the top grade", false, "Career training sessions played on AUTO give the same stat rises as the best manual result, so you don't have to play every drill and sparring session."));
+        col.Controls.Add(Choice("ufc3_career_fights", "Career length (fights)", new[] { "48 (stock)", "96", "144", "192" },
+            new[] { "48", "96", "144", "192" }, "48", raw: true));
+        var careerHint = Ui.Text("Stock is 48. A career saved past 48 fights retires at the next fight if set back to 48.");
+        careerHint.ForeColor = Theme.Muted;
+        col.Controls.Add(careerHint);
 
         col.Controls.Add(Ui.Head("Mods"));
         cap.ValueChanged += (_, _) => { if (!loading) Write(t => t.Set("ufc3_roster_cap", (int)cap.Value)); };

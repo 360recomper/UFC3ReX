@@ -27,6 +27,8 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <string>
@@ -36,6 +38,8 @@
 #include <unordered_map>
 #include <unordered_set>
 #include <vector>
+
+#include <toml++/toml.hpp>
 
 #include <rex/cvar.h>
 #include <rex/logging.h>
@@ -62,6 +66,8 @@ REX_EXTERN(__imp__sub_82EDA7D8);  // fighter ID by table index
 REX_EXTERN(__imp__sub_82EDA778);  // record by fighter ID
 REX_EXTERN(__imp__sub_82EDA818);  // fighter count
 REX_EXTERN(__imp__sub_82EE9128);  // save wrapper: request(kind, params)
+REX_EXTERN(__imp__sub_82D9A8D8);  // fpara row by fighter id (fighter_edits ai_from)
+REX_EXTERN(__imp__sub_82D9AA40);  // ftactics row by fighter id (fighter_edits ai_from)
 
 namespace ufc3_legacy_roster {
 
@@ -325,6 +331,7 @@ struct Relocated {
   uint32_t src = 0, src_count = 0;  // the game's table we built it from
   uint64_t src_version = 0;
   uint32_t src_first = 0, src_last = 0;
+  uint32_t rebuilds = 0;  // bumped each time the table is rebuilt from the save (fighter_edits reapply)
   // Save records of mod fighters the current mod no longer has, hidden under a
   // spare ID in our table; SyncForSave puts the originals back.
   std::vector<std::pair<uint32_t, std::vector<uint8_t>>> orphans;
@@ -358,7 +365,7 @@ inline void RememberSource(uint8_t* base, Relocated& st, uint32_t src) {
 }
 
 // Called on every fighter-table access; the common path is a few loads.
-inline void MergeModFighters(uint8_t* base, const char* from) {
+inline void MergeModFightersCore(uint8_t* base, const char* from) {
   if (!REXCVAR_GET(ufc3_merge_mod_fighters)) return;
   // Without the disc list a mod fighter can't be told from a disc one, and
   // without a mod plpm there is nothing to add: leave the game's own table.
@@ -447,6 +454,7 @@ inline void MergeModFighters(uint8_t* base, const char* from) {
   Store32(base, st.buffer, count);
   Store32(base, db, st.buffer);
   RememberSource(base, st, src);
+  ++st.rebuilds;
   REXLOG_INFO("[roster] {}: fighter table {:08X} -> {:08X}: {} from the save ({} mod records "
               "refreshed) + {} from the mod ({} edited ones from {}) = {} of {}",
               from, src, st.buffer, n, refreshed, added, from_sidecar, kSidecarName, count, st.cap);
@@ -454,6 +462,171 @@ inline void MergeModFighters(uint8_t* base, const char* from) {
   if (dropped) {
     REXLOG_WARN("[roster] {} mod fighters did not fit (ufc3_roster_cap {})", dropped, st.cap);
   }
+}
+
+// ---- Player fighter edits: <user data>/fighter_edits/<id>.toml, written by the launcher's FIGHTERS tab ----
+//   ratings = [22 ints]   (+0x30.., the order of FINDINGS-ratings.md)      overall = N (optional)
+//   ai_from = N           (optional: the CPU uses fighter N's fpara + ftactics rows; see the AI row hooks below)
+// A file needs ratings, ai_from or both. Ratings are applied in memory to the relocated fighter table only
+// (cap mode) and taken back out before every save (SyncForSave), so the save never holds an edit and deleting
+// the file is a reset. A changed file is picked up within ~1.5 s, i.e. at the next fight/menu table access.
+// Bad files are skipped with a log line.
+struct FighterEdit {
+  uint8_t ratings[kRatingsLen];
+  bool has_ratings = false;
+  int overall = -1;
+  int ai_from = -1;
+};
+struct EditState {
+  std::unordered_map<uint32_t, FighterEdit> edits;
+  std::unordered_map<uint32_t, std::vector<uint8_t>> stock;  // id -> stock ratings + overall of what we changed
+  std::string stamp = "?";
+  uint32_t rebuilds = 0;
+  std::chrono::steady_clock::time_point checked{};
+  bool applied = false;
+};
+inline EditState& Edits() {
+  static EditState s;
+  return s;
+}
+
+inline std::string EditsStamp(const std::filesystem::path& dir) {
+  std::error_code ec;
+  std::string out;
+  if (!std::filesystem::is_directory(dir, ec)) return out;
+  for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
+    if (e.path().extension() != ".toml") continue;
+    std::error_code e2;
+    out += e.path().filename().string() + ":" + std::to_string(e.file_size(e2)) + ":" +
+           std::to_string(e.last_write_time(e2).time_since_epoch().count()) + ";";
+  }
+  return out;
+}
+
+inline void LoadEdits(const std::filesystem::path& dir, EditState& es) {
+  es.edits.clear();
+  std::error_code ec;
+  if (!std::filesystem::is_directory(dir, ec)) return;
+  for (auto& e : std::filesystem::directory_iterator(dir, ec)) {
+    if (e.path().extension() != ".toml") continue;
+    const std::string fname = e.path().filename().string();
+    uint32_t id = 0;
+    try {
+      const std::string stem = e.path().stem().string();
+      size_t used = 0;
+      id = uint32_t(std::stoul(stem, &used));
+      if (used != stem.size()) continue;  // "42-backup.toml" is not fighter 42
+    } catch (...) {
+      continue;
+    }
+    try {
+      auto tbl = toml::parse_file(e.path().u8string());
+      FighterEdit fe;
+      if (tbl.contains("ai_from")) {
+        auto a = tbl["ai_from"].value<int64_t>();
+        if (!a || *a < 1 || *a > 0x7FFF) {
+          REXLOG_WARN("[fighter_edits] {}: 'ai_from' must be a fighter id; skipped", fname);
+          continue;
+        }
+        fe.ai_from = int(*a);
+      }
+      auto* arr = tbl["ratings"].as_array();
+      if (arr || fe.ai_from < 0) {
+        if (!arr || arr->size() != kRatingsLen) {
+          REXLOG_WARN("[fighter_edits] {}: 'ratings' must list {} numbers; skipped", fname, kRatingsLen);
+          continue;
+        }
+        bool ok = true;
+        for (size_t i = 0; i < kRatingsLen; ++i) {
+          auto v = (*arr)[i].value<int64_t>();
+          if (!v || *v < 0 || *v > 100) ok = false;
+          else fe.ratings[i] = uint8_t(*v);
+        }
+        if (!ok) {
+          REXLOG_WARN("[fighter_edits] {}: ratings must be whole numbers 0-100; skipped", fname);
+          continue;
+        }
+        fe.has_ratings = true;
+      }
+      if (auto o = tbl["overall"].value<int64_t>(); o && *o >= 0 && *o <= 100) fe.overall = int(*o);
+      es.edits[id] = fe;
+    } catch (const std::exception& ex) {
+      REXLOG_WARN("[fighter_edits] {}: {}; skipped", fname, ex.what());
+    }
+  }
+}
+
+// Put the stock ratings back into the table records we edited.
+inline void RestoreEdits(uint8_t* base, uint32_t table, EditState& es) {
+  uint32_t count = Load32(base, table);
+  if (count > kMaxRecords * 8) return;
+  for (uint32_t i = 0; i < count; ++i) {
+    uint8_t* rec = base + table + kTableHeader + i * kRecordSize;
+    auto it = es.stock.find(Load32(base, table + kTableHeader + i * kRecordSize) >> 16);
+    if (it == es.stock.end()) continue;
+    std::memcpy(rec + kRatingsOff, it->second.data(), kRatingsLen);
+    rec[kOverallOff] = it->second[kRatingsLen];
+  }
+}
+
+inline void ApplyEditsToTable(uint8_t* base, uint32_t table, EditState& es) {
+  uint32_t count = Load32(base, table), hit = 0;
+  if (count > kMaxRecords * 8) return;
+  for (uint32_t i = 0; i < count; ++i) {
+    uint8_t* rec = base + table + kTableHeader + i * kRecordSize;
+    uint32_t id = Load32(base, table + kTableHeader + i * kRecordSize) >> 16;
+    auto it = es.edits.find(id);
+    if (it == es.edits.end() || !it->second.has_ratings) continue;
+    const FighterEdit& fe = it->second;
+    if (!es.stock.count(id)) {
+      std::vector<uint8_t> keep(rec + kRatingsOff, rec + kRatingsOff + kRatingsLen);
+      keep.push_back(rec[kOverallOff]);
+      es.stock[id] = keep;
+    }
+    const auto& st = es.stock[id];
+    int overall = fe.overall;
+    if (overall < 0) {  // FINDINGS-ratings.md: overall ~ 1.135 * mean - 0.87; keep the stock offset
+      int a = 0, b = 0;
+      for (uint32_t k = 0; k < kRatingsLen; ++k) a += fe.ratings[k], b += st[k];
+      overall = int(st[kRatingsLen]) + int(std::lround(1.135 * double(a - b) / kRatingsLen));
+    }
+    std::memcpy(rec + kRatingsOff, fe.ratings, kRatingsLen);
+    rec[kOverallOff] = uint8_t(std::clamp(overall, 0, 100));
+    REXLOG_INFO("[fighter_edits] fighter {}: overall {} -> {}, first ratings {} {} {} (stock {} {} {})", id, st[kRatingsLen],
+                rec[kOverallOff], rec[kRatingsOff], rec[kRatingsOff + 1], rec[kRatingsOff + 2], st[0], st[1], st[2]);
+    ++hit;
+  }
+  if (hit) REXLOG_INFO("[fighter_edits] {} fighter records edited ({} files)", hit, es.edits.size());
+}
+
+// Re-read the edits folder (at most every 1.5 s) and apply it to the relocated table.
+inline void ApplyFighterEdits(uint8_t* base) {
+  if (REXCVAR_GET(ufc3_roster_cap) == 0) return;
+  auto& st = State();
+  auto& es = Edits();
+  std::lock_guard<std::mutex> guard(st.lock);  // SyncForSave holds it too: no save between the restore and the reapply
+  auto now = std::chrono::steady_clock::now();
+  bool rebuilt = es.rebuilds != st.rebuilds;
+  if (es.applied && !rebuilt && now - es.checked < std::chrono::milliseconds(1500)) return;
+  es.checked = now;
+  uint32_t db = Load32(base, kFighterDbPtr);
+  if (!db || !st.buffer || Load32(base, db) != st.buffer) return;
+  auto dir = ufc3_paths::UserDataRoot() / "fighter_edits";
+  std::string stamp = EditsStamp(dir);
+  if (es.applied && !rebuilt && stamp == es.stamp) return;
+  // The remembered stock is by id, so it is right for a rebuilt table too (SyncForSave may have reapplied edits to it).
+  RestoreEdits(base, st.buffer, es);
+  es.stock.clear();
+  es.rebuilds = st.rebuilds;
+  if (stamp != es.stamp || !es.applied) LoadEdits(dir, es);
+  es.stamp = stamp;
+  es.applied = true;
+  ApplyEditsToTable(base, st.buffer, es);
+}
+
+inline void MergeModFighters(uint8_t* base, const char* from) {
+  MergeModFightersCore(base, from);
+  ApplyFighterEdits(base);
 }
 
 // Before a save: copy the save's records back into its own table, and keep
@@ -465,6 +638,7 @@ inline void SyncForSave(uint8_t* base) {
   uint32_t db = Load32(base, kFighterDbPtr);
   if (!db || Load32(base, db) != st.buffer) return;
   uint32_t n = st.src_count;
+  RestoreEdits(base, st.buffer, Edits());  // the save never holds a player edit
   std::memcpy(base + st.src + 8, base + st.buffer + 8, 8);  // version
   std::memcpy(base + st.src + kTableHeader, base + st.buffer + kTableHeader, size_t(n) * kRecordSize);
   for (auto& [i, rec] : st.orphans) {
@@ -497,11 +671,64 @@ inline void SyncForSave(uint8_t* base) {
   }
   REXLOG_INFO("[roster] save: {} records synced to the save's table, {} edited extra records to {}", n,
               edited, path.string());
+  ApplyEditsToTable(base, st.buffer, Edits());  // back in for the running game (stock bytes are still remembered)
 }
 
 inline bool Trace(uint32_t& n) { return REXCVAR_GET(ufc3_trace_roster) && ++n <= 3000; }
 
+// The ai_from of fighter id's edit file, or -1. The files are (re)loaded by ApplyFighterEdits on table access.
+inline int AiFrom(uint32_t id) {
+  auto& es = Edits();
+  std::lock_guard<std::mutex> guard(State().lock);
+  auto it = es.edits.find(id);
+  return it == es.edits.end() ? -1 : it->second.ai_from;
+}
+
+// Call a by-id AI row lookup (r3 = table or brain, r4 = id, r5 = slot; returns the row or 0) with the ai_from
+// id swapped in. A donor without a row falls back to the fighter's own lookup.
+inline void AiRowLookup(PPCContext& ctx, uint8_t* base, void (*imp)(PPCContext&, uint8_t*), const char* what) {
+  const uint64_t r3 = ctx.r3.u64, r4 = ctx.r4.u64, r5 = ctx.r5.u64;
+  const uint32_t id = ctx.r4.u32;
+  const int from = int32_t(id) > 0 ? AiFrom(id) : -1;
+  if (from < 0) {
+    imp(ctx, base);
+    return;
+  }
+  ctx.r4.u64 = uint32_t(from);
+  imp(ctx, base);
+  const bool got = ctx.r3.u32 != 0;
+  if (!got) {
+    ctx.r3.u64 = r3, ctx.r4.u64 = r4, ctx.r5.u64 = r5;
+    imp(ctx, base);
+  }
+  // The ftactics lookup also runs every frame in the fight (plan re-pick): one line per fighter, donor and table.
+  static std::mutex log_lock;
+  static std::unordered_set<uint64_t> logged;
+  const uint64_t key = (uint64_t(id) << 32) | (uint64_t(uint32_t(from)) << 2) | (got ? 2 : 0) | (what[1] == 'p' ? 1 : 0);
+  bool first;
+  {
+    std::lock_guard<std::mutex> g(log_lock);
+    first = logged.size() < 4096 && logged.insert(key).second;
+  }
+  if (first) {
+    if (got) REXLOG_INFO("[fighter_edits] AI: fighter {} uses fighter {}'s {} row", id, from, what);
+    else REXLOG_WARN("[fighter_edits] AI: fighter {}: ai_from {} has no {} row; own row kept", id, from, what);
+  }
+}
+
 }  // namespace ufc3_legacy_roster
+
+// fpara row by fighter id (r3 = table, r4 = id; 192-byte rows). Callers: sub_82BAF7A0 / sub_82BAF690 (fight load:
+// the brain's personality copy) and the call that returns to 0x82BAD2B0. FINDINGS-cpu-style-audit.md.
+extern "C" REX_FUNC(sub_82D9A8D8) {
+  ufc3_legacy_roster::AiRowLookup(ctx, base, __imp__sub_82D9A8D8, "fpara");
+}
+
+// ftactics row by fighter id (r4 = id, r5 = slot 0-9; 136-byte rows). sub_82BC1C78 copies its 132 plan dials into
+// the brain at fight load; sub_82BAE9D8 then picks the tactics column from them.
+extern "C" REX_FUNC(sub_82D9AA40) {
+  ufc3_legacy_roster::AiRowLookup(ctx, base, __imp__sub_82D9AA40, "ftactics");
+}
 
 extern "C" REX_FUNC(sub_8234C280) {
   ufc3_legacy_roster::MergeModFighters(base, "roster builder");

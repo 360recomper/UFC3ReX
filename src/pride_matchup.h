@@ -552,11 +552,16 @@ inline void DrawFc(ImDrawList* dl, const Frame& fr, const Screen& sc, float a) {
 inline float Ease(float v) { return v <= 0 ? 0 : (v >= 1 ? 1 : v * v * (3 - 2 * v)); }
 
 class MatchupDialog final : public rex::ui::ImGuiDialog {
+ private:
+  bool closed_by_draw_ = false;
+
  public:
   explicit MatchupDialog(rex::ui::ImGuiDrawer* drawer) : rex::ui::ImGuiDialog(drawer) {}
 
  protected:
-  void OnClose() override { S().posted = false; }
+  void OnClose() override {
+    if (!closed_by_draw_) S().posted = false;
+  }
 
   void OnDraw(ImGuiIO& io) override {
     State& st = S();
@@ -594,7 +599,10 @@ class MatchupDialog final : public rex::ui::ImGuiDialog {
       // gone (or never shown within 60 s): end the screen
       if ((ever_ && a <= 0) || !alive || now - sc.made > std::chrono::seconds(60)) {
         std::lock_guard lock(st.m);
+        if (st.screen.made != sc.made) return;  // a newer screen was published since the copy: keep this dialog for it
         if (st.screen.hud == sc.hud) st.live = false;
+        st.posted = false;  // under the lock Publish uses: a screen published after this posts a new dialog
+        closed_by_draw_ = true;
         Close();
         return;
       }

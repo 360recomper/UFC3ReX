@@ -17,7 +17,8 @@
 
 #include "gameplay_sliders.h"
 
-REXCVAR_DEFINE_INT32(ufc3_judging, 0, "ufc3", "Judging for the next fight: 0 stock, 1 fair");
+REXCVAR_DEFINE_INT32(ufc3_judging, 1, "ufc3",
+                     "Judging, read at every fight start: 1 fair (default since 12-05), 0 stock");
 REXCVAR_DEFINE_BOOL(ufc3_judging_log, false, "ufc3", "Log stock and fair judging for the next fight");
 
 REX_EXTERN(__imp__sub_82B6EA28);
@@ -76,6 +77,11 @@ struct Fight {
 inline Fight g_fight;
 inline uint64_t g_next_id = 0;
 inline std::atomic<bool> g_active{false};
+// PRIDE yellow cards (rules.h) run only in a PRIDE-judged fight under FAIR judging (owner 12-05: JUDGING STOCK = the
+// untouched stock game). Snapshot at fight start, so a menu change mid-fight can't half-apply.
+inline std::atomic<bool> g_cards{false};
+// rules.h: the cards' penalties, applied to the final totals right before a decision (result routine, no stoppage).
+inline void (*g_decision_hook)(PPCContext& ctx, uint8_t* base) = nullptr;
 // The result routine can call the round scorer and the round-end stat event.
 inline std::recursive_mutex g_mutex;
 
@@ -166,6 +172,7 @@ inline void FlushAttempts(const char* reason) {
 
 inline void CloseTracking() {
   g_fight = {};
+  g_cards.store(false, std::memory_order_release);
   g_active.store(false, std::memory_order_release);
 }
 
@@ -405,6 +412,7 @@ extern "C" REX_FUNC(sub_82B6EA28) {
   using namespace ufc3_judging;
   ufc3_sliders::SkipCount(0x82B6EA28);
   const bool fair = REXCVAR_GET(ufc3_judging) == 1, log = REXCVAR_GET(ufc3_judging_log);
+  g_cards.store(false, std::memory_order_release);
   if (!fair && !log && !g_active.load(std::memory_order_acquire)) return __imp__sub_82B6EA28(ctx, base);
   const auto object = ctx.r3.u32;
   if (!object || object != Read32(base, kJudgeObject)) return __imp__sub_82B6EA28(ctx, base);
@@ -424,6 +432,7 @@ extern "C" REX_FUNC(sub_82B6EA28) {
   g_fight.fair = fair;
   g_fight.log = log;
   g_active.store(true, std::memory_order_release);
+  g_cards.store(fair && mode == 1, std::memory_order_release);
   if (log) REXLOG_INFO("[judge] F{} start rules={} active={}", g_fight.id, mode ? "PRIDE" : "UFC",
                        fair ? "fair" : "stock");
 }
@@ -481,6 +490,7 @@ extern "C" REX_FUNC(sub_82B85B10) {
   const auto match = ctx.r3.u32;
   const int result_corner = ctx.r4.s32;
   g_fight.ending = true;
+  if (result_corner < 0 && g_decision_hook) g_decision_hook(ctx, base);
   __imp__sub_82B85B10(ctx, base);
   FlushAttempts("dropped miss (fight end)");
   if (g_fight.log) LogResult(base, match, result_corner);

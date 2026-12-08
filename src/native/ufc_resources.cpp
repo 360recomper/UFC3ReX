@@ -807,6 +807,72 @@ void DrainMirrorInvalidationsLocked() {
     }
   }
 }
+// LONG-SESSION-MIRROR-FREE: physical ranges the game freed (XPhysicalFree, physical_heap.h). A mirror
+// built from freed memory is dropped with its check: nothing else frees it, since mirrors are keyed by
+// header VA and each fight loads its textures at new headers. Queued like g_invalidate (the free runs
+// on game threads). Nothing is queued before the first bind, so the emulated renderer queues nothing.
+std::mutex g_freed_mutex;
+std::vector<std::pair<u32, u32>> g_freed;
+std::atomic<bool> g_freed_any{false};
+std::atomic<bool> g_binds_seen{false};
+std::atomic<u32> g_mirrors_freed{0};
+
+bool OverlapsAny(const std::vector<std::pair<u32, u32>> &sorted, u32 first, u32 size) {
+  if (!size)
+    return false;
+  // sorted by first and merged, so only the last range starting before first + size can overlap
+  auto it = std::lower_bound(sorted.begin(), sorted.end(), first + size,
+                             [](const std::pair<u32, u32> &r, u32 end) { return r.first < end; });
+  if (it == sorted.begin())
+    return false;
+  --it;
+  return it->first + it->second > first;
+}
+
+// Caller holds g_mutex. Erases the checks over freed memory and evicts their mirrors
+// (EvictNativeTexture defers the real free past the frame fence).
+void DrainMirrorFreesLocked() {
+  if (!g_freed_any.load(std::memory_order_acquire))
+    return;
+  std::vector<std::pair<u32, u32>> ranges;
+  {
+    std::lock_guard lock(g_freed_mutex);
+    ranges.swap(g_freed);
+    g_freed_any.store(false, std::memory_order_release);
+  }
+  std::sort(ranges.begin(), ranges.end());
+  std::vector<std::pair<u32, u32>> merged;
+  for (const auto &[first, size] : ranges) {
+    if (!merged.empty() && first <= merged.back().first + merged.back().second)
+      merged.back().second =
+          std::max(merged.back().first + merged.back().second, first + size) - merged.back().first;
+    else
+      merged.emplace_back(first, size);
+  }
+  auto over = [&](u32 base_physical, u32 base_size, u32 mips_physical, u32 mips_size) {
+    return OverlapsAny(merged, base_physical, base_size) || OverlapsAny(merged, mips_physical, mips_size);
+  };
+  u32 evicted = 0;
+  for (auto it = g_mirror_checks.begin(); it != g_mirror_checks.end();) {
+    const MirrorCheck &c = it->second;
+    if (over(c.base_physical, c.base_size, c.mips_physical, c.mips_size)) {
+      if (c.host)
+        ++evicted;
+      EvictNativeTexture(it->first);
+      it = g_mirror_checks.erase(it);
+    } else {
+      ++it;
+    }
+  }
+  // g_g4_checks stay: a resolve target whose memory is reused under the same header still needs its
+  // last sample to see the new bytes (G4 fix mode re-fills from it).
+  if (evicted) {
+    const u32 total = g_mirrors_freed.fetch_add(evicted, std::memory_order_relaxed) + evicted;
+    BD_INFO("[nr12d] freed memory: {} texture mirrors dropped ({} so far, {} checks left)", evicted, total,
+            g_mirror_checks.size());
+  }
+}
+
 std::atomic<u64> g_frame{1};
 // NR-F1: texture mirror checks key on this instead of the frame. It advances once at least
 // ufc3_native_check_ms of real time has passed since the last advance, so at 60 fps it moves every
@@ -926,6 +992,14 @@ void SvrMirrorsInvalidateRange(u32 physical, u32 size) {
   g_invalidate_any.store(true, std::memory_order_release);
 }
 
+void SvrMirrorsFreedRange(u32 physical, u32 size) {
+  if (!size || !g_binds_seen.load(std::memory_order_relaxed))
+    return;
+  std::lock_guard lock(g_freed_mutex);
+  g_freed.emplace_back(physical, size);
+  g_freed_any.store(true, std::memory_order_release);
+}
+
 void SvrDrawLogTick(u64 frame);  // ufc_draw_log.cpp
 
 void SvrOnFrame() {
@@ -945,6 +1019,7 @@ void SvrOnFrame() {
   SvrDrawLogTick(frame + 1);
   {
     std::lock_guard lock(g_mutex);
+    DrainMirrorFreesLocked();  // also on frames that bind only resolve targets
     RetireIdleSurfacesLocked(frame + 1);
     RetireIdleTargetsLocked(frame + 1);
     SweepRetiredLocked();
@@ -1048,6 +1123,8 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
       TexWatchLog(texture_va, 1, 0, 0, "resolve target: host texture, memory not looked at");
     return it->second.host;
   }
+  g_binds_seen.store(true, std::memory_order_relaxed);
+  DrainMirrorFreesLocked();
   DrainMirrorInvalidationsLocked();
   MirrorCheck &check = g_mirror_checks[texture_va];
   const bool writeback = UfcWritebackOn();
@@ -1080,13 +1157,14 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
     check.frame = epoch;
     return check.host = nullptr;
   }
+  // The source memory, also with the write-back off: DrainMirrorFreesLocked drops the mirror by it.
+  check.base_physical = src.base ? UfcPhysicalOf(src.base) : 0;
+  check.base_size = u32(src.base_size);
+  check.mips_physical = src.mips ? UfcPhysicalOf(src.mips) : 0;
+  check.mips_size = u32(src.mips_size);
   if (writeback) {
     // Memory a resolve owns: its pixels first. Own-header binds never get here (g_targets above),
     // which is what keeps ordinary per-frame targets out of this.
-    check.base_physical = src.base ? UfcPhysicalOf(src.base) : 0;
-    check.base_size = u32(src.base_size);
-    check.mips_physical = src.mips ? UfcPhysicalOf(src.mips) : 0;
-    check.mips_size = u32(src.mips_size);
     std::memcpy(check.fetch, src.fetch, sizeof(check.fetch));
     UfcResolveToGuestPhysical(check.base_physical, check.base_size, "bind");
     UfcResolveToGuestPhysical(check.mips_physical, check.mips_size, "bind");

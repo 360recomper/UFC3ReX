@@ -8,6 +8,7 @@
 // with unescaped Windows paths (FINDINGS-settings-ignored.md). The emulated renderer keeps the SDK menu.
 #pragma once
 
+struct ImFont;
 struct ImFontAtlas;
 namespace rex::ui {
 class Window;
@@ -22,5 +23,9 @@ void Install(rex::ui::Window* window);
 // Bakes Segoe UI (regular + semibold, a ladder of sizes) into the ImGui atlas for the menu, which
 // uses the launcher's look. Call from Ufc3App::OnConfigureFonts.
 void ConfigureFonts(ImFontAtlas* atlas);
+
+// The baked Segoe UI Semibold nearest to `px` (nullptr if the font was not found: keep the default).
+// The photo-mode panels use it so they match the launcher.
+ImFont* SemiboldFont(float px);
 
 }  // namespace ufc3_settings_menu

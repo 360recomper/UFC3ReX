@@ -18855,7 +18855,7 @@ extern "C" REX_FUNC(sub_82C27D58) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_82C27F68);
 extern "C" REX_FUNC(sub_82C27F68) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[5201].fetch_add(1, std::memory_order_relaxed); __imp__sub_82C27F68(ctx, base); }
 REX_EXTERN(__imp__sub_82C28058);
-extern "C" REX_FUNC(sub_82C28058) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[5202].fetch_add(1, std::memory_order_relaxed); __imp__sub_82C28058(ctx, base); }
+// sub_82C28058: replaced by rules.h, which bumps counter 5202 (looked up in kAddr)
 REX_EXTERN(__imp__sub_82C2D700);
 extern "C" REX_FUNC(sub_82C2D700) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[5203].fetch_add(1, std::memory_order_relaxed); __imp__sub_82C2D700(ctx, base); }
 REX_EXTERN(__imp__sub_82C2F560);
@@ -23809,7 +23809,7 @@ extern "C" REX_FUNC(sub_82CE5EE8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_82CE6460);
 extern "C" REX_FUNC(sub_82CE6460) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[7678].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CE6460(ctx, base); }
 REX_EXTERN(__imp__sub_82CE6650);
-extern "C" REX_FUNC(sub_82CE6650) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[7679].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CE6650(ctx, base); }
+// sub_82CE6650: replaced by rules.h, which bumps counter 7679 (looked up in kAddr)
 REX_EXTERN(__imp__sub_82CE68E0);
 extern "C" REX_FUNC(sub_82CE68E0) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[7680].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CE68E0(ctx, base); }
 REX_EXTERN(__imp__sub_82CE6970);

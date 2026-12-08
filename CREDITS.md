@@ -67,3 +67,4 @@ Vulkan-Headers/Loader, VulkanMemoryAllocator, MoltenVK (macOS only), Tracy (dev 
 
 All trademarks belong to their owners. This is an unofficial fan project, not affiliated with or
 endorsed by the game's publisher, its developer, any sports league or Microsoft.
+- PlayStation button prompts (ufc3_button_icons=playstation): Kenney Input Prompts, kenney.nl, CC0.

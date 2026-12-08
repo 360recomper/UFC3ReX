@@ -37,6 +37,12 @@
 
 #include "heap_trace.h"  // ufc3_heap_trace::HeapInfo (game heap names)
 
+#if defined(UFC3_NATIVE_HOOKS)
+namespace bd::gpu {
+void SvrMirrorsFreedRange(uint32_t physical, uint32_t size);  // ufc_resources.cpp
+}
+#endif
+
 REXCVAR_DEFINE_BOOL(ufc3_trace_physical, false, "ufc3",
                     "Log the game's physical allocations (XPhysicalAlloc/Free), failures with the "
                     "live allocations by game heap and caller, and the physical heap map");
@@ -296,5 +302,17 @@ extern "C" REX_FUNC(sub_823C76B0) {
   const uint32_t va = ctx.r3.u32, lr = uint32_t(ctx.lr);
   if (REXCVAR_GET(ufc3_trace_physical))
     ufc3_phys_trace::OnFree(va, lr);
+#if defined(UFC3_NATIVE_HOOKS)
+  // Native texture mirrors are keyed by header VA and only replaced when a new texture lands on the
+  // same header, so every fight's textures stayed in the pool (~+47 MB a fight, LONG-SESSION-GROWTH
+  // 12-06). Hand the freed range to the renderer, which drops the mirrors built from it.
+  if (auto* mem = REX_KERNEL_MEMORY()) {
+    uint32_t size = 0;
+    auto* heap = va ? mem->LookupHeap(va) : nullptr;
+    const uint32_t physical = va ? mem->GetPhysicalAddress(va) : UINT32_MAX;
+    if (heap && physical != UINT32_MAX && heap->QuerySize(va, &size) && size)
+      bd::gpu::SvrMirrorsFreedRange(physical, size);
+  }
+#endif
   __imp__sub_823C76B0(ctx, base);
 }

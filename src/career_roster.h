@@ -4,8 +4,9 @@
 // (sub_822E5568), and a loaded career overwrites it from the save (sub_822EC188). The pack's career_ranking.bin
 // (mods_src/legacy_roster/tools/career_ranking.py) lists the pack's added fighters and the DLC fighters there, so a
 // career can hold an ID that this player's game doesn't have: DLC they don't own, or a fighter a later pack dropped.
-// After both, every used entry (+52 index < 0x8000) whose ID is not in the fighter table, or is DLC (1300-1379) that
-// sub_8234AA58 says isn't licensed, gets the disc file's fighter at the same index instead: class (+56) from that
+// After both, every used entry (+52 index < 0x8000) whose ID is not in the fighter table, is DLC (1300-1379) that fails
+// the select screen's own test (licence + loaded record, sub_82318F40), or is a pack fighter without his model file,
+// gets the disc file's fighter at the same index instead: class (+56) from that
 // record, then sub_822F3300(entry, stock ID, position +70), the call the builder makes. The UFC part of the pack's
 // file keeps the stock record count, so the index matches. FINDINGS-career-analysis.md.
 //
@@ -17,8 +18,11 @@
 
 #include <cstdint>
 #include <cstdio>
+#include <filesystem>
 #include <fstream>
 #include <string>
+#include <unordered_map>
+#include <unordered_set>
 #include <vector>
 
 #include <rex/cvar.h>
@@ -26,6 +30,7 @@
 #include <rex/ppc/func.h>
 
 #include "career_cap.h"
+#include "career_length.h"
 #include "legacy_roster.h"
 #include "ufc3_paths.h"
 
@@ -37,12 +42,19 @@ REXCVAR_DEFINE_BOOL(ufc3_test_career_skip_tutorial, false, "ufc3",
                     "Test: a new career goes from its base-style setup straight to the difficulty choice (no skill tests)");
 REXCVAR_DEFINE_BOOL(ufc3_career_guard, true, "ufc3",
                     "Replace career-table fighters this game lacks (unowned DLC, dropped mod fighters) with the disc's");
+REXCVAR_DEFINE_INT32(ufc3_test_career_saved_booking, 0, "ufc3",
+                     "Test: a career load reads every saved offer and the player's booked bouts as against this fighter ID");
+
 
 REX_EXTERN(__imp__sub_822E5568);  // build the career table from career_ranking.bin (rankObj, file data)
 REX_EXTERN(__imp__sub_822EC188);  // career save load: block D -> the 360 entries
 REX_EXTERN(__imp__sub_82308608);  // build the career offers (matchObj)
 REX_EXTERN(__imp__sub_822EBCC8);  // career save write: the 360 entries -> block D
 REX_EXTERN(__imp__sub_82A3FA88);  // career scene object init (obj, scene id)
+REX_EXTERN(sub_8280D5A8);         // DLC licence (licence object, fighter ID)
+REX_EXTERN(sub_82ECF0E8);         // fighter info init (info)
+REX_EXTERN(sub_82EDBBD8);         // fighter info from plpm (db, ID, info, 1)
+REX_EXTERN(sub_82ED1790);         // fighter info in use (info, 0, 0)
 
 namespace ufc3_career {
 
@@ -95,15 +107,78 @@ inline bool InFighterTable(uint8_t* base, uint32_t id) {
   return false;
 }
 
+// The stock DLC test, sub_82318F40 minus its object: the licence ([0x83444460], +152 bit 31, sub_8280D5A8), then the
+// fighter info (sub_82EDBBD8 with 1) must be in use (sub_82ED1790). The disc's 1300-1314 rows are stubs until that
+// DLC's own PlayerParamDLC record loads; the licence alone passed a stub (REVIEW 12-05 F2a).
+inline bool DlcLoaded(PPCContext& ctx, uint8_t* base, int32_t id) {
+  static uint32_t info = 0;
+  if (!info) info = REX_KERNEL_MEMORY()->SystemHeapAlloc(512);
+  uint32_t lic = Load32(base, 0x83444460);
+  if (!info || !lic || !(Load32(base, lic + 152) & 0x80000000u)) return false;
+  PPCContext c = ctx;
+  c.r3.u64 = lic;
+  c.r4.s64 = id;
+  sub_8280D5A8(c, base);
+  if (!c.r3.u32) return false;
+  c = ctx;
+  c.r3.u64 = info;
+  sub_82ECF0E8(c, base);
+  c = ctx;
+  c.r3.u64 = Load32(base, ufc3_legacy_roster::kFighterDbPtr);
+  c.r4.s64 = id;
+  c.r5.u64 = info;
+  c.r6.u64 = 1;
+  sub_82EDBBD8(c, base);
+  c = ctx;
+  c.r3.u64 = info;
+  c.r4.u64 = 0;
+  c.r5.u64 = 0;
+  sub_82ED1790(c, base);
+  return c.r3.u32 != 0;
+}
+
+// A pack fighter (not in the disc's career_ranking.bin) needs his model: DAT/chara/<model>/<model>.pac (record +4) in
+// the mods folder or on the disc, else a partial pack books an invisible opponent (REVIEW 12-05 F2b). Cached per ID.
+inline bool HasModel(uint8_t* base, uint32_t id) {
+  static std::unordered_map<uint32_t, bool> seen;
+  if (auto it = seen.find(id); it != seen.end()) return it->second;
+  uint32_t db = Load32(base, ufc3_legacy_roster::kFighterDbPtr), tbl = db ? Load32(base, db) : 0;
+  uint32_t n = tbl ? Load32(base, tbl) : 0, model = 0;
+  for (uint32_t i = 0; i < n && i < 4096; ++i) {
+    uint32_t r = tbl + ufc3_legacy_roster::kTableHeader + i * ufc3_legacy_roster::kRecordSize;
+    if (Load16(base, r) == id) {
+      model = Load16(base, r + 4);
+      break;
+    }
+  }
+  if (!model) return false;  // table not up yet: ask again later
+  char name[16];
+  std::snprintf(name, sizeof name, "%03u", model);
+  auto rel = std::filesystem::path("DAT") / "chara" / name / (std::string(name) + ".pac");
+  std::error_code ec;
+  std::string mods = rex::cvar::GetFlagByName("mods_root");
+  bool ok = std::filesystem::exists(ufc3_paths::GameDataRoot() / rel, ec) ||
+            (!mods.empty() && rex::cvar::GetFlagByName("mods_enabled") != "false" &&
+             std::filesystem::exists(rex::to_path(mods) / rel, ec));
+  if (!ok) REXLOG_WARN("[career] fighter {}: no model {} in the pack or on the disc; kept out of career", id, rel.string());
+  seen[id] = ok;
+  return ok;
+}
+
+inline bool InStockFile(uint32_t id) {
+  static std::unordered_set<uint32_t> ids;
+  if (ids.empty())
+    for (const auto& r : Stock()) ids.insert(r.id);
+  return ids.count(id) != 0;
+}
+
 inline bool Usable(PPCContext& ctx, uint8_t* base, int32_t id) {
   if (id <= 0 || !InFighterTable(base, uint32_t(id))) return false;
-  if (id >= 1300 && id < 1380) {  // DLC: owned? (sub_8234AA58 with no record = the licence check only)
-    PPCContext c = ctx;
-    c.r3.u64 = uint32_t(id);
-    c.r4.u64 = 0;
-    __imp__sub_8234AA58(c, base);
-    return c.r3.u32 != 0;
-  }
+  // DLC: the select screen's own test (licence + the package's record loaded). An owned DLC fighter stays in career
+  // (CAREER-DLC-WORK: his career pictures are src/career_dlc.h); one this player lacks gets the disc's fighter.
+  if (id >= 1300 && id < 1380) return DlcLoaded(ctx, base, id);
+  // Pack IDs only (below the generated 700+, CAF 1200+ and the player's 1000).
+  if (id < 700 && !InStockFile(uint32_t(id)) && !HasModel(base, uint32_t(id))) return false;
   return true;
 }
 
@@ -182,6 +257,81 @@ inline uint32_t RankObj(uint8_t* base) {
   return mgr ? Load32(base, mgr + 20) : 0;
 }
 
+// Before the loader (after ApplyIndexRestore): an offer or a fight-card slot in block D (offers 0x1CAE4, schedule
+// 0x1CC10; career_cap.h ForEachIndexField) that points at an entry the build's Guard took out (+52 no longer its own
+// index: DLC this player lacks, a dropped pack fighter) gets a live fighter of the same class, the same league first,
+// who is on no other offer or card. Tail stand-ins kept by ApplyIndexRestore are live already. A save that booked a
+// fighter this game can't load then plays on with a stand-in.
+inline void ScrubBookings(PPCContext& ctx, uint8_t* base, uint32_t d) {
+  uint32_t table = Table(base, RankObj(base));
+  if (!d || !table) return;
+  if (int32_t want = REXCVAR_GET(ufc3_test_career_saved_booking); want > 0) {  // TEST: plant the booking first
+    for (uint32_t i = 0; i < kEntries; ++i) {
+      if (int16_t(Load16(base, table + i * kEntrySize + 54)) != want) continue;
+      for (uint32_t k = 0; k < 5; ++k) {
+        uint32_t o = d + 0x1CAE4 + 60 * k;
+        if (int32_t(Load32(base, o)) == -1) continue;
+        Store16(base, o + 12, uint16_t(i));
+        REXLOG_INFO("[career] test: saved offer {} now against entry {} (id {})", k, i, want);
+      }
+      for (uint32_t ev = 0; ev < 4; ++ev) {  // the player's booked bouts (schedule 0x1CC10, 7 x 16 B, +2 / +4)
+        for (uint32_t k = 0; k < 7; ++k) {
+          uint32_t b = d + 0x1CC10 + 320 * ev + 4 + 16 * k;
+          for (uint32_t side = 0; side < 2; ++side) {
+            if (Load16(base, b + 2 + 2 * side) != 1000) continue;
+            Store16(base, b + 4 - 2 * side, uint16_t(i));
+            REXLOG_INFO("[career] test: saved card {} bout {} now the player against entry {} (id {})", ev, k, i, want);
+          }
+        }
+      }
+      break;
+    }
+  }
+  if (!REXCVAR_GET(ufc3_career_guard)) return;
+  std::vector<uint32_t> offs;
+  ForEachIndexField(base, d, [&](const IdxField& f) {
+    if (f.off >= 0x1CAE4 && f.off < 0x1D110) offs.push_back(f.off);
+  });
+  auto live = [&](uint32_t i) {
+    uint32_t e = table + i * kEntrySize;
+    return Load32(base, e) != 0 && Load16(base, e + 52) == i && !(Load32(base, e + 40) & (0x4000000 | 0x200 | 0x40)) &&
+           Usable(ctx, base, int16_t(Load16(base, e + 54)));
+  };
+  std::vector<bool> busy(kEntries, false);
+  for (uint32_t off : offs)
+    if (uint16_t v = Load16(base, d + off); v < kEntries) busy[v] = true;
+  std::vector<int32_t> map(kEntries, -2);  // -2 = not looked at; one stand-in per dead entry
+  for (uint32_t off : offs) {
+    uint16_t v = Load16(base, d + off);
+    if (v >= kEntries || v == 1000) continue;
+    if (map[v] == -2) {
+      map[v] = -1;
+      uint32_t ev = table + v * kEntrySize;
+      if (Load16(base, ev + 52) != v || !Usable(ctx, base, int16_t(Load16(base, ev + 54)))) {
+        uint16_t cls = Load16(base, ev + 56);
+        uint32_t league = Load32(base, ev + 60);
+        for (int pass = 0; pass < 2 && map[v] < 0; ++pass) {
+          for (uint32_t i = 0; i < kEntries && map[v] < 0; ++i) {
+            uint32_t e = table + i * kEntrySize;
+            if (busy[i] || Load16(base, e + 56) != cls || (pass == 0 && Load32(base, e + 60) != league)) continue;
+            if (live(i)) map[v] = int32_t(i);
+          }
+        }
+        if (map[v] >= 0) {
+          busy[map[v]] = true;
+          REXLOG_INFO("[career] load: booked entry {} (id {}) can't fight in this game -> entry {} (id {}, cls {})", v,
+                      int16_t(Load16(base, ev + 54)), map[v],
+                      int16_t(Load16(base, table + uint32_t(map[v]) * kEntrySize + 54)), cls);
+        } else {
+          REXLOG_WARN("[career] load: booked entry {} (id {}) can't fight in this game; no stand-in of class {}", v,
+                      int16_t(Load16(base, ev + 54)), cls);
+        }
+      }
+    }
+    if (map[v] >= 0) Store16(base, d + off, uint16_t(map[v]));
+  }
+}
+
 inline void ForceOpponent(uint8_t* base, uint32_t match) {
   int32_t want = REXCVAR_GET(ufc3_career_force_opponent);
   if (want <= 0 || !match) return;
@@ -234,19 +384,23 @@ extern "C" REX_FUNC(sub_822EBCC8) {
   std::vector<ufc3_career::IdxPatch> patches;
   if (d) patches = ufc3_career::StandIns(base, d);
   ufc3_career::SaveSidecar(ctx, base, obj, patches);
+  ufc3_career_len::SaveAwards(base, obj);
   ufc3_director::OnSaved(base, obj);
 }
 
 extern "C" REX_FUNC(sub_822EC188) {
   ufc3_career::ArmRestore(base, ctx.r3.u32);
+  ufc3_career_len::ArmAwards(base, ctx.r3.u32);
   ufc3_director::OnLoading(base, ctx.r3.u32);
   // A block saved by a build without the bigger table since: the director state of the matched sidecar.
   if (ufc3_career::Pending().fallback) ufc3_director::G().load_key = ufc3_career::PendingKey();
   ufc3_career::ApplyIndexRestore(base);
+  ufc3_career::ScrubBookings(ctx, base, ufc3_career::LoadBlock(base, ctx.r3.u32));
   __imp__sub_822EC188(ctx, base);
   ufc3_career::RevertIndexRestore(base);
   ufc3_career::PendingKey() = 0;
   ufc3_career::RefreshLooks(ctx, base);
+  ufc3_career_len::AfterCareerLoad(ctx, base);
   ufc3_career::Guard(ctx, base, ufc3_career::RankObj(base), "save load");
   ufc3_director::OnLoaded(base);
 }
@@ -259,7 +413,7 @@ extern "C" REX_FUNC(sub_82308608) {
 }
 
 // Opponent search (sub_82306330(matchObj, args)): looks through rank slots [args+4, args+0] (clamped 0..29) of one
-// class rank list for a free opponent; with args+28 set it widens the window by 2 each side and tries again, endlessly
+// class rank list for a free opponent; with args+28 set it widens the window by 2 each side and tries again, forever
 // once the window is [0, 29] and every slot is still rejected. That is the post-fight "UFC loading screen" stall
 // (ufc-lap-director-b1 hot trace: 45 M calls/s of its three leaf calls). The search is run here one window at a time
 // (args+28 cleared for each call), and a full window with no pick returns -1, which every caller already handles
@@ -413,7 +567,7 @@ extern "C" REX_FUNC(sub_82306330) {
 
 // Card fill pick (sub_822FE9F0(obj, class, list, range): the free fighter with the lowest +102 in rank slots
 // [range+4, range+0] of a class list, marked +40 |= 2; -1 if none). Its callers (sub_823009E8, sub_822FFFD0: the
-// simulated event cards) widen the window by 2 per side and call again until it answers, endlessly once the window is
+// simulated event cards) widen the window by 2 per side and call again until it answers, forever once the window is
 // [floor, 29] and nobody is free: the same "UFC fighters fill slots 0-29" cause as the opponent search above (run
 // desk-final27: the career hung after the REVENGE offer was scheduled, 3 M calls/s). Past slot 29 the same pick runs
 // on slots 30-49; if that finds nobody either, a fighter already on a card (flag 2) is taken again rather than hang.
@@ -426,7 +580,16 @@ inline bool CardEligible(uint8_t* base, uint32_t e, bool allow_taken) {
   if (f & (0x40 | 0x4000)) return false;  // sub_822F2028
   return Load16(base, e + 56) < 7;
 }
-inline int CardPickPast29(PPCContext& ctx, uint8_t* base, uint32_t list, bool allow_taken, int first, int last) {
+// Taken-fighter fallback picks (flag 2 ignored) remembered so a small class pool is rotated instead of handing the same
+// entry to both corners of one simulated bout (run B1 12-07: "Ryan Chambers vs Ryan Chambers", corners 179 / 179).
+inline int g_recent_taken[6] = {-1, -1, -1, -1, -1, -1};
+inline int g_recent_taken_n = 0;
+inline bool RecentTaken(int idx) {
+  for (int v : g_recent_taken) if (v == idx) return true;
+  return false;
+}
+inline int CardPickPast29(PPCContext& ctx, uint8_t* base, uint32_t list, bool allow_taken, int first, int last,
+                          bool avoid_recent = false) {
   uint32_t rank = RankObj(base), player = rank ? Load32(base, rank + 4) : 0, table = Table(base, rank);
   if (!list || !table) return -1;
   int best = -1, best102 = 1000;
@@ -435,6 +598,7 @@ inline int CardPickPast29(PPCContext& ctx, uint8_t* base, uint32_t list, bool al
     if (idx < 0) break;
     uint32_t e = idx == 1000 ? player : (uint32_t(idx) < kEntries ? table + uint32_t(idx) * kEntrySize : 0);
     if (!e || !CardEligible(base, e, allow_taken)) continue;
+    if (avoid_recent && RecentTaken(idx)) continue;
     if (best < 0 || base[e + 102] < best102) {
       best = idx;
       best102 = base[e + 102];
@@ -478,12 +642,14 @@ extern "C" REX_FUNC(sub_822FE9F0) {
   int pick = CardPickPast29(c, base, list, false, 30, 49);
   const char* how = "past slot 29";
   if (pick < 0) {
-    pick = CardPickPast29(c, base, list, true, 0, 49);
+    pick = CardPickPast29(c, base, list, true, 0, 49, true);
+    if (pick < 0) pick = CardPickPast29(c, base, list, true, 0, 49);
     how = "already on a card (nobody free in slots 0-49)";
+    if (pick >= 0) g_recent_taken[g_recent_taken_n++ % 6] = pick;
   }
   if (pick < 0) {
     // Last resort (laptop run final11 hung here: class 6, list 2, nobody eligible even with the taken fallback, the
-    // caller retried endlessly): any live entry of that class who isn't the player, from the list or else the table,
+    // caller retried forever): any live entry of that class who isn't the player, from the list or else the table,
     // flags ignored. A fighter twice on a simulated card is fine; a hang is not.
     uint32_t rank = RankObj(base), table = Table(base, rank);
     for (int slot = 0; slot < 50 && list && pick < 0; ++slot) {

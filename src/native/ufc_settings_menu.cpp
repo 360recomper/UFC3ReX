@@ -255,6 +255,9 @@ const std::vector<Row>& Rows() {
       {"Unlocks", "ufc3_caf_max_points", "Max stats for created fighters", When::kNow, "Not in career mode."},
       {"Unlocks", "ufc3_career_auto_training", "Career: AUTO training gets the top grade", When::kNow,
        "Same stat rises as the best manual result."},
+      {"Unlocks", "ufc3_career_fights", "Career length (fights)", When::kNextStart,
+       "Stock is 48. A career saved past 48 fights retires at the next fight if set back to 48.",
+       {{"48 (stock)", "48"}, {"96", "96"}, {"144", "144"}, {"192", "192"}}},
       {"Mods", "mods_enabled", "Load mods folder", When::kNextStart, "Off = the stock game."},
       {"Mods", "ufc3_roster_cap", "Roster size", When::kNextStart, "Room for added fighters.",
        {{"Off (the game's 600)", "0"}, {"1024 (default)", "1024"}, {"2048", "2048"}, {"4096", "4096"}}},
@@ -408,6 +411,13 @@ void ConfigureFonts(ImFontAtlas* atlas) {
     loaded += theme::g_text[i] != nullptr;
   }
   if (!loaded) REXLOG_WARN("[settings] Segoe UI not found in C:\\Windows\\Fonts: the menu uses the default font");
+}
+
+ImFont* SemiboldFont(float px) {
+  int best = 0;
+  for (int i = 1; i < theme::kNumSizes; ++i)
+    if (std::abs(theme::kSizes[i] - px) < std::abs(theme::kSizes[best] - px)) best = i;
+  return theme::g_semi[best];
 }
 
 // ------------------------------------------------------------------------------------- the menu

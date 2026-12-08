@@ -16,6 +16,8 @@
 // Path cvars hold UTF-8; build paths with rex::to_path, never path(std::string)
 // (that reads the ANSI codepage and breaks non-ASCII folders, GitHub #3).
 namespace ufc3_paths {
+// Called by save_guard.h after a save package was written, closed and verified (dir = the package folder).
+inline void (*g_save_committed_hook)(const std::filesystem::path& dir) = nullptr;
 
 inline std::filesystem::path& ResolvedGameDataRoot() {
   static std::filesystem::path p;

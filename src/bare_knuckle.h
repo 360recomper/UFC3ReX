@@ -283,6 +283,9 @@ inline void (*g_on_pad)(uint8_t* base, uint32_t user, uint32_t state) = nullptr;
 inline bool (*g_virtual_pad)(uint8_t* base, uint32_t user, uint32_t state) = nullptr;
 // game_menus.h: an R3 change goes into game_settings.txt (remembered for the next fight and start).
 inline void (*g_on_hands)(int hands) = nullptr;
+// The guest context of the XamInputGetState call that is running g_on_pad (game thread; null otherwise): a listener that
+// has to call guest code (tour_ow.h's pip clips) takes its stack from it.
+inline PPCContext* g_pad_ctx = nullptr;
 }
 
 extern "C" REX_FUNC(__imp__XamInputGetState) {
@@ -323,7 +326,11 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
                   ufc3_bk::Load32(base, s.obj + 0x710), vis, ufc3_bk::InMatch());
     }
   }
-  if (ufc3_bk::g_on_pad) ufc3_bk::g_on_pad(base, user, state);
+  if (ufc3_bk::g_on_pad) {
+    ufc3_bk::g_pad_ctx = &ctx;
+    ufc3_bk::g_on_pad(base, user, state);
+    ufc3_bk::g_pad_ctx = nullptr;
+  }
   ufc3_attire::OnPad(user, ufc3_bk::Load16(base, state + 4));  // L3 = attire picker (attire_pick.h)
   ufc3_ow::OnPad(base, user, ufc3_bk::Load16(base, state + 4));  // LB / RB = open weight class flip (open_weight.h)
   if (!ufc3_pack::Active()) return;  // stock mode: no bare knuckle toggle

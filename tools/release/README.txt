@@ -41,6 +41,15 @@ GRAPHICS
   than the window (for example 1x on a 1080p or bigger screen); a picture as big as the window is
   not changed.
 
+WHAT'S NEW IN 1.3.0 (Ultimate Dream Battle update; needs the new mod pack for the legends and arenas)
+  - LEGENDARY ENCOUNTERS: pick a legend from a board and fight him in his own era's arena with his era's rules. Mike Tyson (1988 and 2003) is on the board.
+  - Tournament RULES row (standard or vale tudo), plus ARENA and REFEREE rows. Open weight works in every weight class.
+  - PlayStation button icons when a PlayStation pad is connected at start. Photo Mode LIVE camera (Settings tab).
+  - Launcher FIGHTERS tab: edit ratings and swap a fighter's CPU fighting style. Career length 48 / 96 / 144 / 192 fights (Settings tab).
+  - Career Mode: DLC fighters work, real imported fighters replace generated filler fighters. Title Mode: fight 2 no longer hangs.
+  - New fighters and looks, fixes for custom round length, long-session memory growth, crowd roar and menus. See the release notes.
+  - Known: a few menu pictures are still Xbox style with PlayStation icons on; Photo Mode camera can pass through fighters.
+
 WHAT'S NEW IN 1.2.2 (alpha fixes)
   - OPEN WEIGHT tournaments (hand-picked fighters): re-opening a filled slot to change a fighter from another
     weight class no longer locks UP / DOWN / A.

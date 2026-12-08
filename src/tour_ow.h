@@ -49,6 +49,10 @@ REXCVAR_DEFINE_BOOL(ufc3_tour_ow_trace, false, "ufc3",
 
 REX_EXTERN(__imp__sub_82A94790);  // TOURNAMENT OPTIONS: row init (scene, ?, id, control)
 REX_EXTERN(__imp__sub_82A94960);  // TOURNAMENT OPTIONS: SetStatus (rows -> tournament object)
+REX_EXTERN(__imp__sub_82926D10);  // row control: set value (ctl, value, flag): the pip strip follows it
+REX_EXTERN(sub_8295C228);  // screen: loaded layout by name
+REX_EXTERN(sub_82B31250);  // layout: widget index by name
+REX_EXTERN(sub_82921A28);  // screen: play a named layout animation
 REX_EXTERN(__imp__sub_82A94620);  // weight index -> class (scene, index, pride)
 
 namespace ufc3_tour_ow {
@@ -79,6 +83,9 @@ inline bool Guest(uint32_t a) { return a >= 0x40000000 && a < 0xC0000000; }
 inline std::atomic<bool>& g_on = ufc3_ow::g_tour_on;  // open_weight.h's select screen reads it too (TOU-OW-MANUAL)
 inline int g_ow_index = -1;   // the row value that is OPEN WEIGHT on the current screen (8 UFC / 5 PRIDE), -1 = none
 inline uint32_t g_ctl = 0;
+inline uint32_t g_scene = 0;        // the scene the weight row was built for (pip clips play on it)
+inline bool g_pip_laid = false;     // OPEN WEIGHT's extra pip has been laid out / switched on for this screen
+inline int g_pip_lit = -1;          // the row value whose pip we lit last (-1 = none yet)
 inline uint32_t g_last[48] = {};
 
 inline std::string Words(uint8_t* base, uint32_t a, int n) {
@@ -95,6 +102,14 @@ inline void DumpCtl(uint8_t* base, const char* tag) {
               Words(base, g_ctl, 32));
 }
 inline bool CtlAlive(uint8_t* base) { return g_ctl && L32(base, g_ctl) == kRowCtlVt && L32(base, g_ctl + 28) < 64; }
+
+// Other rows of TOURNAMENT OPTIONS (tour_arena.h: ARENA / REFEREE, ids 11 / 12): called after the stock row init of
+// every row and after the stock SetStatus.
+inline void (*g_row_init)(PPCContext& ctx, uint8_t* base, uint32_t scene, uint32_t id, uint32_t ctl) = nullptr;
+inline void (*g_set_status)(PPCContext& ctx, uint8_t* base, uint32_t scene) = nullptr;
+// The TOURNAMENT BRACKET screen's init (sub_829976C8, below; each time the bracket shows): tour_arena.h drops a bout's
+// RULES push there.
+inline void (*g_on_bracket)(uint8_t* base) = nullptr;
 
 inline std::string ItemText(uint8_t* base, uint32_t item, int cell) {
   uint32_t arr = L32(base, item + 36);
@@ -161,12 +176,59 @@ inline void AddOpenWeight(PPCContext& ctx, uint8_t* base, uint32_t scene, uint32
   }
 }
 
+// The row's pip strip was laid out for 8 / 5 bars: lay it out for one more (clip wc00_<n>gra = layout for n + 1 bars,
+// wc00_<n>gra_on = that bar shown) and light / unlight OPEN WEIGHT's own bar as the row's value moves onto / off it.
+// Clips play on the scene's TOU_opt layout, widget SelectCtrl_0001 (as game_menus.h SetTabPips does for OPT_ta1).
+inline bool PlayPip(const PPCContext& parent, uint8_t* base, uint32_t scene, const std::string& clip) {
+  namespace ts = ufc3_tscreen;
+  const uint32_t layout = ts::Call(sub_8295C228, parent, base, scene, ts::GuestA(base, "TOU_opt"));
+  if (!layout) return false;
+  const uint32_t widget = ts::Call(sub_82B31250, parent, base, layout, 0, ts::GuestA(base, "SelectCtrl_0001"));
+  const uint32_t name = ts::GuestA(base, clip);
+  if (widget == UINT32_MAX || !name) return false;
+  const uint32_t bits = L32(base, 0x8217AB68);   // stock action 6's frame, in f1 and f2
+  float frame;
+  std::memcpy(&frame, &bits, sizeof frame);
+  PPCContext ctx = parent;
+  ctx.r1.u64 = ts::Sp(parent);
+  ctx.r3.u64 = scene;
+  ctx.r4.u64 = name;
+  ctx.r5.u64 = layout;
+  ctx.r6.u64 = widget;
+  ctx.r9.u64 = 0;
+  ctx.f1.f64 = ctx.f2.f64 = frame;
+  sub_82921A28(ctx, base);
+  if (Trace()) REXLOG_INFO("[tourow] pip clip {} -> {}", clip, ctx.r3.s32);
+  return ctx.r3.u32 != 0;
+}
+inline void PipFrame(const PPCContext& parent, uint8_t* base) {
+  if (g_ow_index < 0 || !g_scene || !CtlAlive(base)) return;
+  const int ow = g_ow_index;   // 8 UFC / 5 PRIDE: the new bar's index
+  const int val = int(L32(base, g_ctl + 20));
+  if (!g_pip_laid) {
+    bool ok = PlayPip(parent, base, g_scene, fmt::format("wc00_{:02d}gra", ow));
+    ok &= PlayPip(parent, base, g_scene, fmt::format("wc00_{:02d}gra_on", ow));
+    if (!ok) return;   // the layout is not up yet: try next frame
+    g_pip_laid = true;
+    g_pip_lit = -1;
+    REXLOG_INFO("[tourow] pip strip laid out for {} bars", ow + 1);
+  }
+  if (val == g_pip_lit) return;
+  if (g_pip_lit == ow) PlayPip(parent, base, g_scene, fmt::format("wc00_{:02d}gra_notsel", ow));
+  if (val == ow) PlayPip(parent, base, g_scene, fmt::format("wc00_{:02d}gra_sel", ow));
+  g_pip_lit = val;
+}
+
 // Once per frame (pad poll): a fresh TOURNAMENT OPTIONS starts without OPEN WEIGHT (RULE_SELECT / main menu clear
 // it); the trace logs every change of the row control.
 inline void (*g_prev_pad)(uint8_t*, uint32_t, uint32_t) = nullptr;
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   if (g_prev_pad) g_prev_pad(base, user, state);
   if (user != 0) return;
+  if (ufc3_bk::g_pad_ctx) {
+    PPCContext c = *ufc3_bk::g_pad_ctx;
+    PipFrame(c, base);
+  }
   static uint32_t last_scene = 0;
   uint32_t flow = L32(base, kFlowPtr);
   uint32_t scene = flow ? L32(base, flow + 16) : 0;
@@ -176,14 +238,16 @@ inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
     if ((nm.rfind("RULE_SEL", 0) == 0 || nm.rfind("MAIN_MENU", 0) == 0) && g_on.exchange(false))
       REXLOG_INFO("[tourow] OPEN WEIGHT off ({})", nm);
   }
-  if (!Trace() || !g_ctl) return;
   static bool seen = false;   // the rows are built before the flow switches to the scene
-  if (!CtlAlive(base)) {
+  if (g_ctl && !CtlAlive(base)) {   // screen gone (also with the trace off: the pip strip must not run on a dead scene)
     if (seen) REXLOG_INFO("[tourow] TOURNAMENT OPTIONS gone");
     g_ctl = 0;
+    g_scene = 0;
+    g_pip_laid = false;
     seen = false;
     return;
   }
+  if (!Trace() || !g_ctl) return;
   if (!seen) {
     seen = true;
     DumpCtl(base, "on screen");
@@ -232,8 +296,16 @@ inline const bool kTextHook = (g_prev_text = ufc3_titles::g_text_override, ufc3_
 inline uint32_t PacRedirect(uint8_t* base, const std::string& path) {
   if (Trace() && path.find("/TOU_") != std::string::npos)
     REXLOG_INFO("[tourow] pac load '{}' (open weight {})", path, g_on.load());
-  if (!g_on || !REXCVAR_GET(ufc3_tour_open_weight)) return 0;
   constexpr const char kDir[] = "menu/mad/";
+  // LEGENDARY ENCOUNTERS board: the TITLES board's pac (LT / RT tab icons) minus those icons: the OPEN WEIGHT bar has
+  // no tabs (owner 12-07, LEGEND-BOARD-LTRT; tools/menus/titles_layout.py writes menu/mad/lg/LDB_TITLE.pac).
+  if (ufc3_tscreen::g.legends && path == "menu/mad/LDB_TITLE.pac" &&
+      std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
+                              "lg" / "LDB_TITLE.pac")) {
+    REXLOG_INFO("[tscreen] legends board: LDB_TITLE.pac -> menu/mad/lg/LDB_TITLE.pac (no LT / RT icons)");
+    return ufc3_tscreen::GuestA(base, "menu/mad/lg/LDB_TITLE.pac");
+  }
+  if (!g_on || !REXCVAR_GET(ufc3_tour_open_weight)) return 0;
   if (path != "menu/mad/TOU_main.pac" && path != "menu/mad/TOU_main_pr.pac") return 0;
   const std::string file = path.substr(sizeof kDir - 1);
   if (!std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
@@ -270,8 +342,12 @@ extern "C" REX_FUNC(sub_82A94790) {
   using namespace ufc3_tour_ow;
   const uint32_t scene = ctx.r3.u32, id = ctx.r5.u32, ctl = ctx.r6.u32;
   __imp__sub_82A94790(ctx, base);
+  if (g_row_init) g_row_init(ctx, base, scene, id, ctl);
   if (id != 1 || !ctl || L32(base, ctl) != kRowCtlVt) return;
   g_ctl = ctl;
+  g_scene = scene;
+  g_pip_laid = false;
+  g_pip_lit = -1;
   for (int i = 0; i < 48; ++i) g_last[i] = L32(base, ctl + 4 * i);
   if (Trace()) DumpCtl(base, "weight row init");
   g_ow_index = -1;
@@ -287,10 +363,22 @@ extern "C" REX_FUNC(sub_82A94790) {
   }
   for (int i = 0; i < 48; ++i) g_last[i] = L32(base, ctl + 4 * i);
 }
+extern "C" REX_FUNC(sub_82926D10) {
+  using namespace ufc3_tour_ow;
+  const uint32_t ctl = ctx.r3.u32;
+  __imp__sub_82926D10(ctx, base);
+  if (ctl && ctl == g_ctl) {
+    PPCContext saved = ctx;
+    PipFrame(ctx, base);
+    ctx = saved;
+  }
+}
 extern "C" REX_FUNC(sub_82A94960) {
   using namespace ufc3_tour_ow;
   if (Trace()) DumpCtl(base, "SetStatus before");
+  const uint32_t scene = ctx.r3.u32;
   __imp__sub_82A94960(ctx, base);
+  if (g_set_status) g_set_status(ctx, base, scene);
   uint32_t tour = L32(base, kTourPtr);
   REXLOG_INFO("[tourow] SetStatus: OPEN WEIGHT {} | tour pride {} class {}", g_on ? "on" : "off",
               tour ? int32_t(L32(base, tour + 20)) : -9, tour ? int32_t(L16(base, tour + 24)) : -9);
@@ -475,6 +563,7 @@ extern "C" REX_FUNC(sub_829976C8) {
   using namespace ufc3_tour_ow;
   const uint32_t scr = ctx.r3.u32;
   __imp__sub_829976C8(ctx, base);
+  if (g_on_bracket) g_on_bracket(base);
   if (!g_on || !REXCVAR_GET(ufc3_tour_open_weight)) return;
   const uint32_t list = L32(base, scr + 212);
   if (list < 0x40000000 || !L32(base, list)) return;

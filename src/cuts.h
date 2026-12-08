@@ -23,8 +23,12 @@
 // / [0x8333B728] percent (static 0.5 / 0.75) brings the first visit. After it, cut
 // rolls passed on the same eye side take the hit's damage from fighter+0xF90 (120);
 // at 0 the fight stops.
-// ufc3_doctor_stoppage = stock | on: on keeps the gate open and rolls at
-// ufc3_doctor_chance percent.
+// ufc3_doctor_stoppage = off | stock | on (menu DOCTOR STOPPAGES OFF / RARE / OFTEN): on keeps the gate open and rolls
+// at ufc3_doctor_chance percent; off closes it (no visit, so no stoppage).
+//
+// CUTS (GLOVES) row (SLIDERS-SPARE-SLOTS 12-05): ufc3_cuts_gloves 0-3 = OFF / LOW / NORMAL / HIGH scales the three
+// gloved rates (cut, bleed, forehead) by 0 / 1/3 / 1 / 5/3. NORMAL = the rates as set (1.5 / 1.5 / 2.5); HIGH = cut 2.5,
+// still under bare knuckle's 3. OFF = no cut roll and no forehead meter. Bare knuckle ignores it.
 
 #pragma once
 
@@ -48,7 +52,10 @@ REXCVAR_DEFINE_DOUBLE(ufc3_bleed_rate, 1.5, "ufc3", "Gameplay, gloves: how fast 
 REXCVAR_DEFINE_DOUBLE(ufc3_bk_cut_rate, 3.0, "ufc3", "Gameplay, bare knuckle: how easily cuts open, 1 = stock (0.25-5)");
 REXCVAR_DEFINE_DOUBLE(ufc3_bk_bleed_rate, 1.5, "ufc3", "Gameplay, bare knuckle: how fast cuts bleed, 1 = stock (0.25-5)");
 REXCVAR_DEFINE_STRING(ufc3_doctor_stoppage, "stock", "ufc3",
-                      "Gameplay: stock, or on (doctor checks stay allowed and roll at ufc3_doctor_chance percent)");
+                      "Gameplay: off (no doctor checks), stock, or on (doctor checks stay allowed and roll at "
+                      "ufc3_doctor_chance percent)");
+REXCVAR_DEFINE_INT32(ufc3_cuts_gloves, 2, "ufc3",
+                     "Gameplay, gloves: CUTS level 0 off, 1 low (1/3), 2 normal (the gloved rates as set), 3 high (5/3)");
 REXCVAR_DEFINE_DOUBLE(ufc3_doctor_chance, 5.0, "ufc3", "Doctor visit chance in percent when ufc3_doctor_stoppage = on");
 REXCVAR_DEFINE_BOOL(ufc3_cut_force, false, "ufc3", "Debug: every head hit that can cut opens a cut");
 REXCVAR_DEFINE_INT32(ufc3_doctor_left, 0, "ufc3", "Debug: after a doctor visit, cap the damage left until the stoppage (0 = stock)");
@@ -95,21 +102,34 @@ inline void StoreF(uint8_t* base, uint32_t addr, float f) {
   Store32(base, addr, u);
 }
 
+// CUTS (GLOVES) level factor on the gloved rates (bare knuckle: 1).
+inline double GloveLevelK() {
+  if (ufc3_bk::Hands() == ufc3_bk::kBare) return 1.0;
+  switch (REXCVAR_GET(ufc3_cuts_gloves)) {
+    case 0: return 0.0;
+    case 1: return 1.0 / 3.0;
+    case 3: return 5.0 / 3.0;
+    default: return 1.0;
+  }
+}
 inline double CutK() {
   if (!ufc3_pack::Active()) return 1.0;  // stock mode: stock cuts
   bool bare = ufc3_bk::Hands() == ufc3_bk::kBare;
-  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_cut_rate) : REXCVAR_GET(ufc3_cut_rate), 0.25, 5.0);
+  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_cut_rate) : REXCVAR_GET(ufc3_cut_rate), 0.25, 5.0) * GloveLevelK();
 }
+// OFF opens no cut, so bleeding keeps the rate as set (a k of 0 would divide the bleed delay by 0).
 inline double BleedK() {
   if (!ufc3_pack::Active()) return 1.0;
   bool bare = ufc3_bk::Hands() == ufc3_bk::kBare;
-  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_bleed_rate) : REXCVAR_GET(ufc3_bleed_rate), 0.25, 5.0);
+  const double lv = GloveLevelK();
+  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_bleed_rate) : REXCVAR_GET(ufc3_bleed_rate), 0.25, 5.0) * (lv > 0 ? lv : 1.0);
 }
 inline double ForeheadK() {
   if (!ufc3_pack::Active()) return 1.0;
   bool bare = ufc3_bk::Hands() == ufc3_bk::kBare;
-  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_forehead_rate) : REXCVAR_GET(ufc3_forehead_rate), 0.25, 5.0);
+  return std::clamp(bare ? REXCVAR_GET(ufc3_bk_forehead_rate) : REXCVAR_GET(ufc3_forehead_rate), 0.25, 5.0) * GloveLevelK();
 }
+inline bool CutsOff() { return ufc3_pack::Active() && GloveLevelK() == 0.0; }
 // Extra chance factor for a face slot (0 fore, 1-4 eyes, 5 nose, 6 bridge, 7-8 mouth, 9-10 cheeks): bare knuckle only.
 inline double SlotBoost(int slot) {
   if (!ufc3_pack::Active() || ufc3_bk::Hands() != ufc3_bk::kBare) return 1.0;
@@ -118,6 +138,7 @@ inline double SlotBoost(int slot) {
   return 1.0;
 }
 inline bool DoctorOn() { return ufc3_pack::Active() && REXCVAR_GET(ufc3_doctor_stoppage) == "on"; }
+inline bool DoctorOff() { return ufc3_pack::Active() && REXCVAR_GET(ufc3_doctor_stoppage) == "off"; }
 
 inline bool TraceBudget() {
   static std::atomic<int> n{0};
@@ -277,17 +298,41 @@ extern "C" REX_FUNC(sub_82C73028) {
                 cu::ForeheadK());
 }
 
-// The doctor gate: open it for "on", count the checks for the trace.
+// The doctor gate: open it for "on", close it for "off" (the stock gate value goes back after the call), count the
+// checks for the trace.
 extern "C" REX_FUNC(sub_82B47BD0) {
   namespace cu = ufc3_cuts;
+  // "on" overwrites the gate and both chances; keep the stock values from before the first overwrite so RARE (stock)
+  // after OFTEN in the same session puts them back.
+  static uint32_t stock_gate = 0;
+  static float stock_a = 0, stock_b = 0;
+  static bool have_stock = false, overridden = false;
+  if (!have_stock && !overridden) {
+    stock_gate = cu::Load32(base, cu::kDoctorGate);
+    stock_a = cu::LoadF(base, cu::kDoctorChanceA);
+    stock_b = cu::LoadF(base, cu::kDoctorChanceB);
+    have_stock = true;
+  }
   if (cu::DoctorOn()) {
     float chance = std::clamp(static_cast<float>(REXCVAR_GET(ufc3_doctor_chance)), 0.0f, 100.0f);
     cu::Store32(base, cu::kDoctorGate, 1);
     cu::StoreF(base, cu::kDoctorChanceA, chance);
     cu::StoreF(base, cu::kDoctorChanceB, chance);
+    overridden = true;
+  } else if (overridden && have_stock) {
+    cu::Store32(base, cu::kDoctorGate, stock_gate);
+    cu::StoreF(base, cu::kDoctorChanceA, stock_a);
+    cu::StoreF(base, cu::kDoctorChanceB, stock_b);
+    overridden = false;
   }
   uint32_t gate = cu::Load32(base, cu::kDoctorGate);
+  const bool off = cu::DoctorOff();
+  if (off) cu::Store32(base, cu::kDoctorGate, 0);
   __imp__sub_82B47BD0(ctx, base);
+  if (off) {
+    cu::Store32(base, cu::kDoctorGate, gate);
+    ctx.r3.u64 = 0;
+  }
   if (REXCVAR_GET(ufc3_cut_trace)) {
     static std::atomic<int> n{0}, open{0};
     int o = ctx.r3.u32 ? ++open : open.load();
@@ -327,6 +372,12 @@ void ufc3_cut_chance(PPCRegister& r3) {
   if (in <= 0) return;  // this attack can't cut
   double k = cu::CutK();
   bool force = REXCVAR_GET(ufc3_cut_force) && ufc3_pack::Active();
+  if (cu::CutsOff() && !force) {   // CUTS (GLOVES) OFF: no cut (the ramp below would turn k 0 into about 0.9)
+    if (REXCVAR_GET(ufc3_cut_trace) && cu::TraceBudget())
+      REXLOG_INFO("[cut] chance {} -> 0 (CUTS OFF) slot {} value {}", in, g_roll_slot, static_cast<int32_t>(g_roll_value));
+    r3.s64 = 0;
+    return;
+  }
   const double boost = cu::SlotBoost(g_roll_slot);
   if (k == 1.0 && boost == 1.0 && !force && !REXCVAR_GET(ufc3_cut_trace)) return;
   // The game's chance is already value x a rate (about 1.2 or 0.1): a flat k makes every strike from about 28 a sure cut.

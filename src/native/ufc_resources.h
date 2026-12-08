@@ -37,6 +37,8 @@ GuestTexture *SvrResolveTexture(u32 texture_va);
 // Mirrors over this physical range were made from bytes that have changed: the next bind rebuilds
 // them. Any thread, no lock needed (NR-10b write-back, NR-10c encoder).
 void SvrMirrorsInvalidateRange(u32 physical, u32 size);
+// The game freed this physical range (XPhysicalFree): mirrors built from it are dropped at the next bind.
+void SvrMirrorsFreedRange(u32 physical, u32 size);
 // Called once per presented frame (mirror checks are per frame).
 void SvrOnFrame();
 

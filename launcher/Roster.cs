@@ -79,6 +79,84 @@ public static class Roster
         return order.OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
+    /// <summary>Stock ratings by fighter id: the 22 rating bytes (+0x30) then the overall (+0x109), from the same
+    /// plpm and DLC records <see cref="Load"/> reads (the mod pack's static_x wins over the game files).</summary>
+    public static Dictionary<int, byte[]> StockRatings(string assets, string mods, string? userData = null)
+    {
+        string Pick()
+        {
+            var m = Path.Combine(mods, "DAT", "static_x.mpc");
+            return File.Exists(m) ? m : Path.Combine(assets, "DAT", "static_x.mpc");
+        }
+        var res = new Dictionary<int, byte[]>();
+        void Add(byte[] d, int o) => res[BinaryPrimitives.ReadUInt16BigEndian(d.AsSpan(o))] = d.AsSpan(o + 0x30, 22).ToArray().Concat(new[] { d[o + 0x109] }).ToArray();
+        var plpm = MpcLeaf(File.ReadAllBytes(Pick()), "/root/sys/plpm");
+        int count = (int)BinaryPrimitives.ReadUInt32BigEndian(plpm);
+        for (int i = 0; i < count; i++)
+        {
+            int o = 16 + 276 * i;
+            if (o + 276 > plpm.Length) break;
+            Add(plpm, o);
+        }
+        if (userData != null) foreach (var (rec, _) in DlcRecords(userData, "EN").Values) Add(rec, 0);
+        return res;
+    }
+
+    /// <summary>Alternate records (ids 1000-1199: second weight class, title mode) -&gt; the id whose look they wear
+    /// (plpm +4 high half = model id = that record's own id; src/fighter_music.h SongKey).</summary>
+    public static Dictionary<int, int> AltModels(string assets, string mods)
+    {
+        var m = Path.Combine(mods, "DAT", "static_x.mpc");
+        var plpm = MpcLeaf(File.ReadAllBytes(File.Exists(m) ? m : Path.Combine(assets, "DAT", "static_x.mpc")), "/root/sys/plpm");
+        var res = new Dictionary<int, int>();
+        int count = (int)BinaryPrimitives.ReadUInt32BigEndian(plpm);
+        for (int i = 0; i < count; i++)
+        {
+            int o = 16 + 276 * i;
+            if (o + 276 > plpm.Length) break;
+            int id = BinaryPrimitives.ReadUInt16BigEndian(plpm.AsSpan(o));
+            if (id >= 1000 && id <= 1199) res[id] = BinaryPrimitives.ReadUInt16BigEndian(plpm.AsSpan(o + 4));
+        }
+        return res;
+    }
+
+    /// <summary>Fighter ids with both CPU rows in ai/ai.pac (fpara: 6-byte header, 192-byte rows, u16 id first;
+    /// ftactics: 136-byte rows, u32 id first). The mod pack's ai.pac wins over the game's. Empty when unreadable.</summary>
+    public static HashSet<int> AiIds(string assets, string mods)
+    {
+        var res = new HashSet<int>();
+        try
+        {
+            var m = Path.Combine(mods, "DAT", "ai", "ai.pac");
+            var d = File.ReadAllBytes(File.Exists(m) ? m : Path.Combine(assets, "DAT", "ai", "ai.pac"));
+            byte[]? Entry(string want)
+            {
+                int n = (int)BinaryPrimitives.ReadUInt32BigEndian(d);
+                for (int i = 0; i < n; i++)
+                {
+                    int p = 0x10 + 0x20 * i;
+                    if (p + 0x20 > d.Length) break;
+                    var nm = d.AsSpan(p, 16); int z = nm.IndexOf((byte)0); if (z >= 0) nm = nm[..z];
+                    if (Encoding.Latin1.GetString(nm) != want) continue;
+                    int size = (int)BinaryPrimitives.ReadUInt32BigEndian(d.AsSpan(p + 20)), off = (int)BinaryPrimitives.ReadUInt32BigEndian(d.AsSpan(p + 24));
+                    return off >= 0 && size >= 0 && (long)off + size <= d.Length ? d.AsSpan(off, size).ToArray() : null;
+                }
+                return null;
+            }
+            var fp = Entry("fpara"); var ft = Entry("ftactics");
+            if (fp == null || ft == null) return res;
+            var tac = new HashSet<int>();
+            for (int o = 0; o + 136 <= ft.Length; o += 136) tac.Add((int)BinaryPrimitives.ReadUInt32BigEndian(ft.AsSpan(o)));
+            for (int o = 6; o + 192 <= fp.Length; o += 192)
+            {
+                int id = BinaryPrimitives.ReadUInt16BigEndian(fp.AsSpan(o));
+                if (tac.Contains(id)) res.Add(id);
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { }
+        return res;
+    }
+
     /// <summary>Every installed DLC package's fighter records: id -&gt; (276-byte record, names for it). Profile
     /// folders other than 0000000000000000 are read too.</summary>
     static Dictionary<int, (byte[] Rec, Dictionary<uint, string> Names)> DlcRecords(string userData, string lang)

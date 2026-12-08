@@ -151,7 +151,8 @@ inline void OnScene(uint32_t id) {
       Add(s, 5.0, kA);
       REXLOG_INFO("[drive] career menu after the offer: FIGHT NOW, YES");
     }
-  } else if (id == kEventDlg && (s.mode == kHub || s.mode == kEvents)) {
+  } else if (id == kEventDlg && (s.mode == kHub || s.mode == kEvents || s.mode == kFight)) {
+    // (also while kFight: a box that opens after the card scene dropped us there; the queued MY FIGHT presses go)
     s.mode = kEvents;
     s.queue.clear();
     // The box takes input a moment after its scene (at native 3x presses at +1.5/+2.2 were lost and it sat on WATCH:
@@ -161,7 +162,7 @@ inline void OnScene(uint32_t id) {
     Add(s, 7.0, kDown);
     Add(s, 7.8, kA);
     REXLOG_INFO("[drive] upcoming event box: SIMULATE");
-  } else if (id == kEvtIf && (s.mode == kHub || s.mode == kEvents)) {
+  } else if (id == kEvtIf && (s.mode == kHub || s.mode == kEvents || s.mode == kFight)) {
     if (now - s.last_card < 10) return;
     s.last_card = now;
     s.queue.clear();
@@ -174,7 +175,7 @@ inline void OnScene(uint32_t id) {
     }
     Add(s, 3.5, kA);
     // Then A every 15 s (the old scripts' cadence): the walkouts and ring intro wait for a press here. Cleared by the
-    // fight result.
+    // fight result, or re-armed by the next card scene (a watched event's card while still in kFight).
     for (int i = 1; i <= 48; ++i) Add(s, 3.5 + 15.0 * i, kA);
     REXLOG_INFO("[drive] fight card: MY FIGHT");
   }

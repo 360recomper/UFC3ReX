@@ -497,14 +497,22 @@ inline void ClearRibbon() {
 }
 
 // Drops queued cards and ends the one on screen with its fade (a fight is starting).
-inline void CutShort() {
+// min_total = least total seconds the full card must have been up (legend pick card: held >= 3 s, 12-06 owner "goes away too quickly").
+inline void CutShort(float min_total = 0.0f) {
   State& st = S();
   std::lock_guard lock(st.mutex);
   st.queue.clear();
   if (st.now && st.now->card.layout == kFull) {
     float t = std::chrono::duration<float>(std::chrono::steady_clock::now() - st.now->start).count();
-    if (st.now->card.seconds - t > 0.55f) st.now->card.seconds = t + 0.55f;
+    const float end = std::max(t + 0.55f, min_total);
+    if (st.now->card.seconds > end) st.now->card.seconds = end;
   }
+}
+
+// A full / lower card is on screen or queued (the ribbon does not count).
+inline bool CardUp() {
+  std::lock_guard lock(S().mutex);
+  return S().now.has_value() || !S().queue.empty();
 }
 
 inline bool RibbonUp() {
@@ -561,11 +569,11 @@ inline Card Sample(const std::string& which) {
   if (which == "defeated") c.portrait = 193;
   if (which == "lower") {
     c.layout = kLower;
-    c.kicker = "LEGEND FIGHT";
+    c.kicker = "LEGENDARY ENCOUNTER";
     c.seconds = 8;
   } else if (which == "ribbon") {
     c.layout = kRibbon;
-    c.kicker = "LEGEND FIGHT ON OFFER";
+    c.kicker = "LEGENDARY ENCOUNTER ON OFFER";
     c.seconds = 12;
   }
   return c;

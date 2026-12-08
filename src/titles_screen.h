@@ -46,7 +46,8 @@ REXCVAR_DEFINE_BOOL(ufc3_titles_screen_trace, false, "ufc3",
                     "Titles screen: log the board's script calls and the text lookups while it is open");
 
 REX_EXTERN(__imp__sub_82939868);  // MAIN_MENU script call (this, name): accept -> sub_82936DF8 picks the scene
-REX_EXTERN(__imp__sub_829D80E8);  // LDB owner: scene change by name (owner+256 = next scene id)
+REX_EXTERN(__imp__sub_829D80E8);
+REX_EXTERN(__imp__sub_828F0A18);  // flow object SetPRIDE(this, bool) = vtable +0x54  // LDB owner: scene change by name (owner+256 = next scene id)
 REX_EXTERN(__imp__sub_8294A8E0);  // LDB board controller: script-call dispatcher
 REX_EXTERN(__imp__sub_82949420);  // TITLE DEFENSE row fill
 REX_EXTERN(__imp__sub_82944070);  // LDB board controller ctor (reads [0x8335E078]+0x98F0)
@@ -96,13 +97,17 @@ struct RowText {
   std::string cell[7] = {" ", " ", " ", " ", " ", " ", " "};  // "" shows the layout's placeholder (R12G1 ...)
 };
 // LEGEND FIGHTS (QUEUE LEGEND-FIGHTS-SCREEN): the same board in legend mode, from the main menu's row 2 (the dead Xbox
-// LIVE row, tools/menus/game_settings.py). The filter (LT / RT, LEFT / RIGHT, LB / RB, Y) is OPEN WEIGHT off / on.
+// LIVE row, tools/menus/game_settings.py). The filter is OPEN WEIGHT off / on, Y only (owner 12-06; no tab dashes).
 // src/legend_fights.h fills these: the rows (cells as the TITLE DEFENSE board's) and A on a row.
 // LEGEND FIGHTS main-menu row (owner 12-03: hidden for the alpha, redesign later): off = row 2 stays locked as on the
 // disc, the board and the routing never run. Career encounters don't use it.
 inline bool LegendMenuOn() { return rex::cvar::GetFlagByName("ufc3_legend_fights_menu") == "true"; }
 inline std::vector<RowText> (*g_legend_rows)(bool open_weight, const std::function<std::string(int)>& name_of) = nullptr;
 inline void (*g_legend_pick)(int row, bool open_weight) = nullptr;
+// B on the board after a legend pick: the scene to go to instead of MAIN_MENU (0 = the main menu as usual).
+inline uint32_t (*g_legend_back)(uint8_t* base) = nullptr;
+inline uint32_t g_legend_pride = 0;  // set by g_legend_back: the picked row's PRIDE flag for the guest SetPRIDE
+inline bool g_legend_pride_set = false;  // a PRIDE row set the guest flag: the next main menu puts SetPRIDE(0) (footer logo) back
 struct Screen {
   bool legends = false;  // legend mode (else titles)
   std::vector<RowText> lrows;
@@ -406,6 +411,8 @@ inline void Relabel(const PPCContext& ctx, uint8_t* base, uint32_t self);
 // instead (tools/menus/titles_layout.py, lbrb-icons1).
 inline void HideSpareDashes(const PPCContext& ctx, uint8_t* base, uint32_t self) {
   PlayAnim(ctx, base, self, "04gra_off");
+  if (g.legends)  // one OPEN WEIGHT: ON / OFF toggle, no tabs: every filter dash off
+    for (const char* a : {"00gra_off", "01gra_off", "02gra_off", "03gra_off"}) PlayAnim(ctx, base, self, a);
   static const char* const kBoardDashes[] = {
       "wc00_00gra_off", "wc00_01gra_off", "wc00_02gra_off", "wc00_03gra_off", "wc00_04gra_off", "wc00_05gra_off",
       "wc00_06gra_off", "wc00_07gra_off", "wc00_08gra_off", "wc00_09gra_off", "wc00_10gra_off", "wc00_11gra_off"};
@@ -446,7 +453,7 @@ constexpr uint32_t kBoardDescHash = 0x905A15C5; // "This leaderboard showcases t
 constexpr uint32_t kHelpId = 107;
 inline void TopBar(const PPCContext&, uint8_t*) { g_header_dirty = true; }
 inline std::string TopBarText() {
-  if (g.legends) return "LEGEND FIGHTS";
+  if (g.legends) return "LEGENDARY ENCOUNTERS";
   if (g.mode == 1)
     return fmt::format("{} {}: PICK CHAMPION", ufc3_titles::kPromoName[g.promo], ufc3_titles::kClassName[g.pick_cls]);
   return "TITLES";
@@ -455,7 +462,7 @@ inline std::string TopBarText() {
 inline std::string TickerText() {
   if (g.legends)
     // the ticker is not looked up again after a toggle (lf-screen-8): one line for both states
-    return "A: pick your fighter (the legend's class; OPEN WEIGHT: any class).     LB / RB or Y: open weight.     "
+    return "A: pick your fighter (the legend's class; OPEN WEIGHT: any class).     Y: open weight.     "
            "B: main menu.";
   if (g.mode == 1) return "A: set champion.     X: back.     B: main menu.";
   return "A: pick a champion.     Y: vacate.     LT / RT or LEFT / RIGHT: UFC, PRIDE, WEC or STRIKEFORCE.     B: main menu.";
@@ -467,7 +474,11 @@ inline int ReadPromo(const PPCContext& ctx, uint8_t* base, uint32_t self) {
   uint32_t f = Control(ctx, base, self, 1);
   int v = Value(ctx, base, f);
   const int n = g.legends ? 2 : ufc3_titles::kPromos;  // legends: OPEN WEIGHT off / on only
-  if (v >= n) {
+  if (g.legends && v != g.promo) {  // only Y moves it (ApplyPending): anything else goes back
+    if (f) Call(sub_82926D10, ctx, base, f, uint32_t(g.promo), 1);
+    if (Trace()) REXLOG_INFO("[tscreen] legends filter {} put back to {}", v, g.promo);
+    v = g.promo;
+  } else if (v >= n) {
     int nv = g.promo == 0 ? 0 : n - 1;
     if (f) Call(sub_82926D10, ctx, base, f, uint32_t(nv), 1);
     if (Trace()) REXLOG_INFO("[tscreen] filter {} clamped to {}", v, nv);
@@ -559,7 +570,7 @@ constexpr Label kLegendLabels[] = {
     {"LAYOUT_LIST", 0, " "},   {"LAYOUT_LIST", 1, "LEGEND"}, {"LAYOUT_LIST", 17, "CLASS"},
     {"LAYOUT_LIST", 23, "VENUE"}, {"LAYOUT_LIST", 24, "RULES"},  {"LAYOUT_LIST", 25, "BEATEN"},
     {"FILTER_LIST", 0, "OPEN WEIGHT: OFF"}, {"FILTER_LIST", 1, "OPEN WEIGHT: ON"}, {"FILTER_LIST", 2, " "},
-    {"FILTER_LIST", 3, " "},       {"FILTER_LIST", 4, " "},        {"BOARD_LIST", 11, "LEGEND FIGHTS"},
+    {"FILTER_LIST", 3, " "},       {"FILTER_LIST", 4, " "},        {"BOARD_LIST", 11, "LEGENDARY ENCOUNTERS"},
 };
 inline std::string ReadW(uint8_t* base, uint32_t p, int max = 40) {
   std::string out;
@@ -633,7 +644,7 @@ inline const TextOverride kTexts[] = {
 };
 inline const TextOverride kLegendTexts[] = {
     {0xF4E0D6D3, "SELECT"},      {0x1A57EA5E, "OPEN WEIGHT"}, {0x06E57057, "OPEN WEIGHT"},
-    {0x8D5D1C95, "SELECT"},      {0x8E619B56, "OPEN WEIGHT"}, {0x1655A5BB, "OPEN WEIGHT"},
+    {0x8D5D1C95, "SELECT"},      {0x8E619B56, "OPEN WEIGHT"}, {0x1655A5BB, " "},  // LT / RT do nothing here
 };
 inline std::unordered_map<uint32_t, uint32_t>& TextTable(uint8_t* base) {
   static std::unordered_map<uint32_t, uint32_t> table, legends;
@@ -656,10 +667,8 @@ inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   last = b;
   if (down & 0x1) --g_pending_move;     // UP
   if (down & 0x2) ++g_pending_move;     // DOWN
-  if (g.legends) {  // the same rows either way: LEFT / RIGHT and LB / RB step OPEN WEIGHT off / on
-    if (down & 0x4) g_pending_promo = -1;
-    if (down & 0x8) g_pending_promo = 1;
-    if (down & 0x300) g_pending_promo = g.promo ? -1 : 1;
+  if (g.legends) {  // OPEN WEIGHT is Y only (OnVacate; owner 12-06 "just make it Triangle"): the triggers never reach
+    base[state + 6] = base[state + 7] = 0;  // the stock filter (its LT / RT tab steps lit two dashes at once)
     return;
   }
   if (down & 0x4) --g_pending_promo;    // LEFT = previous promotion
@@ -715,6 +724,16 @@ extern "C" REX_FUNC(sub_829391B0) {
   using namespace ufc3_tscreen;
   uint32_t self = ctx.r3.u32;
   PPCContext keep = ctx;
+  if (g_legend_pride_set) {  // owner 12-07: the PRIDE GRAND PRIX footer logo stayed on the main menu after a PRIDE legend row
+    g_legend_pride_set = false;
+    if (const uint32_t flow = L32(base, 0x834458F8)) {
+      ctx.r3.u64 = flow;
+      ctx.r4.u64 = 0;
+      __imp__sub_828F0A18(ctx, base);
+      ctx = keep;
+      REXLOG_INFO("[tscreen] main menu: SetPRIDE(0) after a PRIDE legend row (stock footer logo)");
+    }
+  }
   __imp__sub_829391B0(ctx, base);
   if (!g_legend_rows || !LegendMenuOn() || !g_menu_route || !g_menu_route() || self < 0x10000) return;
   uint32_t list = Call(sub_829218C0, keep, base, self, 0);
@@ -737,6 +756,22 @@ extern "C" REX_FUNC(sub_829D80E8) {
   __imp__sub_829D80E8(ctx, base);
   if (!g_on || self < 0x10000) return;
   if (L32(base, self + kOwnerNext) == kSceneLdbChannel) {
+    // A legend pick: straight to its scene (exhibition SELECT FIGHTER; the owner's next id is an explicit jump, flow
+    // request 3), titles mode off here since no main menu comes.
+    if (const uint32_t to = g.legends && g_legend_back ? g_legend_back(base) : 0) {
+      S32(base, self + kOwnerNext, to);
+      if (const uint32_t flow = L32(base, 0x834458F8)) {  // SetPRIDE: UFC rows clear a leftover PRIDE flag
+        PPCContext keep = ctx;
+        ctx.r3.u64 = flow;
+        ctx.r4.u64 = g_legend_pride;
+        __imp__sub_828F0A18(ctx, base);
+        ctx = keep;
+        g_legend_pride_set = g_legend_pride != 0;
+      }
+      g_on = false;
+      REXLOG_INFO("[tscreen] B after a legend pick: -> scene {:08X}, titles mode off", to);
+      return;
+    }
     S32(base, self + kOwnerNext, kSceneMainMenu);
     g_leaving = true;
     REXLOG_INFO("[tscreen] B: back to MAIN_MENU");

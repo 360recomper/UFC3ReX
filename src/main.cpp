@@ -32,6 +32,7 @@
 #include "venues.h"
 #include "ref_path_trace.h"
 #include "career_roster.h"
+#include "career_dlc.h"
 #include "career_hot_trace.h"
 #include "quick_fight.h"
 #include "gameplay_sliders.h"
@@ -52,6 +53,7 @@
 #include "game_menus.h"  // in-game Gameplay Sliders / rules / titles screens (claude/game-menus)
 #include "legend_fights.h"  // LEGEND FIGHTS: career legend rows staged in exhibition (after game_menus.h: chains its hooks)
 #include "tour_ow.h"  // open weight in Tournament Mode: TOURNAMENT OPTIONS' WEIGHT CLASS row (QUEUE TOU-OW-ROW)
+#include "tour_arena.h"  // Tournament Mode: one arena + referee for the whole bracket (after tour_ow.h: chains its stage pick)
 #include "ai_act_rules.h"  // per-fighter CPU strike choice (Player.Act rules from the legend pack file; off without it)
 #include "move_trace.h"  // R1: move -> clip -> hit trace + per-fighter clip swap (ufc3_move_trace / ufc3_move_clip_swap, off)
 #include "subwheel_trace.h"  // SUBWHEEL-BARS-EXE: callers of 2D quad draws (ufc3_subwheel_trace, off)

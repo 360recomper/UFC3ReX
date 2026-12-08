@@ -12,7 +12,9 @@
 //   venue:<n|name>          an extra venue id from venues.txt (51..), a stage number (0-7, 20, 30) or a name:
 //                           any msg redrock palms mandalay o2 bell mgm gym saitama (default: the screen's)
 //   ref:<id>                referee 500-507 (502 = Big John, needs his mod files); default: the screen's
-//   attire_red / attire_blue:0|1   main / alternate trunks (default: the select screen's rule)
+//   attire_red / attire_blue:0|1   main / alternate trunks (default: the select screen's rule); 2-8 = an extra attire
+//                           (attire_counts.txt): the code gets engine attire 1 and the attire picker's slot says which
+//                           real one it stands for (a raw 2 in the code crashed the fight load, CROCOP-ATTIRE2-CRASH)
 //   pad:none|red|blue|both  corner pad 0 plays (default none = CPU vs CPU; red/blue + no input = idle-pad KO tests);
 //                           both = red on pad 0, blue on pad 1 (connect pad 1 idle in the input script: an opponent
 //                           that never moves, for strike look tests)
@@ -38,7 +40,8 @@
 //                           forms as venue:) = LEFT + A on SELECT FIGHTER (every 6 s until the select screen opens),
 //                           then the same fighters / class at that venue. exit_end then counts from the second fight.
 //                           A chain of several: next:20+75 (each '+' item one more fight, in order; claude/tipbar-hook:
-//                           venue 75 -> stock 20 -> 75 in one session).
+//                           venue 75 -> stock 20 -> 75 in one session). An item -1 leaves that fight's venue to the
+//                           screen's cursor (a hand pick: hold_venue + a test pad step with until=venue).
 //
 // How: the game's own menu flow runs, driven by a stand-in pad (A every 0.5 s, plus START until the main
 // menu) while each choice is put in place where the game reads it:
@@ -89,7 +92,10 @@
 #include <rex/system/xmemory.h>
 
 #include "bare_knuckle.h"  // ufc3_bk::g_on_pad / g_virtual_pad
+#include "blood.h"         // ufc3_blood::g_paint_pause_until (the doctor visit's window)
+#include "attire_pick.h"   // ufc3_attire::ForceExtra (attire_red/blue 2+)
 #include "venues.h"        // ufc3_venues (extra venue list, confirm callbacks)
+REXCVAR_DECLARE(bool, ufc3_test_career_quickwin);
 #include "cutscene_60.h"   // ufc3_cs60::g_halved (walkouts / intros run at the halved frame rate)
 #include "first_run_save.h"  // ufc3_first_run::g_state (menu walk boot presses)
 
@@ -357,6 +363,20 @@ inline bool EntryIs(uint8_t* base, uint32_t e, int32_t want) {
 
 inline void Mark(const char* what) { REXLOG_INFO("[quick] {:.1f} s: {}", Since(), what); }
 
+// Match phases that end the fight (200-399 / 500-599 round end, 10000+ stoppage). A doctor visit also passes through one
+// (its cutscene, DOCTOR-STOPPAGE-ENDS 12-06: exit_end fired at the visit while the fight went on), so it only counts once
+// the visit window (ufc3_blood::g_paint_pause_until, set at the visit roll) is over.
+inline bool EndPhase(int32_t ph) {
+  if (ph >= 400 && ph < 500) return true;  // results screen: the fight is over whatever a visit window says
+  if (!((ph >= 200 && ph < 400) || (ph >= 500 && ph < 600) || ph >= 10000)) return false;  // (doc-on2: the visit is not 200-399 only)
+  return static_cast<int64_t>(GetTickCount64()) >= ufc3_blood::g_paint_pause_until.load();
+}
+inline void MarkEnded(uint64_t now, int32_t ph) {
+  g.ended = true;
+  g.ended_at = now;
+  Mark(ph >= 10000 ? "fight over (stoppage, phase 10000+)" : "fight over (end phase 200-399 / 500-599)");
+}
+
 inline std::string SceneName(uint8_t* base, uint32_t scene) {
   if (!Readable(base, scene + 136, 64)) return {};
   std::string s;
@@ -443,11 +463,7 @@ inline uint16_t Tick(uint8_t* base) {
       if (Trace()) REXLOG_INFO("[quick] {:.1f} s: match phase {}", Since(), int32_t(phase));
       g.phase = phase;
       const int32_t ph = int32_t(phase);
-      if (!g.ended && ((ph >= 200 && ph < 400) || (ph >= 500 && ph < 600) || ph >= 10000)) {
-        g.ended = true;
-        g.ended_at = now;
-        Mark(ph >= 10000 ? "fight over (stoppage, phase 10000+)" : "fight over (end phase 200-399 / 500-599)");
-      }
+      if (!g.ended && EndPhase(ph)) MarkEnded(now, ph);
       if (g.ended && !g.results_at && ph >= 400 && ph < 500) {
         g.results_at = now;
         Mark("results screen (phase 400+)");
@@ -458,6 +474,9 @@ inline uint16_t Tick(uint8_t* base) {
         Mark("ROUND START not seen; round end phase reached");
       }
     }
+    // A phase seen inside a doctor visit's window (the visit's cutscene) is held back; if it is still an end phase once the
+    // window is over, the fight did end there.
+    if (!g.ended && EndPhase(int32_t(g.phase))) MarkEnded(now, int32_t(g.phase));
     bool halved = ufc3_cs60::g_halved;
     if (halved != g.halved) {
       g.halved = halved;
@@ -527,6 +546,7 @@ inline uint16_t Tick(uint8_t* base) {
     g.select = g.venue_seen = g.picks_ok = g.confirmed = g.match = g.fight = g.timer_started = g.ended = false;
     g.select_m = 0;
     g.confirmed_at = g.ended_at = g.match_at = 0;
+    g.venue_seen_at = 0;   // hold_venue holds every fight's venue screen
     g.fight_at = 0;
     g.clk_seen = false;
     g.clk_up = 0;
@@ -882,7 +902,8 @@ inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
 }
 // No pad 0 connected (plain launch, no controller): stand in for one.
 inline bool VirtualPad(uint8_t* base, uint32_t user, uint32_t state) {
-  const bool idle_blue = user == 1 && On() && Get().pad == 2;  // pad:both: an idle pad 1 for blue
+  const bool idle_blue = user == 1 && ((On() && Get().pad == 2) ||  // pad:both: an idle pad 1 for blue
+                                       REXCVAR_GET(ufc3_test_career_quickwin));  // career quickwin: idle opponent
   if (!idle_blue && (user != 0 || (!On() && !menu_walk::On()))) return false;
   std::memset(base + state, 0, 16);
   S32(base, state, 1);
@@ -969,10 +990,22 @@ inline void AfterConfirm(PPCContext&, uint8_t* base) {
   g.confirmed = true;
   g.confirmed_at = GetTickCount64();
   if (s.ref > 0) S32(base, kSettings + kRefField, uint32_t(s.ref) * 100);
+  // An extra attire (2+) takes engine value 1 and the picker's slot for that model says which real one it is. A
+  // mirror match with an extra on either side: red = engine 0, blue = engine 1, each slot set to its own attire.
+  const uint32_t code0 = L32(base, kSettings), code1 = L32(base, kSettings + kCorner);
+  const bool mirror = int32_t(code0) > 0 && code0 / 100 == code1 / 100 && (s.attire[0] >= 2 || s.attire[1] >= 2);
   for (int c = 0; c < 2; ++c) {
     uint32_t rec = kSettings + c * kCorner;
     uint32_t code = L32(base, rec);
-    if (s.attire[c] >= 0 && int32_t(code) > 0) S32(base, rec, code / 100 * 100 + uint32_t(s.attire[c]));
+    if (s.attire[c] < 0 || int32_t(code) <= 0) continue;
+    if (ufc3_attire::g_force_real[1 - c].load() >= 0) continue;  // the select screen already landed it
+    uint32_t engine = uint32_t(s.attire[c]);
+    if (mirror || engine >= 2) {
+      uint32_t slot = mirror ? uint32_t(c) : 1;
+      if (!ufc3_attire::ForceExtra(base, code / 100, slot, engine)) continue;  // not listed: the code stays as picked
+      engine = slot;
+    }
+    S32(base, rec, code / 100 * 100 + engine);
   }
   uint32_t stage = L32(base, kSettings + 0x32914);
   std::string extra = ufc3_venues::g_active >= 0 ? " + " + ufc3_venues::Venues()[ufc3_venues::g_active].name : "";
@@ -1015,8 +1048,12 @@ extern "C" REX_FUNC(sub_829A80C8) {
   if (other) g_on_select_init(base, m, false);
   if (on && !online) {
     const Spec& s = Get();
-    S32(base, kSettings, uint32_t(s.red) * 100 + uint32_t(s.attire[0] > 0 ? s.attire[0] : 0));
-    S32(base, kSettings + kCorner, uint32_t(s.blue) * 100 + uint32_t(s.attire[1] > 0 ? s.attire[1] : 0));
+    // Select side 0 is the BLUE corner (left), side 1 the red one (right; corner record 0). Extras (2+) and mirror matches: the select screen lands each side on its real attire, like an L3 pick, so the
+    // models it loads are the ones the fight reuses (setting the slots only at the confirm left the preloaded ones).
+    for (int c = 0; c < 2; ++c)
+      ufc3_attire::g_force_real[1 - c] = (s.attire[c] >= 0 && (s.red == s.blue || s.attire[c] >= 2)) ? s.attire[c] : -1;
+    S32(base, kSettings, uint32_t(s.red) * 100 + uint32_t(std::clamp(s.attire[0], 0, 1)));  // engine 0/1 only (extras: AfterConfirm)
+    S32(base, kSettings + kCorner, uint32_t(s.blue) * 100 + uint32_t(std::clamp(s.attire[1], 0, 1)));
     if (s.pad >= 0) {  // which corner pad 0 plays (-1 = CPU): read by the select screen and the confirm
       S32(base, kSettings + 4, s.pad == 0 || s.pad == 2 ? 0 : 0xFFFFFFFF);
       S32(base, kSettings + kCorner + 4, s.pad == 1 ? 0 : s.pad == 2 ? 1 : 0xFFFFFFFF);

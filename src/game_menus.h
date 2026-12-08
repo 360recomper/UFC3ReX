@@ -14,10 +14,9 @@
 //     from the cvars after the stock rows;
 //   - the save file <user_data_root>/game_settings.txt ("cvar = value" lines) is applied at the first scene change.
 //     A cvar given on the command line wins over the file (tests, launcher overrides).
-//   - CORNERS (Y on the screen): every YOUR / CPU pair row re-binds to its RED / BLUE corner cvars (Row alt_*) and is
-//     relabelled; Y again goes back. The rows show one layer at a time, the values of both layers are kept in g_pending
-//     until A (store both) / B (drop both) / X (both to stock). The pad listener flags the press, the tab bar's
-//     every-frame CornerTick() condition runs it with the screen in r3.
+//   - rows are YOUR / CPU only (SLIDERS-MENU-SIMPLIFY 12-05: the Y switch to RED / BLUE rows is gone). The per-corner
+//     cvars (kCornerCvars) stay as settings-file lines for tinkerers; a save from before the change gets them reset to
+//     1 once (Migrate, marker kVersionKey), so no hidden corner value keeps acting.
 // Row access (Options class): sub_82921780(screen, n) = container n; sub_82921030(cont, row 1..) = row;
 // sub_82926D10(row, index, 1) sets the value (0-based index into the row's value list; 1 = also the committed copies at
 // +16 / +24, 0 = the shown value only); sub_829741B0(row) reads it.
@@ -34,6 +33,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
@@ -76,6 +76,9 @@ REX_EXTERN(__imp__sub_82921780);  // screen: container by index
 REX_EXTERN(__imp__sub_82921030);  // container: row by index (1-based)
 REX_EXTERN(__imp__sub_82926D10);  // row: set value (r4 value, r5 0)
 REX_EXTERN(__imp__sub_829741B0);  // row: get value
+REX_EXTERN(sub_8295C228);          // screen: loaded layout by name
+REX_EXTERN(sub_82B31250);          // layout: widget index by name
+REX_EXTERN(sub_82921A28);          // screen: play or set a named layout animation
 
 namespace ufc3_menus {
 
@@ -87,20 +90,19 @@ constexpr uint32_t kOptionsIndex = 7;
 constexpr uint32_t kLegendIndex = 2;           // main-menu row 2: Xbox LIVE on the disc, LEGEND FIGHTS with our screen
 constexpr uint32_t kNextSceneOff = 0x190;      // main menu object: next scene id
 constexpr uint32_t kOptionsScene = 0xBA11CB15; // scene id of OFFLINE_OPTION
+constexpr uint32_t kOptionsVt = 0x8211DD10;    // the OFFLINE_OPTION constructor sub_82A45FD0
 // Exhibition MATCH OPTIONS (script-less scene, child of RULE_SELECT 0xC45702A0 in the flow table; gs-exh2/3)
 constexpr uint32_t kMatchOptsScene = 0xA02086F2, kMatchOptsVt = 0x8210D6D0, kMainMenuVt = 0x820FC5D8;
 constexpr uint32_t kSelectFighterVt = 0x8210D798;
 
 inline std::atomic<bool> g_boot{false};  // our row opened the Options scene: OPT_TOP jumps to our screen
-inline std::atomic<int> g_corner{0};       // 0 = YOUR / CPU rows (stock screen), 1 = RED / BLUE rows
-inline std::atomic<bool> g_corner_req{false};   // Y pressed on our screen: CornerTick() switches
-inline std::unordered_map<std::string, int> g_pending;   // cvar -> value index shown / kept for both layers
+inline std::unordered_map<std::string, int> g_pending;   // cvar -> value index shown
 inline std::atomic<int> g_boot_tab{1};     // ... on this tab (1-based; the TITLES row with titles off: RULES, the last)
 // Opening on another tab than 1 (MATCH RULES, the TITLES row with titles off -> RULES, the last tab): the opening
-// label's tab rows ask IsGameSettingsOpenTab(n) and SetParam puts the tab bar on that tab, so the window opens on it.
+// label's tab rows ask IsGameSettingsOpenTab(n) and CornerTick puts the tab bar on that tab.
 // An older pack script (no such call) always opens on tab 1: then the pad listener presses LB once and the tab bar
 // wraps to the last tab with the stock slide, tab 1 seen first (PT-CUSTOM-RULES-FLASH). 0 idle, 1 armed (first
-// SetParam), 3 queued or opened in place.
+// SetParam), 2 waiting for CornerTick to set the bar, 3 queued or opened in place.
 inline std::atomic<int> g_lb_state{0};
 inline std::atomic<uint64_t> g_lb_at{0};
 inline std::atomic<bool> g_open_tab_rows{false};   // this opening's script asked IsGameSettingsOpenTab(n)
@@ -127,9 +129,18 @@ inline uint8_t g_mo_keys[5] = {};
 inline int32_t g_mo_weight = 0, g_mo_rounds = 0;
 inline std::atomic<bool> g_mo_seed{false};
 inline std::atomic<uint64_t> g_mo_check_at{0};
+// The pad listener owns the request until Options is current. Re-point the parents just before the first B.
+constexpr uint64_t kMatchRulesWait = 1500;
+constexpr int kMatchRulesPresses = 3;   // first B and at most two retries
+inline uint32_t g_match_rules_from = 0;
+inline uint64_t g_match_rules_at = 0;
+inline int g_match_rules_presses = 0;
 // Pad press queue (pad listener): each press held >= 3 polls and 250 ms, then released >= 3 polls and 250 ms.
 inline std::mutex g_q_mutex;
 inline std::vector<uint16_t> g_queue;
+inline int g_q_polls = 0;
+inline bool g_q_down = false;
+inline uint64_t g_q_at = 0;
 inline void Queue(std::initializer_list<uint16_t> bs) {
   std::lock_guard<std::mutex> lk(g_q_mutex);
   g_queue.insert(g_queue.end(), bs.begin(), bs.end());
@@ -137,6 +148,13 @@ inline void Queue(std::initializer_list<uint16_t> bs) {
 inline void QueueN(uint16_t b, int n) {
   std::lock_guard<std::mutex> lk(g_q_mutex);
   for (int i = 0; i < n; ++i) g_queue.push_back(b);
+}
+inline void ClearPressQueue() {
+  std::lock_guard<std::mutex> lk(g_q_mutex);
+  g_queue.clear();
+  g_q_polls = 0;
+  g_q_down = false;
+  g_q_at = 0;
 }
 inline std::atomic<uint32_t> g_from_row{kThqubeIndex};  // main-menu row to put the cursor back on
 inline std::mutex g_mutex;
@@ -212,16 +230,6 @@ inline int IndexOf(const Row& r, const std::string& v) {
 }
 inline int CurrentIndex(const Row& r, const char* cvar) { return IndexOf(r, rex::cvar::GetFlagByName(cvar)); }
 inline int CurrentIndex(const Row& r) { return CurrentIndex(r, r.cvar); }
-// The cvar a row edits in the current corner mode.
-inline const char* Bound(const Row& r) { return g_corner && r.alt_cvar ? r.alt_cvar : r.cvar; }
-// Every cvar of the screen: the row's own, then its RED / BLUE one.
-template <typename F>
-inline void ForEachCvar(F f) {
-  for (const Row& r : kRows) {
-    f(r, r.cvar);
-    if (r.alt_cvar) f(r, r.alt_cvar);
-  }
-}
 inline std::string CvarText(const Row& r, int idx) {
   const Scale& s = kScales[r.scale];
   return s.values[idx < 0 ? 0 : idx >= s.n ? s.n - 1 : idx];
@@ -245,43 +253,9 @@ inline bool OnCommandLine(const char* cvar) {
 constexpr const char* kHandsCvar = "ufc3_bare_knuckle";
 // Rules rows (ufc3_rules, ufc3_rule_*): MATCH RULES keeps them after the fight and saves them (the last rules used);
 // its other rows stay for one fight.
-inline bool RulesCvar(const char* c) { return std::strncmp(c, "ufc3_rule", 9) == 0; }
-
-inline void LoadOnce() {
-  static std::once_flag once;
-  std::call_once(once, [] {
-    if (!Active()) return;
-    std::ifstream in(FilePath());
-    if (!in) {
-      REXLOG_INFO("[menus] {}: none yet (stock values)", rex::path_to_utf8(FilePath()));
-      return;
-    }
-    int n = 0, kept = 0;
-    for (std::string line; std::getline(in, line);) {
-      auto eq = line.find('=');
-      if (line.empty() || line[0] == '#' || eq == std::string::npos) continue;
-      auto trim = [](std::string s) {
-        while (!s.empty() && (s.back() == ' ' || s.back() == '\r')) s.pop_back();
-        size_t i = s.find_first_not_of(' ');
-        return i == std::string::npos ? std::string() : s.substr(i);
-      };
-      std::string k = trim(line.substr(0, eq)), v = trim(line.substr(eq + 1));
-      if (k == kHandsCvar) {   // the last R3 / preset hands (bare_knuckle.h)
-        if (OnCommandLine(kHandsCvar)) ++kept;
-        else if (ufc3_pack::Active() && rex::cvar::SetFlagByName(k, v)) {
-          ufc3_bk::HandsRef().store(v == "bare" || v == "wraps" ? ufc3_bk::kBare : ufc3_bk::kGloves);
-          ++n;
-        }
-        continue;
-      }
-      ForEachCvar([&](const Row&, const char* c) {
-        if (k != c) return;
-        if (OnCommandLine(c)) ++kept;
-        else if (rex::cvar::SetFlagByName(k, v)) ++n;
-      });
-    }
-    REXLOG_INFO("[menus] {}: {} settings applied ({} kept from the command line)", rex::path_to_utf8(FilePath()), n, kept);
-  });
+inline bool RulesCvar(const char* c) {
+  return std::strncmp(c, "ufc3_rule", 9) == 0 || std::strcmp(c, "ufc3_ref_standups") == 0 ||
+         std::strcmp(c, "ufc3_judging") == 0;   // REF STAND-UPS (rules.h), JUDGING (judging.h)
 }
 
 // The player's own value of a cvar: never a MATCH RULES one-fight value (g_defaults) or a career encounter's
@@ -296,18 +270,133 @@ inline std::string SavedValue(const char* c) {
   return ufc3_rules::FightRulesOriginal(c);
 }
 
-inline void Save() {
+// Settings-file only (no row; tinkerers edit the file): the per-corner factors, x the YOUR / CPU value of the fighter
+// in that corner (gameplay_sliders.h, ai_sliders.h). The cut rows' corner cvars (stamina_max, td_defense) are not read.
+constexpr const char* kCornerCvars[] = {
+    "ufc3_dmg_red",          "ufc3_dmg_blue",          "ufc3_toughness_red",        "ufc3_toughness_blue",
+    "ufc3_stamina_drain_red", "ufc3_stamina_drain_blue", "ufc3_stamina_recovery_red", "ufc3_stamina_recovery_blue",
+    "ufc3_hit_stamina_red",  "ufc3_hit_stamina_blue",  "ufc3_td_offense_red",       "ufc3_td_offense_blue",
+    "ufc3_ai_reaction_red",  "ufc3_ai_reaction_blue",  "ufc3_ai_reversal_red",      "ufc3_ai_reversal_blue",
+    "ufc3_ai_aggression_red", "ufc3_ai_aggression_blue"};
+// Every cvar the file holds: the rows', then the corner ones.
+template <typename F>
+inline void ForEachFileCvar(F f) {
+  for (const Row& r : kRows) f(r.cvar);
+  for (const char* c : kCornerCvars) f(c);
+}
+// File format version (a line of its own). Missing = 1 (before 12-05); 2 = no RED / BLUE rows, takedown rows merged.
+constexpr const char* kVersionKey = "settings_version";
+constexpr int kVersion = 2;
+
+// keep: the file's values, written back for cvars set on the command line (a migration save must not store them).
+inline void Save(const std::unordered_map<std::string, std::string>* keep = nullptr) {
   std::filesystem::path p = FilePath(), tmp = p;
   tmp += ".tmp";
   {
     std::ofstream out(tmp, std::ios::trunc);
-    out << "# GAMEPLAY SETTINGS (main menu). cvar = value; 1 = stock. Written by the game.\n";
-    ForEachCvar([&](const Row&, const char* c) { out << c << " = " << SavedValue(c) << "\n"; });
+    out << "# GAMEPLAY SETTINGS (main menu). cvar = value; 1 = normal. Written by the game.\n";
+    out << "# The _red / _blue lines have no menu row: x the YOUR / CPU value of the fighter in that corner.\n";
+    ForEachFileCvar([&](const char* c) {
+      const std::string* file = nullptr;
+      if (keep && OnCommandLine(c))
+        if (auto it = keep->find(c); it != keep->end()) file = &it->second;
+      out << c << " = " << (file ? *file : SavedValue(c)) << "\n";
+    });
     if (ufc3_pack::Active()) out << kHandsCvar << " = " << (ufc3_bk::Hands() == ufc3_bk::kBare ? "bare" : "off") << "\n";
+    out << kVersionKey << " = " << kVersion << "\n";
   }
   std::error_code ec;
   std::filesystem::rename(tmp, p, ec);
   REXLOG_INFO("[menus] saved {} ({})", rex::path_to_utf8(p), ec ? ec.message() : "ok");
+}
+
+// A file from before version 2 (SLIDERS-MENU-SIMPLIFY 12-05). The Y switch that showed the RED / BLUE rows is gone, so
+// every _red / _blue value goes back to 1 (nothing hidden keeps acting). The TAKEDOWN DEFENCE rows left: each one folds
+// into the other side's TAKEDOWN SUCCESS (a takedown lands when attack x offence >= defence x defence, so offence /
+// defence gives the same lands / stuffed answer). CPU SKILL and STAMINA POOL are no longer read (back to normal).
+inline void Migrate(std::unordered_map<std::string, std::string>& kv) {
+  auto num = [&](const char* k, double dflt) {
+    auto it = kv.find(k);
+    return it == kv.end() || it->second.empty() ? dflt : std::atof(it->second.c_str());
+  };
+  auto ends = [](const std::string& s, const char* t) {
+    size_t n = std::strlen(t);
+    return s.size() > n && s.compare(s.size() - n, n, t) == 0;
+  };
+  int reset = 0;
+  for (auto& [k, v] : kv)
+    if (k.rfind("ufc3_", 0) == 0 && (ends(k, "_red") || ends(k, "_blue"))) {
+      if (std::fabs(std::atof(v.c_str()) - 1.0) > 1e-9) {
+        REXLOG_INFO("[menus] migrate: {} {} -> 1 (RED / BLUE rows removed)", k, v);
+        ++reset;
+      }
+      v = "1";
+    }
+  for (auto [off, def] : {std::pair{"ufc3_td_offense_user", "ufc3_td_defense_cpu"},
+                          std::pair{"ufc3_td_offense_cpu", "ufc3_td_defense_user"}}) {
+    const double d = num(def, 1.0), o = num(off, 1.0);
+    if (d <= 0 || std::fabs(d - 1.0) < 1e-9) continue;
+    char buf[32];
+    std::snprintf(buf, sizeof buf, "%g", std::clamp(o / d, 0.25, 4.0));
+    REXLOG_INFO("[menus] migrate: {} {} / {} {} -> {}", off, o, def, d, buf);
+    kv[off] = buf;
+  }
+  for (const char* cut : {"ufc3_ai_skill", "ufc3_stamina_max_user", "ufc3_stamina_max_cpu", "ufc3_td_defense_user",
+                          "ufc3_td_defense_cpu"})
+    if (kv.count(cut)) REXLOG_INFO("[menus] migrate: {} = {} no longer read (row cut)", cut, kv[cut]);
+  REXLOG_INFO("[menus] migrate: settings file v1 -> v{}: {} red / blue values reset to 1", kVersion, reset);
+}
+
+inline void LoadOnce() {
+  static std::once_flag once;
+  std::call_once(once, [] {
+    if (!Active()) return;
+    std::ifstream in(FilePath());
+    if (!in) {
+      REXLOG_INFO("[menus] {}: none yet (stock values)", rex::path_to_utf8(FilePath()));
+      return;
+    }
+    std::vector<std::string> order;
+    std::unordered_map<std::string, std::string> kv;
+    for (std::string line; std::getline(in, line);) {
+      auto eq = line.find('=');
+      if (line.empty() || line[0] == '#' || eq == std::string::npos) continue;
+      auto trim = [](std::string s) {
+        while (!s.empty() && (s.back() == ' ' || s.back() == '\r')) s.pop_back();
+        size_t i = s.find_first_not_of(' ');
+        return i == std::string::npos ? std::string() : s.substr(i);
+      };
+      std::string k = trim(line.substr(0, eq)), v = trim(line.substr(eq + 1));
+      if (!kv.count(k)) order.push_back(k);
+      kv[k] = v;
+    }
+    in.close();
+    const bool migrate = !kv.count(kVersionKey) || std::atoi(kv[kVersionKey].c_str()) < kVersion;
+    if (migrate) {
+      Migrate(kv);
+      for (const auto& [k, v] : kv)   // a folded value whose line was missing
+        if (std::find(order.begin(), order.end(), k) == order.end()) order.push_back(k);
+    }
+    int n = 0, kept = 0;
+    for (const std::string& k : order) {
+      const std::string& v = kv[k];
+      if (k == kHandsCvar) {   // the last R3 / preset hands (bare_knuckle.h)
+        if (OnCommandLine(kHandsCvar)) ++kept;
+        else if (ufc3_pack::Active() && rex::cvar::SetFlagByName(k, v)) {
+          ufc3_bk::HandsRef().store(v == "bare" || v == "wraps" ? ufc3_bk::kBare : ufc3_bk::kGloves);
+          ++n;
+        }
+        continue;
+      }
+      ForEachFileCvar([&](const char* c) {
+        if (k != c) return;
+        if (OnCommandLine(c)) ++kept;
+        else if (rex::cvar::SetFlagByName(k, v)) ++n;
+      });
+    }
+    REXLOG_INFO("[menus] {}: {} settings applied ({} kept from the command line)", rex::path_to_utf8(FilePath()), n, kept);
+    if (migrate) Save(&kv);   // the version line: later hand edits of the _red / _blue lines are kept
+  });
 }
 
 // ---- rows
@@ -316,61 +405,27 @@ inline uint32_t RowObj(PPCContext& ctx, uint8_t* base, uint32_t screen, const Ro
   return cont ? Call(ctx, base, __imp__sub_82921030, cont, uint32_t(r.row)) : 0;
 }
 
-// Pair rows' labels for the corner mode: the row label is the STR cell of item row-1 in the tab's list LIST_GS<tab>
-// (cell+4 = text pointer, titles_screen.h's Relabel pattern).
-inline int Relabel(PPCContext& ctx, uint8_t* base, uint32_t screen) {
-  namespace ts = ufc3_tscreen;
-  int n = 0;
-  for (const Row& r : kRows) {
-    if (!r.alt_label) continue;
-    uint32_t id = ts::Call(sub_82921838, ctx, base, screen, ts::GuestA(base, "LIST_GS" + std::to_string(r.tab + 1)));
-    uint32_t list = ts::Call(sub_829218C0, ctx, base, screen, id);
-    if (list < 0x10000) continue;
-    uint32_t item = ts::Call(sub_82969588, ctx, base, list, uint32_t(r.row - 1));
-    if (item < 0x10000 || int(L32(base, item + 32)) < 1) continue;
-    uint32_t cell = L32(base, item + 36);
-    if (cell < 0x10000) continue;
-    const char* want = g_corner ? r.alt_label : r.label;
-    if (Trace()) REXLOG_INFO("[menus] label {}.{}: '{}' -> '{}'", r.tab + 1, r.row, ts::ReadW(base, L32(base, cell + 4)), want);
-    uint32_t w = ts::GuestW(base, want);
-    ts::Call(sub_82969448, ctx, base, cell, w);
-    S32(base, cell + 4, w);
-    ++n;
-  }
-  return n;
-}
-
-// Rows <- g_pending (the bound cvar of each row).
+// Rows <- g_pending.
 inline void ShowRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
   for (const Row& r : kRows) {
     uint32_t row = RowObj(ctx, base, screen, r);
     if (!row) continue;
-    const char* c = Bound(r);
-    auto it = g_pending.find(c);
-    int idx = it != g_pending.end() ? it->second : CurrentIndex(r, c);
+    auto it = g_pending.find(r.cvar);
+    int idx = it != g_pending.end() ? it->second : CurrentIndex(r);
     Call(ctx, base, __imp__sub_82926D10, row, uint32_t(idx), 1);
-    if (Trace()) REXLOG_INFO("[menus] row {}.{} {} = {} -> index {}", r.tab + 1, r.row, c, rex::cvar::GetFlagByName(c), idx);
+    if (Trace()) REXLOG_INFO("[menus] row {}.{} {} = {} -> index {}", r.tab + 1, r.row, r.cvar, rex::cvar::GetFlagByName(r.cvar), idx);
   }
 }
-// g_pending <- the rows (the bound cvar of each row).
+// g_pending <- the rows.
 inline void CaptureRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
   for (const Row& r : kRows)
-    if (uint32_t row = RowObj(ctx, base, screen, r)) g_pending[Bound(r)] = int(Call(ctx, base, __imp__sub_829741B0, row));
+    if (uint32_t row = RowObj(ctx, base, screen, r)) g_pending[r.cvar] = int(Call(ctx, base, __imp__sub_829741B0, row));
 }
 
 inline void FillRows(PPCContext& ctx, uint8_t* base, uint32_t screen, bool stock) {
   g_pending.clear();
-  ForEachCvar([&](const Row& r, const char* c) { g_pending[c] = stock ? kScales[r.scale].stock : CurrentIndex(r, c); });
+  for (const Row& r : kRows) g_pending[r.cvar] = stock ? kScales[r.scale].stock : CurrentIndex(r);
   ShowRows(ctx, base, screen);
-}
-
-// Y: the pair rows switch between YOUR / CPU and RED / BLUE; the shown values go into g_pending first.
-inline void SwitchCorner(PPCContext& ctx, uint8_t* base, uint32_t screen) {
-  CaptureRows(ctx, base, screen);
-  g_corner = g_corner ? 0 : 1;
-  int n = Relabel(ctx, base, screen);
-  ShowRows(ctx, base, screen);
-  REXLOG_INFO("[menus] CORNERS: {} rows ({} labels)", g_corner ? "RED / BLUE" : "YOUR / CPU", n);
 }
 
 inline void StoreRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
@@ -378,22 +433,23 @@ inline void StoreRows(PPCContext& ctx, uint8_t* base, uint32_t screen) {
   if (g_fight_mode && !g_fight_active) {   // keep the saved defaults to put back after the fight
     std::lock_guard<std::mutex> lk(g_mutex);
     g_defaults.clear();
-    ForEachCvar([](const Row&, const char* c) { g_defaults.emplace_back(c, rex::cvar::GetFlagByName(c)); });
+    for (const Row& r : kRows) g_defaults.emplace_back(r.cvar, rex::cvar::GetFlagByName(r.cvar));
   }
   CaptureRows(ctx, base, screen);
   std::string preset, old_preset;   // a newly picked rules preset and the one it replaced
-  ForEachCvar([&](const Row& r, const char* c) {
+  for (const Row& r : kRows) {
+    const char* c = r.cvar;
     auto it = g_pending.find(c);
-    if (it == g_pending.end()) return;
+    if (it == g_pending.end()) continue;
     int idx = it->second;
     std::string v = CvarText(r, idx), old = rex::cvar::GetFlagByName(c);
     if (CurrentIndex(r, c) != idx) {
       rex::cvar::SetFlagByName(c, v);
       ++changed;
       if (std::strcmp(c, "ufc3_rules") == 0) preset = v, old_preset = old;
-      REXLOG_INFO("[menus] store {} ({}): {} -> {}", c, c == r.cvar ? r.label : r.alt_label, old, v);
+      REXLOG_INFO("[menus] store {} ({}): {} -> {}", c, r.label, old, v);
     }
-  });
+  }
   // VALE TUDO picks bare hands too, and leaving it puts the gloves back (R3 still changes them afterwards).
   int hands = preset.empty() ? -1 : ufc3_rules::PresetHands(preset, old_preset);
   if (hands >= 0 && ufc3_pack::Active() && hands != ufc3_bk::Hands()) {
@@ -511,12 +567,14 @@ inline void SeedMatchOptions(uint8_t* base) {
 }
 inline void RestoreParents(uint8_t* base) {
   if (!g_saved_parent_mo) return;
-  if (uint32_t n = FlowNode(base, kMatchOptsScene)) S32(base, n + 4, g_saved_parent_mo);
-  if (uint32_t n = FlowNode(base, kOptionsScene)) S32(base, n + 4, g_saved_parent_opt);
+  const uint32_t mo = FlowNode(base, kMatchOptsScene), op = FlowNode(base, kOptionsScene);
+  if (!mo || !op) return;   // if the flow went away mid-open, put its parents back when it is available
+  S32(base, mo + 4, g_saved_parent_mo);
+  S32(base, op + 4, g_saved_parent_opt);
   g_saved_parent_mo = g_saved_parent_opt = 0;
   REXLOG_INFO("[menus] MATCH RULES: flow parents restored");
 }
-// Y on MATCH OPTIONS: re-parent and let the injector press B.
+// Re-parent just before the first B. Keep both parents until the Options screen's own back has run.
 inline bool OpenMatchRules(uint8_t* base) {
   uint32_t mo = FlowNode(base, kMatchOptsScene), op = FlowNode(base, kOptionsScene);
   if (!mo || !op || !PatchFlow(base)) return false;
@@ -527,13 +585,85 @@ inline bool OpenMatchRules(uint8_t* base) {
   S32(base, mo + 4, kOptionsScene);
   S32(base, op + 4, kMatchOptsScene);
   g_fight_mode = true;
-  g_boot = true;
   g_boot_tab = kNumTabs;   // RULES
   g_lb_state = 0;
-  Queue({0x2000});   // B: the game's own "back", now to our screen
+  g_open_tab_rows = false;
+  g_boot = true;
   REXLOG_INFO("[menus] MATCH OPTIONS: Y -> MATCH RULES (parents {:08X} / {:08X} re-pointed)", g_saved_parent_mo,
               g_saved_parent_opt);
   return true;
+}
+
+inline void FinishMatchRulesOpen(uint8_t* base, const char* reason) {
+  g_match_rules_from = 0;
+  g_match_rules_at = 0;
+  if (g_match_rules_presses) ClearPressQueue();   // no queued B should reach the next scene
+  g_match_rules_presses = 0;
+  if (!reason) return;   // Options is up: it still needs its return parent and MATCH OPTIONS stores
+  RestoreParents(base);
+  g_boot = false;
+  g_fight_mode = false;
+  g_boot_tab = 1;
+  g_lb_state = 0;
+  g_open_tab_rows = false;
+  // Options never took over, so there are no cursor bytes to put back.
+  g_mo_seed = false;
+  REXLOG_WARN("[menus] MATCH RULES: opening canceled ({})", reason);
+}
+
+inline void WatchMatchRulesOpen(uint8_t* base, uint32_t flow, uint32_t sc, uint32_t vt, uint32_t child, bool idle,
+                                uint16_t buttons, uint64_t now) {
+  if (!g_match_rules_from) return;
+  if (vt == kOptionsVt && g_match_rules_presses) {
+    FinishMatchRulesOpen(base, nullptr);
+    return;
+  }
+  if (sc && (sc != g_match_rules_from || vt != kMatchOptsVt)) {
+    FinishMatchRulesOpen(base, "left MATCH OPTIONS");
+    return;
+  }
+  // sub_828F2FE8 queues a back (halfword +76, source +80). sub_828F3058 resolves its parent into +92
+  // and sets the transition at +64. Stop injecting B as soon as the game has taken it.
+  const uint16_t request = flow ? uint16_t(base[flow + 76] << 8 | base[flow + 77]) : 0;
+  const bool changing = flow && L32(base, flow + 64);
+  const bool to_options = (request == 2 && L32(base, flow + 80) == kMatchOptsScene) ||
+                          (changing && L32(base, flow + 92) == kOptionsScene);
+  if (g_match_rules_presses && (to_options || !sc)) {
+    if (!idle) ClearPressQueue();
+    // A slow transition or a null current scene gets time to finish, but can't leave the boot armed.
+    if (now >= g_match_rules_at + 2 * kMatchRulesWait) FinishMatchRulesOpen(base, "Options transition timed out");
+    return;
+  }
+  if (g_match_rules_presses && now < g_match_rules_at) return;
+  // sub_829C2938 skips A and B while the rows child's +136 is zero (sub_828F72C0). The child offset in the log
+  // is just where the rows were allocated. Wait for the actual input gate, and for a physical A/B to be released.
+  const bool ready = child >= 0x10000 && L32(base, child + 136) && idle &&
+                     !(buttons & 0x3000) && !request && !changing;
+  if ((!g_match_rules_presses && now >= g_match_rules_at) ||
+      (g_match_rules_presses && (!ready || g_match_rules_presses >= kMatchRulesPresses))) {
+    FinishMatchRulesOpen(base, g_match_rules_presses ? "Options did not open" : "MATCH OPTIONS never became ready");
+    return;
+  }
+  if (!ready) return;
+  if (!g_match_rules_presses) {
+    const uint32_t weight = L32(base, child + 220), rounds = L32(base, child + 224);
+    if (weight < 0x10000 || rounds < 0x10000) return;
+    for (uint32_t k = 0; k < 5; ++k) g_mo_keys[k] = uint8_t(L32(base, child + 244 + 4 * k));
+    g_mo_weight = int32_t(L32(base, weight));
+    g_mo_rounds = int32_t(L32(base, rounds));
+    REXLOG_INFO("[menus] MATCH OPTIONS at Y: child scene+{:X}, weight {} rounds {} keys {} {} {} {} {}", child - sc,
+                g_mo_weight, g_mo_rounds, g_mo_keys[0], g_mo_keys[1], g_mo_keys[2], g_mo_keys[3], g_mo_keys[4]);
+    if (!OpenMatchRules(base)) {
+      FinishMatchRulesOpen(base, "could not re-point flow parents");
+      return;
+    }
+    g_mo_seed = true;
+  } else {
+    REXLOG_INFO("[menus] MATCH RULES: retrying B ({}/{})", g_match_rules_presses, kMatchRulesPresses - 1);
+  }
+  ++g_match_rules_presses;
+  g_match_rules_at = now + kMatchRulesWait;
+  Queue({0x2000});   // B: the game's own "back", now to our screen
 }
 
 // ---- hooks
@@ -549,7 +679,7 @@ extern "C" REX_FUNC(sub_82936DF8) {
   // needs its extra layout slots first. Without them the scene would crash, so the screen goes off (stock route).
   const bool flow_ok = Active() && PatchFlow(base);
   // THQube row: our screen, tab 1. TITLES row (SHOP): always the title manager (titles_screen.h turns the SHOP scene
-  // into it); picking the row switches ufc3_titles on, the RULES tab's TITLES switch can turn it off again.
+  // into it); picking the row switches ufc3_titles on (default on since 12-05; off only from the command line).
   if (top == kShopIndex && flow_ok && rex::cvar::GetFlagByName("ufc3_titles") != "true")
     rex::cvar::SetFlagByName("ufc3_titles", "true");
   const bool ours = top == kThqubeIndex && flow_ok;
@@ -586,16 +716,53 @@ extern "C" REX_FUNC(sub_82976C88) {
   if (Trace()) REXLOG_INFO("[menus] scene {:08X} -> '{}'", id, GuestStr(base, obj + 0x88, 64));
 }
 
-// Last-tab opening: the tab bar (container after the tabs) to the last tab's value. Its row may not exist yet at the
-// opening SetParam (crf-flash2: row 0, the bar stayed on tab 1's name and LB went wrong), so CornerTick retries.
-inline bool SetTabBar(PPCContext& ctx, uint8_t* base, uint32_t screen, const char* from) {
+// OPT_GTAB's label 0 uses action 6 to set the opening pip clips on selecttab_1. The cursor setter commits both
+// indices, so the LB/RB change conditions (15/16) do not play those clips. Set them the same way action 6 does
+// (sub_8295AF80 at 0x8295B1E4), on our loaded OPT_ta1 layout.
+inline bool SetTabPips(const PPCContext& parent, uint8_t* base, uint32_t screen) {
+  namespace ts = ufc3_tscreen;
+  const uint32_t layout = ts::Call(sub_8295C228, parent, base, screen, ts::GuestA(base, "OPT_ta1"));
+  if (!layout) return false;
+  const uint32_t widget = ts::Call(sub_82B31250, parent, base, layout, 0, ts::GuestA(base, "selecttab_1"));
+  if (widget == UINT32_MAX) return false;
+  constexpr const char* clips[] = {"wc00_00gra_notsel", "wc00_01gra_notsel", "wc00_02gra_notsel", "wc00_03gra_sel"};
+  static_assert(std::size(clips) == kNumTabs);
+  constexpr uint32_t kAction6Frame = 0x8217AB68;   // stock action 6 passes this float in both f1 and f2
+  const uint32_t bits = L32(base, kAction6Frame);
+  float frame;
+  std::memcpy(&frame, &bits, sizeof(frame));
+  bool ok = true;
+  for (const char* name : clips) {
+    const uint32_t clip = ts::GuestA(base, name);
+    if (!clip) return false;
+    PPCContext ctx = parent;
+    ctx.r1.u64 = ts::Sp(parent);
+    ctx.r3.u64 = screen;
+    ctx.r4.u64 = clip;
+    ctx.r5.u64 = layout;
+    ctx.r6.u64 = widget;
+    ctx.r9.u64 = 0;
+    ctx.f1.f64 = ctx.f2.f64 = frame;
+    sub_82921A28(ctx, base);
+    ok &= ctx.r3.u32 != 0;
+  }
+  return ok;
+}
+
+// The bar's control 0 may not exist at SetParam (crf-flash2). CornerTick runs after label 0's own pip setup.
+inline bool SetTabBar(PPCContext& ctx, uint8_t* base, uint32_t screen) {
   static int tries = 0;
   const uint32_t bar = Call(ctx, base, __imp__sub_82921780, screen, uint32_t(kFirstCont + kNumTabs));
   uint32_t row = bar ? Call(ctx, base, __imp__sub_82921030, bar, 0u) : 0;   // a list's control 0 = its cursor
-  if (row) Call(ctx, base, __imp__sub_82926D10, row, uint32_t(kNumTabs - 1), 1);
-  if (row || tries++ % 60 == 0)
-    REXLOG_INFO("[menus] opened on tab {}: {} tab bar {:08X} row {:08X}", kNumTabs, from, bar, row);
-  return row != 0;
+  if (!row) {   // (a row +56 == kNumTabs gate never passed with the real pack: menus1204-a)
+    if (Trace() && tries++ % 60 == 0)
+      REXLOG_INFO("[menus] waiting for tab bar {:08X} row {:08X}", bar, row);
+    return false;
+  }
+  Call(ctx, base, __imp__sub_82926D10, row, uint32_t(kNumTabs - 1), 1);
+  if (!SetTabPips(ctx, base, screen)) REXLOG_WARN("[menus] MATCH RULES: could not set OPT_GTAB opening pips");
+  REXLOG_INFO("[menus] opened on tab {}: CornerTick tab bar {:08X} row {:08X}", kNumTabs, bar, row);
+  return true;
 }
 
 // Options: SetParam (stock rows from the settings), then ours from the cvars while booted. B (cancel) runs it too.
@@ -604,10 +771,9 @@ extern "C" REX_FUNC(sub_82A45420) {
   __imp__sub_82A45420(ctx, base);
   if (g_boot) {
     FillRows(ctx, base, screen, false);
-    Relabel(ctx, base, screen);   // the list cells may outlive the scene: labels of the current mode
     if (g_boot_tab == kNumTabs && (g_lb_state == 0 || g_lb_state == 2)) {
-      if (g_open_tab_rows || g_lb_state == 2) {   // opened on the last tab: the tab bar follows (here or CornerTick)
-        g_lb_state = SetTabBar(ctx, base, screen, "SetParam") ? 3 : 2;
+      if (g_open_tab_rows || g_lb_state == 2) {   // opened on the last tab: CornerTick sets the bar and pips
+        g_lb_state = 2;
       } else {
         g_lb_at = GetTickCount64() + 900;   // after the window's start animation
         g_lb_state = 1;
@@ -648,9 +814,9 @@ extern "C" REX_FUNC(sub_82A474E0) {
     ctx.r3.u64 = 1;
     return;
   }
-  if (call.rfind("CornerTick", 0) == 0) {   // every frame (tab bar label 0): a pending Y
-    if (g_boot && g_lb_state == 2 && SetTabBar(ctx, base, ctx.r3.u32, "CornerTick")) g_lb_state = 3;
-    if (g_boot && g_corner_req.exchange(false)) SwitchCorner(ctx, base, ctx.r3.u32);
+  // Every frame (tab bar label 0; the name is from the removed Y switch, packs keep calling it): a last-tab opening.
+  if (call.rfind("CornerTick", 0) == 0) {
+    if (g_boot && g_lb_state == 2 && SetTabBar(ctx, base, ctx.r3.u32)) g_lb_state = 3;
     ctx.r3.u64 = 0;
     return;
   }
@@ -681,8 +847,6 @@ extern "C" REX_FUNC(sub_82A45160) {
   if (Trace()) REXLOG_INFO("[menus] options event '{}' (boot {})", ev, g_boot.load());
   if (ev == "PREV_SCENE" && g_boot) {
     g_boot = false;
-    g_corner_req = false;
-    g_corner = 0;   // the next opening starts on YOUR / CPU (its SetParam relabels)
     uint32_t flow = L32(base, kFlowPtr);
     if (flow && !g_fight_mode) base[flow + 0x74 + kMainTopKey] = uint8_t(g_from_row.load());
   }
@@ -705,38 +869,12 @@ inline void OnText(PPCContext& ctx, uint8_t* base, uint32_t hash) {
     for (const Text& x : kTexts) t[x.hash] = x.text;
     return t;
   }();
-  // MATCH OPTIONS row help lines (exhibition.ytx group 5D770F19: corner, weight, rounds, difficulty, rules, energy):
-  // the Y hint in front. The scene has no button-bar room or script for a fourth button.
-  if (g_scene_vt == kMatchOptsVt && ctx.r3.u32 && Active()) {
-    static const uint32_t kMoHelp[] = {0x1319B405, 0x1319B402, 0x1319B403, 0x1319B400, 0x1319B401, 0x1319B40E};
-    if (Trace()) REXLOG_INFO("[menus] MATCH OPTIONS text hash {:08X}", hash);
-    if (std::find(std::begin(kMoHelp), std::end(kMoHelp), hash) != std::end(kMoHelp)) {
-      std::string t;
-      if (REXCVAR_GET(ufc3_titles))
-        t = std::string("(X) TITLE FIGHT: ") + ufc3_titles::kOverrideName[ufc3_titles::g_override.load()] + "   ";
-      t += "(Y) CUSTOM RULES   ";
-      for (uint32_t a = ctx.r3.u32; t.size() < 400; a += 2) {
-        uint16_t ch = uint16_t(base[a] << 8 | base[a + 1]);
-        if (!ch) break;
-        t += ch < 0x100 ? char(ch) : '?';
-      }
-      if (uint32_t g = ufc3_tscreen::GuestW(base, t)) ctx.r3.u64 = g;
-      return;
-    }
-  }
+  // MATCH OPTIONS: the Y (and X) prompts are in the button legend (LegendExtra below); the help ticker stays stock.
   auto it = table.find(hash);
-  // RED / BLUE rows: the pairs' help lines (the window header is read once when the screen opens, gsc-screen1: the
-  // relabelled rows show the mode)
-  if (g_boot && g_corner && Active())
-    for (const Row& r : kRows)
-      if (r.alt_help && r.help_hash == hash) {
-        if (uint32_t g = ufc3_tscreen::GuestW(base, r.alt_help)) ctx.r3.u64 = g;
-        return;
-      }
   if (g_fight_mode && it != table.end() && Active()) {   // MATCH RULES: own header and tab-bar help
     const std::string t = it->second;
     const char* f = t == "GAMEPLAY SETTINGS" ? "CUSTOM MATCH RULES"
-                  : t.rfind("LB / RB", 0) == 0 ? "Y: YOU-CPU / RED-BLUE rows. A: use for this fight. B: no change. X: stock. Saved defaults: GAMEPLAY SETTINGS."
+                  : t.rfind("LB / RB", 0) == 0 ? "A: use for this fight (rules are kept). B: no change. X: all back to normal. Saved defaults: GAMEPLAY SETTINGS."
                                                 : nullptr;
     if (f) {
       if (uint32_t g = ufc3_tscreen::GuestW(base, f)) ctx.r3.u64 = g;
@@ -798,8 +936,10 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
   static uint16_t last_b = 0;
   uint32_t flow = L32(base, kFlowPtr);
   uint32_t sc = flow ? L32(base, flow + 16) : 0;
-  uint32_t vt = sc >= 0x10000 ? L32(base, sc) : 0;
+  if (sc < 0x10000) sc = 0;
+  uint32_t vt = sc ? L32(base, sc) : 0;
   const uint16_t b = uint16_t(base[state + 4] << 8 | base[state + 5]);
+  const uint64_t now = GetTickCount64();
   g_scene_vt = vt;
   if (g_fight_active && ufc3_bk::InMatch()) g_fought = true;
   if (vt != last_vt) {
@@ -812,9 +952,9 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
     }
     if ((vt == kMatchOptsVt || vt == kSelectFighterVt) && ufc3_titles::g_override_used.exchange(false) &&
         ufc3_titles::g_override.exchange(0))
-      REXLOG_INFO("[menus] TITLE FIGHT back to AUTO (after the fight)");
+      REXLOG_INFO("[menus] TITLE FIGHT back to NO (after the fight)");
     if (vt == kMainMenuVt && ufc3_titles::g_override.exchange(0))
-      REXLOG_INFO("[menus] TITLE FIGHT back to AUTO (main menu)");
+      REXLOG_INFO("[menus] TITLE FIGHT back to NO (main menu)");
     if (vt == kMatchOptsVt && g_fight_mode && !g_boot) {   // back on MATCH OPTIONS from MATCH RULES
       RestoreParents(base);
       g_fight_mode = false;
@@ -830,7 +970,6 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
       if (ufc3_ow::g_menu_on.exchange(false)) REXLOG_INFO("[menus] OPEN WEIGHT off (main menu)");
     }
   }
-  if (g_mo_seed && vt != kMatchOptsVt) SeedMatchOptions(base);   // away on our screen
   if (g_mo_check_at && vt == kMatchOptsVt && GetTickCount64() >= g_mo_check_at) {
     g_mo_check_at = 0;
     uint32_t c = MoChild(base, sc);
@@ -848,31 +987,28 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
     std::lock_guard<std::mutex> lk(g_q_mutex);
     idle = g_queue.empty();
   }
-  // Y on our screen: the CORNERS switch (run by the next CornerTick() with the screen); the Y itself stays ours.
-  if (y_down && g_boot && Active()) {
-    g_corner_req = true;
-    base[state + 4] &= 0x7F;
-  }
+  // Y on our screen has no job (the RED / BLUE switch is gone); it stays ours as before, so it reaches nothing stock.
+  if (y_down && g_boot && vt != kMatchOptsVt && !g_match_rules_from && Active()) base[state + 4] &= 0x7F;
   uint32_t child = vt == kMatchOptsVt ? MoChild(base, sc) : 0;
-  if (y_down && child && !g_boot && idle && Active()) {
-    for (uint32_t k = 0; k < 5; ++k) g_mo_keys[k] = uint8_t(L32(base, child + 244 + 4 * k));
-    g_mo_weight = int32_t(L32(base, L32(base, child + 220)));
-    g_mo_rounds = int32_t(L32(base, L32(base, child + 224)));
-    g_mo_seed = true;
-    REXLOG_INFO("[menus] MATCH OPTIONS at Y: child scene+{:X}, weight {} rounds {} keys {} {} {} {} {}", child - sc,
-                g_mo_weight, g_mo_rounds, g_mo_keys[0], g_mo_keys[1], g_mo_keys[2], g_mo_keys[3], g_mo_keys[4]);
-    if (OpenMatchRules(base)) {   // the Y itself must not reach the game
-      base[state + 4] &= 0x7F;
+  if (y_down && vt == kMatchOptsVt && Active()) {
+    if (!g_match_rules_from && !g_boot && idle) {
+      g_match_rules_from = sc;
+      g_match_rules_at = now + kMatchRulesWait;
     }
+    base[state + 4] &= 0x7F;   // Y belongs to MATCH RULES, including while its first press is pending
   }
-  // X on MATCH OPTIONS (titles on): this fight's TITLE FIGHT, AUTO -> YES -> NO (titles.h g_override). The help line
-  // names the choice (OnText); the venue screen header reads "<CLASS> CHAMPIONSHIP" for a title fight.
-  if (x_down && child && !g_boot && idle && Active() && REXCVAR_GET(ufc3_titles)) {
-    const int v = (ufc3_titles::g_override.load() + 1) % 3;
+  WatchMatchRulesOpen(base, flow, sc, vt, child, idle, b, now);
+  if (flow && !g_fight_mode && g_saved_parent_mo) RestoreParents(base);
+  if (g_mo_seed && vt != kMatchOptsVt) SeedMatchOptions(base);   // away on our screen
+  // X on MATCH OPTIONS (titles on): this fight's TITLE FIGHT, NO <-> YES (titles.h g_override 0 / 1; owner 12-05: a
+  // title fight only when the player says YES). The legend names the choice (LegendExtra); the venue screen header
+  // reads "<CLASS> CHAMPIONSHIP" for a title fight.
+  if (x_down && child && !g_boot && !g_match_rules_from && idle && Active() && REXCVAR_GET(ufc3_titles)) {
+    const int v = ufc3_titles::g_override.load() == 1 ? 0 : 1;
     ufc3_titles::g_override = v;
     ufc3_titles::g_override_used = false;
     base[state + 4] &= uint8_t(~0x40);   // the X itself must not reach the game
-    REXLOG_INFO("[menus] MATCH OPTIONS X: TITLE FIGHT {}", ufc3_titles::kOverrideName[v]);
+    REXLOG_INFO("[menus] MATCH OPTIONS X: TITLE FIGHT {}", ufc3_titles::OverrideLabel(v));
   }
 }
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
@@ -885,38 +1021,31 @@ inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
     Queue({0x100});
   }
   // the press queue
-  static int polls = 0;
-  static bool down = false;
-  static uint64_t t0 = 0;
-  uint16_t cur = 0;
-  {
-    std::lock_guard<std::mutex> lk(g_q_mutex);
-    if (g_queue.empty()) return;
-    cur = g_queue.front();
-  }
+  std::lock_guard<std::mutex> lk(g_q_mutex);
+  if (g_queue.empty()) return;
+  const uint16_t cur = g_queue.front();
   const uint64_t now = GetTickCount64();
-  if (!down && polls == 0) {
-    down = true;
-    t0 = now;
+  if (!g_q_down && g_q_polls == 0) {
+    g_q_down = true;
+    g_q_at = now;
   }
-  ++polls;
-  if (down) {
+  ++g_q_polls;
+  if (g_q_down) {
     uint16_t b = uint16_t(base[state + 4] << 8 | base[state + 5]) | cur;
     base[state + 4] = uint8_t(b >> 8);
     base[state + 5] = uint8_t(b);
     S32(base, state, L32(base, state) + 1);   // a new packet number: the game sees a change
-    if (polls >= 3 && now - t0 >= 250) {
-      down = false;
-      polls = 1;
-      t0 = now;
+    if (g_q_polls >= 3 && now - g_q_at >= 250) {
+      g_q_down = false;
+      g_q_polls = 1;
+      g_q_at = now;
     }
     return;
   }
   S32(base, state, L32(base, state) + 1);
-  if (polls >= 4 && now - t0 >= 250) {   // released long enough: next press
-    polls = 0;
-    std::lock_guard<std::mutex> lk(g_q_mutex);
-    if (!g_queue.empty()) g_queue.erase(g_queue.begin());
+  if (g_q_polls >= 4 && now - g_q_at >= 250) {   // released long enough: next press
+    g_q_polls = 0;
+    g_queue.erase(g_queue.begin());
     if (Trace()) REXLOG_INFO("[menus] injected {:04X}", cur);
   }
 }
@@ -925,6 +1054,17 @@ inline void OnMatchStart(uint8_t*) {
   if (g_fight_active && !g_fought.exchange(true)) REXLOG_INFO("[menus] MATCH RULES: match start on the per-fight rules");
 }
 inline const bool kMenusMatchHook = (ufc3_titles::g_on_match_start = &OnMatchStart, true);
+// MATCH OPTIONS button legend: "(Y) CUSTOM RULES" and, with titles on, "(X) TITLE FIGHT: <choice>", with the game's
+// own button icons (tags as in the SELECT FIGHTER hints, attire_pick.h).
+inline const char* LegendExtra(uint32_t) {
+  if (g_scene_vt != kMatchOptsVt || g_boot || !Active()) return nullptr;
+  static std::string t;
+  t = "<&Triangle_Y>CUSTOM RULES  ";
+  if (REXCVAR_GET(ufc3_titles))
+    t.append("<&Squre_X>TITLE FIGHT: ").append(ufc3_titles::OverrideLabel(ufc3_titles::g_override.load())).append("  ");
+  return t.c_str();
+}
+inline const bool kMenusLegendHook = (ufc3_attire::g_legend_extra = &LegendExtra, true);
 inline const bool kMenusPadHook = (g_prev_pad = ufc3_bk::g_on_pad, ufc3_bk::g_on_pad = &OnPad, true);
 // R3 (bare_knuckle.h): the hands are remembered in game_settings.txt like the rules.
 inline void OnHands(int) {

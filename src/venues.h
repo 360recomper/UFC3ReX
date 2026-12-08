@@ -68,6 +68,7 @@
 #include <cstring>
 #include <filesystem>
 #include <functional>
+#include <random>
 #include <cmath>
 #include <fstream>
 #include <iterator>
@@ -404,6 +405,7 @@ struct Screen {
 inline Screen g_screen;
 inline std::atomic<uint64_t> g_pride_input_ms{0};   // last PRIDE-list input call (GetTickCount64)
 inline int g_confirm_depth = 0;
+inline uint32_t g_confirm_sets = 0;   // SetStage calls inside a confirm (the confirm functions run every frame)
 inline bool g_pending_set = false;
 inline int g_pending = -1;   // venue picked by the confirm in progress
 inline int g_active = -1;    // venue whose cage/ring is loaded for its base stage
@@ -421,6 +423,9 @@ inline bool g_career_active = false;
 // outside a venue confirm and a career pick; a venue index whose base is that stage, or -1 = the game's own stage.
 // The venue counts as a career one (g_career_active: no forced walkouts, the exhibition-only gates lifted).
 inline int (*g_stage_pick)(uint8_t* base, int stage) = nullptr;
+// Other modes' stage swap (tour_arena.h: the tournament's picked arena): asked before every SetStage outside a venue
+// confirm and a career pick; returns the stage to set instead, or -1 = keep the game's.
+inline int (*g_stage_retarget)(uint8_t* base, int stage) = nullptr;
 inline int VenueIndex(int id);
 
 inline bool Trace() { return REXCVAR_GET(ufc3_trace_venues); }
@@ -822,10 +827,34 @@ extern "C" REX_FUNC(sub_8299C188) {
 
 // The stage of the cursor (and "is it Any?") as the stock list would answer
 // for the entry's base slot; a confirm in progress notes the extra venue.
+// "Any" on the UFC list: the stock game draws only from its own arenas. The first time a confirm reads the cursor
+// while it sits on "Any", one entry is drawn from the whole list (stock arenas and extra venues alike, "Any" itself
+// left out) and the cursor stands on it until the confirm returns, so the confirm treats it exactly as a pick of
+// that entry (stage, venue, default referee). VenueConfirm puts the cursor back on "Any" afterwards.
+namespace ufc3_venues {
+inline int g_any_saved_v = -1;   // cursor to put back after the confirm (-1 = no draw in this confirm)
+inline bool g_any_checked = false;
+inline void DrawForAny(uint8_t* base) {
+  Screen& s = g_screen;
+  if (g_confirm_depth <= 0 || g_any_checked || s.pride || s.in_input) return;
+  g_any_checked = true;
+  const int v = CurV(base);
+  if (s.list[v].venue >= 0 || s.list[v].slot != 0 || s.list.size() < 3) return;
+  static std::mt19937 rng{std::random_device{}()};
+  int pick = 1 + int(rng() % uint32_t(s.list.size() - 1));   // entry 0 = "Any"
+  if (s.list[pick].venue < 0 && s.list[pick].slot == 0) return;
+  g_any_saved_v = s.v;
+  s.v = pick;
+  const Entry& e = s.list[pick];
+  REXLOG_INFO("[venues] 'Any' -> {}", e.venue >= 0 ? Venues()[e.venue].name : "stock slot " + std::to_string(e.slot));
+}
+}  // namespace ufc3_venues
+
 inline void WithStockCursor(PPCContext& ctx, uint8_t* base, void (*fn)(PPCContext&, uint8_t*), bool note) {
   using namespace ufc3_venues;
   uint32_t m = ctx.r3.u32;
   if (!Ours(m)) return fn(ctx, base);
+  DrawForAny(base);
   const Entry& e = g_screen.list[CurV(base)];
   uint32_t sel = Load32(base, m + kSel);
   Store32(base, m + kSel, g_screen.pride ? 0 : uint32_t(e.slot));
@@ -840,6 +869,7 @@ inline void WithStockCursor(PPCContext& ctx, uint8_t* base, void (*fn)(PPCContex
 extern "C" REX_FUNC(sub_8299C410) {
   using namespace ufc3_venues;
   const bool ours = Ours(ctx.r3.u32) && !g_screen.pride;
+  if (ours) DrawForAny(base);   // before reading the entry: "Any" may stand for an extra venue in this confirm
   const int venue = ours ? g_screen.list[CurV(base)].venue : -1;
   WithStockCursor(ctx, base, __imp__sub_8299C410, true);
   // An extra UFC venue is its own base stage: on the 5-round list (table 0x82107C74) stages 2, 1 and 30 have no slot
@@ -854,14 +884,17 @@ extern "C" REX_FUNC(sub_8299B8C8) { WithStockCursor(ctx, base, __imp__sub_8299B8
 // pick (sub_8299B848, the referee of the cursor; "Any" = random) as id * 100 at settings +0xA1D0; when that pick
 // was "Any" and the confirmed venue has a default_ref, the field gets the default instead. A referee picked by
 // name, stock venues and PRIDE stay as they were.
-inline void DefaultRef(uint8_t* base, uint32_t picks_before, uint32_t m) {
+// The confirm functions run every frame on the screen; only a call that confirmed (the pick or SetStage ran inside
+// it) touches the field, else the last fight's venue (still g_active) wrote its default over the screen's value
+// every frame (and over quick_fight.h's no-confirm sentinel: a false confirm with the old venue, VENUE-CHAIN-STALE).
+inline void DefaultRef(uint8_t* base, uint32_t picks_before, uint32_t sets_before, uint32_t m) {
   using namespace ufc3_venues;
   if (g_active < 0) return;
   const Venue& v = Venues()[g_active];
   if (!v.default_ref || v.pride || base[kSettings + 0x32922] == 1 || base[kSettings + 0x32922] == 2) return;
   bool any;
   if (ufc3_ref::g_picks != picks_before) any = ufc3_ref::g_pick_any;   // the pick ran inside this confirm
-  else if (ufc3_ref::IsScreen(base, m)) any = Load32(base, m + ufc3_ref::kCursor) == 0;
+  else if (g_confirm_sets != sets_before && ufc3_ref::IsScreen(base, m)) any = Load32(base, m + ufc3_ref::kCursor) == 0;
   else return;
   uint32_t old = Load32(base, kSettings + 0xA1D0);
   if (!any) {
@@ -879,13 +912,21 @@ inline void DefaultRef(uint8_t* base, uint32_t picks_before, uint32_t m) {
 
 inline void VenueConfirm(PPCContext& ctx, uint8_t* base, void (*fn)(PPCContext&, uint8_t*)) {
   using namespace ufc3_venues;
+  if (g_confirm_depth == 0) {
+    g_any_checked = false;
+    g_any_saved_v = -1;
+  }
   ++g_confirm_depth;
   g_pending_set = false;
-  const uint32_t picks = ufc3_ref::g_picks, m = g_screen.m;
+  const uint32_t picks = ufc3_ref::g_picks, sets = g_confirm_sets, m = g_screen.m;
   fn(ctx, base);
   --g_confirm_depth;
   g_pending_set = false;
-  if (g_confirm_depth == 0) DefaultRef(base, picks, m);
+  if (g_confirm_depth == 0 && g_any_saved_v >= 0) {   // back on "Any" (the screen may show it again)
+    if (g_screen.m == m && g_any_saved_v < int(g_screen.list.size())) g_screen.v = g_any_saved_v;
+    g_any_saved_v = -1;
+  }
+  if (g_confirm_depth == 0) DefaultRef(base, picks, sets, m);
 }
 
 namespace ufc3_venues {
@@ -1006,7 +1047,10 @@ namespace ufc3_venues { inline void SyncTransition(uint8_t* base); }
 extern "C" REX_FUNC(sub_82ED9C08) {
   using namespace ufc3_venues;
   RetargetPrideStage(ctx);   // fight area: PRIDE-list venue on a non-PRIDE base arena
+  if (g_stage_retarget && g_confirm_depth <= 0 && g_career_pick == kCareerUntouched)
+    if (int s = g_stage_retarget(base, ctx.r4.s32); s >= 0 && s != ctx.r4.s32) ctx.r4.s64 = s;
   int stage = ctx.r4.s32;
+  if (g_confirm_depth > 0) ++g_confirm_sets;
   const auto& venues = Venues();
   if (!venues.empty()) {
     int before = g_active;
@@ -1568,7 +1612,7 @@ constexpr uint32_t kHudSlots[] = {576,     // exh_*         in-fight HUD (timer 
                                   29376};  // menu/Textures/tot_sp.mpc  tale-of-the-tape sponsor
 constexpr uint32_t kHudSlotBytes = 256;
 constexpr uint32_t kGameModePtr = 0x83574A00;   // [ ] -> object; byte +12 = game mode (sub_82EE8980)
-constexpr int kModeCareer = 10, kModeEvent = 11;
+constexpr int kModeCareer = 10, kModeEvent = 11, kModeTitle = 6;
 // The venue list is exhibition-only; a career fight staged by the career director is the one exception.
 inline bool ModeBlocksVenue(int mode) {
   if (mode == kModeCareer) return !g_career_active;
@@ -1960,18 +2004,29 @@ inline std::filesystem::path StockWalkFile(int stage) {
   std::snprintf(b, sizeof b, "stage_%02d_walkouts.txt", stage);
   return StageDir() / b;
 }
+inline int GameMode(uint8_t* base) {
+  uint32_t mo = Load32(base, kGameModePtr);
+  return mo ? int(base[mo + 12]) : -1;
+}
+// Not in career, event or Title Mode (6). Title Mode's ladder fights at Pearl at the Palms looped tale of the tape ->
+// referee -> tale of the tape with entrances forced there, then sat on the circling arena-lights camera for good
+// (TITLE-MODE-FIGHT2-HANG 12-06: its flow has no walkout states for a Fight Night arena). Tournament (8) keeps them.
 inline bool StockWalkouts(uint8_t* base, int stage) {
   static signed char known[100];          // 0 unknown, 1 yes, -1 no
   if (g_active >= 0 || stage < 0 || stage >= 100) return false;
   if (!known[stage]) known[stage] = std::filesystem::exists(StockWalkFile(stage)) ? 1 : -1;
   if (known[stage] < 0) return false;
-  uint32_t mo = Load32(base, kGameModePtr);
-  int mode = mo ? int(base[mo + 12]) : -1;
-  return mode != kModeCareer && mode != kModeEvent;
+  const int mode = GameMode(base);
+  return mode != kModeCareer && mode != kModeEvent && mode != kModeTitle;
 }
 // Entrances forced for this stage: an extra venue with walkouts on its base stage, or a stock arena's file.
+// An extra venue not in Title Mode: SetStage keeps it active while the stage stays its base arena, so a Title Mode
+// fight at the Palms after an exhibition on venue 51 would inherit it (Tournament picks extra venues: keeps them).
 inline bool WalkoutsForced(uint8_t* base, int stage) {
-  if (g_active >= 0) return !g_career_active && Venues()[g_active].walkouts && Venues()[g_active].base == stage;
+  if (g_active >= 0) {
+    return !g_career_active && GameMode(base) != kModeTitle && Venues()[g_active].walkouts &&
+           Venues()[g_active].base == stage;
+  }
   return StockWalkouts(base, stage);
 }
 }  // namespace ufc3_venues
@@ -1989,12 +2044,11 @@ extern "C" REX_FUNC(sub_82ED0C00) {
   bool force = WalkoutsForced(base, stage);
   if (force) Store32(base, kStage, 0);
   __imp__sub_82ED0C00(ctx, base);
-  if (force) {
-    Store32(base, kStage, uint32_t(stage));
-    if (Trace())
-      REXLOG_INFO("[venues] walkouts check ({}) -> {}",
-                  g_active >= 0 ? Venues()[g_active].name : fmt::format("stock stage {}", stage), ctx.r3.u32);
-  }
+  if (force) Store32(base, kStage, uint32_t(stage));
+  if (Trace())
+    REXLOG_INFO("[venues] walkouts check ({}, game mode {}) -> {}{}",
+                g_active >= 0 ? Venues()[g_active].name : fmt::format("stock stage {}", stage), GameMode(base),
+                ctx.r3.u32, force ? " (forced)" : "");
 }
 
 // PRIDE winner bar: the fight flow's state 10 (sub_8222BDF8, call returning to 0x8222C0B0) asks sub_82ED0CC8
@@ -3339,8 +3393,13 @@ REXCVAR_DEFINE_STRING(ufc3_ring_scenes, "", "ufc3",
 // (430/431 index 0000-0004, and 0400-0403 = same content as 02xx) takes the PRIDE decision line-up (referee raises
 // the winner's hand) via ufc3_ring_scene_fallback, with Buffer's UFC result cue (s4) and, for 431, the career
 // sections s7/s10 spliced in. 430/431 01xx/03xx/05xx and 0005 (other line-ups, no winner pair) stay UFC.
+// Between rounds (PT-AFFLICTION-ROUNDS, 2026-12-04): 370 (walk back to the corner), 380 (corner stool, 0xxx red /
+// 1xx blue / fighter-id takes) and 390 (out of the corner) are staged for the cage: at 67 the ropes ran through the
+// fighters' chests in the corner shots (selftest aff-rounds-a). The PRIDE groups e2370/e2380/e2390 have the same
+// index sets (2380 incl. every fighter-id take) and put the fighter, stool and crew in the ring corner. 395/396 (stand
+// up, ring girl, ref) have no PRIDE file and stay UFC (clean in the ring).
 REXCVAR_DEFINE_STRING(ufc3_ring_scene_groups,
-                      "331,360,410,411,420,430,431:2430,440,441,450:2441,451:2441", "ufc3",
+                      "331,360,370,380,390,410,411,420,430,431:2430,440,441,450:2441,451:2441", "ufc3",
                       "UFC cutscene groups whose script file comes from the PRIDE group (+2000, or <ufc>:<pride>) in a "
                       "ring-scenes venue");
 // Ring entrance (claude/ring-entrance-poles): with venue_<id>_ringentrance.txt as well, the full UFC entrance runs in
@@ -3435,9 +3494,15 @@ inline std::vector<std::string> RingSceneFiles(const std::string& name, bool ent
 // where the UFC one is ~4 s, so the round started ~5 s early and "It's time" (61CCFAE8, 0EE9D48F) played into the
 // live round: "x3" plays the PRIDE take's shot three times (same idle loop; ~4 s per fighter, the lines then end
 // before the bell as on a stock arena). 300 (red intro) is no longer spliced: it stays the stock UFC take (see
-// ufc3_ring_scene_groups). "x3" goes BEFORE "4u" so the repeats do not copy Buffer's closing cue 3 times (doubled
-// "gentlemen" + camera twitch, FINDINGS-ring-cage-swap.md "Intro timing at ring-scenes venues").
-REXCVAR_DEFINE_STRING(ufc3_ring_scene_splice, "360:x3/4u,430:4,431:4/7/10", "ufc3",
+// ufc3_ring_scene_groups). "x3" goes BEFORE "4" so the repeats do not copy Buffer's closing cue 3 times (doubled
+// "gentlemen" + camera twitch, FINDINGS-ring-cage-swap.md "Intro timing at ring-scenes venues"). "4", not "4u": the
+// 53 PRIDE corner takes whose UFC twin has cue 43DAC4C2 also carry 249CAF53, the referee's centre instructions (the
+// e350/e396 cue, already played by the UFC e350 just before); kept and tripled it made the ref say "gentlemen ..."
+// again up to 3 times per corner (AFFLICTION-REF-GENTLEMEN, 2026-12-06). The repeats carry no s4 at all.
+// RING-INTRO-REF-CORNER (2026-12-07): 360 is no longer swapped or spliced. The x3 repeat showed as the corner cut to each
+// fighter playing 3 times before the bell (owner, 67); the stock UFC e360 take is one ~4 s shot per fighter, so the timing
+// holds without it (selftest ric-b: one e360 shot, "It's time" resolved once). Use "360:x3/4" + group 360 to bring it back.
+REXCVAR_DEFINE_STRING(ufc3_ring_scene_splice, "360:4,430:4,431:4/7/10", "ufc3",
                       "Ring scenes: <ufc scene>:<shot-0 sections from the UFC script>[,...] spliced into the PRIDE "
                       "script ('4u' = union)");
 // Shot flags. Shot info +28 (u32) differs between the UFC and PRIDE takes of a group: UFC red intros (e300) and
@@ -3598,9 +3663,13 @@ inline bool SpliceInto(uint8_t* base, uint32_t ufc, uint32_t pride, const std::v
     return false;
   };
   for (const SpliceOp& op : rule) {
-    if (op.mode == 'x') {
+    if (op.mode == 'x') {   // the repeats carry no dialogue cues (s4): each cue fires once, from the first copy
       const std::vector<PmsShot> once = p;
-      for (int k = 1; k < op.sec; ++k) p.insert(p.end(), once.begin(), once.end());
+      for (int k = 1; k < op.sec; ++k)
+        for (PmsShot s : once) {
+          s.sec[3].clear();
+          p.push_back(std::move(s));
+        }
       continue;
     }
     const int i = op.sec, n = kPmsSecSize[i];
@@ -3722,7 +3791,75 @@ extern "C" REX_FUNC(sub_827A7C68) {
 REXCVAR_DEFINE_STRING(ufc3_ring_scene_rules, "410=59,440=60,441=60,450=60,451=60", "ufc3",
                       "Ring scenes: <ufc scene>=<index rule>[,...]: take-index rule (sub_822C5050) used for that UFC "
                       "scene in a ring-scenes venue (the PRIDE template's rule for scene+2000)");
+// PRIDE finish flow (PT-RING-FINISH-FLOW, owner 2026-12-04). Stock PRIDE after a KO/TKO/sub plays 2410 (the winner's
+// post-fight celebration, loser left down), 2420 (index -1 = none), then 2440 after the replay: its list has NO line-up
+// (e2430 only holds the decision line-ups 0200-0203). The UFC finish list is 410, 420, 430, 440. Take rule 21
+// (sub_822C3C20, the 430/431 index): list ctx +356 != 0 (finish) -> 0000-0005 (+100), else 02xx/04xx (+100), so an
+// index below 200 is a finish line-up. With ufc3_ring_finish_lineup off, a ring-scenes venue gets index -1 for it,
+// the game's own "no take" value (as 420), and the flow goes straight from the celebration to the result. Decisions
+// keep the PRIDE hand-raise line-up (e2430_0200-0203).
+REXCVAR_DEFINE_BOOL(ufc3_ring_finish_lineup, false, "ufc3",
+                    "Ring scenes: true = keep a post-finish line-up (430/431 0xxx/1xxx) at ring-scenes venues; false = "
+                    "the stock PRIDE flow (no line-up after a KO/TKO/sub)");
+// Celebration pool: rule 60 (sub_822C42B0) reads the winner's own celebration field (finish: record +48, 3xx-5xx;
+// decision: +16, 3-34). e2440/e2441 hold 69 takes: three finish blocks 300-305 / 400-405 / 500-505 (rule 60 picks
+// the block from a settings flag and list ctx +204; 4xx = the title-belt celebration, seen in ko-new-67 with 0404
+// in a non-title fight, so a pick never leaves its block), the decision set 3-25/30-34, and fighter-id signature
+// takes (41, 46, ... 263, 278). Owner: "whatever the pride celebrations are have all of them": a result inside a
+// set is replaced by a random take of that set (440/441/450/451 at a ring-scenes venue: finish and decision, red and
+// blue, exhibition and career); a signature take is kept. Empty = the fighter's own field as before.
+// KEN-HOWL-AGAIN (12-06): the decision set was 3-25/30-34, but 6, 10, 11, 13-24 are one stock fighter's signature
+// (decision field +0xC0 on the disc: 13 = Rampage's howl 3626, 14 Liddell, 19 Franklin, 24 St-Pierre, ...; 8 / 12 a
+// handful), so any winner could howl. Only the shared takes stay: 3-5 (12-30 fighters each), 25, 30-34.
+// OFF by default (owner 12-07): the pool was a misread. Ring venues only needed the PRIDE scenes (no happy KO'd loser);
+// every fighter keeps his own celebration field. The pool code stays for anyone who sets the cvar.
+REXCVAR_DEFINE_STRING(ufc3_ring_celebration_pool, "", "ufc3",
+                      "Ring scenes: celebration take sets <lo-hi>[/<lo-hi>...][,<set>...]: a rule-60 result inside a set "
+                      "is replaced by a random take of that set (empty = off)");
 namespace ufc3_venues {
+inline bool InRanges(const std::string& set, int v, std::vector<int>* all) {
+  std::stringstream in(set);
+  std::string r;
+  bool hit = false;
+  while (std::getline(in, r, '/')) {
+    int lo = -1, hi = -1;
+    const int n = std::sscanf(r.c_str(), "%d-%d", &lo, &hi);
+    if (n == 1) hi = lo;
+    if (n < 1 || lo < 0 || hi < lo) continue;
+    if (v >= lo && v <= hi) hit = true;
+    if (all)
+      for (int i = lo; i <= hi; ++i) all->push_back(i);
+  }
+  return hit;
+}
+inline int CelebrationPick(int index) {
+  std::stringstream in(REXCVAR_GET(ufc3_ring_celebration_pool));
+  std::string set;
+  while (std::getline(in, set, ',')) {
+    std::vector<int> all;
+    if (!InRanges(set, index, &all) || all.empty()) continue;
+    static std::mt19937 rng{std::random_device{}()};
+    return all[std::uniform_int_distribution<size_t>(0, all.size() - 1)(rng)];
+  }
+  return index;
+}
+// After the stock rule: the finish line-up drop and the celebration pool (both only at a ring-scenes venue).
+inline void RingFinishFlow(uint8_t* base, PPCContext& ctx, int scene) {
+  if (!RingScenesActive(base)) return;
+  const int index = ctx.r3.s32;
+  if ((scene == 430 || scene == 431) && index >= 0 && index < 200 && !REXCVAR_GET(ufc3_ring_finish_lineup)) {
+    ctx.r3.u64 = uint64_t(int64_t(-1));
+    REXLOG_INFO("[ring_scenes] {} finish line-up {:04d} dropped (PRIDE finish flow)", scene, index);
+    return;
+  }
+  if (scene == 440 || scene == 441 || scene == 450 || scene == 451) {
+    const int pick = CelebrationPick(index);
+    if (pick != index) {
+      ctx.r3.u64 = uint64_t(int64_t(pick));
+      REXLOG_INFO("[ring_scenes] {} celebration {:04d} -> {:04d} (PRIDE pool)", scene, index, pick);
+    }
+  }
+}
 constexpr uint32_t kTakeRuleRet = 0x822C5B24;   // return address of the rule call in the list builder sub_822C5A20
 inline void RingSceneRule(uint8_t* base, PPCContext& ctx, bool after) {
   if (uint32_t(ctx.lr) != kTakeRuleRet) return;
@@ -3733,6 +3870,7 @@ inline void RingSceneRule(uint8_t* base, PPCContext& ctx, bool after) {
   if (after) {
     if (Trace())
       REXLOG_INFO("[ring_scenes] take: scene {} rule {} -> index {}", scene, stock_rule, ctx.r3.s32);
+    RingFinishFlow(base, ctx, scene);
     TakeIndex(base, ctx, entry, scene);
     return;
   }

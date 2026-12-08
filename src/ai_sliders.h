@@ -16,11 +16,13 @@
 //   607  ufc3_ai_skill         int32   -1 - 100  -1       -1 = the menu's CPU level; 0-100 = blend across the 5 levels
 //   608  ufc3_ai_adapt         double  0 - 1     0.0      percent: habit learning (reserved, no script reads it yet)
 //   601-603 also have _red / _blue (same range, x the plain cvar; the product is clamped to the range): the corner
-//   whose script asks (AskingCorner), so CPU vs CPU can be tuned per corner. Note: the scripts read 601 (reaction)
+//   whose script asks (AskingCorner), so CPU vs CPU can be tuned per corner (settings-file lines only, no menu row:
+//   game_menus.h kCornerCvars). 604 (td_defence) is the CPU TAKEDOWN DEFENCE row. Note: the scripts read 601 (reaction)
 //   only with ufc3_ai_fair on; with fair off it changes nothing.
 //   609  (no cvar)             int     0 - 255   0        AI profile of the asking corner, set by C++ for one fight:
 //                                                         ufc3_ai::SetProfile(corner, id) at fight setup, ClearProfiles()
-//                                                         after it. 0 = none, 1 = boss (reserved; no script reads it yet)
+//                                                         after it. 0 = none, 1 = boss: no script reads 609, the exe
+//                                                         applies it to that corner's 601-607 (BossValue; legend fights)
 //   650  ufc3_ai_leglock       string            ""       1 = the asking fighter hunts leg locks (listed in the cvar,
 //                                                         or while it is empty in the pack's legend_strikes.txt
 //                                                         'leglock' lines), else 0. Read by the ai_overhaul hook in
@@ -28,6 +30,8 @@
 //   651  ufc3_ai_clinchthrow   string            ""       1 = the asking fighter ties up whenever he is at clinch range
 //                                                         ('clinchthrow' lines), else 0. Read by the ai_overhaul hook
 //                                                         in Action_0 (build.py CLINCHTHROW)
+//   652  (no cvar)             int     0 / 1              the asking corner (0 red, 1 blue): keys the overhaul's
+//                                                         per-fighter pattern memory (build.py AIO_Rep)
 //
 // Simulation safety (online lockstep): the values feed GameSys.Random draws, so both peers must run the same numbers.
 // They live only in cvars; the netplay handshake sends All() and refuses a mismatch, or applies the host's set.
@@ -96,6 +100,7 @@ constexpr int kProfileId = 609;
 constexpr int kProfileNone = 0, kProfileBoss = 1;
 constexpr int kLegLockId = 650;  // 610-614 + 630-643 are taken on claude/ai-stage-b
 constexpr int kClinchThrowId = 651;
+constexpr int kCornerId = 652;
 
 // Per-fight, per-corner AI profile (career special encounters and the like). Set at fight setup by the code that
 // builds the fight and knows the corner (0 = red, 1 = blue); clear when the fight is over. Simulation state: an
@@ -178,8 +183,31 @@ inline int Pct(double v, double lo, double hi) { return int(std::lround(std::cla
 // The _red / _blue factor of the asking corner (1.0 when unknown).
 inline double CornerK(int corner, double red, double blue) { return corner == 0 ? red : corner == 1 ? blue : 1.0; }
 
+// Boss profile (legend_fights.h, LEGEND-HARDER 12-06): the user's sliders may not weaken him. Reaction 0.6 of the
+// fair delay (still a floor, not frame one), reversal / aggression / sub speed at least these, full takedown defence,
+// the overhaul's top-level values (skill 100). Fair stays as set: no rate above the level-4 caps.
+inline void BossValue(int id, int& out) {
+  switch (id) {
+    case 601: out = std::min(out, 60); break;
+    case 602: out = std::max(out, 100); break;
+    case 603: out = std::max(out, 130); break;
+    case 604: out = 100; break;
+    case 605: out = std::max(out, 115); break;
+    case 607: out = 100; break;
+    default: break;
+  }
+}
+
+inline bool ValueRaw(int id, int& out, int corner);
+
 // Script value of slider id (600..608) for the asking corner (-1 = unknown); false for an id that is not a slider.
 inline bool Value(int id, int& out, int corner = -1) {
+  if (!ValueRaw(id, out, corner)) return false;
+  if ((corner == 0 || corner == 1) && g_profile[corner].load() == kProfileBoss) BossValue(id, out);
+  return true;
+}
+
+inline bool ValueRaw(int id, int& out, int corner) {
   switch (id) {
     case 600: out = REXCVAR_GET(ufc3_ai_fair) ? 1 : 0; return true;
     case 601:
@@ -240,8 +268,14 @@ inline void Trace(int corner, int id) {
 //   700+w  WaitAttack outcome, w = wait ticks (0 = attacks now)    800  stock WaitAttack path (fair off, aggression 100)
 //   801    reaction gate asked     802  gate open (acts this tick) 900+r  reversal / transition-block rate in %
 //   1100+w reaction delay ticks (fair on)   1300+r  that rate before the reversal slider   2000+s  submission speed / 1000
+//   1500+r pattern read at a transition window, r = repeats of that start spot (0 = fresh)
+//   1600+o*10+r  a transition window closed: o = 0 went through (the CPU's spot changed), 1 reversed (spot changed
+//                after a CPU reversal act), 2 blocked (same spot after a CPU reversal / block act), 3 no change (same
+//                spot, no act: stopped elsewhere / faked / a retry inside the window); r = its repeats
+//   803    stand-up defence flag asked (FAIR gate, Hard / Ultimate)   804  armed this tick
 constexpr int kPingFirst = 700, kPingEnd = 4000;
-enum PingKind { kWait, kStockWait, kGate, kGateOpen, kRate, kSubSpeed, kDelay, kRateBase, kKinds };
+enum PingKind { kWait, kStockWait, kGate, kGateOpen, kRate, kSubSpeed, kDelay, kRateBase, kRep, kArmAsk, kArmed, kKinds };
+inline std::atomic<uint32_t> g_outcome[3][4][4] = {};  // corner, outcome, repeats
 inline std::atomic<uint32_t> g_ping_n[3][kKinds] = {};
 inline std::atomic<uint64_t> g_ping_sum[3][kKinds] = {};
 
@@ -251,9 +285,16 @@ inline void Ping(int corner, int id) {
   else if (id == 800) k = kStockWait, v = 0;
   else if (id == 801) k = kGate, v = 0;
   else if (id == 802) k = kGateOpen, v = 0;
+  else if (id == 803) k = kArmAsk, v = 0;
+  else if (id == 804) k = kArmed, v = 0;
+  else if (id >= 1600 && id < 1640) {
+    if ((id - 1600) % 10 < 4) g_outcome[corner < 0 ? 2 : corner][(id - 1600) / 10][(id - 1600) % 10].fetch_add(1);
+    return;
+  }
   else if (id >= 900 && id <= 1000) k = kRate, v = id - 900;  // rate 0..100 inclusive
   else if (id >= 1100 && id < 1300) k = kDelay, v = id - 1100;
   else if (id >= 1300 && id <= 1400) k = kRateBase, v = id - 1300;
+  else if (id >= 1500 && id < 1510) k = kRep, v = id - 1500;
   else if (id >= 2000) k = kSubSpeed, v = id - 2000;
   else return;
   int c = corner < 0 ? 2 : corner;
@@ -261,6 +302,8 @@ inline void Ping(int corner, int id) {
   g_ping_sum[c][k].fetch_add(uint64_t(v), std::memory_order_relaxed);
   static std::atomic<uint32_t> no_wait[3] = {};
   if (k == kWait && v == 0) no_wait[c].fetch_add(1, std::memory_order_relaxed);
+  static std::atomic<uint32_t> repeats[3] = {};
+  if (k == kRep && v > 0) repeats[c].fetch_add(1, std::memory_order_relaxed);
   if (!REXCVAR_GET(ufc3_ai_trace)) return;
   static std::atomic<uint64_t> next{0};
   uint64_t now = GetTickCount64(), n = next.load();
@@ -271,11 +314,35 @@ inline void Ping(int corner, int id) {
   };
   for (int cc = 0; cc < 3; ++cc)
     REXLOG_INFO("[ai] count corner {}: attack decisions {} (at once {}, mean wait {:.1f}) stock {} gate {}/{} open "
-                "rate rolls {} (mean {:.1f} %, before slider {:.1f} %) sub {} (mean speed {:.0f}) delays {} (mean {:.1f})",
+                "rate rolls {} (mean {:.1f} %, before slider {:.1f} %) sub {} (mean speed {:.0f}) delays {} (mean {:.1f}) "
+                "windows {} (repeats {}, mean {:.2f})",
                 cc == 2 ? -1 : cc, g_ping_n[cc][kWait].load(), no_wait[cc].load(), mean(cc, kWait),
                 g_ping_n[cc][kStockWait].load(), g_ping_n[cc][kGateOpen].load(), g_ping_n[cc][kGate].load(),
                 g_ping_n[cc][kRate].load(), mean(cc, kRate), mean(cc, kRateBase), g_ping_n[cc][kSubSpeed].load(), mean(cc, kSubSpeed) * 1000.0,
-                g_ping_n[cc][kDelay].load(), mean(cc, kDelay));
+                g_ping_n[cc][kDelay].load(), mean(cc, kDelay), g_ping_n[cc][kRep].load(), repeats[cc].load(),
+                mean(cc, kRep));
+  // one line per corner: closed windows by outcome x repeats, and the fail share (reversal + block acts)
+  static const char* kOut[4] = {"through", "reversed", "blocked", "no-change"};
+  for (int cc = 0; cc < 3; ++cc) {
+    uint32_t all = 0, fail = 0;
+    std::string s;
+    for (int o = 0; o < 4; ++o) {
+      uint32_t row = 0;
+      s += fmt::format(" {} [", kOut[o]);
+      for (int r = 0; r < 4; ++r) {
+        uint32_t m = g_outcome[cc][o][r].load();
+        row += m;
+        s += fmt::format("{}{}", r ? "/" : "", m);
+      }
+      s += "]";
+      all += row;
+      if (o == 1 || o == 2) fail += row;
+    }
+    if (!all && !g_ping_n[cc][kArmAsk].load()) continue;
+    REXLOG_INFO("[ai] outcome corner {}: windows {} (r0/r1/r2/r3){} fail {:.0f} % | stand-up armed {}/{}",
+                cc == 2 ? -1 : cc, all, s, all ? 100.0 * fail / all : 0.0, g_ping_n[cc][kArmed].load(),
+                g_ping_n[cc][kArmAsk].load());
+  }
 }
 
 // PT-CPU-TAKEDOWNS: every stand-up / clinch takedown node is masked out at CPU level 0 (tree mask bit 0x20; walker
@@ -343,6 +410,8 @@ extern "C" REX_FUNC(sub_82D95C70) {
     value = ufc3_ai::LegLock(base);
   } else if (id == ufc3_ai::kClinchThrowId) {
     value = ufc3_ai::ClinchThrow(base);
+  } else if (id == ufc3_ai::kCornerId) {
+    value = corner;
   } else if (!ufc3_ai::Value(int(id), value, corner)) {
     __imp__sub_82D95C70(ctx, base);
     return;

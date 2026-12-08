@@ -170,6 +170,7 @@ inline void Dump(PPCContext& ctx, uint8_t* base, uint32_t select, const char* ta
 // Per side: the class its list holds (-1 = not split yet / screen gone).
 inline int g_class[2] = {-1, -1};
 inline uint32_t g_select = 0;
+inline std::atomic<int> g_legend_block{-1};  // legend_fights.h: the block the locked legend holds (LB / RB never flip it)
 inline std::atomic<int> g_flip[2] = {};    // queued LB (-1) / RB (+1) steps per side
 inline std::atomic<uint64_t> g_select_tick{0};
 
@@ -340,7 +341,13 @@ inline const PoolEntry* PoolFind(int32_t id) {
 
 // One side's redraw after its list changed (the stock class refresh order, sub_8298C0A0): category, landing (3D
 // preview + 2D render), slot flag, portrait column, category tabs, name bar.
+// Side object +44 + 4*cat = the row each category (column) last had; LEFT / RIGHT jump to first + row with no bounds
+// check (sub_829A1358). Rows kept from the old class ran past a shorter new list: LW col 1 row 20 -> RB -> FW -> RIGHT
+// read past FW's column -> chara\-4019920 + null read (idl-select-all). Every category starts at its top again;
+// sub_829A13C8 below sets the cursor's own category.
 inline void Refresh(PPCContext& ctx, uint8_t* base, uint32_t select, int side, int32_t pick) {
+  if (uint32_t obj = L32(base, select + kSideObj[side]))
+    for (uint32_t cat = 0; cat < kCats; ++cat) S32(base, obj + 44 + 4 * cat, 0);
   PPCContext c = ctx;
   c.r3.u64 = select;
   c.r4.u64 = SideBlock(base, select, side);  // block index, not the screen side
@@ -611,6 +618,8 @@ inline void OnPad(uint8_t* base, uint32_t user, uint16_t buttons) {
     if (obj && L32(base, obj + 24) == 3 && other && L32(base, other + 24) != 3) side ^= 1;
     why = "no side pad: last moved side";
   }
+  // A legend encounter: the legend's class stays (owner 12-07 17:55); the pad flips the player's side whatever +3480 says.
+  if (side >= 0 && g_legend_block.load() >= 0 && int(SideBlock(base, g_select, side)) == g_legend_block.load()) side ^= 1;
   REXLOG_INFO("[openweight] pad {} {} -> side {} ({}; side pads {} / {}, +3480 {}, +24 {} / {}, +64 {} / {})", user,
               prb ? "RB" : "LB", side, why, p0, p1, cur, o0 ? int32_t(L32(base, o0 + 24)) : -9,
               o1 ? int32_t(L32(base, o1 + 24)) : -9, o0 ? int32_t(L32(base, o0 + 64)) : -9,

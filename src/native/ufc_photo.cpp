@@ -42,6 +42,7 @@
 //   into bone-name matrices for posed_mimic.py.
 
 #include "ufc_photo.h"
+#include "ufc_settings_menu.h"
 #include "ufc_lid_blend.h"
 
 #include <algorithm>
@@ -989,7 +990,7 @@ struct UiState {
   std::string toast;
   std::chrono::steady_clock::time_point toast_until{};
   float fov_deg = 45, speed = 200;
-  bool orbit = false, hud = false;
+  bool orbit = false, hud = false, live = false;
   std::string dir;
 };
 UiState &Ui() {
@@ -1025,46 +1026,97 @@ class PhotoOverlay final : public rex::ui::ImGuiDialog {
       g_wheel.fetch_add(int(io.MouseWheel * 120.0f));
     std::string toast, dir;
     float fov, speed;
-    bool orbit, hud;
+    bool orbit, hud, live;
     {
       UiState &u = Ui();
       std::lock_guard lock(u.mutex);
       if (std::chrono::steady_clock::now() < u.toast_until)
         toast = u.toast;
-      fov = u.fov_deg, speed = u.speed, orbit = u.orbit, hud = u.hud, dir = u.dir;
+      fov = u.fov_deg, speed = u.speed, orbit = u.orbit, hud = u.hud, live = u.live, dir = u.dir;
     }
     const float scale = std::max(1.0f, io.DisplaySize.y / 1080.0f);
     const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_AlwaysAutoResize |
                                    ImGuiWindowFlags_NoInputs | ImGuiWindowFlags_NoSavedSettings |
                                    ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoNav;
+    // Launcher look (launcher/Tabs/Theme.cs); pushed only around these two panels.
+    const ImVec4 kBg(0x0B / 255.f, 0x0B / 255.f, 0x0D / 255.f, 0.88f);
+    const ImVec4 kBorder(0x3A / 255.f, 0x3A / 255.f, 0x42 / 255.f, 1);
+    const ImVec4 kAccent(1.0f, 0x2A / 255.f, 0x2A / 255.f, 1);
+    const ImVec4 kTitle(1.0f, 0x5C / 255.f, 0x5C / 255.f, 1);
+    const ImVec4 kInk(0xF4 / 255.f, 0xF4 / 255.f, 0xF6 / 255.f, 1);
+    const ImVec4 kDim(0xB4 / 255.f, 0xB4 / 255.f, 0xBE / 255.f, 1);
+    const ImVec4 kGold(0xC9 / 255.f, 0xA2 / 255.f, 0x4B / 255.f, 1);
+    auto push_style = [&]() {
+      ImGui::PushStyleColor(ImGuiCol_WindowBg, kBg);
+      ImGui::PushStyleColor(ImGuiCol_Border, kBorder);
+      ImGui::PushStyleColor(ImGuiCol_Text, kInk);
+      ImGui::PushStyleColor(ImGuiCol_TextDisabled, kDim);
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 4.0f * scale);
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, std::max(1.0f, scale));
+      ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(14 * scale, 10 * scale));
+    };
+    auto pop_style = [&]() {
+      ImGui::PopStyleVar(3);
+      ImGui::PopStyleColor(4);
+    };
+    // Thin rule across the panel's content width.
+    auto rule = [&](const ImVec4 &col, float thick) {
+      ImVec2 p = ImGui::GetCursorScreenPos();
+      // Width comes from the window, but Dummy reserves height only, so the rule never feeds the auto-size.
+      float w = ImGui::GetWindowSize().x - 2 * ImGui::GetStyle().WindowPadding.x;
+      ImGui::GetWindowDrawList()->AddRectFilled(p, ImVec2(p.x + w, p.y + std::max(1.0f, thick * scale)),
+                                                ImGui::ColorConvertFloat4ToU32(col));
+      ImGui::Dummy(ImVec2(0, std::max(1.0f, thick * scale) + 4 * scale));
+    };
+    // Accent bar down the left edge of the panel.
+    auto accent_bar = [&]() {
+      ImVec2 p = ImGui::GetWindowPos(), sz = ImGui::GetWindowSize();
+      ImGui::GetWindowDrawList()->AddRectFilled(p, ImVec2(p.x + 4 * scale, p.y + sz.y),
+                                                ImGui::ColorConvertFloat4ToU32(kAccent), 4.0f * scale,
+                                                ImDrawFlags_RoundCornersLeft);
+    };
+    // Launcher look: Segoe UI Semibold from the settings menu's baked ladder (null = keep ImGui's default).
+    ImFont *semi = ufc3_settings_menu::SemiboldFont(15.0f * scale);
     if (g_help_on.load()) {
       ImGui::SetNextWindowPos(ImVec2(16 * scale, io.DisplaySize.y - 16 * scale), ImGuiCond_Always, ImVec2(0, 1));
-      ImGui::SetNextWindowBgAlpha(0.6f);
+      push_style();
+      if (semi) ImGui::PushFont(semi, semi->LegacySize);
       if (ImGui::Begin("##ufc3_photo_help", nullptr, flags)) {
-        ImGui::SetWindowFontScale(scale);
-        ImGui::TextColored(ImVec4(0.95f, 0.25f, 0.2f, 1), "PHOTO MODE");
+        if (!semi) ImGui::SetWindowFontScale(scale);
+        accent_bar();
+        ImGui::TextColored(kTitle, "PHOTO MODE");
         ImGui::SameLine();
         ImGui::TextDisabled("  %s camera   speed %.0f   FOV %.0f   HUD %s", orbit ? "orbit" : "free", speed, fov,
                             hud ? "on" : "off");
-        ImGui::Separator();
+        ImGui::SameLine();
+        ImGui::TextColored(live ? kTitle : kGold, "  %s", live ? "LIVE" : "FROZEN");
+        rule(kAccent, 1.0f);
         ImGui::TextUnformatted("Pad   L stick move   R stick look (R3: orbit)   LT / RT down / up");
         ImGui::TextUnformatted("      LB / RB zoom   D-pad left / right roll   D-pad up / down speed");
-        ImGui::TextUnformatted("      A photo   Y reset   BACK HUD   X hide this   B exit");
+        ImGui::TextUnformatted("      A photo   Y reset   BACK HUD   START live / frozen   X hide this   B exit");
+        ImGui::TextUnformatted("      LIVE: the fight plays on while the camera moves (your fighter stands idle)");
         ImGui::TextUnformatted("Keys  WASD move   Q / E down / up   arrows or right mouse drag look");
         ImGui::TextUnformatted("      wheel or - / = zoom   , / . roll   Shift fast   Ctrl slow   V orbit");
-        ImGui::TextUnformatted("      F12 photo   R reset   H HUD   F1 hide this   F6 or Esc exit");
+        ImGui::TextUnformatted("      F12 photo   R reset   H HUD   P live / frozen   F1 hide this   F6 or Esc exit");
+        rule(kGold, 1.0f);
         ImGui::TextDisabled("Photos: %s", dir.c_str());
       }
       ImGui::End();
+      if (semi) ImGui::PopFont();
+      pop_style();
     }
     if (!toast.empty()) {
       ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, 24 * scale), ImGuiCond_Always, ImVec2(0.5f, 0));
-      ImGui::SetNextWindowBgAlpha(0.6f);
+      push_style();
+      if (semi) ImGui::PushFont(semi, semi->LegacySize);
       if (ImGui::Begin("##ufc3_photo_toast", nullptr, flags)) {
-        ImGui::SetWindowFontScale(scale);
+        if (!semi) ImGui::SetWindowFontScale(scale);
+        accent_bar();
         ImGui::TextUnformatted(toast.c_str());
       }
       ImGui::End();
+      if (semi) ImGui::PopFont();
+      pop_style();
     }
   }
 };
@@ -1908,6 +1960,7 @@ void Tick(uint8_t *base) {
     u.speed = p.speed;
     u.orbit = p.orbit;
     u.hud = !p.hud_hidden;
+    u.live = !p.frozen;
     if (p.active && u.dir.empty())
       u.dir = PhotoDir().string();
   }
@@ -1931,7 +1984,7 @@ void Tick(uint8_t *base) {
     if (kedge['V']) { p.orbit = !p.orbit; if (p.orbit) SetPivot(); }
     if (kedge[VK_F1]) g_help_on.store(!g_help_on.load());
     if (kedge[VK_F12] || (!mnk && kedge[VK_SPACE])) TakePhoto();
-    if (dev && kedge['P']) p.frozen = !p.frozen;
+    if (kedge['P']) { p.frozen = !p.frozen; Toast(p.frozen ? "Frozen" : "Live: the fight plays on", 1.5); }
     if (dev && kedge['N']) {
       g_neutral.store(!g_neutral.load());
       BD_INFO("[photo] neutral face {}", g_neutral.load() ? "ON" : "off");
@@ -1940,6 +1993,7 @@ void Tick(uint8_t *base) {
   if (edge & 0x1000) TakePhoto();                                              // A
   if (edge & 0x8000) { p.need_capture = true; p.have_cam = false; p.orbit = false; }  // Y
   if (edge & 0x4000) g_help_on.store(!g_help_on.load());                       // X
+  if (edge & 0x0010) { p.frozen = !p.frozen; Toast(p.frozen ? "Frozen" : "Live: the fight plays on", 1.5); }  // START
   if (edge & 0x0020) p.hud_hidden = !p.hud_hidden;                             // BACK
   if (edge & 0x0080) { p.orbit = !p.orbit; if (p.orbit) SetPivot(); }          // R3
   if (edge & 0x0001) { p.speed = std::min(p.speed * 2.0f, 1600.0f); Toast(fmt::format("Camera speed {:.0f}", p.speed), 1.0); }
@@ -1948,8 +2002,17 @@ void Tick(uint8_t *base) {
     SetActive(base, false);
     return;
   }
-  if (!dev)
-    p.frozen = true;
+  // LIVE (player mode too): the fight plays on while the camera flies; it ends with the round.
+  if (!dev && !p.frozen) {
+    const uint32_t match = Load32(base, kMatchPtr);
+    if (!GuestPtr(match) || Load32(base, match + kMatchPhase) != 0xFFFFFFFFu ||
+        Load32(base, match + kMatchPaused) != 0) {
+      BD_INFO("[photo] the round ended while live: leaving");
+      Toast("Round over: photo mode closed", 2.5);
+      SetActive(base, false);
+      return;
+    }
+  }
   Freeze(base, p.frozen);
   if (!p.frozen && p.frozen_match)
     Freeze(base, false);

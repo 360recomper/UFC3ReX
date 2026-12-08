@@ -5,7 +5,8 @@
 //   <wait s> mark <text>        log "[testpad] mark <text>" (for ufc_selftest.py --on-log captures)
 // Buttons: A B X Y START BACK LB RB UP DOWN LEFT RIGHT. "hold=<s>" on a press line holds it longer (menus repeat).
 // "until=select" on a line: its wait starts only once SELECT FIGHTER is up (pair with quick fight's hold_select);
-// "until=options" the same for MATCH OPTIONS (quick fight's hold_options).
+// "until=options" the same for MATCH OPTIONS (quick fight's hold_options); "until=venue" for the venue/referee screen
+// before its confirm (quick fight's hold_venue: moves the cursor by hand, e.g. a next:-1 chain fight).
 // The input_script pads (sdk_patches 0029) run on wall time, so a press could fall inside one long frame (menu
 // picture loads) and never be seen: here a press stays down until the game has polled pad 0 at least twice AND
 // the hold time (default 0.05 s, short so menus do not auto-repeat) has passed, then stays up for 4 polls
@@ -26,6 +27,7 @@
 #include <rex/logging.h>
 
 #include "bare_knuckle.h"
+#include "quick_fight.h"  // ufc3_quick::g (until=venue)
 
 REXCVAR_DEFINE_STRING(ufc3_test_pad_script, "", "ufc3",
                       "Test aid: pad-0 presses from a file, each held until the game has seen it (see src/test_pad.h)");
@@ -36,6 +38,7 @@ struct Step {
   double wait = 0, hold = 0.05;
   bool until_select = false;  // the wait counts only once SELECT FIGHTER's frames run
   bool until_options = false; // ... once MATCH OPTIONS is the flow scene
+  bool until_venue = false;   // ... once quick fight's venue screen is up and not confirmed yet
   uint16_t buttons = 0;
   std::string mark;
 };
@@ -100,6 +103,10 @@ inline void Load() {
         s.until_options = true;
         continue;
       }
+      if (w == "until=venue") {
+        s.until_venue = true;
+        continue;
+      }
       std::transform(w.begin(), w.end(), w.begin(), [](unsigned char c) { return char(std::toupper(c)); });
       if (uint16_t b = Button(w)) s.buttons |= b;
       else REXLOG_ERROR("[testpad] unknown button '{}'", w);
@@ -128,6 +135,10 @@ inline uint16_t Tick(uint8_t* base) {
         return 0;
       }
       if (s.until_options && !OnMatchOptions(base)) {
+        g.since = std::chrono::steady_clock::now();
+        return 0;
+      }
+      if (s.until_venue && !(ufc3_quick::g.venue_seen && !ufc3_quick::g.confirmed)) {
         g.since = std::chrono::steady_clock::now();
         return 0;
       }

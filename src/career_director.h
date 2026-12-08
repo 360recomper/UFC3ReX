@@ -68,6 +68,7 @@
 #include <rex/ppc/func.h>
 
 #include "career_cap.h"
+#include "career_length.h"
 #include "career_reveal.h"
 #include "career_test_drive.h"
 #include "rules.h"
@@ -560,7 +561,7 @@ inline std::string FightLabel(const Rule& r) {
   if (r.kind == "rematch") return "REMATCH";
   if (r.kind == "rival") return "GRUDGE MATCH";
   if (r.kind == "comeback") return "COMEBACK FIGHT";
-  return "LEGEND FIGHT";
+  return "LEGENDARY ENCOUNTER";
 }
 
 inline ufc3_reveal::Card CalloutCard(const Rule& r, bool retry) {
@@ -984,7 +985,7 @@ inline void OnOffers(PPCContext& ctx, uint8_t* base, uint32_t match) {
     ufc3_career::S16(base, o + 12, uint16_t(s.armed->entry));
     // The game's pick marked the replaced opponent "offered" (+40 |= 4, sub_82306330); nothing clears it once he
     // is out of the list, so he stayed unpickable for good. A stock build then found too few free fighters and
-    // its opponent search widened endlessly (v1.1.10 on a career-roster save, b1-cmp3-booked38-v1110).
+    // its opponent search widened forever (v1.1.10 on a career-roster save, b1-cmp3-booked38-v1110).
     if (was != s.armed->entry && EntryLive(base, was)) {
       uint32_t e = EntryAt(base, was);
       ufc3_career::S32(base, e + 40, L32(base, e + 40) & ~4u);
@@ -1094,22 +1095,20 @@ extern "C" REX_FUNC(sub_82309F10) {
     if (!stage_swapped && !r->venues.empty())
       REXLOG_INFO("[director] '{}': none of its venues is installed; the event's own stage", r->name);
   }
-  // Rules for the encounter fight only (rules.h; read at fight load, after this setup). Any other fight of the player
-  // puts the player's own back (an encounter fight left without a result, e.g. quit mid-fight).
+  // Rules for the player's career fight only (rules.h; read at fight load, after this setup; popped after its result
+  // and on the main menu): the stock set (StockFightRules: the career event's own rules, never the player's saved
+  // exhibition preset, TOUR-RULES-LEAK) with an encounter's own rules / rounds on top.
   if (r && (!r->rules.empty() || r->rounds > 0 || r->round_minutes > 0)) {
-    std::vector<std::pair<std::string, std::string>> set;
-    if (!r->rules.empty()) {
-      set = {{"ufc3_rules", r->rules}, {"ufc3_rule_ground_strikes", "-1"}, {"ufc3_rule_elbows", "-1"}};
-    }
+    ufc3_rules::RuleSet set;
+    if (!r->rules.empty()) set.emplace_back("ufc3_rules", r->rules);
     if (r->rounds > 0 || r->round_minutes > 0) {
       set.emplace_back("ufc3_rule_round_format", "custom");
       set.emplace_back("ufc3_rule_rounds", std::to_string(r->rounds > 0 ? r->rounds : -1));
       set.emplace_back("ufc3_rule_round_minutes", std::to_string(r->round_minutes > 0 ? r->round_minutes : -1));
-      set.emplace_back("ufc3_rule_first_round_minutes", "-1");
     }
-    ufc3_rules::PushFightRules(set, "encounter '" + r->name + "'");
+    ufc3_rules::PushFightRules(ufc3_rules::StockFightRules(set), "encounter '" + r->name + "'");
   } else if (c0 == kPlayerIdx || c1 == kPlayerIdx) {
-    ufc3_rules::PopFightRules(base, "career fight without encounter rules");
+    ufc3_rules::PushFightRules(ufc3_rules::StockFightRules(), "career fight (stock rules)");
   }
   __imp__sub_82309F10(ctx, base);
   if (stage_swapped) ufc3_legacy_roster::Store32(base, ev + 44, ev_stage);
@@ -1145,6 +1144,14 @@ extern "C" REX_FUNC(sub_82309B50) {
   const int test_win_mode = REXCVAR_GET(ufc3_career_encounter_test_win);
   const bool test_win = g.in_setup && g.st.armed &&
                         (test_win_mode == 1 || (test_win_mode == 2 && g.st.armed->retry));
+  if (REXCVAR_GET(ufc3_test_career_quickwin)) {  // TEST ONLY: player maxed, opponent idle (pad 1, no input)
+    if (entry == kPlayerIdx) {
+      for (uint32_t k = 156; k < 178; ++k) base[rec + k] = 100;
+    } else {
+      ufc3_career::S32(base, cb + 4, 1);
+    }
+    REXLOG_INFO("[career] test quickwin: player maxed, opponent idle (corner {} entry {})", corner, entry);
+  }
   if (entry == kPlayerIdx) {
     if (g.pad_saved && !(g.in_setup && test_win)) {  // after an autopilot fight: the pad plays this corner again
       ufc3_career::S32(base, cb + 4, g.pad_value);

@@ -19,16 +19,19 @@ inline const Scale kScales[] = {
     {"LIST_GS_AI2", 9, 4, false, {"0", "0.25", "0.5", "0.75", "1", "1.25", "1.5", "1.75", "2"}},  // 0% | 25% | 50% | 75% | 100% | 125% | 150% | 175% | 200%
     {"LIST_GS_REACT", 8, 4, false, {"0", "0.25", "0.5", "0.75", "1", "1.5", "2", "3"}},  // 0% | 25% | 50% | 75% | 100% | 150% | 200% | 300%
     {"LIST_GS_SUB", 10, 5, false, {"0.5", "0.6", "0.7", "0.8", "0.9", "1", "1.1", "1.2", "1.35", "1.5"}},  // 50% | 60% | 70% | 80% | 90% | 100% | 110% | 120% | 135% | 150%
-    {"LIST_GS_SKILL", 10, 0, false, {"-1", "0", "20", "40", "50", "60", "70", "80", "90", "100"}},  // MENU CHOICE | 0 | 20 | 40 | 50 | 60 | 70 | 80 | 90 | 100
-    {"LIST_GS_OFFON", 2, 0, true, {"false", "true"}},  // OFF | ON
-    {"LIST_GS_PRESET", 4, 0, true, {"game", "ufc", "pride", "valetudo"}},  // MENU CHOICE | UFC | PRIDE | VALE TUDO
-    {"LIST_GS_TRI", 3, 0, false, {"-1", "0", "1"}},  // PRESET | OFF | ON
-    {"LIST_GS_ROUNDS", 6, 0, false, {"-1", "1", "2", "3", "4", "5"}},  // MENU CHOICE | 1 | 2 | 3 | 4 | 5
-    {"LIST_GS_MIN", 10, 0, false, {"-1", "1", "2", "3", "4", "5", "8", "10", "15", "20"}},  // MENU CHOICE | 1 MIN | 2 MIN | 3 MIN | 4 MIN | 5 MIN | 8 MIN | 10 MIN | 15 MIN | 20 MIN
+    {"LIST_GS_TDEF", 8, 7, false, {"0", "0.25", "0.5", "0.6", "0.7", "0.8", "0.9", "1"}},  // 0% | 25% | 50% | 60% | 70% | 80% | 90% | 100%
+    {"LIST_GS_OFFON", 2, 1, true, {"false", "true"}},  // OFF | ON
+    {"LIST_GS_PRESET", 4, 0, true, {"game", "ufc", "pride", "valetudo"}},  // MATCH OPTIONS | UFC | PRIDE | VALE TUDO
+    {"LIST_GS_TRI", 3, 0, false, {"-1", "0", "1"}},  // RULE SET | OFF | ON
+    {"LIST_GS_ROUNDS", 6, 0, false, {"-1", "1", "2", "3", "4", "5"}},  // MATCH OPTIONS | 1 | 2 | 3 | 4 | 5
+    {"LIST_GS_MIN", 10, 0, false, {"-1", "1", "2", "3", "4", "5", "8", "10", "15", "20"}},  // MATCH OPTIONS | 1 MIN | 2 MIN | 3 MIN | 4 MIN | 5 MIN | 8 MIN | 10 MIN | 15 MIN | 20 MIN
     {"LIST_GS_MIN1", 10, 0, false, {"-1", "1", "2", "3", "4", "5", "8", "10", "15", "20"}},  // AUTO | 1 MIN | 2 MIN | 3 MIN | 4 MIN | 5 MIN | 8 MIN | 10 MIN | 15 MIN | 20 MIN
-    {"LIST_GS_CLOCK", 2, 0, false, {"-1", "1"}},  // GAME (2X) | REAL TIME
-    {"LIST_GS_ENERGY", 3, 0, false, {"-1", "0", "1"}},  // MENU CHOICE | DEFAULT | SIMULATION
-    {"LIST_GS_TFIGHT", 3, 1, true, {"off", "champion", "always"}},  // OFF | CHAMPION | ALWAYS
+    {"LIST_GS_CLOCK", 2, 0, false, {"-1", "1"}},  // FAST (2X) | REAL TIME
+    {"LIST_GS_ENERGY", 3, 0, false, {"-1", "0", "1"}},  // MATCH OPTIONS | DEFAULT | SIMULATION
+    {"LIST_GS_REFSTAND", 4, 0, true, {"quick", "normal", "patient", "never"}},  // QUICK | NORMAL | PATIENT | NEVER
+    {"LIST_GS_JUDGE", 2, 1, false, {"0", "1"}},  // STOCK | FAIR
+    {"LIST_GS_CUTS", 4, 2, false, {"0", "1", "2", "3"}},  // OFF | LOW | NORMAL | HIGH
+    {"LIST_GS_DOCTOR", 3, 1, true, {"off", "stock", "on"}},  // OFF | RARE | OFTEN
 };
 
 struct Row {
@@ -36,45 +39,40 @@ struct Row {
   const char* label;
   const char* cvar;
   int scale;  // kScales index
-  const char* alt_label;  // RED / BLUE mode (Y): this label and cvar; nullptr = the same row in both
-  const char* alt_cvar;
-  uint32_t help_hash;    // FNV-1 of the row help-line key (0 = none)
-  const char* alt_help;
 };
 constexpr int kFirstCont = 7, kNumTabs = 4;
 inline const Row kRows[] = {
-    {0, 1, "HEAD DAMAGE", "ufc3_dmg_head", 0, nullptr, nullptr, 0x25535AA9, nullptr},
-    {0, 2, "BODY DAMAGE", "ufc3_dmg_body", 0, nullptr, nullptr, 0x25535AAB, nullptr},
-    {0, 3, "LEG DAMAGE", "ufc3_dmg_legs", 0, nullptr, nullptr, 0x25535AA5, nullptr},
-    {0, 4, "YOUR STRIKE DAMAGE", "ufc3_dmg_user", 0, "RED STRIKE DAMAGE", "ufc3_dmg_red", 0x26535C1E, "Damage of the strikes the red corner lands, on top of the other settings. 100% = stock."},
-    {0, 5, "CPU STRIKE DAMAGE", "ufc3_dmg_cpu", 0, "BLUE STRIKE DAMAGE", "ufc3_dmg_blue", 0x26535C1C, "Damage of the strikes the blue corner lands, on top of the other settings. 100% = stock."},
-    {0, 6, "YOUR TOUGHNESS", "ufc3_toughness_user", 1, "RED TOUGHNESS", "ufc3_toughness_red", 0x26535C1A, "How much damage the red corner can take before being rocked or knocked out. From the next fight."},
-    {0, 7, "CPU TOUGHNESS", "ufc3_toughness_cpu", 1, "BLUE TOUGHNESS", "ufc3_toughness_blue", 0x26535C18, "How much damage the blue corner can take before being rocked or knocked out. From the next fight."},
-    {0, 8, "STAMINA LOST WHEN HIT", "ufc3_hit_stamina", 2, nullptr, nullptr, 0x26535C16, nullptr},
-    {1, 1, "YOUR STAMINA USE", "ufc3_stamina_drain_user", 0, "RED STAMINA USE", "ufc3_stamina_drain_red", 0x27535DF0, "Stamina the red corner uses for his own moves. 100% = stock."},
-    {1, 2, "CPU STAMINA USE", "ufc3_stamina_drain_cpu", 0, "BLUE STAMINA USE", "ufc3_stamina_drain_blue", 0x27535DF6, "Stamina the blue corner uses for his own moves. 100% = stock."},
-    {1, 3, "YOUR STAMINA RECOVERY", "ufc3_stamina_recovery_user", 0, "RED STAMINA RECOVERY", "ufc3_stamina_recovery_red", 0x27535DF4, "How fast the red corner gets his stamina back. 100% = stock."},
-    {1, 4, "CPU STAMINA RECOVERY", "ufc3_stamina_recovery_cpu", 0, "BLUE STAMINA RECOVERY", "ufc3_stamina_recovery_blue", 0x27535DFA, "How fast the blue corner gets his stamina back. 100% = stock."},
-    {1, 5, "YOUR STAMINA POOL", "ufc3_stamina_max_user", 1, "RED STAMINA POOL", "ufc3_stamina_max_red", 0x28535F65, "Size of the red corner's stamina pool. From the next fight."},
-    {1, 6, "CPU STAMINA POOL", "ufc3_stamina_max_cpu", 1, "BLUE STAMINA POOL", "ufc3_stamina_max_blue", 0x28535F67, "Size of the blue corner's stamina pool. From the next fight."},
-    {1, 7, "YOUR TAKEDOWNS", "ufc3_td_offense_user", 0, "RED TAKEDOWNS", "ufc3_td_offense_red", 0x28535F61, "Strength of the red corner's takedown and clinch attempts. 100% = stock."},
-    {1, 8, "CPU TAKEDOWNS", "ufc3_td_offense_cpu", 0, "BLUE TAKEDOWNS", "ufc3_td_offense_blue", 0x28535F63, "Strength of the blue corner's takedown and clinch attempts. 100% = stock."},
-    {2, 1, "YOUR TAKEDOWN DEFENCE", "ufc3_td_defense_user", 0, "RED TAKEDOWN DEFENCE", "ufc3_td_defense_red", 0x28535F6C, "How well the red corner stops takedowns and clinches. 100% = stock."},
-    {2, 2, "CPU TAKEDOWN DEFENCE", "ufc3_td_defense_cpu", 0, "BLUE TAKEDOWN DEFENCE", "ufc3_td_defense_blue", 0x21535461, "How well the blue corner stops takedowns and clinches. 100% = stock."},
-    {2, 3, "CPU REACTION TIME", "ufc3_ai_reaction", 4, nullptr, nullptr, 0x21535463, nullptr},
-    {2, 4, "CPU REVERSALS", "ufc3_ai_reversal", 3, nullptr, nullptr, 0x21535465, nullptr},
-    {2, 5, "CPU AGGRESSION", "ufc3_ai_aggression", 3, nullptr, nullptr, 0x21535467, nullptr},
-    {2, 6, "CPU SUBMISSION SPEED", "ufc3_ai_sub_speed", 5, nullptr, nullptr, 0x21535469, nullptr},
-    {2, 7, "CPU SKILL", "ufc3_ai_skill", 6, nullptr, nullptr, 0x225355D2, nullptr},
-    {2, 8, "FAIR CPU", "ufc3_ai_fair", 7, nullptr, nullptr, 0x225355D0, nullptr},
-    {3, 1, "RULES PRESET", "ufc3_rules", 8, nullptr, nullptr, 0x225355D5, nullptr},
-    {3, 2, "GROUND STRIKES", "ufc3_rule_ground_strikes", 9, nullptr, nullptr, 0x225355DB, nullptr},
-    {3, 3, "ELBOWS", "ufc3_rule_elbows", 9, nullptr, nullptr, 0x23535746, nullptr},
-    {3, 4, "ROUNDS", "ufc3_rule_rounds", 10, nullptr, nullptr, 0x23535744, nullptr},
-    {3, 5, "ROUND LENGTH", "ufc3_rule_round_minutes", 11, nullptr, nullptr, 0x23535742, nullptr},
-    {3, 6, "FIGHT CLOCK", "ufc3_rule_real_time_clock", 13, nullptr, nullptr, 0x23535740, nullptr},
-    {3, 7, "TITLES", "ufc3_titles", 7, nullptr, nullptr, 0x2353574E, nullptr},
-    {3, 8, "TITLE FIGHTS", "ufc3_title_fight", 15, nullptr, nullptr, 0x24535939, nullptr},
+    {0, 1, "HEAD DAMAGE", "ufc3_dmg_head", 0},
+    {0, 2, "BODY DAMAGE", "ufc3_dmg_body", 0},
+    {0, 3, "LEG DAMAGE", "ufc3_dmg_legs", 0},
+    {0, 4, "YOUR STRIKE DAMAGE", "ufc3_dmg_user", 0},
+    {0, 5, "CPU STRIKE DAMAGE", "ufc3_dmg_cpu", 0},
+    {0, 6, "YOUR TOUGHNESS", "ufc3_toughness_user", 1},
+    {0, 7, "CPU TOUGHNESS", "ufc3_toughness_cpu", 1},
+    {1, 1, "YOUR STAMINA USE", "ufc3_stamina_drain_user", 0},
+    {1, 2, "CPU STAMINA USE", "ufc3_stamina_drain_cpu", 0},
+    {1, 3, "YOUR STAMINA RECOVERY", "ufc3_stamina_recovery_user", 0},
+    {1, 4, "CPU STAMINA RECOVERY", "ufc3_stamina_recovery_cpu", 0},
+    {1, 5, "STAMINA LOST WHEN HIT", "ufc3_hit_stamina", 2},
+    {1, 6, "ENERGY", "ufc3_rule_energy", 14},
+    {1, 7, "CUTS (GLOVES)", "ufc3_cuts_gloves", 17},
+    {1, 8, "DOCTOR CHECKS", "ufc3_doctor_stoppage", 18},
+    {2, 1, "YOUR TAKEDOWN SUCCESS", "ufc3_td_offense_user", 0},
+    {2, 2, "CPU TAKEDOWN SUCCESS", "ufc3_td_offense_cpu", 0},
+    {2, 3, "CPU TAKEDOWN DEFENCE", "ufc3_ai_td_defence", 6},
+    {2, 4, "CPU REVERSALS", "ufc3_ai_reversal", 3},
+    {2, 5, "CPU SUBMISSION SPEED", "ufc3_ai_sub_speed", 5},
+    {2, 6, "CPU AGGRESSION", "ufc3_ai_aggression", 3},
+    {2, 7, "FAIR CPU", "ufc3_ai_fair", 7},
+    {2, 8, "CPU REACTION DELAY", "ufc3_ai_reaction", 4},
+    {3, 1, "RULE SET", "ufc3_rules", 8},
+    {3, 2, "GROUND STRIKES", "ufc3_rule_ground_strikes", 9},
+    {3, 3, "ELBOWS", "ufc3_rule_elbows", 9},
+    {3, 4, "ROUNDS", "ufc3_rule_rounds", 10},
+    {3, 5, "ROUND LENGTH", "ufc3_rule_round_minutes", 11},
+    {3, 6, "FIGHT CLOCK", "ufc3_rule_real_time_clock", 13},
+    {3, 7, "REF STAND-UPS", "ufc3_ref_standups", 15},
+    {3, 8, "JUDGING", "ufc3_judging", 16},
 };
 constexpr int kNumRows = int(sizeof(kRows) / sizeof(kRows[0]));
 
@@ -84,130 +82,126 @@ struct Text {
 };
 inline const Text kTexts[] = {
     {0x25535AAD, "GAMEPLAY SETTINGS"},  // GSm0001
-    {0x25535AAE, "LB / RB: pages. Y: YOU-CPU / RED-BLUE rows. A: save. B: cancel. X: all back to stock."},  // GSm0002
+    {0x25535AAE, "LB / RB: pages. A: save. B: cancel. X: all back to normal. CPU rows: in CPU vs CPU both fighters use them."},  // GSm0002
     {0x25535AAF, "STRIKING"},  // GSm0003
     {0x25535AA8, "HEAD DAMAGE"},  // GSm0004
-    {0x25535AA9, "Damage of strikes that land on the head. 100% = stock."},  // GSm0005
+    {0x25535AA9, "Damage of strikes that land on the head. 100% = normal."},  // GSm0005
     {0x25535AAA, "BODY DAMAGE"},  // GSm0006
-    {0x25535AAB, "Damage of strikes that land on the body (arms follow it). 100% = stock."},  // GSm0007
+    {0x25535AAB, "Damage of strikes that land on the body (arms follow it). 100% = normal."},  // GSm0007
     {0x25535AA4, "LEG DAMAGE"},  // GSm0008
-    {0x25535AA5, "Damage of strikes that land on the legs. 100% = stock."},  // GSm0009
+    {0x25535AA5, "Damage of strikes that land on the legs. 100% = normal."},  // GSm0009
     {0x26535C1F, "YOUR STRIKE DAMAGE"},  // GSm0010
-    {0x26535C1E, "Damage of the strikes you land, on top of the zone settings. 100% = stock."},  // GSm0011
+    {0x26535C1E, "Damage of the strikes you land (strikes only), times the zone rows. 100% = normal."},  // GSm0011
     {0x26535C1D, "CPU STRIKE DAMAGE"},  // GSm0012
-    {0x26535C1C, "Damage of the strikes the CPU lands, on top of the zone settings. 100% = stock."},  // GSm0013
+    {0x26535C1C, "Damage of the strikes the CPU lands (strikes only), times the zone rows. In CPU vs CPU both fighters use it."},  // GSm0013
     {0x26535C1B, "YOUR TOUGHNESS"},  // GSm0014
     {0x26535C1A, "How much damage your fighter can take before being rocked or knocked out. From the next fight."},  // GSm0015
     {0x26535C19, "CPU TOUGHNESS"},  // GSm0016
-    {0x26535C18, "How much damage the CPU fighter can take before being rocked or knocked out. From the next fight."},  // GSm0017
-    {0x26535C17, "STAMINA LOST WHEN HIT"},  // GSm0018
-    {0x26535C16, "Stamina a fighter loses when he gets hit. 100% = stock."},  // GSm0019
-    {0x27535DF2, "STAMINA"},  // GSm0020
-    {0x27535DF3, "YOUR STAMINA USE"},  // GSm0021
-    {0x27535DF0, "Stamina your fighter uses for his own moves. 100% = stock."},  // GSm0022
-    {0x27535DF1, "CPU STAMINA USE"},  // GSm0023
-    {0x27535DF6, "Stamina the CPU fighter uses for his own moves. 100% = stock."},  // GSm0024
-    {0x27535DF7, "YOUR STAMINA RECOVERY"},  // GSm0025
-    {0x27535DF4, "How fast your fighter gets his stamina back. 100% = stock."},  // GSm0026
-    {0x27535DF5, "CPU STAMINA RECOVERY"},  // GSm0027
-    {0x27535DFA, "How fast the CPU fighter gets his stamina back. 100% = stock."},  // GSm0028
-    {0x27535DFB, "YOUR STAMINA POOL"},  // GSm0029
-    {0x28535F65, "Size of your fighter's stamina pool. From the next fight."},  // GSm0030
-    {0x28535F64, "CPU STAMINA POOL"},  // GSm0031
-    {0x28535F67, "Size of the CPU fighter's stamina pool. From the next fight."},  // GSm0032
-    {0x28535F66, "YOUR TAKEDOWNS"},  // GSm0033
-    {0x28535F61, "Strength of your takedown and clinch attempts. 100% = stock."},  // GSm0034
-    {0x28535F60, "CPU TAKEDOWNS"},  // GSm0035
-    {0x28535F63, "Strength of the CPU's takedown and clinch attempts. 100% = stock."},  // GSm0036
-    {0x28535F62, "CPU"},  // GSm0037
-    {0x28535F6D, "YOUR TAKEDOWN DEFENCE"},  // GSm0038
-    {0x28535F6C, "How well your fighter stops takedowns and clinches. 100% = stock."},  // GSm0039
+    {0x26535C18, "How much damage the CPU can take before being rocked or knocked out. From the next fight. In CPU vs CPU both fighters use it."},  // GSm0017
+    {0x26535C17, "STAMINA + CUTS"},  // GSm0018
+    {0x26535C16, "YOUR STAMINA USE"},  // GSm0019
+    {0x27535DF2, "Stamina your fighter uses for his own moves. 100% = normal."},  // GSm0020
+    {0x27535DF3, "CPU STAMINA USE"},  // GSm0021
+    {0x27535DF0, "Stamina the CPU uses for his own moves. In CPU vs CPU both fighters use it."},  // GSm0022
+    {0x27535DF1, "YOUR STAMINA RECOVERY"},  // GSm0023
+    {0x27535DF6, "How fast your fighter gets his stamina back. 100% = normal."},  // GSm0024
+    {0x27535DF7, "CPU STAMINA RECOVERY"},  // GSm0025
+    {0x27535DF4, "How fast the CPU gets his stamina back. In CPU vs CPU both fighters use it."},  // GSm0026
+    {0x27535DF5, "STAMINA LOST WHEN HIT"},  // GSm0027
+    {0x27535DFA, "Stamina a fighter loses when he gets hit. 100% = normal."},  // GSm0028
+    {0x27535DFB, "ENERGY"},  // GSm0029
+    {0x28535F65, "SIMULATION: stamina matters more. MATCH OPTIONS = use the match options setting."},  // GSm0030
+    {0x28535F64, "CUTS (GLOVES)"},  // GSm0031
+    {0x28535F67, "How easily cuts open and bleed in gloved fights. Bare knuckle fights are always bloodier and do not use this."},  // GSm0032
+    {0x28535F66, "DOCTOR CHECKS"},  // GSm0033
+    {0x28535F61, "How often the doctor checks a badly cut eye."},  // GSm0034
+    {0x28535F60, "GRAPPLING + CPU"},  // GSm0035
+    {0x28535F63, "YOUR TAKEDOWN SUCCESS"},  // GSm0036
+    {0x28535F62, "How well your takedowns get through the CPU's defence. 100% = normal."},  // GSm0037
+    {0x28535F6D, "CPU TAKEDOWN SUCCESS"},  // GSm0038
+    {0x28535F6C, "How well the CPU takedowns get through your defence. In CPU vs CPU both fighters use it."},  // GSm0039
     {0x21535460, "CPU TAKEDOWN DEFENCE"},  // GSm0040
-    {0x21535461, "How well the CPU fighter stops takedowns and clinches. 100% = stock."},  // GSm0041
-    {0x21535462, "CPU REACTION TIME"},  // GSm0042
-    {0x21535463, "How long the CPU takes to react. Lower = faster. 100% = stock."},  // GSm0043
-    {0x21535464, "CPU REVERSALS"},  // GSm0044
-    {0x21535465, "How often the CPU reverses or blocks transitions on the ground. 100% = stock."},  // GSm0045
+    {0x21535461, "How often the CPU tries to stop takedowns and clinches. Lower = more get through. In CPU vs CPU both fighters use it."},  // GSm0041
+    {0x21535462, "CPU REVERSALS"},  // GSm0042
+    {0x21535463, "How often the CPU reverses or blocks transitions on the ground. In CPU vs CPU both fighters use it."},  // GSm0043
+    {0x21535464, "CPU SUBMISSION SPEED"},  // GSm0044
+    {0x21535465, "CPU speed in the submission mini-game. In CPU vs CPU both fighters use it."},  // GSm0045
     {0x21535466, "CPU AGGRESSION"},  // GSm0046
-    {0x21535467, "How rarely the CPU waits before attacking on the feet. 100% = stock."},  // GSm0047
-    {0x21535468, "CPU SUBMISSION SPEED"},  // GSm0048
-    {0x21535469, "CPU speed in the submission mini-game. 100% = stock."},  // GSm0049
-    {0x225355D3, "CPU SKILL"},  // GSm0050
-    {0x225355D2, "CPU skill 0-100 across the five difficulty levels. MENU CHOICE = the difficulty picked before the fight."},  // GSm0051
-    {0x225355D1, "FAIR CPU"},  // GSm0052
-    {0x225355D0, "Fair CPU: no instant reactions, one reversal try per window, capped rates. ON by default. OFF = stock."},  // GSm0053
-    {0x225355D7, "RULES"},  // GSm0054
-    {0x225355D6, "RULES PRESET"},  // GSm0055
-    {0x225355D5, "Rule set for PRESET rows. VALE TUDO = everything legal, one 30-minute round, bare knuckle."},  // GSm0056
-    {0x225355D4, "GROUND STRIKES"},  // GSm0057
-    {0x225355DB, "Stomps, soccer kicks and knees to a downed opponent. PRESET = follow the rules preset."},  // GSm0058
-    {0x225355DA, "ELBOWS"},  // GSm0059
-    {0x23535746, "Elbow strikes (PRIDE swaps them for hammer fists). PRESET = follow the rules preset."},  // GSm0060
-    {0x23535747, "ROUNDS"},  // GSm0061
-    {0x23535744, "Number of rounds. MENU CHOICE = the match options."},  // GSm0062
-    {0x23535745, "ROUND LENGTH"},  // GSm0063
-    {0x23535742, "Length of each round on the fight clock. MENU CHOICE = the match options."},  // GSm0064
-    {0x23535743, "FIGHT CLOCK"},  // GSm0065
-    {0x23535740, "GAME (2X): the stock fight clock runs twice as fast as real time. REAL TIME: it does not."},  // GSm0066
-    {0x23535741, "TITLES"},  // GSm0067
-    {0x2353574E, "Championship belts: champions, defenses and the TITLES screen on the main menu. OFF = stock."},  // GSm0068
-    {0x2353574F, "TITLE FIGHTS"},  // GSm0069
-    {0x24535939, "CHAMPION = 5-round fights with the champion in them. X on MATCH OPTIONS: one fight YES / NO."},  // GSm0070
-    {0x24535938, "25%"},  // GSm0071
-    {0x2453593B, "50%"},  // GSm0072
-    {0x2453593A, "75%"},  // GSm0073
-    {0x2453593D, "100%"},  // GSm0074
-    {0x2453593C, "125%"},  // GSm0075
-    {0x2453593F, "150%"},  // GSm0076
-    {0x2453593E, "200%"},  // GSm0077
-    {0x24535931, "300%"},  // GSm0078
-    {0x24535930, "400%"},  // GSm0079
-    {0x2D536704, "60%"},  // GSm0080
-    {0x2D536705, "70%"},  // GSm0081
-    {0x2D536706, "80%"},  // GSm0082
-    {0x2D536707, "90%"},  // GSm0083
-    {0x2D536700, "175%"},  // GSm0084
-    {0x2D536701, "0%"},  // GSm0085
-    {0x2D536702, "110%"},  // GSm0086
-    {0x2D536703, "120%"},  // GSm0087
-    {0x2D53670C, "135%"},  // GSm0088
-    {0x2D53670D, "MENU CHOICE"},  // GSm0089
-    {0x2E5368F7, "0"},  // GSm0090
-    {0x2E5368F6, "20"},  // GSm0091
-    {0x2E5368F5, "40"},  // GSm0092
-    {0x2E5368F4, "50"},  // GSm0093
-    {0x2E5368F3, "60"},  // GSm0094
-    {0x2E5368F2, "70"},  // GSm0095
-    {0x2E5368F1, "80"},  // GSm0096
-    {0x2E5368F0, "90"},  // GSm0097
-    {0x2E5368FF, "100"},  // GSm0098
-    {0x2E5368FE, "OFF"},  // GSm0099
-    {0x2B55A295, "ON"},  // GSm0100
-    {0x2B55A294, "UFC"},  // GSm0101
-    {0x2B55A297, "PRIDE"},  // GSm0102
-    {0x2B55A296, "VALE TUDO"},  // GSm0103
-    {0x2B55A291, "PRESET"},  // GSm0104
-    {0x2B55A290, "1"},  // GSm0105
-    {0x2B55A293, "2"},  // GSm0106
-    {0x2B55A292, "3"},  // GSm0107
-    {0x2B55A29D, "4"},  // GSm0108
-    {0x2B55A29C, "5"},  // GSm0109
-    {0x2A55A122, "1 MIN"},  // GSm0110
-    {0x2A55A123, "2 MIN"},  // GSm0111
-    {0x2A55A120, "3 MIN"},  // GSm0112
-    {0x2A55A121, "4 MIN"},  // GSm0113
-    {0x2A55A126, "5 MIN"},  // GSm0114
-    {0x2A55A127, "8 MIN"},  // GSm0115
-    {0x2A55A124, "10 MIN"},  // GSm0116
-    {0x2A55A125, "15 MIN"},  // GSm0117
-    {0x2A55A12A, "20 MIN"},  // GSm0118
-    {0x2A55A12B, "AUTO"},  // GSm0119
-    {0x29559F4F, "GAME (2X)"},  // GSm0120
-    {0x29559F4E, "REAL TIME"},  // GSm0121
-    {0x29559F4D, "DEFAULT"},  // GSm0122
-    {0x29559F4C, "SIMULATION"},  // GSm0123
-    {0x29559F4B, "CHAMPION"},  // GSm0124
-    {0x29559F4A, "ALWAYS"},  // GSm0125
+    {0x21535467, "Higher = the CPU attacks sooner on the feet. In CPU vs CPU both fighters use it."},  // GSm0047
+    {0x21535468, "FAIR CPU"},  // GSm0048
+    {0x21535469, "Fair CPU: no instant reactions, one reversal try per window, capped rates. ON = normal. OFF = original CPU."},  // GSm0049
+    {0x225355D3, "CPU REACTION DELAY"},  // GSm0050
+    {0x225355D2, "How long the CPU waits before it reacts. Higher = slower CPU. Needs FAIR CPU ON. In CPU vs CPU both fighters use it."},  // GSm0051
+    {0x225355D1, "RULES"},  // GSm0052
+    {0x225355D0, "RULE SET"},  // GSm0053
+    {0x225355D7, "Rule set for every fight. VALE TUDO = everything legal, one 30-minute round, bare knuckle."},  // GSm0054
+    {0x225355D6, "GROUND STRIKES"},  // GSm0055
+    {0x225355D5, "Stomps, soccer kicks and knees to a downed opponent. RULE SET = follow the rule set."},  // GSm0056
+    {0x225355D4, "ELBOWS"},  // GSm0057
+    {0x225355DB, "Elbow strikes (PRIDE swaps them for hammer fists). RULE SET = follow the rule set."},  // GSm0058
+    {0x225355DA, "ROUNDS"},  // GSm0059
+    {0x23535746, "Number of rounds. Overrides MATCH OPTIONS unless set to MATCH OPTIONS."},  // GSm0060
+    {0x23535747, "ROUND LENGTH"},  // GSm0061
+    {0x23535744, "Length of every round on the fight clock. With the FAST clock 5 MIN lasts 2.5 real minutes."},  // GSm0062
+    {0x23535745, "FIGHT CLOCK"},  // GSm0063
+    {0x23535742, "FAST (2X): the normal fight clock, twice as fast as real time. REAL TIME: it is not."},  // GSm0064
+    {0x23535743, "REF STAND-UPS"},  // GSm0065
+    {0x23535740, "How long the referee lets a stalled clinch or ground fight go before he steps in. QUICK = normal."},  // GSm0066
+    {0x23535741, "JUDGING"},  // GSm0067
+    {0x2353574E, "FAIR: misses don't score, damage counts more. STOCK: the game's own scoring."},  // GSm0068
+    {0x2353574F, "25%"},  // GSm0069
+    {0x24535939, "50%"},  // GSm0070
+    {0x24535938, "75%"},  // GSm0071
+    {0x2453593B, "100%"},  // GSm0072
+    {0x2453593A, "125%"},  // GSm0073
+    {0x2453593D, "150%"},  // GSm0074
+    {0x2453593C, "200%"},  // GSm0075
+    {0x2453593F, "300%"},  // GSm0076
+    {0x2453593E, "400%"},  // GSm0077
+    {0x24535931, "60%"},  // GSm0078
+    {0x24535930, "70%"},  // GSm0079
+    {0x2D536704, "80%"},  // GSm0080
+    {0x2D536705, "90%"},  // GSm0081
+    {0x2D536706, "175%"},  // GSm0082
+    {0x2D536707, "0%"},  // GSm0083
+    {0x2D536700, "110%"},  // GSm0084
+    {0x2D536701, "120%"},  // GSm0085
+    {0x2D536702, "135%"},  // GSm0086
+    {0x2D536703, "OFF"},  // GSm0087
+    {0x2D53670C, "ON"},  // GSm0088
+    {0x2D53670D, "MATCH OPTIONS"},  // GSm0089
+    {0x2E5368F7, "UFC"},  // GSm0090
+    {0x2E5368F6, "PRIDE"},  // GSm0091
+    {0x2E5368F5, "VALE TUDO"},  // GSm0092
+    {0x2E5368F4, "1"},  // GSm0093
+    {0x2E5368F3, "2"},  // GSm0094
+    {0x2E5368F2, "3"},  // GSm0095
+    {0x2E5368F1, "4"},  // GSm0096
+    {0x2E5368F0, "5"},  // GSm0097
+    {0x2E5368FF, "1 MIN"},  // GSm0098
+    {0x2E5368FE, "2 MIN"},  // GSm0099
+    {0x2B55A295, "3 MIN"},  // GSm0100
+    {0x2B55A294, "4 MIN"},  // GSm0101
+    {0x2B55A297, "5 MIN"},  // GSm0102
+    {0x2B55A296, "8 MIN"},  // GSm0103
+    {0x2B55A291, "10 MIN"},  // GSm0104
+    {0x2B55A290, "15 MIN"},  // GSm0105
+    {0x2B55A293, "20 MIN"},  // GSm0106
+    {0x2B55A292, "AUTO"},  // GSm0107
+    {0x2B55A29D, "FAST (2X)"},  // GSm0108
+    {0x2B55A29C, "REAL TIME"},  // GSm0109
+    {0x2A55A122, "DEFAULT"},  // GSm0110
+    {0x2A55A123, "SIMULATION"},  // GSm0111
+    {0x2A55A120, "QUICK"},  // GSm0112
+    {0x2A55A121, "NORMAL"},  // GSm0113
+    {0x2A55A126, "PATIENT"},  // GSm0114
+    {0x2A55A127, "NEVER"},  // GSm0115
+    {0x2A55A124, "STOCK"},  // GSm0116
+    {0x2A55A125, "FAIR"},  // GSm0117
+    {0x2A55A12A, "LOW"},  // GSm0118
+    {0x2A55A12B, "HIGH"},  // GSm0119
+    {0x29559F4F, "RARE"},  // GSm0120
+    {0x29559F4E, "OFTEN"},  // GSm0121
 };
 
 }  // namespace ufc3_menus
