@@ -70,6 +70,10 @@ REXCVAR_DEFINE_BOOL(ufc3_legend_direct, true, "ufc3",
 REXCVAR_DEFINE_STRING(ufc3_legend_pick_test, "", "ufc3",
                       "Test: A on any LEGEND FIGHTS board row picks this career_rules.toml row instead (self-test "
                       "scripts can't count on the scrolling rows)");
+REXCVAR_DEFINE_BOOL(ufc3_legend_hard, false, "ufc3",
+                    "LEGEND FIGHTS difficulty (GAMEPLAY SETTINGS row LEGENDARY ENCOUNTERS): false = NORMAL (boss AI "
+                    "profile 1), true = HARD (profile 2: faster reactions, more aggression, reversals, sub speed). "
+                    "Career call-outs do not use it");
 
 namespace ufc3_legend {
 
@@ -102,6 +106,7 @@ struct Live {
   int lock_logged = -1;
   uint64_t picked_at = 0;   // the screen pick (the player's B ends the walk only after it)
   bool held_logged = false; // the player's pad was held during the walk (logged once)
+  uint64_t to_board_at = 0; // B on SELECT FIGHTER (red browsing): the board's legend mode is armed, the scene change follows
   bool direct = false;      // the board's B jumps straight to SELECT FIGHTER (DirectBack); the walk is the fallback
   int block = 1;            // the legend's select block / corner (UFC rows: 0 = red, shown left as PRIDE shows blue)
   int auto_a = 0;           // A presses sent for the legend's block (once per SELECT FIGHTER visit)
@@ -161,7 +166,7 @@ inline void ReleaseCallout() { ufc3_reveal::CutShort(3.0f); }  // stays up >= 3 
 // The flow sets the game mode from the target scene id on every change (sub_828EF838 <- sub_828EB930), so exhibition
 // comes with it; RULE_SELECT's only output, the rule byte, is set here. SELECT FIGHTER's flow node gets MAIN_MENU as
 // its parent while it is up (the game's back = the node's parent, sub_828F3058), so B there leaves the legend fight
-// for the main menu (cursor still on LEGEND FIGHTS) instead of an exhibition MATCH OPTIONS it never went through.
+// for the LEGEND FIGHTS board (OnPad arms the board's legend mode first, OnScene disarms) instead of an exhibition MATCH OPTIONS it never went through.
 constexpr uint32_t kSelectScene = 0x7D274DC4, kMainMenuScene = 0xFAF0CA5B, kRuleSelectScene = 0xC45702A0;
 inline uint32_t g_select_parent = 0;  // SELECT FIGHTER node's own parent while re-pointed (0 = not re-pointed)
 
@@ -382,7 +387,7 @@ inline uint32_t DirectBack(uint8_t* base) {
   ufc3_tscreen::g_legend_pride = r->rules == "pride" ? 1 : 0;
   SeedMatchOptions(base, r->rules == "pride");
   if (!g_select_parent) g_select_parent = L32(base, nd + 4);
-  S32(base, nd + 4, kMainMenuScene);
+  S32(base, nd + 4, ufc3_tscreen::kSceneLdbBoard);  // owner 12-07: B on SELECT FIGHTER = back to the legend board
   REXLOG_INFO("[legend] '{}': board -> SELECT FIGHTER directly ({} rules; its back parent {:08X} -> main menu)", g.rule,
               r->rules == "pride" ? "PRIDE" : "UFC", g_select_parent);
   return kSelectScene;
@@ -486,7 +491,9 @@ inline void StageRules(const ufc3_director::Rule& r, bool pride) {
   std::vector<std::pair<std::string, std::string>> set;
   std::string what;
   if (!r.rules.empty() || r.rounds > 0 || r.round_minutes > 0) {  // the row's own (career_director.h's form)
-    if (!r.rules.empty()) set = {{"ufc3_rules", r.rules}, {"ufc3_rule_ground_strikes", "-1"}, {"ufc3_rule_elbows", "-1"}};
+    // No rules= on the row: the screen's ruleset (LEGEND-ROW-RULES-LEAK: a leftover vale tudo / the player's preset stayed on)
+    set = {{"ufc3_rules", !r.rules.empty() ? r.rules : pride ? "pride" : "ufc"},
+           {"ufc3_rule_ground_strikes", "-1"}, {"ufc3_rule_elbows", "-1"}};
     if (r.rounds > 0 || r.round_minutes > 0) {
       set.emplace_back("ufc3_rule_round_format", "custom");
       set.emplace_back("ufc3_rule_rounds", std::to_string(r.rounds > 0 ? r.rounds : -1));
@@ -495,11 +502,13 @@ inline void StageRules(const ufc3_director::Rule& r, bool pride) {
     }
     what = "row rules";
   } else if (pride) {  // PRIDE title format, no belt
-    set = {{"ufc3_rule_round_format", "custom"}, {"ufc3_rule_rounds", "3"}, {"ufc3_rule_first_round_minutes", "10"},
+    set = {{"ufc3_rules", "pride"}, {"ufc3_rule_ground_strikes", "-1"}, {"ufc3_rule_elbows", "-1"},
+           {"ufc3_rule_round_format", "custom"}, {"ufc3_rule_rounds", "3"}, {"ufc3_rule_first_round_minutes", "10"},
            {"ufc3_rule_round_minutes", "5"}};
     what = "PRIDE 10-5-5";
   } else {  // UFC championship length, no belt
-    set = {{"ufc3_rule_round_format", "custom"}, {"ufc3_rule_rounds", "5"}, {"ufc3_rule_first_round_minutes", "-1"},
+    set = {{"ufc3_rules", "ufc"}, {"ufc3_rule_ground_strikes", "-1"}, {"ufc3_rule_elbows", "-1"},
+           {"ufc3_rule_round_format", "custom"}, {"ufc3_rule_rounds", "5"}, {"ufc3_rule_first_round_minutes", "-1"},
            {"ufc3_rule_round_minutes", "5"}};
     what = "UFC 5x5";
   }
@@ -546,12 +555,15 @@ inline void OnMatchStart(uint8_t* base) {
   if (want && want != stock) S32(base, cb + 32, uint32_t(want));
   // Boss profile for his corner (ai_sliders.h kProfileBoss: sharper reactions, full defence, no menu slider weakens
   // him; no stat or rate cheats beyond the row's boost). Cleared at the next match start without a legend and at disarm.
+  // HARD (ufc3_legend_hard, GAMEPLAY SETTINGS row LEGENDARY ENCOUNTERS) = profile 2 (ai_sliders.h BossValue).
+  const bool hard = REXCVAR_GET(ufc3_legend_hard);
   ufc3_ai::ClearProfiles();
-  ufc3_ai::SetProfile(c, ufc3_ai::kProfileBoss);
+  ufc3_ai::SetProfile(c, hard ? ufc3_ai::kProfileBossHard : ufc3_ai::kProfileBoss);
   REXLOG_INFO("[legend] '{}': fighter {} in corner {} (player corner {} pad {}), AI level {} -> {} (rule ai '{}'{}), "
-              "boss AI profile",
+              "boss AI profile {} ({})",
               name, r->fighter, c, 1 - c, int32_t(L32(base, kSettings + uint32_t(1 - c) * kCorner + 4)), stock,
-              want ? want : stock, r->ai, want ? "" : ": stock code not on a known scale, left");
+              want ? want : stock, r->ai, want ? "" : ": stock code not on a known scale, left",
+              hard ? ufc3_ai::kProfileBossHard : ufc3_ai::kProfileBoss, hard ? "HARD" : "NORMAL");
   if (r->stats) {
     uint8_t before[4] = {base[rec + 156], base[rec + 157], base[rec + 158], base[rec + 159]};
     for (uint32_t k = 156; k < 178; ++k) {
@@ -839,6 +851,15 @@ inline void OnScene(uint8_t* base, uint32_t vt) {
     fought = g.fought;
   }
   bool keep = false;
+  bool to_board;
+  {
+    std::lock_guard<std::mutex> lk(g_mu);
+    to_board = g.to_board_at && vt != ufc3_menus::kSelectFighterVt;
+  }
+  if (to_board) {
+    Disarm(base, "B back to the board");
+    return;
+  }
   if (vt == ufc3_menus::kMainMenuVt) {
     std::lock_guard<std::mutex> lk(g_mu);
     keep = std::exchange(g.screen_pick, false) && !g.fought;
@@ -912,8 +933,38 @@ inline void HoldPlayer(uint8_t* base, uint32_t state) {
   std::memset(base + state + 4, 0, 12);  // buttons, triggers, sticks
 }
 
+// B on SELECT FIGHTER with red still browsing leaves to the board (DirectBack's parent): the board's controller reads
+// the titles-mode flag in its ctor, so the legend mode is armed on the press, before the scene changes. Undone when the
+// scene stays (8 s: the board loads slowly); OnScene disarms the pick once the board is up.
+inline void BackToBoard(uint8_t* base, uint32_t user_state, uint32_t vt) {
+  std::lock_guard<std::mutex> lk(g_mu);
+  if (g.rule.empty() || !g.direct || g.fought || g.walk != kWalkSelect) return;
+  if (g.to_board_at) {
+    if (vt == ufc3_menus::kSelectFighterVt && GetTickCount64() - g.to_board_at > 8000) {
+      g.to_board_at = 0;
+      ufc3_tscreen::g_on = false;
+      REXLOG_INFO("[legend] '{}': B stayed on SELECT FIGHTER: board mode off again", g.rule);
+    }
+    return;
+  }
+  if (vt != ufc3_menus::kSelectFighterVt) return;
+  const uint16_t b = uint16_t(base[user_state + 4] << 8 | base[user_state + 5]);
+  static uint16_t last_b = 0;
+  const bool edge = (b & 0x2000) && !(last_b & 0x2000);
+  last_b = b;
+  const uint32_t m = g.select_m;
+  if (!edge || !m || !ufc3_quick::Readable(base, m + 224, 32) || L32(base, m + 224 + 24) == 3) return;
+  g.to_board_at = GetTickCount64();
+  ufc3_tscreen::LegendRouteBefore(base);
+  REXLOG_INFO("[legend] '{}': B on SELECT FIGHTER: back to the LEGEND FIGHTS board", g.rule);
+}
+
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   if (user == 0) HoldPlayer(base, state);
+  if (user == 0) {
+    const uint32_t f = L32(base, ufc3_menus::kFlowPtr), c = f >= 0x10000 ? L32(base, f + 16) : 0;
+    BackToBoard(base, state, c >= 0x10000 ? L32(base, c) : 0);
+  }
   if (g_prev_pad) g_prev_pad(base, user, state);
   if (user != 0) return;
   static uint32_t last_vt = 0;

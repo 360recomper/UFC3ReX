@@ -1,6 +1,6 @@
 // ufc3 - walkout skip trace (--ufc3_skip_trace).
 //
-// Some added fighters' walkouts can't be skipped once they start; stock
+// The Forever fighters' walkouts can't be skipped once they start; stock
 // fighters' can. To find what a skip press runs, this logs:
 //   - pad button edges (sub_823C41F8 = XamInputGetState(user, state)),
 //   - the cutscene script lists the game loads (sub_822C0D48: obj+12 count,

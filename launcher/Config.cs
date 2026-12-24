@@ -47,8 +47,8 @@ public class Config
     // DLSS 5 was dropped with the emulated renderer (FINDINGS-native-only.md step 1b); its old launcher.json keys
     // (PlayWithDlss5, Dlss5Scale, ...) are ignored when read and dropped on the next save.
 
-    /// <summary>Ask GitHub for a newer release when the launcher starts.</summary>
-    public bool CheckForUpdates { get; set; } = true;
+    // Old JSON values cannot re-enable live checks.
+    public bool CheckForUpdates => false;
 
     static readonly JsonSerializerOptions Opts = new() { WriteIndented = true };
 

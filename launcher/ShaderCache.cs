@@ -15,7 +15,7 @@ public static class ShaderCache
     // What makes the cache: an update that changes any of these changes the shaders (the bloom / DOF patterns are
     // built into the first one).
     static readonly string[] Makers = { ToolName, "XenosRecomp.exe", "ufc3_prelink.exe" };
-    // Takes seconds on the machines tried. This only stops a stuck tool from holding up Play indefinitely.
+    // Takes seconds on the machines tried. This only stops a stuck tool from holding up Play forever.
     static readonly TimeSpan Limit = TimeSpan.FromMinutes(15);
 
     static readonly object gate = new();

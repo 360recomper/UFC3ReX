@@ -23,7 +23,9 @@ else()
     add_executable(ufc3 ${UFC3_SOURCES})
 endif()
 
+include(cmake/fighter_memory.cmake)
 rexglue_setup_target(ufc3 GPU_PLUGINS xenos)
+target_sources(ufc3 PRIVATE src/fighter_memory.cpp)
 
 # Native renderer (cmake/native_renderer.cmake): compiled in, picked at run time with
 # ufc3_renderer=native; the default stays emulated. build.bat native / nonative sets it.

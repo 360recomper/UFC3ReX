@@ -214,7 +214,7 @@ inline const std::unordered_set<uint32_t>& ResetIds() {
     std::unordered_set<uint32_t> out;
     std::string mods = rex::cvar::GetFlagByName("mods_root");
     if (mods.empty()) return out;
-    std::ifstream f(rex::to_path(mods) / "DAT" / "chara" / "rating_resets.txt");
+    std::ifstream f(pt6::input(rex::to_path(mods) / "DAT" / "chara" / "rating_resets.txt"));
     uint32_t id;
     while (f >> id) out.insert(id);
     return out;
@@ -478,6 +478,9 @@ struct FighterEdit {
   int ai_from = -1;
 };
 struct EditState {
+  // The package loader replaces DLC rows after the initial roster merge.
+  struct DlcRow { uint32_t index, id; uint8_t overall; };
+  std::vector<DlcRow> dlc;
   std::unordered_map<uint32_t, FighterEdit> edits;
   std::unordered_map<uint32_t, std::vector<uint8_t>> stock;  // id -> stock ratings + overall of what we changed
   std::string stamp = "?";
@@ -556,6 +559,35 @@ inline void LoadEdits(const std::filesystem::path& dir, EditState& es) {
   }
 }
 
+// Called under the roster lock. Only watch edited DLC slots. A late package
+// supplies the true unedited ratings, which must survive both saves and reset.
+inline void RefreshDlcEdits(uint8_t* base, uint32_t table, EditState& es) {
+  if (es.dlc.empty()) return;
+  const uint32_t count = Load32(base, table);
+  if (count > kMaxRecords * 8) return;
+  for (auto& row : es.dlc) {
+    if (row.index >= count) continue;
+    const uint32_t at = table + kTableHeader + row.index * kRecordSize;
+    if ((Load32(base, at) >> 16) != row.id) continue;
+    auto* rec = base + at;
+    const auto& fe = es.edits.at(row.id);
+    if (rec[kOverallOff] == row.overall &&
+        !std::memcmp(rec + kRatingsOff, fe.ratings, kRatingsLen)) continue;
+    auto& stock = es.stock.at(row.id);
+    std::memcpy(stock.data(), rec + kRatingsOff, kRatingsLen);
+    stock[kRatingsLen] = rec[kOverallOff];
+    if (fe.overall < 0) {
+      int delta = 0;
+      for (uint32_t i = 0; i < kRatingsLen; ++i) delta += int(fe.ratings[i]) - stock[i];
+      row.overall = uint8_t(std::clamp(int(stock[kRatingsLen]) +
+          int(std::lround(1.135 * delta / kRatingsLen)), 0, 100));
+    }
+    std::memcpy(rec + kRatingsOff, fe.ratings, kRatingsLen);
+    rec[kOverallOff] = row.overall;
+    REXLOG_INFO("[fighter_edits] DLC {} refreshed after package load, overall {} -> {}", row.id, stock[kRatingsLen], row.overall);
+  }
+}
+
 // Put the stock ratings back into the table records we edited.
 inline void RestoreEdits(uint8_t* base, uint32_t table, EditState& es) {
   uint32_t count = Load32(base, table);
@@ -570,6 +602,7 @@ inline void RestoreEdits(uint8_t* base, uint32_t table, EditState& es) {
 }
 
 inline void ApplyEditsToTable(uint8_t* base, uint32_t table, EditState& es) {
+  es.dlc.clear();
   uint32_t count = Load32(base, table), hit = 0;
   if (count > kMaxRecords * 8) return;
   for (uint32_t i = 0; i < count; ++i) {
@@ -592,6 +625,7 @@ inline void ApplyEditsToTable(uint8_t* base, uint32_t table, EditState& es) {
     }
     std::memcpy(rec + kRatingsOff, fe.ratings, kRatingsLen);
     rec[kOverallOff] = uint8_t(std::clamp(overall, 0, 100));
+    if (id >= 1300 && id <= 1314) es.dlc.push_back({i, id, rec[kOverallOff]});
     REXLOG_INFO("[fighter_edits] fighter {}: overall {} -> {}, first ratings {} {} {} (stock {} {} {})", id, st[kRatingsLen],
                 rec[kOverallOff], rec[kRatingsOff], rec[kRatingsOff + 1], rec[kRatingsOff + 2], st[0], st[1], st[2]);
     ++hit;
@@ -607,6 +641,7 @@ inline void ApplyFighterEdits(uint8_t* base) {
   std::lock_guard<std::mutex> guard(st.lock);  // SyncForSave holds it too: no save between the restore and the reapply
   auto now = std::chrono::steady_clock::now();
   bool rebuilt = es.rebuilds != st.rebuilds;
+  if (!es.dlc.empty() && st.buffer && st.src) RefreshDlcEdits(base, st.buffer, es);
   if (es.applied && !rebuilt && now - es.checked < std::chrono::milliseconds(1500)) return;
   es.checked = now;
   uint32_t db = Load32(base, kFighterDbPtr);
@@ -638,6 +673,7 @@ inline void SyncForSave(uint8_t* base) {
   uint32_t db = Load32(base, kFighterDbPtr);
   if (!db || Load32(base, db) != st.buffer) return;
   uint32_t n = st.src_count;
+  RefreshDlcEdits(base, st.buffer, Edits());
   RestoreEdits(base, st.buffer, Edits());  // the save never holds a player edit
   std::memcpy(base + st.src + 8, base + st.buffer + 8, 8);  // version
   std::memcpy(base + st.src + kTableHeader, base + st.buffer + kTableHeader, size_t(n) * kRecordSize);

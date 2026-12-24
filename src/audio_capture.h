@@ -114,9 +114,13 @@ inline void Capture(uint8_t* base, uint32_t frame) {
 namespace ufc3_pride_crowd {  // pride_crowd.h: adds the PRIDE crowd layer into the frame
 inline void Mix(uint8_t* base, uint32_t frame);
 }  // namespace ufc3_pride_crowd
+namespace ufc3_dc_crowd {  // dc_crowd.h: the UFC arenas layer
+inline void Mix(uint8_t* base, uint32_t frame);
+}  // namespace ufc3_dc_crowd
 
 extern "C" REX_FUNC(sub_83022270) {
   ufc3_pride_crowd::Mix(base, ctx.r4.u32);
+  ufc3_dc_crowd::Mix(base, ctx.r4.u32);
   ufc3_audio_capture::Capture(base, ctx.r4.u32);
   __imp__sub_83022270(ctx, base);
 }

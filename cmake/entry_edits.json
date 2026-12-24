@@ -1,0 +1,126 @@
+{
+  "ufc3_recomp.116.cpp": {
+    "input": "9486d0633bc2829e9867b51a8d661371cff4f48cbcbd1b8b724fb5cd4b95b9c8",
+    "insert": [
+      [
+        14512,
+        "extern void ufc3_rickson_confirm(uint8_t*, uint32_t, PPCRegister&, PPCRegister&);\n\n"
+      ],
+      [
+        14564,
+        "\tufc3_rickson_confirm(base, ctx.r30.u32, ctx.r26, ctx.r27);\n"
+      ]
+    ],
+    "output": "5ecd51ecd0931de066ec23f2b34e91446d18db48652063bf60297c5f14c329c2"
+  },
+  "ufc3_recomp.129.cpp": {
+    "input": "d9804ac0ea06380b7dfb21cd1cd6ff24355be5d712eb6b3b10f40bdf143da31a",
+    "insert": [
+      [
+        16865,
+        "extern bool ufc3_rickson_pair(uint8_t*);\n\n"
+      ],
+      [
+        16885,
+        "\t// Resolve a previous gi selection to its visible cursor row only.\n\tif (ctx.r25.u32 == 345 && ufc3_rickson_pair(base)) ctx.r25.u64 = 344;\n"
+      ]
+    ],
+    "output": "7419b44139c154563700e6e00699164ef38efaf9a4bbffa4ed9eaec778287b37"
+  },
+  "ufc3_recomp.138.cpp": {
+    "input": "0bda8fbccbca83cec2aacb31c311db772d045e470b14819ee5e53b90caf41ba9",
+    "insert": [
+      [
+        16825,
+        "extern void ufc3_rickson_confirm(uint8_t*, uint32_t, PPCRegister&, PPCRegister&);\n\n"
+      ],
+      [
+        16871,
+        "\tufc3_rickson_confirm(base, ctx.r31.u32, ctx.r29, ctx.r28);\n"
+      ]
+    ],
+    "output": "143709f0bda5f100d9f9dd985069eb8a23a1d2e60605af2d5e5d666587427277"
+  },
+  "ufc3_recomp.195.cpp": {
+    "input": "bc8e997b6d865779bc445dc6f4ab3c33e4ea6f1c2fc51f0cd2d61d8ea4b85397",
+    "insert": [
+      [
+        26286,
+        "extern void ufc3_boot_movie(PPCRegister& r3, PPCRegister& r4);\n"
+      ],
+      [
+        26345,
+        "\tufc3_boot_movie(ctx.r3, ctx.r4);\n"
+      ]
+    ],
+    "output": "03f16bd5d42851df0241af2c8c0c94a703c2bb68d3ed2a213dc271077db611c5"
+  },
+  "ufc3_recomp.48.cpp": {
+    "input": "5392ab6be5e3137ddac6e52126ea244d17409c2ae64315d0f45c1676b2b55f30",
+    "insert": [
+      [
+        17481,
+        "extern bool ufc3_boot_icons(PPCRegister& r4, PPCRegister& r5, PPCRegister& r6);\n"
+      ],
+      [
+        17847,
+        "\tif (ufc3_boot_icons(ctx.r4, ctx.r5, ctx.r6)) {\n\t\tgoto loc_82A12A68;\n\t}\n\telse {\n\t}\n"
+      ]
+    ],
+    "output": "f78857da62577312797d98f8671c74675b6c85183b84a64397f30ed25b72cde9"
+  },
+  "ufc3_recomp.63.cpp": {
+    "input": "3c1e3bac11db58aed8304f335d32c87a4afcc3c1670de01f4bc4d68acaa85564",
+    "insert": [
+      [
+        26821,
+        "extern bool ufc3_rickson_pair(uint8_t*);\n\n"
+      ],
+      [
+        27056,
+        "\t// Bypass this candidate before allocation/counts. Keep the full PRIDE range.\n\tif (ctx.r28.u32 == 345 && ufc3_rickson_pair(base)) goto loc_82EF6354;\n"
+      ]
+    ],
+    "output": "3aa2254a55f26108903fe1637cf8c9995f4501e1b26d982f4c877557aeacd9d7"
+  },
+  "ufc3_recomp.9.cpp": {
+    "input": "e2b71f5338b74243df608f561bafdd7d7682af9f8abbd935e5f09537ba3978a8",
+    "insert": [
+      [
+        14039,
+        "extern bool ufc3_rickson_preview(uint8_t*, uint32_t);\nextern void ufc3_rickson_landed(uint32_t);\n\n"
+      ],
+      [
+        14041,
+        "\tbool rickson_gi = false;\n"
+      ],
+      [
+        14134,
+        "\t// Both preview calls below take the same physical id, model and engine slot.\n\tif (ctx.r31.u32 == 344 && ctx.r25.u32 == 1 && ufc3_rickson_preview(base, ctx.r29.u32)) {\n\t\trickson_gi = true;\n\t\tctx.r31.u64 = ctx.r30.u64 = 345;\n\t\tctx.r25.u64 = 0;\n\t}\n"
+      ],
+      [
+        14151,
+        "\tif (rickson_gi) ufc3_rickson_landed(ctx.r26.u32);\n"
+      ]
+    ],
+    "output": "4d2746ec7f66133726390256fc84367c5def82f0ba7cbd1fbc294ec7a4e5b453"
+  },
+  "ufc3_recomp.92.cpp": {
+    "input": "e13091cd9a74591147d7bfc3644ec4875cb217fab094affa63adb73139b13cb9",
+    "insert": [
+      [
+        15968,
+        "extern bool ufc3_boot_replay(PPCRegister& r4, PPCRegister& r5, PPCRegister& r6);\n"
+      ],
+      [
+        16938,
+        "\tif (ufc3_boot_replay(ctx.r4, ctx.r5, ctx.r6)) {\n\t\tgoto loc_82975950;\n\t}\n\telse {\n\t}\n"
+      ],
+      [
+        16969,
+        "loc_82975950:\n"
+      ]
+    ],
+    "output": "fcd9be7c076d1c241be28ec6a4fb3e7a6acf46560e6293ab4933306760e5c2c8"
+  }
+}

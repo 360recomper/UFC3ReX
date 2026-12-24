@@ -29,8 +29,7 @@ public class SettingsTab : ILauncherTab
 
     public SettingsTab()
     {
-        col.Controls.Add(Ui.Head("Game settings"));
-        col.Controls.Add(Ui.Text("Saved to ufc3.toml next to the game. Other settings in that file are left alone. Takes effect the next time you start the game."));
+        col.Controls.Add(Ui.Text("Changes save to ufc3.toml and take effect next time you start the game. Other settings stay unchanged."));
 
         col.Controls.Add(Ui.Head("Graphics"));
         scale.Items.AddRange(ScaleNames);
@@ -44,13 +43,13 @@ public class SettingsTab : ILauncherTab
             Write(t => t.SetStr(Gpu.TomlKey, v));
         };
         col.Controls.Add(Row("Graphics card", gpu));
-        var gpuHint = Ui.Text("Automatic picks the dedicated (high-performance) graphics card on laptops that also have built-in graphics. Pick a card by name to override it; Windows' own per-app graphics setting can override Automatic too.");
+        var gpuHint = Ui.Text("Automatic prefers the dedicated GPU on laptops. Choose a card to override it. Windows graphics preferences can take priority.");
         gpuHint.ForeColor = Theme.Muted;
         col.Controls.Add(gpuHint);
         // NR-13: present pass (ufc3_native_upscale); a picture as big as the window is never changed.
         col.Controls.Add(Choice("ufc3_native_upscale", "Upscaling", new[] { "Bilinear (default)", "AMD FSR 1" },
             new[] { "bilinear", "auto" }, "bilinear", raw: false));
-        var upscaleHint = Ui.Text("Bilinear is the plain scaling. AMD FSR 1 is optional: when the render scale gives a picture smaller than the window (1x on a 1080p or bigger screen), it scales it up sharper than bilinear. A picture as big as the window or bigger looks the same either way.");
+        var upscaleHint = Ui.Text("AMD FSR 1 sharpens the image when scaling up. At or above the window resolution, both options look the same.");
         upscaleHint.ForeColor = Theme.Muted;
         col.Controls.Add(upscaleHint);
         col.Controls.Add(Check("fullscreen", "Fullscreen (borderless)", true, "Also F11 in game. Alt-tab is instant: the picture stays while another window has focus."));
@@ -59,6 +58,12 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(Check("ufc3_no_dof", "Depth of field off", false, "Removes the background blur."));
         col.Controls.Add(Check("ufc3_cutscene_60", "60 fps walkouts, intros and replays", false, "The game runs these at 30 fps. Experimental."));
         col.Controls.Add(Check("ufc3_steady_skin_light", "Steady skin lighting", true, "Skin keeps its stand-up tone on clinch and ground cameras. Off = the original game's darker top-down look."));
+
+        col.Controls.Add(Ui.Head("Controller"));
+        col.Controls.Add(Choice("ufc3_button_icons", "Button prompts",
+            new[] { "Automatic (at startup)", "Xbox", "PlayStation" },
+            new[] { "auto", "xbox", "playstation" }, "auto", raw: false));
+        col.Controls.Add(Ui.Text("Automatic checks for a PlayStation controller when the game starts. PlayStation prompts need the icons_playstation files in your mods folder. Some screens still show Xbox buttons. This changes the icons only."));
 
         col.Controls.Add(Ui.Head("Photo mode"));
         col.Controls.Add(Check("ufc3_photo_mode", "Photo mode", false,
@@ -95,6 +100,7 @@ public class SettingsTab : ILauncherTab
         col.Controls.Add(music);
 
         col.Controls.Add(status);
+        Ui.FitCopy(col);
     }
 
     /// <summary>Automatic, then every card Windows lists. A saved name that isn't listed (another PC, a
@@ -111,16 +117,12 @@ public class SettingsTab : ILauncherTab
         gpu.SelectedIndex = Math.Max(0, gpuValues.IndexOf(saved));
     }
 
-    static string MusicDir()
-    {
-        var d = new Toml().Get("ufc3_fighter_music_dir");
-        return string.IsNullOrWhiteSpace(d) ? Path.Combine(Paths.Mods, "music") : d;
-    }
+    static string MusicDir() => Music.Dir();
 
     static Control Row(string label, Control c)
     {
         var p = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, Theme.S(2), 0, Theme.S(2)) };
-        p.Controls.Add(new DimLabel { Text = label, AutoSize = false, Width = Theme.S(150), Height = Theme.S(24), ForeColor = Theme.Ink, TextAlign = ContentAlignment.MiddleLeft });
+        p.Controls.Add(new DimLabel { Text = label, AutoSize = false, Width = Theme.S(178), Height = Theme.S(30), Font = Theme.Semi, ForeColor = Theme.Ink, TextAlign = ContentAlignment.MiddleLeft });
         p.Controls.Add(c);
         return p;
     }

@@ -9,9 +9,9 @@
 // X playing on sequence obj or obj+28"). Both read sub_82F1AE28.
 // Two cases make a line invisible and the intro then waits for Start:
 //   - it resolves to a short filler node (a fighter without a recording of his
-//     own, e.g. a fighter's UFC name line, node 35C0B4CE) that ends
+//     own, e.g. the Forever fighters' UFC name line, node 35C0B4CE) that ends
 //     within a frame or two;
-//   - it resolves to nothing (node 0), so it is never queued (some added
+//   - it resolves to nothing (node 0), so it is never queued (the Forever
 //     fighters' PRIDE name line 11BF2047).
 //
 // With the option on, every line the game queues or fails to resolve is
@@ -40,7 +40,7 @@ REXCVAR_DEFINE_BOOL(ufc3_dialogue_no_skip, false, "ufc3",
                     "notice or without a recording");
 // The narrow version: only the PRIDE ring announcer's lines that resolve to
 // nothing (sub_82C36530 callers) are reported, in their turn; nothing else
-// changes. Some added fighters' PRIDE name line 11BF2047 has no leaf for
+// changes. The Forever fighters' PRIDE name line 11BF2047 has no leaf for
 // their key in the bank the game loads (the DLC packs' copy of
 // events_structures.pck wins over the mods overlay), and the PRIDE intro waits
 // for it to play.

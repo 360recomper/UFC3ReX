@@ -8,13 +8,11 @@ A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompi
 
 `ufc3.exe` is the game's own code translated to native PC code, which is how a recompilation works.
 
-> **v1.2.0 ALPHA (Ultimate Dream Battle).** This is an alpha release for testing, so things may break.
-> Please report bugs on Discord or as a [GitHub issue](../../issues) (what you did, fighters, venue, mode,
-> a screenshot and the `ufc3.log` from your game folder). The Ultimate Dream Battle mod pack is a separate
-> download: supporters get it first, everyone else later. See the [release notes](../../releases/latest).
->
-> **v1.2.1 (alpha fixes):** ring crowd also at the game's own ring arena, gloves come back after the VALE TUDO preset,
-> LEGEND FIGHTS locked while its flow is redone. Crowd crackle and missing name calls are fixed in the updated mod pack.
+> **v1.4.0 - Ultimate Dream Battle**
+> If you have v1.3.1, use its updater or download the [Windows release](https://github.com/360recomper/UFC3ReX/releases/latest).
+> The optional mod pack is distributed separately, with early access for supporters.
+> When reporting an issue, include the game version, mode, fighters, venue and steps to reproduce it.
+> Remove personal paths from logs before sharing them.
 
 ## Features
 
@@ -39,8 +37,11 @@ A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompi
 
 With the mod pack installed (separate download, see below), the same exe also turns on:
 
+- **Event Mode** lets you select the presentation, venue and rules for a custom card.
+- **Championships** carry over between Exhibition and Event Mode when title saving is enabled.
+- **Tournaments** let you take control of later matchups even after an earlier loss.
 - **Blood and Guts:** bare-knuckle fights (right stick click, R3, on SELECT FIGHTER switches gloves and bare fists,
-  both rule sets) with heavy blood that builds over the fight; gloved fights stay close to the original
+  where supported) with heavy blood that builds over the fight; gloved fights stay close to the original
   (amounts in the launcher's Settings > Gameplay)
 - **Attire picker:** left stick click (L3) on SELECT FIGHTER cycles through more than two attires per fighter
 
@@ -56,7 +57,10 @@ Without the mod pack the game plays like the original: no Blood and Guts, no bar
 4. Pick your settings in the **Settings** tab, then press **Play**. The first Play builds the native renderer's
    shader cache from your own game files (only once).
 
-The launcher checks for new releases and can update itself. Your saves, settings and mods are never touched by updates.
+Close the game and open **Home > Version and updates > Check for updates**.
+Choose **Install update** to download and apply the latest stable program release, then reopen the launcher.
+The launcher verifies the GitHub release digest and keeps a recovery copy. Your mod pack updates separately.
+If you use RecompLauncher, manage updates there.
 
 ## Mod packs
 

@@ -8,6 +8,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
+#include "walkout.h"
 
 #include <algorithm>
 #include <array>
@@ -221,11 +222,15 @@ extern "C" REX_FUNC(sub_82B5EEF8) {
   __imp__sub_82B5EEF8(ctx, base);
 }
 
+namespace ufc3_vt { inline void FixedRowIcons(uint8_t*, uint32_t); }
+
 // walkout chain: passes f1 down to 82B2FCF0 -> 82B2D500
 REX_EXTERN(__imp__sub_82B31128);
 extern "C" REX_FUNC(sub_82B31128) {
   ufc3_anim_step::Note(0x82B31128, uint32_t(ctx.lr), ctx.f1.f64);
+  const uint32_t layout = ctx.r3.u32;
   __imp__sub_82B31128(ctx, base);
+  ufc3_vt::FixedRowIcons(base, layout);
 }
 
 // walkout chain one level up (reached by a virtual call): who passes the fixed 1.0
@@ -359,6 +364,52 @@ inline uint32_t g_in_update = 0;             // script object whose real update 
 }  // namespace ufc3_skiplatch
 
 REX_EXTERN(__imp__sub_822A4900);
+// Event 2001 normally advances after the first ~175 frames. The player's
+// skip exits via the native transition and does not require this event.
+static inline void GpCameraAdvance(PPCContext& ctx, uint8_t* base, uint32_t self) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  using namespace bd::gpu::walkout;
+  // Give the player priority even while event 2001 is being held.
+  if (takeGpSkip(self)) {
+    REXLOG_INFO("[GP38] ceremony skip at {:.2f} shot={} cue={}",roll.elapsed,shot.index,REX_LOAD_U32(self+6884));
+    __imp__sub_822A4900(ctx,base);
+    ctx.r3.u64=1;
+    return;
+  }
+  if (roll.script && roll.script==self && shot.index==1 && shot.script==self && !roll.skip) {
+    // The Event intro can reach cue 2001 in under four seconds.
+    // Explicit player skips above still take precedence over the movie.
+    const auto modeObject=REX_LOAD_U32(0x83574A00);
+    const bool eventOpening=modeObject && base[modeObject+12]==11;
+    const bool automatic=REX_LOAD_U32(self+6884)==2001 && (eventOpening || roll.elapsed>=4.0);
+    __imp__sub_822A4900(ctx,base);
+    // Some Event openers never report the end of movie 2001. Complete
+    // only the original first shot once the entire presentation has run.
+    if(eventOpening && !roll.movie && roll.elapsed>=roll.duration() &&
+       shot.match==roll.match && shot.tick>=roll.tick &&
+       Clock::now()-roll.stamp<std::chrono::milliseconds(150)) {
+      REXLOG_INFO("[Event opening] release at {:.2f} cue={} tick={}",roll.elapsed,REX_LOAD_U32(self+6884),shot.tick);
+      roll.skip=true;
+      ctx.r3.u64=1;
+      return;
+    }
+    if (ctx.r3.u32 && !automatic) {
+      roll.skip=true;
+      REXLOG_INFO("[GP14] native advance at {:.2f} script={} remaining={:08X}",roll.elapsed,REX_LOAD_U32(self+6884),REX_LOAD_U32(self+796));
+    } else if (automatic && ctx.r3.u32 && roll.eligible(self,shot)) {
+      if(!roll.movie)REXLOG_INFO("[GP14] hold automatic movie cue at {:.2f}",roll.elapsed);
+      roll.movie=true;
+      ctx.r3.u64=0;
+    } else if (roll.movie && !roll.eligible(self,shot)) {
+      roll.movie=false;
+      ctx.r3.u64=1;
+      REXLOG_INFO("[GP14] release movie cue at {:.2f}",roll.elapsed);
+    }
+    return;
+  }
+#endif
+  __imp__sub_822A4900(ctx,base);
+}
 extern "C" REX_FUNC(sub_822A4900) {
   const uint32_t self = ctx.r3.u32, r4 = ctx.r4.u32;
   if (ufc3_skiplatch::g_in_update == self) ufc3_skiplatch::g_asks[self] = true;
@@ -369,7 +420,7 @@ extern "C" REX_FUNC(sub_822A4900) {
     if (REXCVAR_GET(ufc3_shot_watch)) REXLOG_INFO("[skiplatch] obj {:08X}: latched skip press handed over", self);
     return;
   }
-  __imp__sub_822A4900(ctx, base);
+  GpCameraAdvance(ctx,base,self);
   if (REXCVAR_GET(ufc3_shot_watch)) ufc3_shotcheck::Log(base, 0x822A4900, self, r4, ctx.r3.u32);
 }
 
@@ -1315,6 +1366,16 @@ extern "C" REX_FUNC(sub_822A8A18) {
       REXLOG_INFO("{}", line);
     }
   }
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  auto& roll=bd::gpu::walkout::roll;
+  if(roll.movie && roll.script && roll.script==ctx.r3.u32 && ctx.r4.u32==1 &&
+     roll.eligible(ctx.r3.u32,bd::gpu::walkout::shot)){
+    if(!roll.waiting)REXLOG_INFO("[GP14] defer automatic camera cut at {:.2f} from {:08X}",roll.elapsed,uint32_t(ctx.lr));
+    roll.waiting=true;
+    ctx.r3.u64=2;
+    return;
+  }
+#endif
   __imp__sub_822A8A18(ctx, base);
 }
 
@@ -1374,6 +1435,14 @@ extern "C" REX_FUNC(sub_822AA0A0) {
       std::memcpy(last, cur, sizeof(cur));
     }
   }
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  auto& roll=bd::gpu::walkout::roll;
+  if(roll.movie && roll.script && roll.script==ctx.r3.u32 && REX_LOAD_U32(ctx.r3.u32+932)==1 &&
+     roll.eligible(ctx.r3.u32,bd::gpu::walkout::shot)){
+    if(!roll.waiting)REXLOG_INFO("[GP14] defer scheduled cut at {:.2f}",roll.elapsed);
+    roll.waiting=true;ctx.r3.u64=0;return;
+  }
+#endif
   __imp__sub_822AA0A0(ctx, base);
 }
 
@@ -1400,6 +1469,21 @@ extern "C" REX_FUNC(sub_82C36900) {
 // (822AA680 -> 8229F6A8 -> 82289F50 -> ... -> 8223B1E0) step by f1, which its caller passes as a fixed 1.0.
 REX_EXTERN(__imp__sub_822ABF60);
 extern "C" REX_FUNC(sub_822ABF60) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  if (bd::gpu::walkout::requested.load(std::memory_order_relaxed)) {
+    const uint32_t script = ctx.r3.u32;
+    const uint32_t item = REX_LOAD_U32(script+16);
+    if (item && REX_LOAD_U32(item)==0x8200EF18) {
+      const uint32_t raw = REX_LOAD_U32(script+1972);
+      float timer;
+      std::memcpy(&timer, &raw, sizeof(timer));
+      bd::gpu::walkout::shot = {script,REX_LOAD_U32(0x83574A08),REX_LOAD_U32(item+12),timer,
+                                bd::gpu::walkout::Clock::now()};
+    } else {
+      bd::gpu::walkout::shot = {};
+    }
+  }
+#endif
   ufc3_anim_step::Note(0x822ABF60, uint32_t(ctx.lr), ctx.f1.f64);
   if (REXCVAR_GET(ufc3_anim_step_trace)) {
     // Every change of the script's timer going down (a new shot / segment), its state or compare value, with the
@@ -1569,7 +1653,7 @@ extern "C" REX_FUNC(sub_822ABF60) {
         if (ufc3_skiplatch::g_asks[self] && !(REXCVAR_GET(ufc3_scene_fix_off) & 256)) {
           PPCContext saved = ctx;
           ctx.r3.u64 = self;
-          __imp__sub_822A4900(ctx, base);
+          GpCameraAdvance(ctx,base,self);
           const bool pressed = ctx.r3.u32 != 0;
           ctx = saved;
           if (pressed) {

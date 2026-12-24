@@ -39,11 +39,13 @@ struct DescKey {
   plume::RenderBorderColor border;
   u32 maxAniso;
   bool anisoEnabled;
+  float minLOD,maxLOD;
 
   bool operator==(const DescKey &other) const noexcept {
     return u == other.u && v == other.v && w == other.w && min == other.min &&
            mag == other.mag && mip == other.mip && border == other.border &&
-           maxAniso == other.maxAniso && anisoEnabled == other.anisoEnabled;
+           maxAniso == other.maxAniso && anisoEnabled == other.anisoEnabled &&
+           minLOD == other.minLOD && maxLOD == other.maxLOD;
   }
 };
 
@@ -59,7 +61,7 @@ struct DescKeyHash {
     bits |= static_cast<u64>(k.border) << 24;
     bits |= static_cast<u64>(k.maxAniso) << 28;
     bits |= static_cast<u64>(k.anisoEnabled) << 36;
-    return std::hash<u64>{}(bits);
+    return std::hash<u64>{}(bits) ^ std::hash<float>{}(k.minLOD) ^ (std::hash<float>{}(k.maxLOD)<<1);
   }
 };
 
@@ -151,7 +153,7 @@ u32 ResolveSlotLocked(const plume::RenderSamplerDesc &desc) {
   const DescKey key{
       desc.addressU,    desc.addressV,      desc.addressW,
       desc.minFilter,   desc.magFilter,     desc.mipmapMode,
-      desc.borderColor, desc.maxAnisotropy, desc.anisotropyEnabled,
+      desc.borderColor, desc.maxAnisotropy, desc.anisotropyEnabled, desc.minLOD, desc.maxLOD,
   };
 
   auto &c = cache();

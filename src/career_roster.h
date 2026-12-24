@@ -159,7 +159,7 @@ inline bool HasModel(uint8_t* base, uint32_t id) {
   std::string mods = rex::cvar::GetFlagByName("mods_root");
   bool ok = std::filesystem::exists(ufc3_paths::GameDataRoot() / rel, ec) ||
             (!mods.empty() && rex::cvar::GetFlagByName("mods_enabled") != "false" &&
-             std::filesystem::exists(rex::to_path(mods) / rel, ec));
+             pt6::exists(rex::to_path(mods) / rel));
   if (!ok) REXLOG_WARN("[career] fighter {}: no model {} in the pack or on the disc; kept out of career", id, rel.string());
   seen[id] = ok;
   return ok;

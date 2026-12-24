@@ -23,6 +23,7 @@
 #include <atomic>
 #include <chrono>
 #include <filesystem>
+#include <functional>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -47,16 +48,18 @@ class MusicPlayer {
   // Starts `path` from the beginning (stopping any current track at once).
   // `end_at` > 0: fade out over `end_fade` seconds so the track is silent
   // `end_at` seconds of playback after the start (paused time not counted).
+  // `start_paused`: held from the first sample (a pause_all that is still on).
   void Play(const std::filesystem::path& path, float volume, bool loop, float end_at = 0.0f,
-            float end_fade = 1.0f) {
+            float end_fade = 1.0f, bool start_paused = false) {
     std::lock_guard lock(mutex_);
     Join();
     stop_.store(false);
     abort_.store(false);
-    paused_.store(false);
+    paused_.store(start_paused);
     playing_.store(true);
-    thread_ = std::thread(
-        [this, path, volume, loop, end_at, end_fade] { Run(path, volume, loop, end_at, end_fade); });
+    thread_ = std::thread([this, path, volume, loop, end_at, end_fade, on_ended = on_ended_] {
+      if (Run(path, volume, loop, end_at, end_fade) && on_ended) on_ended();
+    });
   }
 
   // Fades the current track out over `fade` seconds (0 = cut). Never blocks:
@@ -71,6 +74,13 @@ class MusicPlayer {
 
   bool IsPlaying() const { return playing_.load(); }
 
+  // Called on the stream thread when a track (not looping) plays to its end; not after Stop() or a new Play(). Must not
+  // call Play() itself (the stream thread would join itself): hand the work to another thread. Set before Play().
+  void SetOnEnded(std::function<void()> fn) {
+    std::lock_guard lock(mutex_);
+    on_ended_ = std::move(fn);
+  }
+
  private:
   ~MusicPlayer() {
     std::lock_guard lock(mutex_);
@@ -84,25 +94,29 @@ class MusicPlayer {
     thread_.join();
   }
 
-  void Run(std::filesystem::path path, float volume, bool loop, float end_at, float end_fade) {
+  // True when the track played to its end, or could not be played at all (the next one may still work).
+  bool Run(std::filesystem::path path, float volume, bool loop, float end_at, float end_fade) {
     HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
     bool com = SUCCEEDED(hr);
+    bool ended = false;
     if (SUCCEEDED(MFStartup(MF_VERSION, MFSTARTUP_LITE))) {
-      Stream(path, volume, loop, end_at, end_fade);
+      ended = Stream(path, volume, loop, end_at, end_fade);
       MFShutdown();
     } else {
       REXLOG_WARN("[music] Media Foundation startup failed");
+      ended = true;  // nothing played: counts as ended, like a file that cannot be opened
     }
     if (com) CoUninitialize();
     playing_.store(false);
+    return ended && !abort_.load() && !stop_.load();
   }
 
-  void Stream(const std::filesystem::path& path, float volume, bool loop, float end_at,
+  bool Stream(const std::filesystem::path& path, float volume, bool loop, float end_at,
               float end_fade) {
     IMFSourceReader* reader = nullptr;
     if (FAILED(MFCreateSourceReaderFromURL(path.c_str(), nullptr, &reader))) {
       REXLOG_WARN("[music] cannot open {} (unsupported format?)", path.string());
-      return;
+      return true;
     }
     reader->SetStreamSelection(MF_SOURCE_READER_ALL_STREAMS, FALSE);
     reader->SetStreamSelection(MF_SOURCE_READER_FIRST_AUDIO_STREAM, TRUE);
@@ -121,7 +135,7 @@ class MusicPlayer {
       REXLOG_WARN("[music] cannot decode {}", path.string());
       if (got) got->Release();
       reader->Release();
-      return;
+      return true;
     }
     got->Release();
 
@@ -135,7 +149,7 @@ class MusicPlayer {
       if (xaudio) xaudio->Release();
       CoTaskMemFree(wfx);
       reader->Release();
-      return;
+      return true;  // nothing played: counts as ended (a playlist's give-up guard sees it end at once)
     }
     const uint32_t rate = wfx->nSamplesPerSec;
     const uint32_t block = wfx->nBlockAlign;
@@ -156,6 +170,7 @@ class MusicPlayer {
     int empty_loops = 0;
     bool voice_paused = false;
     while (!abort_.load()) {
+      if (voice_paused && stop_.load()) break;  // stopped while held: cut, no audible fade during the pause
       bool want_pause = paused_.load() && !stop_.load();
       if (want_pause != voice_paused) {
         voice_paused = want_pause;
@@ -254,6 +269,7 @@ class MusicPlayer {
     master->DestroyVoice();
     xaudio->Release();
     reader->Release();
+    return eof && fade_left < 0.0f;
   }
 
   std::mutex mutex_;
@@ -263,6 +279,7 @@ class MusicPlayer {
   std::atomic<bool> paused_{false};
   std::atomic<bool> playing_{false};
   std::atomic<float> fade_seconds_{0.0f};
+  std::function<void()> on_ended_;
 };
 
 }  // namespace ufc3_music

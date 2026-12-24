@@ -116,14 +116,47 @@ public class MusicTab : ILauncherTab
         detail.Controls.Add(Ui.AutoBtn("Open music folder", (_, _) => Ui.OpenFolder(Music.Dir())));
 
         detail.HorizontalScroll.Enabled = false; detail.HorizontalScroll.Visible = false;
-        root.Controls.Add(detail);
-        root.Controls.Add(left);
+        fighters.Controls.Add(detail);
+        fighters.Controls.Add(left);
+        // Fighters | Menu playlist switch: the walkout view stays as it was, the menu playlist is its own page.
+        var pages = new FlowLayoutPanel { Dock = DockStyle.Top, AutoSize = true, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Theme.Bg, Margin = Padding.Empty, Padding = new Padding(0, 0, 0, Theme.S(6)) };
+        fightersBtn = Ui.Btn("Fighters", (_, _) => ShowPage(false), 140);
+        menuBtn = Ui.Btn("Menu playlist", (_, _) => ShowPage(true), 140);
+        pages.Controls.AddRange(new Control[] { fightersBtn, menuBtn });
+        root.Controls.Add(menuPage);
+        root.Controls.Add(fighters);
+        root.Controls.Add(pages);
+        ShowPage(false);
 
         search.TextChanged += (_, _) => Refill();
         onlySongs.CheckedChanged += (_, _) => Refill();
         list.SelectedIndexChanged += (_, _) => { if (!loading) ShowSelected(); };
         root.Disposed += (_, _) => { StopPlayer(); tick.Dispose(); };
         ShowSelected();
+    }
+
+    readonly Panel fighters = new() { Dock = DockStyle.Fill, BackColor = Theme.Bg };
+    readonly MenuPlaylistView menuPage = new() { Dock = DockStyle.Fill, Visible = false };
+    readonly FlatButton fightersBtn, menuBtn;
+
+    void ShowPage(bool menu)
+    {
+        fighters.Visible = !menu;
+        menuPage.Visible = menu;
+        fightersBtn.Kind = menu ? BtnKind.Normal : BtnKind.Primary;
+        menuBtn.Kind = menu ? BtnKind.Primary : BtnKind.Normal;
+        fightersBtn.Invalidate(); menuBtn.Invalidate();
+        if (menu) { StopPlayer(); UpdateButtons(); menuPage.Reload(); }
+        else menuPage.StopPreview();
+    }
+
+    /// <summary>Screenshots: the menu playlist page (the real list of `realDir` when it has songs, else a sample).</summary>
+    public void PreviewMenuSample(string? realDir)
+    {
+        sample = true;
+        fighters.Visible = false; menuPage.Visible = true;
+        fightersBtn.Kind = BtnKind.Normal; menuBtn.Kind = BtnKind.Primary;
+        menuPage.PreviewSample(realDir);
     }
 
     static Control FormRow(string label, Control c, string? hint)
@@ -419,10 +452,8 @@ public class MusicTab : ILauncherTab
         {
             SetBusy(true); status.Text = "Cutting and converting...";
             var dir = Music.Dir();
-            var file = Music.SafeName(r.F.Name);
-            var outPath = Path.Combine(dir, file);
             var clip = await GetClip(s, pct);
-            await Task.Run(() => Music.EncodeM4a(clip!, outPath));
+            var file = await Task.Run(() => Music.Encode(clip!, dir, r.F.Name));
             // an earlier m4a of ours with another name (renamed fighter) would be left behind: not possible, the name is derived from the fighter
             Music.SetEntry(Music.TomlFile(dir), new Music.Entry(r.F.Name, file, r.F.Ids.ToList(), s, pct, srcPath));
             bool turnedOn = Music.EnableInGame();
@@ -431,14 +462,14 @@ public class MusicTab : ILauncherTab
             Reload(r.F.Name);
             ShowSelectedKeepStatus();
         }
-        catch (Exception ex) { SetBusy(false); status.Text = "Could not save: " + ex.Message; }
+        catch (Exception ex) { SetBusy(false); NativeRenderer.Log($"[music] save failed: {ex.GetType().FullName}: {ex.Message}; inner: {ex.InnerException}"); status.Text = "Could not save: " + ex.Message; }
     }
 
     void RemoveSong()
     {
         var r = Selected;
         if (r == null || busy) return;
-        if (DarkBox.Show($"Remove the walkout song of {r.F.Name}? The game goes back to its own music for this fighter. Your original file is not touched.", "Undisputed Launcher", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+        if (DarkBox.Show($"Remove the walkout song of {r.F.Name}? The game goes back to its own music for this fighter. Your original file is not touched.", "Ultimate Dream Battle", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
         StopPlayer();
         try
         {
@@ -446,7 +477,7 @@ public class MusicTab : ILauncherTab
             var gone = Music.RemoveEntry(Music.TomlFile(dir), r.F.Name);
             // only a file this tab made: <safe name>.m4a in the music folder, and no other entry still uses it
             var still = Music.Parse(Music.ReadLines(Music.TomlFile(dir)));
-            if (!string.IsNullOrEmpty(gone) && gone == Music.SafeName(r.F.Name) && !still.Tracks.Values.Contains(gone) && still.Any != gone)
+            if (!string.IsNullOrEmpty(gone) && (gone == Music.SafeName(r.F.Name) || gone == Music.SafeName(r.F.Name, ".wav")) && !still.Tracks.Values.Contains(gone) && still.Any != gone)
             {
                 var p = Path.Combine(dir, gone);
                 if (File.Exists(p)) File.Delete(p);

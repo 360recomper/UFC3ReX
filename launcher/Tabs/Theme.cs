@@ -13,19 +13,19 @@ static class Theme
     static Color C(string hex) => ColorTranslator.FromHtml(hex);
 
     public static readonly Color
-        Bg = C("#0B0B0D"),          // page background
-        Side = C("#050506"),        // sidebar, title bar, dialog footers
-        Surface = C("#17171B"),     // inputs, lists, cards
-        Surface2 = C("#24242A"),    // hover
-        Line = C("#3A3A42"),        // borders
+        Bg = C("#101115"),          // page background
+        Side = C("#090A0D"),        // sidebar, title bar, dialog footers
+        Surface = C("#202329"),     // inputs, lists, cards
+        Surface2 = C("#30343C"),    // hover
+        Line = C("#545B66"),        // borders
         Ink = C("#F4F4F6"),         // body text            (~17:1 on Bg)
-        Muted = C("#B4B4BE"),       // secondary text       (~9:1 on Bg)
-        Faint = C("#6E6E78"),       // disabled text only
-        Accent = C("#FF2A2A"),      // accent: bars, focus, hover border
-        AccentText = C("#FF5C5C"),  // red text on dark     (~6:1 on Bg)
-        Primary = C("#D01212"),     // primary button fill  (white text ~5.9:1)
-        PrimaryHot = C("#E62222"),
-        PrimaryDown = C("#A30E0E"),
+        Muted = C("#C2C7D0"),       // secondary text       (~9:1 on Bg)
+        Faint = C("#969DA9"),       // disabled text only
+        Accent = C("#F33341"),      // accent: bars, focus, hover border
+        AccentText = C("#FF767D"),  // red text on dark     (~6:1 on Bg)
+        Primary = C("#C7172B"),     // primary button fill  (white text ~5.9:1)
+        PrimaryHot = C("#DB1B30"),
+        PrimaryDown = C("#971122"),
         Gold = C("#C9A24B");        // rare highlight: thin rules, tagline (~8:1 on Bg)      // gradient partner of Primary
 
     /// <summary>System DPI (the launcher is SystemAware).</summary>
@@ -63,6 +63,7 @@ static class Theme
 
     /// <summary>Body text (point size before the screenshot simulation).</summary>
     public static Font Font(float pt = 10f, bool semibold = false) => Get(semibold ? SemiFamily : TextFamily, pt);
+    public static Font Poster(float pt) => Get(Pick("Impact", "Arial Black", "Segoe UI Black"), pt);
     public static Font Body => Font();
     public static Font Semi => Font(10f, true);
     public static Font Display(float pt) => Get(DisplayFamily, pt);

@@ -243,12 +243,22 @@ extern "C" REX_FUNC(sub_82EDB748) {
     REXLOG_INFO("[dmgf] 82EDB748 lr {:08X} f1 {:.4f} f2 {:.4f} -> {:.4f}", lr, a1, a2, ctx.f1.f64);
 }
 
+namespace ufc3_cuts {
+inline thread_local int gpChance=-1, gpSlot=-1;
+inline void AuditGP(uint8_t*,uint32_t,int,int,int);
+}
 // OnHit(dmg, attacker, hit, zone): trace.
 extern "C" REX_FUNC(sub_82C73028) {
   namespace cu = ufc3_cuts;
   uint32_t dmg = ctx.r3.u32;
   int zone = static_cast<int>(ctx.r6.s32);
   uint32_t fighter = cu::Load32(base, dmg);
+  // Visual transfer only. Read the same head-hit fields as the trace below.
+  if (fighter && zone >= 0 && zone <= 7 && ctx.r5.u32 && ufc3_blood::KnucklesOn()) {
+    const uint32_t hit = ctx.r5.u32;
+    ufc3_blood::NoteContact(dmg, static_cast<int32_t>(cu::Load32(base, hit + 0x60)),
+                            cu::Load32(base, hit + 0x64) != 0);
+  }
   if (REXCVAR_GET(ufc3_hit_log)) {
     const uint32_t hit = ctx.r5.u32;
     std::string words;
@@ -290,7 +300,11 @@ extern "C" REX_FUNC(sub_82C73028) {
     }
   }
   const float fore_before = trace && zone == 0 ? cu::LoadF(base, dmg + 4) : 0.0f;
+  const auto oldChance=cu::gpChance, oldSlot=cu::gpSlot;
+  cu::gpChance=cu::gpSlot=-1;
   __imp__sub_82C73028(ctx, base);
+  if(fighter && zone>=0 && zone<=7) cu::AuditGP(base,dmg,zone,cu::gpChance,cu::gpSlot);
+  cu::gpChance=oldChance; cu::gpSlot=oldSlot;
   if (trace && fighter) cu::TraceChange(base, dmg, zone);
   // Forehead: no roll; the stamp shows from meter 240 (level 1), the cut opens at 600 (FINDINGS-damage DMG5).
   if (trace && fighter && zone == 0)
@@ -370,12 +384,14 @@ void ufc3_cut_chance(PPCRegister& r3) {
   namespace cu = ufc3_cuts;
   int in = r3.s32;
   if (in <= 0) return;  // this attack can't cut
+  cu::gpChance=r3.s32;
+  cu::gpSlot=g_roll_slot;
   double k = cu::CutK();
   bool force = REXCVAR_GET(ufc3_cut_force) && ufc3_pack::Active();
   if (cu::CutsOff() && !force) {   // CUTS (GLOVES) OFF: no cut (the ramp below would turn k 0 into about 0.9)
     if (REXCVAR_GET(ufc3_cut_trace) && cu::TraceBudget())
       REXLOG_INFO("[cut] chance {} -> 0 (CUTS OFF) slot {} value {}", in, g_roll_slot, static_cast<int32_t>(g_roll_value));
-    r3.s64 = 0;
+    cu::gpChance=0; r3.s64 = 0;
     return;
   }
   const double boost = cu::SlotBoost(g_roll_slot);
@@ -386,6 +402,7 @@ void ufc3_cut_chance(PPCRegister& r3) {
   if (REXCVAR_GET(ufc3_cut_ramp)) t = 0.125 + 1.125 * std::clamp((static_cast<int32_t>(g_roll_value) - 12) / 28.0, 0.0, 1.0);
   k = (1.0 + (k - 1.0) * t) * boost;
   int out = force ? 100 : std::min(100, static_cast<int>(in * k + 0.5));
+  cu::gpChance=out;
   if (REXCVAR_GET(ufc3_cut_trace) && cu::TraceBudget()) {
     uint8_t* mem = REX_KERNEL_MEMORY()->virtual_membase();
     uint32_t hit = g_roll_hit;

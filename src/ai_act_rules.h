@@ -39,6 +39,10 @@
 REXCVAR_DEFINE_STRING(ufc3_ai_act_rules, "", "ufc3",
                       "CPU strike choice: '<fighter id>:<act>:<new act>:<percent>[;...]' (src/ai_act_rules.h); empty = "
                       "pack file rules or stock");
+REXCVAR_DEFINE_STRING(ufc3_ai_no_shoot_ids, "", "ufc3",
+                      "CPU fighter ids (comma list) that never shoot or clinch-enter from stand-up (acts 64/65/66/72 "
+                      "in script 0 become ufc3_ai_no_shoot_act); empty = pack 'noshoot' line or stock");
+REXCVAR_DEFINE_INT32(ufc3_ai_no_shoot_act, 0, "ufc3", "Act that replaces a refused shot / clinch entry (0 = jab row)");
 REXCVAR_DEFINE_BOOL(ufc3_ai_act_trace, false, "ufc3", "Debug: log [aiact] lines for the acts of rule fighters");
 REXCVAR_DEFINE_INT32(ufc3_ai_act_sweep, 0, "ufc3",
                      "Test: fighter id whose CPU acts below 106 are replaced by a cycle (act -> input map)");
@@ -135,8 +139,38 @@ inline int Script(uint8_t* base) {
   return int32_t(R32(base, brain + 1992));
 }
 
+// Owner 12-12: young Tyson (275/276) must never shoot or clinch-enter. Stand-up acts 64 (shot), 65 / 66 (clinch entry),
+// 72 (alt shot) of a listed fighter become a strike act; ground / clinch scripts untouched (defending, getting up ok).
+inline std::string g_ns_src = "";
+inline std::vector<int> g_ns_ids;
+inline int g_ns_blocked = 0;
+inline bool NoShoot(int fid) {  // caller holds g_mu
+  std::string c = REXCVAR_GET(ufc3_ai_no_shoot_ids);
+  if (c.empty()) c = ufc3_legend_power::PackSpec("noshoot");
+  if (c != g_ns_src) {
+    g_ns_src = c;
+    g_ns_ids.clear();
+    size_t i = 0;
+    while (i < c.size()) {
+      size_t j = c.find_first_of(",;", i);
+      int v = std::atoi(c.substr(i, j == std::string::npos ? std::string::npos : j - i).c_str());
+      if (v > 0) g_ns_ids.push_back(v);
+      if (j == std::string::npos) break;
+      i = j + 1;
+    }
+    REXLOG_INFO("[aiact] no-shoot fighters: '{}'", c);
+  }
+  return std::find(g_ns_ids.begin(), g_ns_ids.end(), fid) != g_ns_ids.end();
+}
+
 inline int Map(uint8_t* base, int fid, int act) {
   std::lock_guard<std::mutex> lk(g_mu);
+  if ((act == 64 || act == 65 || act == 66 || act == 72) && NoShoot(fid) && Script(base) == 0) {
+    const int to = REXCVAR_GET(ufc3_ai_no_shoot_act);
+    ++g_ns_blocked;
+    REXLOG_INFO("[aiact] noshoot fighter {} act {} -> {} (blocked {})", fid, act, to, g_ns_blocked);
+    return to;
+  }
   int sweep = REXCVAR_GET(ufc3_ai_act_sweep);
   if (sweep > 0 && fid == sweep && act >= 0 && act < 106) {
     const int lo = REXCVAR_GET(ufc3_ai_act_sweep_lo), hi = std::max(lo, int(REXCVAR_GET(ufc3_ai_act_sweep_hi)));
@@ -170,7 +204,8 @@ inline int Map(uint8_t* base, int fid, int act) {
 inline bool Active() {
   if (REXCVAR_GET(ufc3_ai_act_sweep) > 0) return true;
   std::lock_guard<std::mutex> lk(g_mu);
-  return !Rules().empty();
+  return !Rules().empty() || !(REXCVAR_GET(ufc3_ai_no_shoot_ids).empty() &&
+                               ufc3_legend_power::PackSpec("noshoot").empty());
 }
 
 }  // namespace ufc3_ai_act

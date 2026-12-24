@@ -1,20 +1,11 @@
 // ufc3 - per-attire shoes (Ken Shamrock 271: wrestling shoes in his third attire only, owner 11-29).
 //
-// The engine swaps only textures between attires (attire_pick.h), never meshes. A fighter listed in
-// <mods>/DAT/chara/attire_counts.txt as
-//     <id> shoes <attire> [<group>]          e.g. "271 shoes 3"   (attire 1-based: 1 main, 2 alt, 3 the first extra)
-// carries a shoe mesh in its body model, in its own plain group (default "obj_00", the group stock PRIDE
-// Coleman 303 keeps his shoes in; the engine names no "obj_" group itself). That group is shown only while the
-// fighter's REAL attire (attire_pick.h: loader code + g_slot) is <attire>, and kept hidden in every other attire.
-// The bare feet stay in the body meshes (the shoe covers them), so nothing else changes. Old exes read the line
-// as a bad count and skip it (the shoe then shows in every attire).
-//
-// How (static disassembly 11-29; notes in UFC-tests/ken-shamrock/attire_271_flag/STATE.md):
-//   - sub_82B65288 (fighter init; select preview, walkout, fight, replays...) stores the fighter's loader at
-//     +0x68C and calls sub_82C32350(fighter, loader), which builds the body model INTO the fighter object
-//     (model base class: +0x130 model data, group flag arrays at +0x278..; the gear/hair/shorts models
-//     are separate objects at +0x694..+0x6A4). Our hook on sub_82C32350 looks up the group by name
-//     (sub_82764068), decides shown/hidden from the loader's real attire and hides it (sub_82763888, slots 0+1).
+// Body geometry is selected alongside the real attire texture, per loader.
+// In mods/DAT/chara/attire_counts.txt, slots start at 1:
+//   271 shoes 3           existing syntax (optional group, default obj_00)
+//   263 gear obj_00 2 3   group visible only in the listed looks
+// Multiple independent groups can be toggled on the same model.
+// sub_82C32350 builds the fighter body for previews, walkouts and fights.
 //   - The group setters re-show groups later (sub_82764380 "all groups", the mask / mesh setters, the slot
 //     restore sub_827646A8). bare_knuckle.h's filter on sub_82763888 and its re-hide after sub_82763920 /
 //     sub_82763A48 call Hidden() / Rehide() here too; sub_827646A8 is hooked below.
@@ -31,6 +22,7 @@
 #include <sstream>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <rex/cvar.h>
 #include <rex/logging.h>
@@ -60,12 +52,13 @@ constexpr uint32_t kLoader = 0x68C;  // fighter -> its loader (set by sub_82B652
 constexpr uint32_t kModelData = 0x130;
 
 struct Rule {
-  uint32_t attire = 0;   // 0-based real attire that shows the shoes
-  std::string group;     // group name in the body model
+  std::string group;
+  uint32_t visible = 0;
 };
-inline const std::unordered_map<uint32_t, Rule>& Rules() {
-  static const std::unordered_map<uint32_t, Rule> table = [] {
-    std::unordered_map<uint32_t, Rule> m;
+using GearRules = std::unordered_map<uint32_t, std::vector<Rule>>;
+inline const GearRules& Rules() {
+  static const GearRules table = [] {
+    GearRules m;
     if (!ufc3_pack::Active()) return m;
     std::string mods = rex::cvar::GetFlagByName("mods_root");
     if (mods.empty()) return m;
@@ -74,12 +67,25 @@ inline const std::unordered_map<uint32_t, Rule>& Rules() {
     while (std::getline(f, line)) {
       std::istringstream in(line);
       uint32_t id, attire;
-      std::string word, group;
-      if (!(in >> id >> word) || word != "shoes" || !(in >> attire) || attire < 1 || attire > 9) continue;
-      if (!(in >> group) || group.empty() || group.size() > 15) group = "obj_00";
-      m[id] = Rule{attire - 1, group};
+      std::string word;
+      if (!(in >> id >> word)) continue;
+      Rule rule;
+      if (word == "shoes") {
+        if (!(in >> attire) || attire < 1 || attire > 9) continue;
+        if (!(in >> rule.group)) rule.group = "obj_00";
+        rule.visible = 1u << (attire - 1);
+      } else if (word == "gear") {
+        if (!(in >> rule.group)) continue;
+        while (in >> attire) {
+          if (attire < 1 || attire > 9) { rule.visible = 0; break; }
+          rule.visible |= 1u << (attire - 1);
+        }
+        if (!in.eof() || !rule.visible) continue;
+      } else continue;
+      if (rule.group.size() > 15) continue;
+      m[id].push_back(rule);
     }
-    if (!m.empty()) REXLOG_INFO("[shoes] {} fighters with per-attire shoes", m.size());
+    if (!m.empty()) REXLOG_INFO("[shoes] {} fighters with per-attire groups", m.size());
     return m;
   }();
   return table;
@@ -88,8 +94,7 @@ inline const std::unordered_map<uint32_t, Rule>& Rules() {
 // One entry per body model we decided on (a handful live at once: two previews, two fighters, walkout copies).
 struct Entry {
   uint32_t obj = 0, vtable = 0, loader = 0, model = 0;
-  int32_t group = -1;
-  bool hide = false;
+  std::vector<int32_t> hidden;
 };
 constexpr int kEntries = 16;
 inline std::mutex g_mutex;
@@ -114,8 +119,28 @@ inline void Put(const Entry& n) {
   }
   g_entry[slot] = n;
   int live = 0;
-  for (const auto& e : g_entry) live += e.obj && e.hide ? 1 : 0;
+  for (const auto& e : g_entry) live += e.obj && !e.hidden.empty() ? 1 : 0;
   g_live.store(live, std::memory_order_relaxed);
+}
+
+// Fighters, model data and loader storage can all be recycled between GP
+// bouts. Invalidate before the build runs any group setters. OnBodyBuilt
+// only registers listed fighters, so a rebuild for an unlisted id used to
+// inherit the last occupant's hidden group numbers.
+inline void BeforeBodyBuild(uint8_t* base, uint32_t fighter, uint32_t loader) {
+  if (!fighter || !g_live.load(std::memory_order_relaxed)) return;
+  std::lock_guard<std::mutex> lock(g_mutex);
+  for (auto& e : g_entry) {
+    if (e.obj != fighter) continue;
+    if (!e.hidden.empty()) {
+      g_live.fetch_sub(1, std::memory_order_relaxed);
+      if (REXCVAR_GET(ufc3_shoes_trace))
+        REXLOG_INFO("[shoes] retired {} groups at {:08X} before id {}", e.hidden.size(), fighter,
+                    loader ? Load32(base, loader + 28) : 0);
+    }
+    e = {};
+    break;
+  }
 }
 
 // Does the per-attire shoe rule keep group `h` of model `obj` hidden?
@@ -123,7 +148,7 @@ inline bool Hidden(uint8_t* base, uint32_t obj, int32_t h) {
   if (h < 0 || g_live.load(std::memory_order_relaxed) == 0) return false;
   std::lock_guard<std::mutex> lock(g_mutex);
   for (const auto& e : g_entry)
-    if (e.obj == obj && e.hide && e.group == h) return Same(base, e);
+    if (e.obj == obj && std::find(e.hidden.begin(), e.hidden.end(), h) != e.hidden.end()) return Same(base, e);
   return false;
 }
 
@@ -137,20 +162,21 @@ inline void Trace(const char* who, uint32_t obj, int32_t h, uint32_t slot) {
 // After a setter that writes the flag arrays itself: hide the shoe group of `obj` again in `slot`.
 inline void Rehide(PPCContext& ctx, uint8_t* base, uint32_t obj, uint32_t slot, const char* who) {
   if (g_live.load(std::memory_order_relaxed) == 0) return;
-  int32_t h = -1;
+  std::vector<int32_t> hidden;
   {
     std::lock_guard<std::mutex> lock(g_mutex);
     for (const auto& e : g_entry)
-      if (e.obj == obj && e.hide && Same(base, e)) h = e.group;
+      if (e.obj == obj && Same(base, e)) { hidden = e.hidden; break; }
   }
-  if (h < 0) return;
-  PPCContext c = ctx;  // own registers; the callee's frame goes below the caller's r1
-  c.r3.u64 = obj;
-  c.r4.s64 = h;
-  c.r5.u64 = 0;
-  c.r6.s64 = static_cast<int32_t>(slot);
-  __imp__sub_82763888(c, base);
-  Trace(who, obj, h, slot);
+  for (auto h : hidden) {
+    PPCContext c = ctx;
+    c.r3.u64 = obj;
+    c.r4.s64 = h;
+    c.r5.u64 = 0;
+    c.r6.s64 = static_cast<int32_t>(slot);
+    __imp__sub_82763888(c, base);
+    Trace(who, obj, h, slot);
+  }
 }
 
 // Guest copy of a group name (sub_82764068 takes a C string).
@@ -176,26 +202,26 @@ inline void OnBodyBuilt(PPCContext& ctx, uint8_t* base, uint32_t fighter, uint32
   auto it = Rules().find(id);
   if (it == Rules().end()) return;
   uint32_t code = Load32(base, loader + 24);
-  uint32_t real = ufc3_attire::LoadedReal(base, loader);
-  uint32_t name = GuestName(it->second.group);
-  if (!name) return;
-  PPCContext c = ctx;
-  c.r3.u64 = fighter;
-  c.r4.u64 = name;
-  __imp__sub_82764068(c, base);
-  int32_t h = c.r3.s32;
-  Entry e{fighter, Load32(base, fighter), loader, Load32(base, fighter + kModelData), h, h >= 0 && real != it->second.attire};
-  Put(e);
-  if (e.hide) {
-    c = ctx;
+  // The loader cache only applies to extra slots. A two-look fighter can
+  // reuse an address that previously belonged to a different model.
+  uint32_t real = ufc3_attire::AttireCount(id) > 2 ? ufc3_attire::LoadedReal(base, loader)
+                                                  : ufc3_attire::LoaderReal(base, loader);
+  Entry e{fighter, Load32(base, fighter), loader, Load32(base, fighter + kModelData), {}};
+  for (const auto& rule : it->second) {
+    auto name = GuestName(rule.group);
+    if (!name) continue;
+    PPCContext c = ctx;
     c.r3.u64 = fighter;
-    c.r4.s64 = h;
-    c.r5.u64 = 0;
-    c.r6.s64 = -1;
-    __imp__sub_82763888(c, base);
+    c.r4.u64 = name;
+    __imp__sub_82764068(c, base);
+    int32_t h = c.r3.s32;
+    bool hide = real < 9 && !(rule.visible & (1u << real));
+    if (h >= 0 && hide) e.hidden.push_back(h);
+    REXLOG_INFO("[shoes] fighter {:08X} id {} code {} real attire {} -> group {} '{}' {}", fighter, id, code,
+                real + 1, h, rule.group, h < 0 ? "MISSING" : hide ? "hidden" : "shown");
   }
-  REXLOG_INFO("[shoes] fighter {:08X} id {} code {} real attire {} -> group {} '{}' {}", fighter, id, code, real + 1, h,
-              it->second.group, h < 0 ? "MISSING" : e.hide ? "hidden" : "shown");
+  Put(e);
+  Rehide(ctx, base, fighter, 0xFFFFFFFFu, "body");
 }
 
 }  // namespace ufc3_shoes
@@ -209,6 +235,7 @@ extern "C" REX_FUNC(sub_82C32350) {
     if (it != end && *it == 0x82C32350u) ufc3_skip_trace::g_calls[it - ufc3_skip_trace::kAddr].fetch_add(1, std::memory_order_relaxed);
   }
   uint32_t fighter = ctx.r3.u32, loader = ctx.r4.u32;
+  ufc3_shoes::BeforeBodyBuild(base, fighter, loader);
   __imp__sub_82C32350(ctx, base);
   ufc3_shoes::OnBodyBuilt(ctx, base, fighter, loader);
 }

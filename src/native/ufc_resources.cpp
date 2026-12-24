@@ -71,6 +71,9 @@ REXCVAR_DEFINE_BOOL(ufc3_native_keep1x_stain, true, "ufc3",
                     "resolve texture) stays 1x at any scale. false = scaled: mat blood slides");
 REXCVAR_DECLARE(int32_t, ufc3_native_off);
 REXCVAR_DECLARE(int32_t, ufc3_native_off2);
+REXCVAR_DECLARE(bool, ufc3_resource_trace);
+REXCVAR_DEFINE_BOOL(ufc3_trim_mirrors, true, "ufc3",
+                    "Retire unbound guest-backed mirrors after 3600 idle presents");
 
 REXCVAR_DEFINE_DOUBLE(ufc3_native_check_ms, 0.0, "ufc3",
                       "NR-F1: texture change checks count as current for at least this many ms of real "
@@ -743,6 +746,7 @@ namespace {
 
 // A mirrored texture as last checked: the fetch constant and content it was built from.
 struct MirrorCheck {
+  u64 last_bind = 0;  // presentation frame, independent of invalidation and hash epochs
   u32 fetch[6] = {};
   u64 hash = 0;
   u64 sample = 0;
@@ -752,6 +756,43 @@ struct MirrorCheck {
   u32 base_physical = 0, base_size = 0, mips_physical = 0, mips_size = 0;
 };
 std::unordered_map<u32, MirrorCheck> g_mirror_checks;  // D3D texture VA -> last check
+
+// A header may disappear inside a still-live physical allocation. It will never
+// receive a range free of its own. Limit the lifetime of these reconstructible
+// CPU-backed mirrors without touching the guest or the resolve-target table.
+// Only the native SetTexture path populates this table. g_mutex serializes it
+// with this pass. Never chase an old VA or hold the video lock during eviction.
+void RetireIdleMirrorsLocked(u64 frame) {
+  if (frame <= kTargetIdleFrames || frame % 30 != 7 || !REXCVAR_GET(ufc3_trim_mirrors))
+    return;
+  GuestTexture* bound[kTextureSlots];
+  {
+    auto& s = state();
+    if (s.mutex.HeldByThisThread()) return;
+    std::unique_lock lock(s.mutex, std::try_to_lock);
+    if (!lock.owns_lock()) return;
+    std::copy_n(s.textures, kTextureSlots, bound);
+  }
+  u32 count = 0, live = 0;
+  u64 bytes = 0;
+  for (auto it = g_mirror_checks.begin(); it != g_mirror_checks.end() && count < 8;) {
+    const auto& c = it->second;
+    if (frame <= c.last_bind || frame - c.last_bind <= kTargetIdleFrames ||
+        (c.host && std::find(bound, bound + kTextureSlots, c.host) != bound + kTextureSlots)) {
+      ++it;
+      continue;
+    }
+    if (c.host) {
+      ++live;
+      bytes += u64(c.base_size) + c.mips_size;
+      EvictNativeTexture(it->first);  // normal slot fence and last-owner path
+    }
+    it = g_mirror_checks.erase(it);
+    ++count;
+  }
+  if (count && REXCVAR_GET(ufc3_resource_trace))
+    BD_INFO("[s2idle] frame={} checks={} mirrors={} source_bytes={}", frame, count, live, bytes);
+}
 
 // NR-10f, par/10.md G4: a header bound as its own resolve target returns the host texture without
 // looking at guest memory, so bytes the CPU writes there after the target exists (a reload into the
@@ -1020,6 +1061,7 @@ void SvrOnFrame() {
   {
     std::lock_guard lock(g_mutex);
     DrainMirrorFreesLocked();  // also on frames that bind only resolve targets
+    RetireIdleMirrorsLocked(frame + 1);
     RetireIdleSurfacesLocked(frame + 1);
     RetireIdleTargetsLocked(frame + 1);
     SweepRetiredLocked();
@@ -1127,6 +1169,7 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
   DrainMirrorFreesLocked();
   DrainMirrorInvalidationsLocked();
   MirrorCheck &check = g_mirror_checks[texture_va];
+  check.last_bind = g_frame.load(std::memory_order_relaxed);
   const bool writeback = UfcWritebackOn();
   // The mirror check below keys on the check epoch (see g_check_epoch), which equals a frame
   // count at 60 fps and moves every 2nd/3rd frame at 120/240.
@@ -1154,8 +1197,13 @@ GuestTexture *SvrResolveTexture(u32 texture_va) {
   }
   NativeMirrorSource src;
   if (!GetNativeMirrorSource(texture_va, src)) {
+    // A bad replacement header must not pin the previous image, or
+    // allow its cached hash to suppress a later valid re-upload.
+    if (check.host) EvictNativeTexture(texture_va);
+    check = {};
+    check.last_bind = g_frame.load(std::memory_order_relaxed);
     check.frame = epoch;
-    return check.host = nullptr;
+    return nullptr;
   }
   // The source memory, also with the write-back off: DrainMirrorFreesLocked drops the mirror by it.
   check.base_physical = src.base ? UfcPhysicalOf(src.base) : 0;

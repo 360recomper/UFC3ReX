@@ -37,8 +37,11 @@
 #include "core/profiling.h"
 #include "gpu/d3d.h"
 #include "gpu/device.h"
+#include "gpu/snapshot_pool.h"
+#include "gpu/upload_band.h"
 #include "gpu/hooks/tweaks.h"
 #include "gpu/sampler_cache.h"
+#include "udb_wallpaper.h"
 #include "gpu/settings.h"
 #include "gpu/shaders/shader_cache.h"
 
@@ -47,6 +50,8 @@
 #endif
 
 REXCVAR_DECLARE(i32, ufc3_native_off);
+REXCVAR_DEFINE_BOOL(ufc3_trim_uploads, true, "ufc3", "Retire cold native upload buffers after slot completion");
+REXCVAR_DECLARE(bool, ufc3_resource_trace);
 REXCVAR_DEFINE_BOOL(ufc3_native_check_constants, false, "ufc3",
                     "Native renderer dev check: fill the constant registers a shader doesn't declare "
                     "with 1e9 (a shader reading one shows garbage), and rebuild all texture slots "
@@ -65,7 +70,7 @@ namespace {
 
 constexpr u32 kCBVAlignment = 256;
 
-constexpr u32 kUploadChunkSize = 16 * 1024 * 1024;
+constexpr u32 kUploadChunkSize = upload::chunk;
 
 // 256 vector4f registers = 4 KiB. Shaders reference the full window, so the
 // upload spans the whole range every flush.
@@ -86,6 +91,7 @@ struct FrameUpload {
   u32 chunkIndex = 0;
   u32 chunkOffset = 0;
   u32 peakChunkCount = 0;
+  snapshot::Window window;
 };
 
 // DecodeFromFetch + ResolveSlotLocked (mutex + hash lookup) run per bound slot
@@ -348,6 +354,7 @@ bool TryInit() {
     up.chunkIndex = 0;
     up.chunkOffset = 0;
     up.peakChunkCount = 0;
+    up.window = {};
   }
   for (auto &slot : s.samplerSlots)
     slot.valid = false;
@@ -365,6 +372,24 @@ void ResetFrame(u32 slot) {
   s.cursor = slot;
   ++s.epoch;
   FrameUpload &up = s.frames[slot];
+#if defined(REBLUE_D3D12) && defined(SVR_NATIVE_RENDERER)
+  // AdvanceAndWaitReused waited for async submission and the slot fence.
+  // CPU upload references are epoch-scoped. Never trim the spare thread's
+  // ready list, other frame slots or any block in the recent working set.
+  const bool trim = up.window.Trim(up.chunkIndex + 1, up.chunks.size());
+  if (trim && REXCVAR_GET(ufc3_trim_uploads)) {
+    auto& chunk = up.chunks.back();
+    if (chunk.buffer && chunk.mapped) chunk.buffer->unmap();
+    up.chunks.pop_back();
+    if (REXCVAR_GET(ufc3_resource_trace))
+      BD_INFO("[s2up] slot={} trim={} keep={}", slot, kUploadChunkSize, up.chunks.size());
+  }
+  if (REXCVAR_GET(ufc3_resource_trace) && s.epoch % 120 == 0) {
+    size_t blocks = 0;
+    for (auto& frame : s.frames) blocks += frame.chunks.size();
+    BD_INFO("[s2up] epoch={} slots={} bytes={}", s.epoch, blocks, blocks * kUploadChunkSize);
+  }
+#endif
   up.chunkIndex = 0;
   up.chunkOffset = 0;
   RecomputeShadowPcfScale(s);
@@ -503,6 +528,11 @@ ConstantAllocation UploadVertexShaderConstants(u32 device_guest) {
                               ShaderRegisters(bd::gpu::state().pipelineState.vertexShader), false);
 }
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+extern thread_local bool crewLight;
+#else
+static constexpr bool crewLight = false;
+#endif
 ConstantAllocation UploadPixelShaderConstants(u32 device_guest) {
   BD_CPU_ZONE("UploadPSConstants");
   auto &s = upload_state();
@@ -552,7 +582,23 @@ ConstantAllocation UploadPixelShaderConstants(u32 device_guest) {
   const bool dried = dry > 0.0f;
   if (dried && dry < 1.0f)
     s.psConstants.valid = false;  // still darkening: the same guest values need a new blend
-  auto alloc = UploadStageConstants(s, s.psConstants, va, use, pinned || no_hdlig || dried);
+  // The blue corner spot amplifies a bend in the clapping wrist. Reduce
+  // only the high-light gain on the matched hand and forearm. Keep the
+  // threshold, light direction, diffuse color and normal map intact.
+  const bool soften = crewLight && !no_hdlig && !dried && !pinned && use.registerEnd > 156 &&
+                      (skin_hash == 0x2F2A0C6C63D67480ull || skin_hash == 0x6BAED0FBECA3DDDDull);
+  if (soften) s.psConstants.valid = false;
+  auto alloc = UploadStageConstants(s, s.psConstants, va, use, pinned || no_hdlig || dried || soften);
+  if (soften) {
+    s.psConstants.valid = false;
+    if (alloc.memory) {
+      const auto gain = std::bit_cast<float>(bd::mem::load<u32>(va + 156 * 16));
+      if (gain > 0.f && gain <= 3.01f) {
+        const float scaled = gain * 0.35f;
+        std::memcpy(alloc.memory + 156 * 16, &scaled, sizeof(scaled));
+      }
+    }
+  }
   if (alloc.memory)
     PinScreenUVScaleReg(alloc.memory);
   if (alloc.memory && dried) {
@@ -727,6 +773,15 @@ static void BuildTextureSlot(UploadState &s, SharedConstants &c, u32 i, const Vi
       break;
     }
 
+    // Only the exact, currently registered two-level album textures.
+    if(tex->width==2800 && tex->height==1960 && tex->mipLevels==2 &&
+       udb_wall::mirrors.registered(tex)) {
+      plume::RenderSamplerDesc fade;
+      fade.addressU=fade.addressV=plume::RenderTextureAddressMode::CLAMP;
+      fade.minLOD=fade.maxLOD=float(udb_wall::mirrors.mix.load(std::memory_order_relaxed))/udb_wall::fadeSteps;
+      SamplerIndex(c,i)=ResolveSlotLocked(fade);
+      return;
+    }
     // X360 stores sampler state in fetchConstants[N].dword[*]. The
     // SetSamplerState_* setters are unhooked and run their recompiled bodies,
     // so the address mode bits there are valid.

@@ -1,15 +1,14 @@
-// ufc3 - PRIDE yellow card telop (PRIDE-YELLOW-CARD-STEP2; rule + penalty in rules.h YellowCardStallTick).
+// PRIDE referee card display.
 //
 // On a stall break that warns or cards a fighter (ufc3_yellow_card 2), a host-drawn telop shows for a few seconds at
 // the spot of the stock PRIDE fight-start name plate, as the owner-approved mockup
-// (owner mockup): the stock plate (PRD_card Prd_crd: PRIDE coin + bar),
+// (reference mockup): the stock plate (PRD_card Prd_crd: PRIDE coin + bar),
 // a glossy yellow card in the slot right of the coin (cards only, not on a warning), row 1 the fighter's name in
 // yellow, row 2 "YELLOW CARD" / "WARNING" in white. Letters = the career reveal font (the game's DIN-style face) via
 // the PRIDE matchup overlay's text helpers. The game keeps running underneath (the stock break is already on screen).
 // Art: <mods>/pride_vibe/yellow_card.rgba + .txt (mods_src/venues/tools/era_mat/hud/make_yellow_card.py). Without
 // the art (old pack + new exe) the same rows are drawn on a plain dark bar, so a penalty is never silent (review B6).
-// JUDGING-YC-BUILD (owner refs judging-yc-review-1205/owner-ref): a red card tints the card red and reads "RED CARD:
-// REPEAT WARNINGS"; a 5-slot card meter right of row 2 fills from the right (yellow "!", red "X"), shown only with the
+// A 5-slot card meter fills from the right and is shown only with the
 // telop (owner: never on screen the whole fight). The decision line (rules.h YellowCardDecision) uses the same plate
 // for 12 s. One entry per corner: both on screen at once = blue one row above red.
 
@@ -17,6 +16,7 @@
 
 #include <atomic>
 #include <chrono>
+#include <cmath>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -50,6 +50,14 @@ struct State {
 inline State& S() {
   static State s;
   return s;
+}
+
+// Drop both result plates. Keep the queued/open dialog:
+// OnDraw either consumes a fresh submission or closes the now-empty dialog.
+void ResetFight() {
+  State& st = S();
+  std::lock_guard lock(st.m);
+  for (auto& entry : st.telop) entry = {};
 }
 
 // Layout in 1920x1080 units: the stock fight-start plate's size and rows (subwheel-cleana 028), moved right by kShift
@@ -103,6 +111,7 @@ inline bool LoadArt(State& st) {
 
 class TelopDialog final : public rex::ui::ImGuiDialog {
  private:
+  int last_trace_ = -99;
   bool closed_by_draw_ = false;
 
  public:
@@ -150,9 +159,18 @@ class TelopDialog final : public rex::ui::ImGuiDialog {
                                 ImGuiWindowFlags_NoFocusOnAppearing | ImGuiWindowFlags_NoBringToFrontOnFocus;
     if (ImGui::Begin("##yellow_card", nullptr, wf)) {
       ImDrawList* dl = ImGui::GetWindowDrawList();
+      const int before = dl->VtxBuffer.Size;
       const bool both = tp[0].live && tp[1].live;
       for (int c = 0; c < 2; ++c)
         if (tp[c].live) DrawOne(dl, fr, st, tp[c], both && c == 1 ? -kStackDy : 0, now);
+      if (REXCVAR_GET(ufc3_trace_rules)) {
+        const int key = both ? 3 : tp[0].live ? 1 : 2;
+        if (last_trace_ != key) {
+          REXLOG_INFO("[yc-ui] cards={}/{} vertices={} art={}", tp[0].live, tp[1].live,
+                      dl->VtxBuffer.Size - before, !!st.tex);
+          last_trace_ = key;
+        }
+      }
     }
     ImGui::End();
     ImGui::PopStyleVar(2);
@@ -214,7 +232,21 @@ class TelopDialog final : public rex::ui::ImGuiDialog {
   }
 };
 
-// Game thread (rules.h YellowCardStallTick): show the telop for corner c's warning (card false) or card. Name = the
+inline bool EnsureDialog(State& st) {
+  if (st.posted.exchange(true)) return true;
+  ufc3_reveal::State& rs = ufc3_reveal::S();
+  if (!rs.post || !rs.drawer) {
+    st.posted = false;
+    return false;
+  }
+  rs.post([] {
+    if (ufc3_reveal::S().drawer) new TelopDialog(ufc3_reveal::S().drawer);
+    else S().posted = false;
+  });
+  return true;
+}
+
+// Game thread (rules.h YcBreak): show the telop for corner c's warning (card false) or card. Name = the
 // corner's fighter as the game builds it (titles.h cache; built once via the titles screen's lookup when the cache has
 // no entry: yc-card-1, Fedor 334 had none).
 std::string Show(const PPCContext& ctx, uint8_t* base, int corner, const std::string& line, int kind,
@@ -230,16 +262,7 @@ std::string Show(const PPCContext& ctx, uint8_t* base, int corner, const std::st
     st.telop[corner & 1] = {ufc3_pride_mu::Upper(name), line, kind, meter, secs, true,
                             std::chrono::steady_clock::now()};
   }
-  if (st.posted.exchange(true)) return log;
-  ufc3_reveal::State& rs = ufc3_reveal::S();
-  if (!rs.post || !rs.drawer) {
-    st.posted = false;
-    return log + " no drawer";
-  }
-  rs.post([] {
-    if (ufc3_reveal::S().drawer) new TelopDialog(ufc3_reveal::S().drawer);
-  });
-  return log;
+  return EnsureDialog(st) ? log : log + " no drawer";
 }
 
 }  // namespace ufc3_yc_telop

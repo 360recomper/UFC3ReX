@@ -6,7 +6,7 @@
 //   1. menu/Textures/eventinterface.mpc /root/<ID 4 digits>/00.dds: the arena-screen picture (512x512, head and
 //      chest, transparent background). Every pack fighter has one (mods_src/legacy_roster/tools/eventinterface.py).
 //   2. menu/Textures/charasel/fgt_<ID 3 digits>_00.tex: the select-screen render (480x720, head to thigh), top part.
-//      Blank (all zero) for some added fighters, so it only counts when it holds pixels.
+//      Blank (all zero) for the Forever ports, so it only counts when it holds pixels.
 // Both are Xbox 360 textures: a 0x34-byte header ('360\0', Xenos fetch constant: format in word 1, size in word 2),
 // then DXT5 data, 32x32-block tiled, 16-bit byte-swapped (mods_src/legacy_roster/tools/xtex.py). Files are read from
 // the mods overlay first, then the game data. No picture = no portrait.
@@ -59,7 +59,7 @@ inline uint32_t BE32(const uint8_t* p) { return uint32_t(p[0]) << 24 | uint32_t(
 inline std::vector<std::filesystem::path> Roots() {
   std::vector<std::filesystem::path> r;
   std::string mods = rex::cvar::GetFlagByName("mods_root");
-  if (!mods.empty()) r.push_back(rex::to_path(mods));
+  if (!mods.empty()) { r.push_back(rex::to_path(mods)); }
   r.push_back(ufc3_paths::GameDataRoot());
   return r;
 }

@@ -1,0 +1,206 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Ultimate Dream Battle",
+  "repo": "360recomper/UFC3ReX",
+  "inputs": [
+    {
+      "id": "game",
+      "role": "game",
+      "label": "Your UFC Undisputed 3 disc image (.iso) for Xbox 360, USA release.",
+      "help": "Only the USA disc works. Its files are copied into the game's folder, so the image isn't needed after setup.",
+      "formats": [{ "type": "file", "extensions": ["iso"] }],
+      "check": { "xdvdfs": "default.xex", "ids": ["5451087D"] }
+    }
+  ],
+  "start": { "program": ["UFC3 Launcher.exe"], "args": ["--native"] },
+  "prepare": {
+    "program": ["UFC3 Launcher.exe"],
+    "args": ["--prepare", "--game={input:game}"],
+    "label": "Game files and shaders from your disc",
+    "done": [
+      "{install}/assets/default.xex",
+      "{install}/shader_cache.bin",
+      "{install}/shader_cache_linked.bin"
+    ],
+    "keeps_copy": true
+  },
+  "config": [
+    { "id": "main", "format": "toml", "file": [{ "path": "{install}/ufc3.toml" }] }
+  ],
+  "saves": ["{install}/userdata/B13EBABEBABEBABE/5451087D", "{install}/userdata/achievements"],
+  "folders": {
+    "game": [{ "path": "{install}/assets" }],
+    "saves": [{ "path": "{install}/userdata" }],
+    "mods": [{ "path": "{install}/mods" }],
+    "install": [{ "path": "{install}" }],
+    "logs": [
+      { "path": "{install}/logs", "if": "{install}/logs" },
+      { "path": "{install}" }
+    ]
+  },
+  "exit_codes": {
+    "2": "The game's folder or its mods need a check first. Press Open Game Folder and run UFC3 Launcher.exe there: it says what's wrong and can undo an interrupted mod pack change.",
+    "3": "Direct3D 12 couldn't start. Update your graphics driver, then press Play again. The game needs a graphics card with Direct3D 12 feature level 12_0. Details are in native-error.txt in the game's folder.",
+    "4": "The shaders couldn't be built or used. Press Play to build them again. If it keeps happening, check that your antivirus didn't remove XenosRecomp.exe or ufc3_prelink.exe. Details are in launcher-native.log in the game's folder.",
+    "10": "The game files aren't set up yet. Set the game up with your disc image first.",
+    "11": "The game couldn't be started. Close it if it's still running, then press Play again. Details are in launcher-native.log in the game's folder."
+  },
+  "settings": [
+    {
+      "id": "resolution", "label": "Resolution", "group": "Graphics",
+      "help": "What the game draws at. 720p is the console's own. Higher ones need a faster graphics card.",
+      "choices": [
+        { "label": "720p", "set": { "resolution_scale": "1" } },
+        { "label": "1440p", "set": { "resolution_scale": "2" } },
+        { "label": "4K", "set": { "resolution_scale": "3" } },
+        { "label": "5K+", "set": { "resolution_scale": "4" } }
+      ],
+      "defaults": { "resolution_scale": "1" }
+    },
+    {
+      "id": "upscaling", "label": "Upscaling", "group": "Graphics",
+      "help": "FSR 1 sharpens the picture when it's scaled up to your screen. At or above the screen's resolution both look the same.",
+      "choices": [
+        { "label": "Bilinear", "set": { "ufc3_native_upscale": "\"bilinear\"" } },
+        { "label": "AMD FSR 1", "set": { "ufc3_native_upscale": "\"auto\"" } }
+      ],
+      "defaults": { "ufc3_native_upscale": "\"bilinear\"" }
+    },
+    {
+      "id": "window", "label": "Window", "group": "Graphics",
+      "help": "Fullscreen is borderless, so you can switch apps quickly. F11 changes it in the game.",
+      "choices": [
+        { "label": "Fullscreen", "set": { "fullscreen": "true" } },
+        { "label": "Windowed", "set": { "fullscreen": "false" } }
+      ],
+      "defaults": { "fullscreen": "true" }
+    },
+    {
+      "id": "depth_of_field", "label": "Depth of Field", "group": "Graphics",
+      "help": "The blur behind the fighters.",
+      "choices": [
+        { "label": "On", "set": { "ufc3_no_dof": "false" } },
+        { "label": "Off", "set": { "ufc3_no_dof": "true" } }
+      ],
+      "defaults": { "ufc3_no_dof": "false" }
+    },
+    {
+      "id": "cutscenes", "label": "Walkouts, Intros and Replays", "group": "Graphics",
+      "help": "The game runs these at 30 FPS. 60 FPS is experimental.",
+      "choices": [
+        { "label": "30 FPS", "set": { "ufc3_cutscene_60": "false" } },
+        { "label": "60 FPS", "set": { "ufc3_cutscene_60": "true" } }
+      ],
+      "defaults": { "ufc3_cutscene_60": "false" }
+    },
+    {
+      "id": "skin_light", "label": "Steady Skin Lighting", "group": "Graphics",
+      "help": "Skin keeps its stand-up tone in the clinch and on the ground. Off is the original game's darker look there.",
+      "choices": [
+        { "label": "On", "set": { "ufc3_steady_skin_light": "true" } },
+        { "label": "Off", "set": { "ufc3_steady_skin_light": "false" } }
+      ],
+      "defaults": { "ufc3_steady_skin_light": "true" }
+    },
+    {
+      "id": "background_sound", "label": "Sound in the Background", "group": "Sound",
+      "help": "Whether you hear the game while another window is in front. The game keeps running either way.",
+      "choices": [
+        { "label": "On", "set": { "pause_on_focus_loss": "false" } },
+        { "label": "Muted", "set": { "pause_on_focus_loss": "true" } }
+      ],
+      "defaults": { "pause_on_focus_loss": "false" }
+    },
+    {
+      "id": "walkout_music", "label": "Your Own Walkout Music", "group": "Sound",
+      "help": "Plays your own songs for fighters' walkouts. They go in the music folder of your mods, listed in fighter_music.toml.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_fighter_music": "false" } },
+        { "label": "On", "set": { "ufc3_fighter_music": "true" } }
+      ],
+      "defaults": { "ufc3_fighter_music": "false" }
+    },
+    {
+      "id": "button_icons", "label": "Button Prompts", "group": "Controller",
+      "help": "Changes the icons only. PlayStation ones need the icons_playstation files in your mods folder, and some screens still show Xbox buttons.",
+      "choices": [
+        { "label": "Automatic", "set": { "ufc3_button_icons": "\"auto\"" } },
+        { "label": "Xbox", "set": { "ufc3_button_icons": "\"xbox\"" } },
+        { "label": "PlayStation", "set": { "ufc3_button_icons": "\"playstation\"" } }
+      ],
+      "defaults": { "ufc3_button_icons": "\"auto\"" }
+    },
+    {
+      "id": "unlock_all", "label": "Unlock Everything", "group": "Unlocks",
+      "help": "Every fighter and shop item counts as unlocked. Your save isn't changed.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_unlock_all": "false" } },
+        { "label": "On", "set": { "ufc3_unlock_all": "true" } }
+      ],
+      "defaults": { "ufc3_unlock_all": "false" }
+    },
+    {
+      "id": "free_shop", "label": "Free Shop Items", "group": "Unlocks",
+      "help": "Buying in the unlock shop doesn't spend points.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_free_unlock_points": "false" } },
+        { "label": "On", "set": { "ufc3_free_unlock_points": "true" } }
+      ],
+      "defaults": { "ufc3_free_unlock_points": "false" }
+    },
+    {
+      "id": "caf_max", "label": "Max Stats for Created Fighters", "group": "Unlocks",
+      "help": "Raising a created fighter's stats costs no points, up to the limit for the weight class. Not in career mode.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_caf_max_points": "false" } },
+        { "label": "On", "set": { "ufc3_caf_max_points": "true" } }
+      ],
+      "defaults": { "ufc3_caf_max_points": "false" }
+    },
+    {
+      "id": "auto_training", "label": "Top Grade for Auto Training", "group": "Career",
+      "help": "Training played on AUTO raises stats as much as the best manual result.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_career_auto_training": "false" } },
+        { "label": "On", "set": { "ufc3_career_auto_training": "true" } }
+      ],
+      "defaults": { "ufc3_career_auto_training": "false" }
+    },
+    {
+      "id": "career_fights", "label": "Career Length", "group": "Career",
+      "help": "The original is 48 fights. A career saved past 48 fights retires at its next fight if you go back to 48.",
+      "choices": [
+        { "label": "48 fights", "set": { "ufc3_career_fights": "48" } },
+        { "label": "96 fights", "set": { "ufc3_career_fights": "96" } },
+        { "label": "144 fights", "set": { "ufc3_career_fights": "144" } },
+        { "label": "192 fights", "set": { "ufc3_career_fights": "192" } }
+      ],
+      "defaults": { "ufc3_career_fights": "48" }
+    },
+    {
+      "id": "roster_cap", "label": "Roster Size", "group": "Mods", "advanced": true,
+      "help": "Room for fighters added by mods. Off is the game's own 600.",
+      "choices": [
+        { "label": "Off", "set": { "ufc3_roster_cap": "0" } },
+        { "label": "1024", "set": { "ufc3_roster_cap": "1024" } },
+        { "label": "2048", "set": { "ufc3_roster_cap": "2048" } },
+        { "label": "4096", "set": { "ufc3_roster_cap": "4096" } }
+      ],
+      "defaults": { "ufc3_roster_cap": "1024" }
+    }
+  ],
+  "actions": [
+    { "id": "mods", "label": "Open Mods Folder", "help": "Mods and your own walkout music go here.", "open": "mods" },
+    { "id": "saves", "label": "Open Saves Folder", "help": "Your saves, fighter edits and DLC.", "open": "saves" },
+    { "id": "install", "label": "Open Game Folder", "help": "Run UFC3 Launcher.exe here to install a mod pack or DLC, edit fighters, or choose a graphics card.", "open": "install" }
+  ],
+  "looks": { "allowed": false, "reason": "Looks haven't been tested with this game's renderer." },
+  "system": {
+    "windows": { "graphics": { "d3d12": "12_0" } },
+    "minimum": {
+      "gpu": "Direct3D 12 feature level 12_0",
+      "storage": "About 6.5 GB for the game files"
+    }
+  }
+}

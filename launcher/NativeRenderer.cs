@@ -100,6 +100,7 @@ public static class NativeRenderer
     /// <summary>Starts ufc3.exe (native). UFC3_LAUNCHER=1 tells the game the launcher shows any startup error itself.</summary>
     public static Process Launch()
     {
+        using var guard = Updater.BeginLaunch();
         try { File.Delete(ErrorFile); } catch { }
         var exe = Cpu.GameExeForThisCpu();
         Log($"start: {Cpu.Describe()}");

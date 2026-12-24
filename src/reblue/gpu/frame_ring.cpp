@@ -37,6 +37,9 @@
 #include "gpu/surface_registry.h"
 
 namespace bd::gpu {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+namespace pride_lighting { u32 arenaFrame=0; }
+#endif
 
 namespace {
 
@@ -311,6 +314,10 @@ void SvrWaitAsyncSubmits() {
 }
 
 void AdvanceAndWaitReused(VideoState &s) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  // Slot numbers wrap and can repeat across a cut or event switch.
+  ++pride_lighting::arenaFrame;
+#endif
   const u32 slot = s.next_frame;
   s.reclaiming_slot.store(static_cast<i32>(slot), std::memory_order_relaxed);
   s.frame.store(slot, std::memory_order_relaxed);

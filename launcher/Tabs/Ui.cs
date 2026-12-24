@@ -32,12 +32,38 @@ static class Ui
         Font = bold ? Theme.Semi : Theme.Body, ForeColor = bold ? Theme.Ink : Theme.Muted, UseMnemonic = false,
     };
 
-    /// <summary>Section heading inside a page (red, with space above).</summary>
+    /// <summary>Section heading inside a page (white, with space above).</summary>
     public static Label Head(string t) => new DimLabel()
     {
-        Text = t, AutoSize = true, Margin = new Padding(0, Theme.S(16), 0, Theme.S(4)), Font = Theme.Font(12f, true),
-        ForeColor = Theme.AccentText, UseMnemonic = false,
+        Text = t.ToUpperInvariant(), AutoSize = true, Margin = new Padding(0, Theme.S(18), 0, Theme.S(6)), Font = Theme.Heavy(11f),
+        ForeColor = Theme.Ink, UseMnemonic = false,
     };
+
+    // Reserve scrollbar space even before overflow to keep wrapping stable.
+    public static void FitCopy(FlowLayoutPanel column)
+    {
+        var copy = new List<(Label label, int max)>();
+        void Collect(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+                if (child is Label l && l.AutoSize && l.MaximumSize.Width > 0)
+                    copy.Add((l, l.MaximumSize.Width));
+                else if (child is FlowLayoutPanel panel) Collect(panel);
+        }
+        Collect(column);
+        void Fit()
+        {
+            int available = column.Width - column.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth;
+            if (available < Theme.S(200)) return;
+            foreach (var (label, max) in copy)
+            {
+                int width = Math.Min(max, available - label.Margin.Horizontal);
+                if (width != label.MaximumSize.Width) label.MaximumSize = new Size(width, 0);
+            }
+        }
+        column.SizeChanged += (_, _) => Fit();
+        Fit();
+    }
 
     /// <summary>Hint text under a setting.</summary>
     public static void Hint(Label l) => l.ForeColor = Theme.Muted;

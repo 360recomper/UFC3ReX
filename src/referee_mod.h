@@ -123,7 +123,7 @@ inline bool Active() {
     else if (!ufc3_pack::Active()) why = "stock mode (no mod pack marker)";
     else
       for (const char* f : {kPacFile, kThumbFile, kClipFile})
-        if (!std::filesystem::exists(ModsRoot() / f)) why += std::string(why.empty() ? "missing " : ", ") + f;
+        if (!pt6::exists(ModsRoot() / f)) why += std::string(why.empty() ? "missing " : ", ") + f;
     state = why.empty() ? 1 : 0;
     REXLOG_INFO("[referee] slot 502 {}", state ? "on: 8-entry UFC referee list, in 'Any'" : "off (" + why + ")");
   }
@@ -173,7 +173,7 @@ inline uint32_t ThumbRecord(uint8_t* base) {
 // After the stock loader's phase 2 -> 3 (its own textures in), as venues.h loads the venue pictures.
 inline void LoadThumb(PPCContext& ctx, uint8_t* base, uint32_t m) {
   if (!Ours(base, m) || g_thumb.loaded || !ThumbRecord(base)) return;
-  std::ifstream f(ModsRoot() / kThumbFile, std::ios::binary);
+  std::ifstream f(pt6::input(ModsRoot() / kThumbFile), std::ios::binary);
   std::vector<char> bytes((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
   if (bytes.size() < 128 || std::memcmp(bytes.data(), "DDS ", 4) != 0) {
     REXLOG_WARN("[referee] {} unreadable", kThumbFile);

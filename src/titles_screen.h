@@ -75,6 +75,7 @@ REX_EXTERN(sub_82938CD8);
 REX_EXTERN(sub_8294A8E0);  // our own dispatcher wrapper below (UpdateSel after a refill)  // creates the online settings block [0x8335E078] (0x9908 bytes; Xbox LIVE menu does it)
 
 namespace ufc3_tscreen {
+inline bool ordered_main = false;
 
 using ufc3_titles::L32;
 using ufc3_titles::S32;
@@ -121,6 +122,7 @@ struct Screen {
   uint32_t scratch = 0;  // guest buffer for texts (kScratch bytes)
   uint64_t last_action = 0;
   bool relabeled = false;
+  uint64_t last_move_at = 0;
   uint64_t resync_at = 0;  // a second UpdateSel after a move (a move during the list's scroll animation does not show)
 };
 inline std::atomic<int> g_pending_move{0};     // d-pad UP / DOWN (the board's own row cursor does not move here)
@@ -695,7 +697,7 @@ extern "C" REX_FUNC(sub_82939868) {
   last = next;
   // Row 2 (LEGEND FIGHTS, the script's accept 2505) sends the SHOP scene too: the top cursor tells the rows apart.
   uint32_t flow = L32(base, kHudPtr);
-  const bool legend_row = flow >= 0x10000 && base[flow + 0x74 + 0x34] == 2;
+  const bool legend_row = flow >= 0x10000 && base[flow + 0x74 + 0x34] == (ordered_main ? 4 : 2);
   if (next == kSceneShopTop && legend_row && g_legend_rows && LegendMenuOn() && g_menu_route && g_menu_route()) {
     LegendRouteBefore(base);
     S32(base, self + kMainMenuNext, kSceneLdbBoard);
@@ -720,6 +722,7 @@ extern "C" REX_FUNC(sub_82939868) {
 // Main menu item states (sub_829391B0: list 0's items +12 enabled, +72 locked; lf-screen-1/2: the Xbox LIVE row, our
 // LEGEND FIGHTS row 2, came out locked and the cursor skipped it). Afterwards: row 2 enabled and unlocked.
 REX_EXTERN(__imp__sub_829391B0);
+REX_EXTERN(__imp__sub_828F3A20);  // pac name resolver (suffix by flow+312 = PRIDE flag)
 extern "C" REX_FUNC(sub_829391B0) {
   using namespace ufc3_tscreen;
   uint32_t self = ctx.r3.u32;
@@ -747,6 +750,28 @@ extern "C" REX_FUNC(sub_829391B0) {
       REXLOG_INFO("[tscreen] main menu row 2 (LEGEND FIGHTS) unlocked");
     }
   }
+}
+
+// LEGEND-PRIDE-FOOTER (owner 12-07): the main menu scene resolves its pacs (MainMenu.pac -> the _pr footer) while the guest
+// PRIDE flag from a PRIDE legend row is still 1; SetPRIDE(0) in the menu update (sub_829391B0) comes after. Clear it here,
+// right before MainMenu.pac is resolved (proof run 12-12: 'menu/mad/MainMenu.pac' resolved with pride=1 after the fight).
+extern "C" REX_FUNC(sub_828F3A20) {
+  using namespace ufc3_tscreen;
+  uint32_t flow = ctx.r3.u32, name = ctx.r4.u32;
+  if (flow >= 0x10000 && name >= 0x10000 && L32(base, flow + 312) != 0) {
+    char b[64] = {};
+    for (int i = 0; i < 63; ++i) { b[i] = (char)*(base + name + i); if (!b[i]) break; }
+    if (strstr(b, "MainMenu")) {
+      g_legend_pride_set = false;
+      PPCContext keep = ctx;
+      ctx.r3.u64 = flow;
+      ctx.r4.u64 = 0;
+      __imp__sub_828F0A18(ctx, base);
+      ctx = keep;
+      REXLOG_INFO("[tscreen] '{}' resolving: SetPRIDE(0) after a PRIDE legend row (stock UFC footer)", b);
+    }
+  }
+  __imp__sub_828F3A20(ctx, base);
 }
 
 // B on the board: the owner turns "LDB_CHANNEL" into its scene id; titles mode goes back to the main menu.
@@ -823,8 +848,22 @@ extern "C" REX_FUNC(sub_82949420) {
 }
 
 // Text lookups: our labels while titles mode is on (served by titles.h's sub_82B29CB0 hook, one hook for that function).
+namespace ufc3_tscreen {
+// EMm0200-001. Refresh only the native Event Settings caption, never other screens.
+inline constexpr uint32_t kEventCaption = Fnv1("EMm0200-001");
+static_assert(kEventCaption == 0xdae3c424);
+inline std::atomic<uint32_t> eventCaption{0};
+inline std::atomic<bool> eventCaptionDirty{false};
+inline void SetEventCaption(uint32_t ptr) {
+  if (eventCaption.exchange(ptr) != ptr) eventCaptionDirty = true;
+}
+}  // namespace ufc3_tscreen
 inline void TitlesScreenText(PPCContext& ctx, uint8_t* base, uint32_t hash) {
   using namespace ufc3_tscreen;
+  if (hash == kEventCaption && uint32_t(ctx.lr) == 0x8294114C) {
+    if (auto caption = eventCaption.load()) ctx.r3.u64 = caption;
+    return;
+  }
   if (!g_on) return;
   auto& t = TextTable(base);
   auto it = t.find(hash);
@@ -871,7 +910,11 @@ inline void ApplyPending(PPCContext& ctx, uint8_t* base, uint32_t self) {
     int cur = Value(ctx, base, Control(ctx, base, self, 0));
     g.cursor = std::clamp(cur + mv, 0, std::max(0, g.count - 1));
     RunUpdateSel(ctx, base, self);
-    g.resync_at = GetTickCount64() + 700;
+    // resync only when this move came during the previous move's scroll animation; a lone move needs none and the
+    // second UpdateSel on the same row made the red highlight blink 0.7 s after each landing
+    uint64_t now = GetTickCount64();
+    g.resync_at = now < g.last_move_at + 700 ? now + 700 : 0;
+    g.last_move_at = now;
     if (Trace()) REXLOG_INFO("[tscreen] cursor {} -> {}", cur, g.cursor);
     CtlDump(ctx, base, self, "move");
   } else if (g.resync_at && GetTickCount64() >= g.resync_at) {
@@ -888,7 +931,28 @@ extern "C" REX_FUNC(sub_82940588) {
     ufc3_titles::S32(base, ctx.r3.u32 + 136, 0);
     if (ufc3_tscreen::Trace()) REXLOG_INFO("[tscreen] header: new lookup ('{}')", ufc3_tscreen::TopBarText());
   }
+  if (ctx.r3.u32 >= 0x10000 && ufc3_tscreen::eventCaptionDirty.exchange(false) &&
+      ufc3_titles::L32(base, ctx.r3.u32 + 136) == ufc3_tscreen::kEventCaption)
+    ufc3_titles::S32(base, ctx.r3.u32 + 136, 0);
+  if (ctx.r3.u32 >= 0x10000 && ufc3_titles::g_belt_header_dirty &&
+      ufc3_titles::L32(base, ctx.r3.u32 + 136) == ufc3_titles::kVenueHeaderHash) {
+    ufc3_titles::g_belt_header_dirty = false;
+    ufc3_titles::S32(base, ctx.r3.u32 + 136, 0);
+  }
   __imp__sub_82940588(ctx, base);
+}
+
+// Stock UpdateSel (case 57) picks the row by the filter: 0-2 (PLAYER / FRIEND / CAMP) -> sub_829456B8 (the player's own
+// row = our cursor), 3-4 (HISTORY / TOP 100) -> this one, which puts the row cursor back on 0. STRIKEFORCE is filter 3,
+// so DOWN there snapped back to the top every time (sfscroll1/4). Titles mode: that UpdateSel call takes the own-row path.
+constexpr uint32_t kUpdateSelTopLr = 0x8294BAC0;  // sub_8294A8E0 UpdateSel's sub_82943C18 call
+REX_EXTERN(__imp__sub_82943C18);
+extern "C" REX_FUNC(sub_82943C18) {
+  if (ufc3_tscreen::g_on && uint32_t(ctx.lr) == kUpdateSelTopLr) {
+    sub_829456B8(ctx, base);
+    return;
+  }
+  __imp__sub_82943C18(ctx, base);
 }
 
 // Board controller update (every frame): pad moves show at once, not at the next script call.

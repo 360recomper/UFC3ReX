@@ -114,7 +114,11 @@ inline void FromCvars() {
 // rounds = 1, round_minutes = 30) on top of it.
 inline void BoutRules(uint8_t* base) {
   const std::string tour = PrideTour(base) ? "PRIDE" : "UFC";
-  if (!g_vale_tudo) {
+  if (ufc3_vt_gp::Active()) {
+    ufc3_rules::PushFightRules(ufc3_rules::StockFightRules({
+        {"ufc3_rules","valetudo"}, {"ufc3_rule_round_format","custom"}, {"ufc3_rule_rounds","1"},
+        {"ufc3_rule_round_minutes","30"}, {"ufc3_rule_first_round_minutes","30"}}), "Vale Tudo Grand Prix");
+  } else if (!g_vale_tudo) {
     ufc3_rules::PushFightRules(ufc3_rules::StockFightRules(), "tournament bout (STANDARD, " + tour + " tournament)");
   } else {
     ufc3_rules::PushFightRules(ufc3_rules::StockFightRules({{"ufc3_rules", "valetudo"},
@@ -132,6 +136,7 @@ inline const bool kBracketHook = (ufc3_tour_ow::g_on_bracket = &OnBracket, true)
 
 // SetStage inside the bout setup: the picked arena's stage.
 inline int Retarget(uint8_t* base, int stage) {
+  if (g_in_setup && ufc3_vt_gp::Active()) return 20;
   if (!g_in_setup || g_arena.stage < 0) return -1;
   if (!Fits(g_arena, PrideTour(base))) {
     static bool told = false;
@@ -147,7 +152,8 @@ inline int (*g_prev_pick)(uint8_t* base, int stage) = nullptr;
 inline int StagePick(uint8_t* base, int stage) {
   if (!g_in_setup) return g_prev_pick ? g_prev_pick(base, stage) : -1;
   int vi = -1;
-  if (g_arena.stage >= 0 && Fits(g_arena, PrideTour(base))) vi = g_arena.venue;   // explicit pick (stock = -1)
+  if (ufc3_vt_gp::Active()) vi = ufc3_tour_ow::VtStage(stage);
+  else if (g_arena.stage >= 0 && Fits(g_arena, PrideTour(base))) vi = g_arena.venue;   // explicit pick (stock = -1)
   else if (g_prev_pick) vi = g_prev_pick(base, stage);                           // RANDOM: open weight's default
   if (vi < 0 && ufc3_venues::g_active >= 0) {   // no venue for this bout: drop one left from an earlier fight
     ufc3_venues::g_active = -1;
@@ -161,6 +167,19 @@ inline const bool kHooks = (g_prev_pick = ufc3_venues::g_stage_pick, ufc3_venues
 // After the bout setup: the referee field.
 inline void Referee(uint8_t* base) {
   using ufc3_venues::kSettings;
+  if (ufc3_vt_gp::Active()) {
+    // The exhibition venue-confirm hook doesn't run in a tournament.
+    const int vi = ufc3_venues::g_active;
+    int ref = 507;
+    if (vi >= 0 && vi == ufc3_tour_ow::VtStage(20)) {
+      const int chosen = Venues()[vi].default_ref;
+      if (chosen >= 500 && chosen <= 507) ref = chosen;
+      if (ref == ufc3_ref::kId && !ufc3_ref::Active()) ref = 500;
+    }
+    ufc3_venues::Store32(base, kSettings + 0xA1D0, uint32_t(ref) * 100);
+    REXLOG_INFO("[vt-gp] venue request {} index {} ref {} hands {} 1x30", ufc3_vt_gp::Venue(), vi, ref, ufc3_bk::Hands());
+    return;
+  }
   if (PrideTour(base)) return;   // PRIDE referee stays
   const uint32_t old = ufc3_venues::Load32(base, kSettings + 0xA1D0);
   int ref = g_ref;
@@ -211,16 +230,34 @@ inline const std::vector<Value> g_rules_values{{"STANDARD", {}, 0, false}, {"VAL
 inline uint32_t g_arena_ctl = 0, g_ref_ctl = 0, g_rules_ctl = 0;
 
 inline std::vector<Value> ArenaValues(bool pride) {
+  if (ufc3_vt_gp::Active()) {
+    std::vector<Value> choices;
+    const auto& venues = Venues();
+    for (int id : {77, 78, 79, 80, 75, 76}) {
+      int i = ufc3_venues::VenueIndex(id);
+      if (i < 0 || i >= int(venues.size())) continue;
+      const auto& v = venues[i];
+      if (v.pride && v.arena && v.base == 20 && (id == 77 || ufc3_vt::ExtraRing(i)))
+        choices.push_back({v.name, {20, i}, 0});
+    }
+    if (choices.empty()) choices.push_back({"UNAVAILABLE", {}, 0});
+    return choices;
+  }
   std::vector<Value> v{{"RANDOM", {}, 0}};
   if (pride) v.push_back({"SAITAMA SUPER ARENA", {20, -1}, 0});
   else
     for (const auto& s : kStockUfc) v.push_back({s.name, {s.stage, -1}, 0});
   const auto& vs = Venues();
   for (int i = 0; i < int(vs.size()); ++i)
-    if (vs[i].pride == pride) v.push_back({vs[i].name, {vs[i].base, i}, 0});
+    if (vs[i].pride == pride && !(vs[i].id >= 75 && vs[i].id <= 80)) v.push_back({vs[i].name, {vs[i].base, i}, 0});
   return v;
 }
+inline const std::vector<Value>& RulesValues() {
+  static const std::vector<Value> bare{{"BARE KNUCKLE", {}, 0, true}};
+  return ufc3_vt_gp::Active() ? bare : g_rules_values;
+}
 inline std::vector<Value> RefValues(bool pride) {
+  if (ufc3_vt_gp::Active()) return {{"VENUE REFEREE", {}, 0}};
   if (pride) return {{"PRIDE REFEREE", {}, 0}};
   std::vector<Value> v{{"RANDOM", {}, 0}};
   for (const auto& r : kRefs)
@@ -294,13 +331,14 @@ inline void RowInit(PPCContext& ctx, uint8_t* base, uint32_t scene, uint32_t id,
     if (!FillRow(ctx, base, scene, ctl, "TOU_ARENA_LIST", g_arena_values)) return;
     g_arena_ctl = ctl;
     for (int i = 1; i < int(g_arena_values.size()); ++i)
-      if (g_arena_values[i].arena.stage == g_arena.stage && g_arena_values[i].arena.venue == g_arena.venue)
+      if (ufc3_vt_gp::Active() ? Venues()[g_arena_values[i].arena.venue].id == ufc3_vt_gp::Venue()
+                                : g_arena_values[i].arena.stage == g_arena.stage && g_arena_values[i].arena.venue == g_arena.venue)
         ShowValue(ctx, base, ctl, i);
   } else if (id == kRulesRow) {
     g_rules_ctl = 0;
-    if (!FillRow(ctx, base, scene, ctl, "TOU_RULES_LIST", g_rules_values)) return;
+    if (!FillRow(ctx, base, scene, ctl, "TOU_RULES_LIST", RulesValues())) return;
     g_rules_ctl = ctl;
-    if (g_vale_tudo) ShowValue(ctx, base, ctl, 1);
+    if (!ufc3_vt_gp::Active() && g_vale_tudo) ShowValue(ctx, base, ctl, 1);
   } else {
     g_ref_ctl = 0;
     g_ref_values = RefValues(pride);
@@ -322,13 +360,22 @@ inline void SetStatus(PPCContext& ctx, uint8_t* base, uint32_t scene) {
       REXLOG_WARN("[tourarena] SetStatus: control {} = {:08X}, row init had {:08X}: pick not read", id, ctl, want);
       continue;
     }
-    const auto& vals = id == kArenaRow ? g_arena_values : id == kRefRow ? g_ref_values : g_rules_values;
+    const auto& vals = id == kArenaRow ? g_arena_values : id == kRefRow ? g_ref_values : RulesValues();
     const int idx = int32_t(Call(sub_829741B0, ctx, base, ctl));
     if (idx < 0 || idx >= int(vals.size())) continue;
+    if (ufc3_vt_gp::Active()) {
+      if (id == kArenaRow && vals[idx].arena.venue >= 0)
+        ufc3_vt_gp::SetVenue(Venues()[vals[idx].arena.venue].id);
+      continue;
+    }
     g_from_cvars = true;   // the rows win over the cvars from here on
     if (id == kArenaRow) g_arena = vals[idx].arena;
     else if (id == kRefRow) g_ref = vals[idx].ref;
     else g_vale_tudo = vals[idx].vale_tudo;
+  }
+  if (ufc3_vt_gp::Active()) {
+    REXLOG_INFO("[vt-gp] options venue {} bare knuckle", ufc3_vt_gp::Venue());
+    return;
   }
   REXLOG_INFO("[tourarena] SetStatus: arena {} | referee {} | rules {}", Name(g_arena),
               g_ref ? std::to_string(g_ref) : "RANDOM", g_vale_tudo ? "VALE TUDO" : "STANDARD");
@@ -350,24 +397,44 @@ inline void OnText(PPCContext& ctx, uint8_t* base, uint32_t hash) {
   const char* t = hash == kArenaHelp ? "Arena for every fight of the tournament. RANDOM: a different arena each round."
                   : hash == kRefHelp ? "Referee for every fight of the tournament. RANDOM: any referee."
                                      : "Rules for every fight of the tournament. VALE TUDO: anything goes, one 30-minute round.";
+  if (ufc3_vt_gp::Active())
+    t = hash == kArenaHelp ? "Choose the arena for this Grand Prix."
+        : hash == kRefHelp ? "The venue determines the referee." : "Bare knuckle. One 30-minute round.";
   if (uint32_t g = ufc3_tscreen::GuestW(base, t)) ctx.r3.u64 = g;
 }
 inline const bool kTextHook = (g_prev_text = ufc3_titles::g_text_override, ufc3_titles::g_text_override = &OnText, true);
+
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+// Venue list index -> may it show the opening ceremony? Shared with event_card.h.
+inline bool OpeningVenue(int i) {
+  const auto& vs = Venues();
+  if (i < 0 || i >= int(vs.size())) return false;
+  const auto& v = vs[i];
+  return gp_open::venue({v.id, v.pride, v.base, v.octagon, v.cage_entrance, ufc3_venues::VenueOct(v)});
+}
+#endif
 
 }  // namespace ufc3_tour_arena
 
 extern "C" REX_FUNC(sub_82321CD8) {
   using namespace ufc3_tour_arena;
   FromCvars();
+  ufc3_jukebox::StopForMatchup();
   BoutRules(base);   // before the stock setup, as the career encounter rules (read at fight load)
   g_in_setup = true;
   __imp__sub_82321CD8(ctx, base);
+  ufc3_attire::ApplyGp(base, ufc3_venues::Load32(base, ufc3_tour_ow::kTourPtr));
   g_in_setup = false;
   const auto& vs = Venues();
   const int a = ufc3_venues::g_active;
-  REXLOG_INFO("[tourarena] bout setup: {} tournament, stage {}, venue {}, arena pick {}, referee pick {}, rules {}",
+  if (!ufc3_vt_gp::Active()) REXLOG_INFO("[tourarena] bout setup: {} tournament, stage {}, venue {}, arena pick {}, referee pick {}, rules {}",
               PrideTour(base) ? "PRIDE" : "UFC", int32_t(ufc3_venues::Load32(base, ufc3_venues::kStage)),
               a >= 0 && a < int(vs.size()) ? vs[a].name : "-", Name(g_arena), g_ref ? std::to_string(g_ref) : "RANDOM",
               g_vale_tudo ? "VALE TUDO" : "STANDARD");
   Referee(base);
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  // g_active indexes the venue list. Only venues in gp_open::venue share the stock ceremony here.
+  gp_open::onBout(base, !ufc3_vt_gp::Active() && (a==-1 || OpeningVenue(a)) && PrideTour(base) && ufc3_venues::Load32(base,ufc3_venues::kStage)==20 ?
+      ufc3_venues::Load32(base,ufc3_tour_ow::kTourPtr):0);
+#endif
 }

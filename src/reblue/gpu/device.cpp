@@ -9,6 +9,7 @@
  *            See LICENSE file in the project root for full license text.
  */
 #include "gpu/device.h"
+#include "gpu/transition_budget.h"
 
 #include <algorithm>
 #include <atomic>
@@ -64,6 +65,10 @@ REXCVAR_DEFINE_INT32(ufc3_native_target_pool_mb, 0, "ufc3",
                      "default pools take 64 MB heaps and give anything over 32 MB (every 4K "
                      "target) a heap of its own, made while the frame waits (5-40 ms each). "
                      "ufc3_native_off bit 262144 = the default pools");
+REXCVAR_DEFINE_BOOL(ufc3_transition_reserve, true, "ufc3",
+                    "Prepare space for full-size targets in quiet D3D12 scene changes");
+REXCVAR_DEFINE_INT32(ufc3_transition_budget_mb, 0, "ufc3",
+                     "Testing only: cap budget considered for optional target capacity (0 = adapter)");
 REXCVAR_DEFINE_INT32(ufc3_native_target_pool_min, 0, "ufc3",
                      "Native renderer (NR-12d): target pool heaps made at start-up, besides the "
                      "spare");
@@ -123,21 +128,124 @@ PoolSpare g_target_spare{"target"};
 PoolSpare g_texture_spare{"texture"};
 constexpr auto kSpareQuiet = std::chrono::milliseconds(250);
 
+// Only the existing target worker creates reservations. A reservation has no
+// texture, descriptors or GPU references. The consumer releases its address
+// range back to D3D12MA before asking for the real target. Retired resources
+// keep their original lifetime and fence checks.
+struct TransitionReserve {
+  std::atomic<D3D12MA::Allocation *> held{nullptr};
+  std::atomic<u64> pixels{0};
+  std::atomic<unsigned> generation{0};
+  std::atomic<bool> scene{false};
+  bool queued = false; // guarded by g_target_spare.mutex
+  std::chrono::steady_clock::time_point deadline{}; // worker only
+};
+TransitionReserve g_transition;
+
+void DropReserve(const char *reason) {
+  if (auto *p = g_transition.held.exchange(nullptr)) {
+    p->Release();
+    BD_INFO("[s1rt] reserve released ({})", reason);
+  }
+}
+
+bool TransitionFits(D3D12MA::Allocator *allocator, u64 growth) {
+  D3D12MA::Budget local{};
+  allocator->GetBudget(&local, nullptr);
+  const int cap = REXCVAR_GET(ufc3_transition_budget_mb);
+  const u64 budget = cap > 0 ? std::min<u64>(local.BudgetBytes, u64(cap) << 20) : local.BudgetBytes;
+  return transition::Fits(local.UsageBytes, budget, growth);
+}
+
+void PrepareTransition(D3D12MA::Allocator *allocator, D3D12MA::Pool *pool, u64 block) {
+  auto &r = g_transition;
+  const auto generation = r.generation.load();
+  const u64 bytes = transition::Request(r.pixels.load(), block);
+  if (!bytes || r.held.load() || !r.scene.load()) return;
+  D3D12MA::DetailedStatistics stats{};
+  pool->CalculateStatistics(&stats);
+  // Even a completely free block can disappear when the last scene retires.
+  // Keep the range occupied through that churn, without growing if it fits.
+  const bool reuse = stats.UnusedRangeSizeMax >= bytes;
+  if (!TransitionFits(allocator, reuse ? 0 : block)) {
+    BD_INFO("[s1rt] budget guard: no extra heap");
+    return;
+  }
+  if (!r.scene.load() || generation != r.generation.load()) return;
+  D3D12MA::ALLOCATION_DESC desc{};
+  desc.CustomPool = pool;
+  desc.Flags = reuse ? D3D12MA::ALLOCATION_FLAG_NEVER_ALLOCATE
+                     : D3D12MA::ALLOCATION_FLAG_WITHIN_BUDGET;
+  D3D12_RESOURCE_ALLOCATION_INFO info{};
+  info.SizeInBytes = bytes;
+  info.Alignment = D3D12_DEFAULT_RESOURCE_PLACEMENT_ALIGNMENT;
+  D3D12MA::Allocation *p = nullptr;
+  const auto start = std::chrono::steady_clock::now();
+  const auto hr = allocator->AllocateMemory(&desc, &info, &p);
+  if (FAILED(hr) || !p) {
+    if (p) p->Release();
+    BD_WARN("[s1rt] optional reservation failed, continuing with demand allocation");
+    return;
+  }
+  r.deadline = std::chrono::steady_clock::now() + std::chrono::seconds(8);
+  r.held.store(p);
+  // A target may have arrived, or a cutscene ended, during allocation.
+  if (generation != r.generation.load()) DropReserve("stale");
+  else BD_INFO("[s1rt] staged {} MiB (largest {} KiB) in {:.2f} ms", bytes >> 20,
+               stats.UnusedRangeSizeMax >> 10,
+               std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now()-start).count());
+}
+
 void PoolSpareThread(PoolSpare *spare, D3D12MA::Allocator *allocator, D3D12MA::Pool *pool,
                      u64 block_bytes) {
   bool budget_logged = false;
   for (;;) {
+    const bool target = spare == &g_target_spare;
+    bool prepare = false, ordinary = false;
     {
       std::unique_lock lock(spare->mutex);
-      spare->cv.wait(lock, [spare] { return spare->wanted; });
+      auto work = [&] { return spare->wanted || (target && g_transition.queued); };
+      if (target && g_transition.held.load()) {
+        if (!spare->cv.wait_for(lock, std::chrono::milliseconds(500), work)) {
+          lock.unlock();
+          if (std::chrono::steady_clock::now() >= g_transition.deadline) DropReserve("expired");
+          else if (!TransitionFits(allocator, 0)) DropReserve("pressure");
+          continue;
+        }
+      } else spare->cv.wait(lock, work);
       while (std::chrono::steady_clock::now() - spare->last_request < kSpareQuiet)
         spare->cv.wait_until(lock, spare->last_request + kSpareQuiet);
+      if (target) {
+        prepare = g_transition.queued;
+        g_transition.queued = false;
+      }
+      ordinary = spare->wanted;
       spare->wanted = false;
     }
+    if (prepare) PrepareTransition(allocator, pool, block_bytes);
+    if (!ordinary || (target && g_transition.held.load())) continue;
+    if (target && REXCVAR_GET(ufc3_transition_reserve) && !TransitionFits(allocator, block_bytes))
+      continue;
     D3D12MA::Statistics stats{};
     pool->GetStatistics(&stats);
     if (stats.BlockBytes - stats.AllocationBytes >= block_bytes)
       continue;
+    // A partial block can cover the observed working set. Replacing a whole
+    // empty block after each retirement costs a driver allocation even when
+    // no new target actually needs it. Check fragmentation off the draw path.
+    if (target && REXCVAR_GET(ufc3_transition_reserve) && !g_transition.scene.load()) {
+      const u64 pixels = g_transition.pixels.load();
+      const u64 demand = transition::Request(pixels, block_bytes);
+      if (demand && stats.BlockBytes - stats.AllocationBytes >= demand) {
+        D3D12MA::DetailedStatistics ranges{};
+        pool->CalculateStatistics(&ranges);
+        if (ranges.UnusedRangeSizeMax >= ((pixels * 4 + 65535) & ~65535ull)) {
+          BD_INFO("[s1rt] existing capacity: {} KiB free, largest {} KiB",
+                  (stats.BlockBytes - stats.AllocationBytes) >> 10, ranges.UnusedRangeSizeMax >> 10);
+          continue;
+        }
+      }
+    }
     D3D12MA::Budget local{};
     allocator->GetBudget(&local, nullptr);
     if (local.UsageBytes + block_bytes > local.BudgetBytes) {
@@ -207,6 +315,22 @@ u64 TargetPoolBlockBytes() {
 #endif
 
 } // namespace
+
+#if defined(REBLUE_D3D12)
+void TargetSceneHint(bool entering) {
+  auto &r = g_transition;
+  if (r.scene.exchange(entering) == entering) return;
+  ++r.generation;
+  if (!entering || !r.pixels.load() || !REXCVAR_GET(ufc3_transition_reserve) ||
+      !REXCVAR_GET(ufc3_native_target_pool_spare)) return;
+  {
+    std::lock_guard lock(g_target_spare.mutex);
+    r.queued = true;
+    g_target_spare.last_request = std::chrono::steady_clock::now();
+  }
+  g_target_spare.cv.notify_one();
+}
+#endif
 
 plume::RenderColor ArgbToRenderColor(u32 argb) {
   return plume::RenderColor(ChannelFromArgb(argb, 16), ChannelFromArgb(argb, 8),
@@ -528,7 +652,9 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
   }
 
   if (!s.device) { // pre-Runtime path: no guest memory required
+    BD_INFO("[GP29] begin window init");
     Output::Init(window);
+    BD_INFO("[GP29] end window init");
     plume::RenderWindow render_window{};
     if (!bd::platform::GetNativeRenderWindow(window, render_window)) {
       return HostDeviceFail("the game window has no native handle");
@@ -539,7 +665,9 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     }
 
 #if defined(REBLUE_D3D12)
+    BD_INFO("[GP29] begin D3D12 interface");
     s.render_iface = plume::CreateD3D12Interface();
+    BD_INFO("[GP29] end D3D12 interface");
     if (!s.render_iface) {
       BD_ERROR("Plume CreateD3D12Interface failed");
       return HostDeviceFail("Direct3D 12 / DXGI could not be loaded (CreateD3D12Interface)");
@@ -547,7 +675,9 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     // After the interface, before the device: asking earlier can bind the
     // process-wide settings to the system runtime rather than the Agility
     // D3D12Core.dll that ends up owning the device.
+    BD_INFO("[GP29] begin DRED");
     const bool dred_armed = EnableDred();
+    BD_INFO("[GP29] end DRED");
 #else
     s.render_iface = plume::CreateVulkanInterface();
     if (!s.render_iface) {
@@ -558,13 +688,17 @@ bool Video::CreateHostDevice(rex::ui::Window *window) {
     // UFC: ufc3_native_adapter names the graphics card (exact adapter name as Windows lists it);
     // empty = plume picks the high-performance GPU (NR-12c; most video memory before Windows 10
     // 1803). A name that isn't found falls back to the automatic pick.
+    BD_INFO("[GP29] begin device creation");
     s.device = s.render_iface->createDevice(REXCVAR_GET(ufc3_native_adapter));
+    BD_INFO("[GP29] end device creation");
     if (!s.device) {
       BD_ERROR("Plume RenderInterface::createDevice failed");
       return HostDeviceFail("no graphics card accepted a Direct3D 12 device (feature level 12_0 or newer, shader model 6)");
     }
 #if defined(REBLUE_D3D12)
+    BD_INFO("[GP29] begin adapter report");
     LogAdapterAndDisplay(s.device.get(), render_window);
+    BD_INFO("[GP29] end adapter report");
 #endif
     s.backend_info = DescribeBackend(s.device.get());
 #if defined(REBLUE_D3D12)
@@ -1110,13 +1244,24 @@ CreateHostTexture(plume::RenderDevice *device,
     pool = s.texture_pool;
 #endif
   const auto t0 = std::chrono::steady_clock::now();
+  #if defined(REBLUE_D3D12)
+  if (target && pool && REXCVAR_GET(ufc3_transition_reserve)) {
+    ++g_transition.generation;
+    DropReserve("target");
+    if (tag && std::strcmp(tag, "rt-surface") == 0 && desc.width >= 1920 && desc.height >= 1080) {
+      const u64 size = u64(desc.width) * desc.height;
+      auto prior = g_transition.pixels.load();
+      while (prior < size && !g_transition.pixels.compare_exchange_weak(prior, size)) {}
+    }
+  }
+  #endif
   auto texture = pool ? pool->createTexture(desc) : device->createTexture(desc);
 #if defined(REBLUE_D3D12)
-  if (pool && pool == s.texture_pool &&
+  if (pool && (pool == s.texture_pool || (pool == s.target_pool && REXCVAR_GET(ufc3_transition_reserve))) &&
       (!texture || static_cast<plume::D3D12Texture *>(texture.get())->d3d == nullptr)) {
     static std::atomic<u32> warned{0};
     if (warned.fetch_add(1, std::memory_order_relaxed) < 8)
-      BD_WARN("[nr14d] texture pool refused {}x{}x{} fmt {}; default pools", desc.width,
+      BD_WARN("[nr14d] custom pool refused {}x{}x{} fmt {}; default pools", desc.width,
               desc.height, desc.arraySize, u32(desc.format));
     pool = nullptr;
     texture = device->createTexture(desc);

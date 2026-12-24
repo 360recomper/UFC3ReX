@@ -9,6 +9,8 @@
 #include <rex/rex_app.h>
 #include <rex/system/gpu_plugin.h>
 
+#include "pt6_data.h"
+#include <rex/runtime.h>
 #include "config_check.h"
 #include "ufc3_paths.h"
 #include "mod_pack.h"

@@ -3,13 +3,9 @@ using System.Drawing.Text;
 
 namespace UFC3Launcher.Tabs;
 
-// LAUNCHER-UI: window chrome. Left sidebar navigation (replaces the TabControl), page titles, the Play banner and the
-// dark message box. Gradients, shapes and text are drawn at runtime; the glove art is two embedded PNGs (Art/).
-
-/// <summary>Sidebar + page area. SelectedIndex / SelectedIndexChanged work like the old TabControl's.</summary>
+/// <summary>Top navigation + page area. SelectedIndex / SelectedIndexChanged work like the old TabControl's.</summary>
 public sealed class NavHost : Control
 {
-    public const int SideW = 204;
     readonly SidePanel side = new();
     readonly Panel content = new() { Dock = DockStyle.Fill, BackColor = Theme.Bg };
     readonly List<NavItem> items = new();
@@ -22,8 +18,11 @@ public sealed class NavHost : Control
     {
         Dock = DockStyle.Fill;
         BackColor = Theme.Bg;
-        side.Width = Theme.S(SideW);
-        side.Layout += (_, _) => LayoutItems();
+        TabStop = false;
+        side.TabIndex = 0;
+        content.TabIndex = 1;
+        side.Height = Theme.S(72);
+        side.SizeChanged += (_, _) => LayoutItems();
         Controls.Add(content);
         Controls.Add(side);
     }
@@ -42,6 +41,8 @@ public sealed class NavHost : Control
             for (int i = 0; i < pages.Count; i++) if (i != value) pages[i].Visible = false;
             content.ResumeLayout();
             sel = value;
+            side.Home = value == 0;
+            side.Invalidate(true);
             for (int i = 0; i < items.Count; i++) items[i].Selected = i == value;
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
         }
@@ -58,7 +59,14 @@ public sealed class NavHost : Control
         content.Controls.Add(page);
         pages.Add(page);
         int idx = items.Count;
-        var item = new NavItem(glyph, title);
+        var item = new NavItem(title == "Play" ? "\uE80F" : title == "Fighters" ? "\uE77B" : glyph, title == "Play" ? "Home" : title) { TabIndex = idx };
+        item.KeyDown += (_, e) =>
+        {
+            if (e.Modifiers != Keys.None || e.KeyCode is not (Keys.Left or Keys.Right)) return;
+            int next = (idx + (e.KeyCode == Keys.Left ? -1 : 1) + items.Count) % items.Count;
+            items[next].Focus();
+            e.SuppressKeyPress = true;
+        };
         item.Click += (_, _) => SelectedIndex = idx;
         items.Add(item);
         side.Controls.Add(item);
@@ -67,57 +75,52 @@ public sealed class NavHost : Control
 
     void LayoutItems()
     {
-        int y = Theme.S(SidePanel.BrandH), h = Theme.S(46);
-        foreach (var it in items)
+        int pad = Width / 26;
+        float scale = Math.Clamp(Width / (float)Theme.S(1120), .79f, 1.12f);
+        int left = pad;
+        foreach (var item in items)
         {
-            it.SetBounds(Theme.S(10), y, side.Width - Theme.S(20), h);
-            y += h + Theme.S(4);
+            int width = Theme.S((item.Text.Length * 11 + (item.Text == "Settings" ? 58 : 44)) * scale);
+            if (item.Text == "Settings") left = Width - pad - width;
+            item.SetBounds(left, 0, width, side.Height);
+            left += width;
         }
+    }
+
+    protected override void OnResize(EventArgs e)
+    {
+        base.OnResize(e);
+        if (side == null) return;
+        side.Height = Math.Clamp((int)(Height * .116f), Theme.S(54), Theme.S(92));
+        LayoutItems();
+        side.Invalidate(true);
     }
 
     public void Next(int step)
     {
-        if (pages.Count > 0) SelectedIndex = ((sel < 0 ? 0 : sel) + step + pages.Count) % pages.Count;
+        if (pages.Count == 0) return;
+        SelectedIndex = ((sel < 0 ? 0 : sel) + step + pages.Count) % pages.Count;
+        items[sel].Focus();
     }
 
     sealed class SidePanel : Panel
     {
-        public const int BrandH = 104;
-
+        public bool Home;
         public SidePanel()
         {
-            Dock = DockStyle.Left;
-            BackColor = Theme.Side;
-            SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.ResizeRedraw, true);
+            Dock = DockStyle.Top;
+            DoubleBuffered = ResizeRedraw = true;
         }
-
-        protected override void OnPaint(PaintEventArgs e)
+        protected override void OnPaintBackground(PaintEventArgs e)
         {
-            var g = e.Graphics;
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            // brand: a small glove mark + the name
-            float cx = Theme.S(34), cy = Theme.S(46);
-            Art.Draw(g, Art.Side, new PointF(cx, cy), Theme.S(42));
-            using var sf = new StringFormat(StringFormat.GenericTypographic);
-            var f1 = Theme.Heavy(11.5f, FontStyle.Italic);
-            var f1b = Theme.Heavy(8.5f, FontStyle.Italic);
-            float tx = Theme.S(64);
-            using (var b = new LinearGradientBrush(new RectangleF(tx, Theme.S(26), Theme.S(140), Theme.S(24)), Color.White, Theme.AccentText, LinearGradientMode.Vertical))
-                g.DrawString("UNDISPUTED", f1, b, tx, Theme.S(27), sf);
-            using (var b = new SolidBrush(Theme.AccentText)) g.DrawString("ULTIMATE EDITION", f1b, b, tx, Theme.S(47), sf);
-            using (var p = new Pen(Theme.Line)) g.DrawLine(p, Width - 1, 0, Width - 1, Height);
-            using (var lb = new LinearGradientBrush(new RectangleF(Theme.S(16), Theme.S(86), Width - Theme.S(32), 1), Color.FromArgb(150, Theme.Gold), Color.FromArgb(0, Theme.Gold), LinearGradientMode.Horizontal))
-                g.FillRectangle(lb, Theme.S(16), Theme.S(86), Width - Theme.S(32), Math.Max(1, Theme.S(1)));
-            // footer
-            var ver = $"Launcher v{AppVersion.Launcher}";
-            TextRenderer.DrawText(g, ver, Theme.Font(8.5f), new Rectangle(Theme.S(18), Height - Theme.S(34), Width - Theme.S(24), Theme.S(20)), Theme.Muted,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            if (Home && Parent != null) Poster.Scene(e.Graphics, Parent.ClientSize);
+            else e.Graphics.Clear(Theme.Side);
+            using var line = new Pen(Color.FromArgb(62, Color.White));
+            e.Graphics.DrawLine(line, Width / 21, Height - 1, Width - Width / 21, Height - 1);
         }
     }
 }
 
-/// <summary>One sidebar entry: icon + label; selected = red bar with a glow.</summary>
 sealed class NavItem : Control
 {
     readonly string glyph;
@@ -125,6 +128,8 @@ sealed class NavItem : Control
 
     public NavItem(string glyph, string title)
     {
+        SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
         this.glyph = glyph;
         Text = title;
         AccessibleName = title;
@@ -142,54 +147,36 @@ sealed class NavItem : Control
     protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
     protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
     protected override void OnMouseDown(MouseEventArgs e) { Focus(); base.OnMouseDown(e); }
+    protected override bool IsInputKey(Keys keyData) =>
+        keyData is Keys.Left or Keys.Right or Keys.Enter || base.IsInputKey(keyData);
+
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode is Keys.Enter or Keys.Space) { OnClick(EventArgs.Empty); e.Handled = true; }
+        if (e.KeyCode is Keys.Enter or Keys.Space) { OnClick(EventArgs.Empty); e.SuppressKeyPress = true; }
         base.OnKeyDown(e);
     }
 
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
-        g.Clear(Theme.Side);
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-        if (selected || hover)
-        {
-            using var path = Theme.Round(r, Theme.S(9));
-            if (selected)
-            {
-                using var b = new LinearGradientBrush(r, Color.FromArgb(120, Theme.Primary), Color.FromArgb(30, Theme.Accent), LinearGradientMode.Horizontal);
-                g.FillPath(b, path);
-            }
-            else using (var b = new SolidBrush(Theme.Surface)) g.FillPath(b, path);
-        }
+        var color = selected || hover ? Color.White : Theme.Muted;
+        var font = Theme.Font(Parent!.Width < Theme.S(980) ? 9 : 11, true);
+        int icon = Text == "Settings" ? Theme.S(23) : 0;
+        var flags = TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
+        if (icon > 0) TextRenderer.DrawText(g, glyph, Theme.Icon(12),
+            new Rectangle(Theme.S(8), 0, icon, Height), color, flags);
+        TextRenderer.DrawText(g, Text.ToUpperInvariant(), font,
+            new Rectangle(icon, 0, Width - icon, Height), color, flags);
         if (selected)
         {
-            float bw = Theme.S(4), bh = Height * 0.56f, by = (Height - bh) / 2;
-            for (int i = 4; i >= 1; i--)
-            {
-                using var gp = Theme.Round(new RectangleF(-i * 1.5f, by - i, bw + i * 3, bh + i * 2), bw);
-                using var gb = new SolidBrush(Color.FromArgb(28, Theme.Accent));
-                g.FillPath(gb, gp);
-            }
-            using var bar = Theme.Round(new RectangleF(0, by, bw, bh), bw / 2);
-            using var bb = new SolidBrush(Theme.Accent);
-            g.FillPath(bb, bar);
+            using var mark = new SolidBrush(Poster.Red);
+            g.FillRectangle(mark, Width / 6, Height - Theme.S(4), Width * 2 / 3, Theme.S(4));
         }
         if (Focused && ShowFocusCues)
         {
-            using var fp = Theme.Round(RectangleF.Inflate(r, -1, -1), Theme.S(9));
-            using var pen = new Pen(Color.FromArgb(150, Theme.Ink), 1) { DashStyle = DashStyle.Dot };
-            g.DrawPath(pen, fp);
+            using var pen = new Pen(Theme.Ink, Theme.S(2));
+            g.DrawRectangle(pen, 3, 4, Width - 7, Height - 10);
         }
-        var fore = selected ? Color.White : hover ? Theme.Ink : Theme.Muted;
-        var icon = selected ? Theme.AccentText : hover ? Theme.Ink : Theme.Muted;
-        int ix = Theme.S(16), iw = Theme.S(24);
-        TextRenderer.DrawText(g, glyph, Theme.Icon(12.5f), new Rectangle(ix, 0, iw, Height), icon,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
-        TextRenderer.DrawText(g, Text, selected ? Theme.Font(10.5f, true) : Theme.Font(10.5f), new Rectangle(ix + iw + Theme.S(12), 0, Width - ix - iw - Theme.S(14), Height), fore,
-            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis);
     }
 }
 
@@ -199,6 +186,7 @@ sealed class PageTitle : Control
     public PageTitle(string title)
     {
         Text = title;
+        TabStop = false;
         Dock = DockStyle.Top;
         Height = Theme.S(74);
         BackColor = Theme.Bg;
@@ -209,10 +197,10 @@ sealed class PageTitle : Control
     {
         var g = e.Graphics;
         g.Clear(Theme.Bg);
-        var f = Theme.Display(20f);
+        var f = Theme.Heavy(21f, FontStyle.Italic);
         var sz = TextRenderer.MeasureText(Text, f);
         int x = Theme.S(26), y = Theme.S(16);
-        TextRenderer.DrawText(g, Text, f, new Point(x, y), Theme.Ink, TextFormatFlags.NoPadding);
+        TextRenderer.DrawText(g, Text.ToUpperInvariant(), f, new Point(x, y), Theme.Ink, TextFormatFlags.NoPadding);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var line = new RectangleF(x + Theme.S(1), y + sz.Height + Theme.S(2), Theme.S(56), Theme.S(3));
         using var b = new LinearGradientBrush(new RectangleF(line.X - 1, line.Y, line.Width + 2, line.Height), Theme.Accent, Theme.Primary, LinearGradientMode.Horizontal);
@@ -221,120 +209,120 @@ sealed class PageTitle : Control
     }
 }
 
-/// <summary>Glove artwork shared by the banner and the sidebar mark: two PNGs embedded in the exe (ComfyUI-made, transparent background).</summary>
-static class Art
+static class Poster
 {
-    static Bitmap? banner, side;
-    static Bitmap Load(string name)
+    internal static readonly Color Red = Color.FromArgb(237, 25, 51);
+    static readonly Lazy<Bitmap> arena = new(() =>
     {
-        using var s = typeof(Art).Assembly.GetManifestResourceStream(name)!;
-        using var raw = new Bitmap(s);
-        return new Bitmap(raw);   // detach from the stream
-    }
-    /// <summary>Two raised fists, for the Play banner.</summary>
-    public static Bitmap Banner => banner ??= Load("Art.banner-gloves.png");
-    /// <summary>One glove, for the sidebar mark.</summary>
-    public static Bitmap Side => side ??= Load("Art.sidebar-glove.png");
+        using var stream = typeof(Poster).Assembly.GetManifestResourceStream("Art.Arena.png")!;
+        using var source = new Bitmap(stream);
+        return new Bitmap(source);
+    });
 
-    /// <summary>Draws bmp centred on c, scaled to height h (width keeps the aspect), high-quality interpolation.</summary>
-    public static void Draw(Graphics g, Bitmap bmp, PointF c, float h)
+    public static void Scene(Graphics g, Size size)
     {
-        float w = h * bmp.Width / bmp.Height;
-        var st = g.Save();
-        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-        g.CompositingQuality = CompositingQuality.HighQuality;
-        using var ia = new System.Drawing.Imaging.ImageAttributes();
-        ia.SetWrapMode(WrapMode.TileFlipXY);   // no edge fringe from the border pixels
-        float x0 = c.X - w / 2, y0 = c.Y - h / 2;
-        g.DrawImage(bmp, new[] { new PointF(x0, y0), new PointF(x0 + w, y0), new PointF(x0, y0 + h) }, new RectangleF(0, 0, bmp.Width, bmp.Height), GraphicsUnit.Pixel, ia);
-        g.Restore(st);
+        int w = size.Width, h = size.Height;
+        if (w < 2 || h < 2) return;
+        var photo = arena.Value;
+        float k = Math.Max(w / (float)photo.Width, h / (float)photo.Height);
+        float pw = photo.Width * k, ph = photo.Height * k;
+        g.InterpolationMode = InterpolationMode.HighQualityBilinear;
+        g.DrawImage(photo, (w - pw) * .64f, (h - ph) * .54f, pw, ph);
+        void Shade(Rectangle rect, int a, int b, float angle)
+        {
+            using var fill = new LinearGradientBrush(rect, Color.FromArgb(a, Theme.Side),
+                Color.FromArgb(b, Theme.Side), angle) { WrapMode = WrapMode.TileFlipXY };
+            g.FillRectangle(fill, rect);
+        }
+        Shade(new Rectangle(0,0,(int)(w*.84),h),237,0,0);
+        Shade(new Rectangle(0,0,w,Math.Max(1,h/4)),221,0,90);
+        Shade(new Rectangle(0,h*2/3,w,h-h*2/3),0,233,90);
+    }
+
+    // Fit by ink bounds, including the slant, so fallback fonts share the same footprint.
+    public static void Type(Graphics g, string text, float x, float y, float w, float h, Color color)
+    {
+        using var letters = new GraphicsPath();
+        var family = Theme.Poster(32).FontFamily;
+        letters.AddString(text, family, 0, 120, PointF.Empty, StringFormat.GenericTypographic);
+        using var skew = new Matrix();
+        skew.Shear(-.16f, 0);
+        letters.Transform(skew);
+        var ink = letters.GetBounds();
+        float sx = w / ink.Width, sy = h / ink.Height;
+        using var fit = new Matrix(sx, 0, 0, sy, x - ink.X * sx, y - ink.Y * sy);
+        letters.Transform(fit);
+        using var brush = new SolidBrush(color);
+        g.FillPath(brush, letters);
     }
 }
 
-/// <summary>Header on the Play page: gradient, glow, cage fence mesh, the glove art and the title in heavy italic type.</summary>
-public sealed class PlayBanner : Control
+public sealed class PlayBanner : Panel
 {
-    public PlayBanner()
+    readonly Button play, details;
+    readonly Control panel;
+    int TopBar => Parent?.Parent?.Parent?.Parent is NavHost host ? host.Height - Height : 0;
+    float Unit => Math.Min(Width / 1280f, (Height + TopBar) / 760f);
+    int MarginX => Width / 20;
+
+    public PlayBanner(Button action, Control updates)
     {
-        Dock = DockStyle.Top;
-        Height = Theme.S(176);
-        SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
+        Dock = DockStyle.Fill;
+        DoubleBuffered = ResizeRedraw = true;
+        play = action;
+        panel = updates;
+        panel.Visible = false;
+        panel.Dock = DockStyle.None;
+        details = new FlatButton { Text = "Version and updates", TabIndex = 1 };
+        details.Click += (_, _) => ShowDetails(!panel.Visible);
+        panel.TabIndex = 2;
+        Controls.AddRange(new Control[] { panel, play, details });
+        SizeChanged += (_, _) => Arrange();
+        ParentChanged += (_, _) => Arrange();
     }
 
-    protected override void OnPaint(PaintEventArgs e)
+    public void ShowDetails(bool open)
     {
+        panel.Visible = open;
+        details.Text = open ? "Close details" : "Version and updates";
+        if (open) panel.BringToFront();
+        Invalidate();
+    }
+
+    void Arrange()
+    {
+        int footer = Math.Max(Theme.S(56), (int)((Height + TopBar) * .1f));
+        int y = Height - footer;
+        details.SetBounds(Width - MarginX - Theme.S(176), y + (footer - Theme.S(34)) / 2,
+            Theme.S(176), Theme.S(34));
+        float u = Unit;
+        play.SetBounds(MarginX, (int)((Height + TopBar) * .676f) - TopBar,
+            Math.Max(Theme.S(170), (int)(264*u)), Math.Max(Theme.S(44), (int)(65*u)));
+        int width = Math.Min(Theme.S(490), Width / 2);
+        int height = Math.Min(Theme.S(334), Math.Max(1,y - Theme.S(12)));
+        panel.SetBounds(Width - MarginX - width, y - height, width, height);
+    }
+
+    protected override void OnPaintBackground(PaintEventArgs e)
+    {
+        if (Width < 8 || Height < 8) return;
         var g = e.Graphics;
+        int bar = TopBar, h = Height + bar;
+        var state = g.Save();
+        g.TranslateTransform(0,-bar);
+        Poster.Scene(g, new Size(Width,h));
+        float u = panel.Visible ? Math.Min(Unit, (panel.Left - MarginX * 1.4f) / 640f) : Unit;
+        float x = MarginX, y = h * .266f + (Unit - u) * 105;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.TextRenderingHint = TextRenderingHint.AntiAlias;
-        var all = new RectangleF(0, 0, Width, Height);
-        if (Width < 2 || Height < 2) return;
-
-        using (var bg = new LinearGradientBrush(all, Theme.Mix(Theme.Primary, Theme.Side, 0.72f), Theme.Side, 15f)) g.FillRectangle(bg, all);
-
-        Glow(g, new PointF(Width * 0.80f, Height * 0.42f), Math.Max(Width * 0.34f, Theme.S(160)), Color.FromArgb(130, Theme.Accent));
-        Glow(g, new PointF(Width * 0.10f, Height * 1.05f), Theme.S(180), Color.FromArgb(70, Theme.PrimaryDown));
-
-        // cage fence: diagonal mesh across the right half
-        var clip = g.Save();
-        g.SetClip(new RectangleF(Width * 0.5f, 0, Width * 0.5f, Height));
-        using (var mesh = new Pen(Color.FromArgb(24, Color.White), Math.Max(1f, Theme.S(1))))
-        {
-            float step = Theme.S(24);
-            for (float x = Width * 0.5f - Height; x < Width + Height; x += step)
-            {
-                g.DrawLine(mesh, x, Height, x + Height, 0);
-                g.DrawLine(mesh, x, 0, x + Height, Height);
-            }
-        }
-        g.Restore(clip);
-
-        // glove pair at the right
-        Art.Draw(g, Art.Banner, new PointF(Width - Height * 0.80f, Height * 0.5f), Height * 0.86f);
-
-        // title
-        var fam = Theme.Heavy(10f, FontStyle.Italic).FontFamily;
-        float em = Theme.S(40), emN = Theme.S(58);
-        float x0 = Theme.S(28), y0t = Theme.S(30);
-        using var sf = new StringFormat(StringFormat.GenericTypographic);
-        using var t1 = new GraphicsPath();
-        t1.AddString("UNDISPUTED", fam, (int)FontStyle.Italic, em, new PointF(x0, y0t - Theme.S(8)), sf);
-        var b1 = t1.GetBounds();
-        using var t2 = new GraphicsPath();
-        t2.AddString("ULTIMATE EDITION", fam, (int)FontStyle.Italic, emN * 0.45f, new PointF(x0 + Theme.S(4), b1.Bottom + Theme.S(4)), sf);
-        var b2 = t2.GetBounds();
-
-        for (int i = 6; i >= 1; i--)   // red glow behind the letters
-        {
-            using var gp = new Pen(Color.FromArgb(16, Theme.Accent), Theme.S(i * 2.2f)) { LineJoin = LineJoin.Round };
-            g.DrawPath(gp, t1);
-            g.DrawPath(gp, t2);
-        }
-        using (var sh = new SolidBrush(Color.FromArgb(120, Theme.Side)))
-        {
-            g.TranslateTransform(Theme.S(2), Theme.S(3));
-            g.FillPath(sh, t1); g.FillPath(sh, t2);
-            g.ResetTransform();
-        }
-        using (var f1 = new LinearGradientBrush(new RectangleF(b1.X, b1.Y - 1, b1.Width, b1.Height + 2), Color.White, Theme.Mix(Theme.AccentText, Color.White, 0.35f), LinearGradientMode.Vertical))
-            g.FillPath(f1, t1);
-        using (var f2 = new LinearGradientBrush(new RectangleF(b2.X, b2.Y - 1, b2.Width, b2.Height + 2), Theme.Accent, Theme.PrimaryDown, LinearGradientMode.Vertical))
-            g.FillPath(f2, t2);
-        using (var o2 = new Pen(Color.White, Theme.S(1.6f)) { LineJoin = LineJoin.Round }) g.DrawPath(o2, t2);
-
-        // tagline: letter-spaced small caps with a thin gold rule above
-        float ty = Math.Max(b1.Bottom, b2.Bottom) + Theme.S(14);
-        using (var rule = new SolidBrush(Theme.Gold)) g.FillRectangle(rule, x0 + Theme.S(2), ty - Theme.S(7), Theme.S(56), Math.Max(1, Theme.S(2)));
-        var tag = "R E C O M P   ·   P C   L A U N C H E R";
-        TextRenderer.DrawText(g, tag, Theme.Font(8.5f, true), new Point((int)x0 + Theme.S(2), (int)ty), Theme.Gold, TextFormatFlags.NoPadding);
-    }
-
-    static void Glow(Graphics g, PointF c, float r, Color col)
-    {
-        using var p = new GraphicsPath();
-        p.AddEllipse(c.X - r, c.Y - r, r * 2, r * 2);
-        using var b = new PathGradientBrush(p) { CenterColor = col, SurroundColors = new[] { Color.FromArgb(0, col) }, CenterPoint = c };
-        g.FillPath(b, p);
+        Poster.Type(g, "ULTIMATE", x+23*u, y, 337*u, 81*u, Poster.Red);
+        Poster.Type(g, "DREAM BATTLE", x, y+92*u, 640*u, 131*u, Theme.Ink);
+        g.Restore(state);
+        int footer = Math.Max(Theme.S(56), (int)(h*.1f));
+        using var line = new Pen(Color.FromArgb(62,Color.White));
+        g.DrawLine(line, MarginX, Height-footer, Width-MarginX, Height-footer);
+        TextRenderer.DrawText(g, "CTRL + TAB     Switch page", Theme.Font(9,true),
+            new Rectangle(MarginX,Height-footer,Width/2,footer), Theme.Muted,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
     }
 }
 
@@ -449,7 +437,9 @@ public static class DarkBox
         readonly string glyph; readonly Color col;
         public GlyphBadge(string glyph, Color col)
         {
-            this.glyph = glyph; this.col = col;
+            SetStyle(ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+        this.glyph = glyph; this.col = col;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
         }
         protected override void OnPaint(PaintEventArgs e)

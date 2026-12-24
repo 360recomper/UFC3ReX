@@ -1,6 +1,7 @@
 // Lid runtime T3 (native renderer): see ufc_lid_blend.h. Data, sidecar format and the vertex maths live in
 // ufc_lid_keys.h / .cpp (also built alone by tools/lid_runtime for the offline unit check).
 #include "ufc_lid_blend.h"
+#include "fighter_kit.h"
 
 #include <algorithm>
 #include <atomic>
@@ -602,6 +603,7 @@ void UfcLidBlendBeforeDraw(uint32_t device_guest, uint32_t index_count) {
   u8 *vbp = memory->TranslatePhysical<u8 *>(vb);
   if (!vbp || !vb_size)
     return;
+  if (kit::NativeLids(vb)) return;
   const u64 key = (u64(vb) << 32) | index_count;
   Inst &inst = g_inst[key];
   bool fresh = inst.vb == 0;

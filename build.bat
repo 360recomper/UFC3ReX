@@ -14,6 +14,14 @@ rem Release builds use "native" (run python -I tools\nr_fetch_third_party.py onc
 set "NATIVE_ARG="
 if /i "%~1"=="native" set "NATIVE_ARG=-DUFC3_NATIVE_RENDERER=ON -DUFC3_NATIVE_HOOKS=ON"
 if /i "%~1"=="nonative" set "NATIVE_ARG=-DUFC3_NATIVE_RENDERER=OFF"
+rem Stable unit mapping for the verified post-codegen edits. Keep this before codegen.
+if not exist "generated\default" mkdir "generated\default"
+if not exist "generated\default" exit /b 1
+fc /b "config\codegen.partition.json" "generated\default\codegen.partition.json" >nul 2>&1
+if errorlevel 1 (
+  copy /y "config\codegen.partition.json" "generated\default\codegen.partition.json" >nul || exit /b 1
+  if exist "generated\default\codegen.stamp" del /q "generated\default\codegen.stamp"
+)
 "%SDK%\bin\rexglue.exe" codegen ufc3_manifest.toml || exit /b 1
 rem Pin the optimisation flags (a stale CMake cache once lost them and built without -O2).
 cmake --preset win-amd64-relwithdebinfo -DCMAKE_PREFIX_PATH="%SDK%" -Drexglue_DIR="%SDK%\lib\cmake\rexglue" -DCMAKE_CXX_FLAGS_RELWITHDEBINFO="-O2 -DNDEBUG" -DCMAKE_CXX_FLAGS_RELEASE="-O3 -DNDEBUG" %NATIVE_ARG% || exit /b 1

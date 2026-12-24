@@ -3,3 +3,9 @@
 *.ps1 text eol=crlf
 *.patch -text
 *.bin binary
+
+/launcher/Release/** -text
+/launcher/PackPins.tsv -text
+/recomplauncher.json -text
+/tools/release/*.md -text
+/tools/release/LICENSE.txt -text

@@ -116,9 +116,15 @@ inline bool Readable(uint32_t a, uint32_t n) {
   auto* heap = mem ? mem->LookupHeap(a) : nullptr;
   if (!heap || heap->QueryRangeAccess(a, a + n - 1) == rex::memory::PageAccess::kNoAccess) return false;
   // a reserved, never-committed page can still carry a read flag (thr334_ctg_84: a float as a pointer faulted)
-  rex::memory::HeapAllocationInfo lo{}, hi{};
-  return heap->QueryRegionInfo(a, &lo) && heap->QueryRegionInfo(a + n - 1, &hi) &&
-         (lo.state & rex::memory::kMemoryAllocationCommit) && (hi.state & rex::memory::kMemoryAllocationCommit);
+  // QueryRegionInfo walks forward to the end of the contiguous region while
+  // holding the heap lock. Both endpoints usually share one page. Use its
+  // current commitment once, without caching stale pointers across resets.
+  rex::memory::HeapAllocationInfo lo{};
+  if (!heap->QueryRegionInfo(a, &lo) || !(lo.state & rex::memory::kMemoryAllocationCommit)) return false;
+  const uint32_t page = heap->page_size();
+  if (page && n <= page - (a - heap->heap_base()) % page) return true;
+  rex::memory::HeapAllocationInfo hi{};
+  return heap->QueryRegionInfo(a + n - 1, &hi) && (hi.state & rex::memory::kMemoryAllocationCommit);
 }
 inline bool Ptr(uint32_t a) { return Readable(a, 4); }  // guest heap is up at 0xAxxxxxxx
 inline bool On() { return REXCVAR_GET(ufc3_move_trace); }
@@ -394,6 +400,14 @@ extern "C" REX_FUNC(sub_82B9F008) {
 // the original (shared) data and every other fighter stay as they are.
 namespace ufc3_move_trace {
 inline std::map<std::pair<int, uint32_t>, uint32_t> g_clones;
+// Called under g.mu. Do not walk guest pages for a clip that cannot
+// possibly be substituted. Swaps() still refreshes changed pack settings.
+inline bool HasRulesFor(int fid) {
+  if (fid > 0)
+    for (const auto& s : Swaps())
+      if (s.fid == fid) return true;
+  return false;
+}
 inline const Swap* RuleFor(int fid, const std::string& cid) {
   for (const auto& s : Swaps())
     if (s.fid > 0 && s.fid == fid && cid.compare(0, 5, s.sfrom) == 0) return &s;
@@ -429,7 +443,7 @@ extern "C" REX_FUNC(sub_82B994E8) {
   const uint32_t r = ctx.r3.u32;
   // the resolver runs every frame: log a fighter's request only when it changes
   static std::map<int, std::string> last_req;
-  if (mt::Ptr(r) && (REXCVAR_GET(ufc3_ai_act_sweep) > 0 || REXCVAR_GET(ufc3_ai_act_trace))) {
+  if ((REXCVAR_GET(ufc3_ai_act_sweep) > 0 || REXCVAR_GET(ufc3_ai_act_trace)) && mt::Ptr(r)) {
     const int f = mt::FidOf(base, p);  // src/ai_act_rules.h: which clip a CPU act turned into
     const std::string c = mt::ReadStr(base, r, 7);
     if (f > 0 && !c.empty() && c[0] == '0' && (f == REXCVAR_GET(ufc3_ai_act_sweep) || REXCVAR_GET(ufc3_ai_act_trace))) {
@@ -439,9 +453,10 @@ extern "C" REX_FUNC(sub_82B994E8) {
       l = c;
     }
   }
-  if (!mt::Ptr(r) || ufc3_move_trace::SwapSpec().empty()) return;
+  if (!r || mt::SwapSpec().empty()) return;
   std::lock_guard<std::mutex> lk(mt::g.mu);
   const int fid = mt::FidOf(base, p);
+  if (!mt::HasRulesFor(fid) || !mt::Ptr(r)) return;
   static std::map<int, double> last_swap;
   if (const mt::Swap* s = mt::RuleFor(fid, mt::ReadStr(base, r, 7))) {
     ctx.r3.u64 = mt::Clone(base, fid, r, 64, 0, *s, 20, "request");
@@ -460,9 +475,10 @@ extern "C" REX_FUNC(sub_82B9C7E8) {
   const uint32_t p = ctx.r3.u32;
   __imp__sub_82B9C7E8(ctx, base);
   const uint32_t r = ctx.r3.u32;
-  if (!mt::Ptr(r) || ufc3_move_trace::SwapSpec().empty()) return;
+  if (!r || mt::SwapSpec().empty()) return;
   std::lock_guard<std::mutex> lk(mt::g.mu);
   const int fid = mt::FidOf(base, p);
+  if (!mt::HasRulesFor(fid) || !mt::Ptr(r)) return;
   if (const mt::Swap* s = mt::RuleFor(fid, mt::ReadStr(base, r + 16, 8))) ctx.r3.u64 = mt::Clone(base, fid, r, 0xA0, 16, *s, 0, "wdat");
 }
 
@@ -486,8 +502,10 @@ extern "C" REX_FUNC(sub_82B9CB50) {
   __imp__sub_82B9CB50(ctx, base);
   const bool on = mt::On();
   if (!on && mt::SwapSpec().empty()) return;
-  if (!mt::Ptr(out) || !mt::Ptr(d)) return;
+  if (!mt::Ptr(d)) return;
   const uint32_t kind = mt::L32(base, d + 4);
+  // Kinds 2 and 3 already went through their individual resolvers above.
+  if ((!on && kind != 1) || !mt::Ptr(out)) return;
   std::lock_guard<std::mutex> lk(mt::g.mu);
   if (!mt::IsCharacter(base, p)) return;
   const int fid = mt::FidOf(base, p);

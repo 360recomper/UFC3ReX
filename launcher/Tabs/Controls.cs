@@ -39,38 +39,26 @@ public class FlatButton : Button
     {
         var g = e.Graphics;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Theme.BackOf(this));
-        float glow = Kind == BtnKind.Play ? Theme.S(7) : 0;
-        var r = new RectangleF(glow + 0.5f, glow + 0.5f, Width - 2 * glow - 1.5f, Height - 2 * glow - 1.5f);
-        float rad = Kind == BtnKind.Play ? r.Height / 2 : Theme.S(7);
+        var r = new RectangleF(.5f, .5f, Width - 1.5f, Height - 1.5f);
+        float rad = Theme.S(3);
         bool on = Enabled;
-
         if (Kind == BtnKind.Play)
         {
-            if (on)
-                for (int i = 1; i <= 6; i++)   // soft red glow around the pill
-                {
-                    float gr = glow * i / 6f;
-                    using var gp = Theme.Round(RectangleF.Inflate(r, gr, gr), rad + gr);
-                    using var gb = new SolidBrush(Color.FromArgb((hover ? 30 : 18) - i * 2, Theme.Accent));
-                    g.FillPath(gb, gp);
-                }
-            using var path = Theme.Round(r, rad);
-            Color a = !on ? Theme.Surface2 : down ? Theme.PrimaryDown : hover ? Theme.PrimaryHot : Theme.Primary;
-            Color b = !on ? Theme.Surface2 : down ? Theme.Mix(Theme.PrimaryDown, Color.Black, 0.25f) : hover ? Theme.Primary : Theme.PrimaryDown;
-            using (var br = new LinearGradientBrush(r, a, b, LinearGradientMode.Horizontal)) g.FillPath(br, path);
-            if (on)
+            float w = Width, h = Height, lean = w * .05f;
+            using var fill = new SolidBrush(!on ? Theme.Surface2 : down ? Theme.PrimaryDown :
+                hover ? Color.FromArgb(255,48,68) : Poster.Red);
+            g.FillPolygon(fill, new PointF[] { new(lean,0),new(w,0),new(w-lean,h),new(0,h) });
+            using var ink = new SolidBrush(on ? Color.White : Theme.Muted);
+            g.FillPolygon(ink, new PointF[] {new(w*.28f,h*.34f),new(w*.28f,h*.66f),new(w*.345f,h*.5f)});
+            Poster.Type(g, "PLAY", w*.41f, h*.28f, w*.32f,h*.44f,ink.Color);
+            if (Focused && on)
             {
-                using var shine = new LinearGradientBrush(r, Color.FromArgb(60, Color.White), Color.FromArgb(0, Color.White), LinearGradientMode.Vertical);
-                var top = new RectangleF(r.X, r.Y, r.Width, r.Height * 0.5f);
-                using var tp = Theme.Round(top, rad);
-                g.FillPath(shine, tp);
+                using var ring = new Pen(Color.White, Theme.S(2));
+                g.DrawRectangle(ring,lean+3,4,w-2*lean-6,h-8);
             }
-            if (Focused && ShowFocusCues) using (var fp = new Pen(Color.FromArgb(200, Color.White), Theme.S(1.5f))) g.DrawPath(fp, path);
-            DrawPlayText(g, r, on);
             return;
         }
-
+        g.Clear(Theme.BackOf(this));
         using (var path = Theme.Round(r, rad))
         {
             Color fill, border;
@@ -90,7 +78,7 @@ public class FlatButton : Button
             {
                 var fr = RectangleF.Inflate(r, -Theme.S(2.5f), -Theme.S(2.5f));
                 using var fpath = Theme.Round(fr, rad - Theme.S(2));
-                using var fp = new Pen(Color.FromArgb(170, Theme.Ink), Theme.S(1)) { DashStyle = DashStyle.Dot };
+                using var fp = new Pen(Theme.Ink, Theme.S(2));
                 g.DrawPath(fp, fpath);
             }
         }
@@ -107,7 +95,7 @@ public class FlatButton : Button
         if (k > 0 && Text.EndsWith(')')) { main = Text[..k]; sub = Text[(k + 2)..^1]; }
         main = main.ToUpperInvariant();
         var fore = on ? Color.White : Theme.Faint;
-        var big = Theme.Heavy(17f);
+        var big = Theme.Heavy(19f, FontStyle.Italic);
         var small = Theme.Font(8.5f, true);
         var icon = Theme.Icon(15f);
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
@@ -261,7 +249,7 @@ public class DarkCombo : ComboBox
         g.Clear(Theme.BackOf(this));
         g.SmoothingMode = SmoothingMode.AntiAlias;
         var r = new RectangleF(0.5f, 0.5f, Width - 1.5f, Height - 1.5f);
-        using var path = Theme.Round(r, Theme.S(7));
+        using var path = Theme.Round(r, Theme.S(3));
         using (var b = new SolidBrush(!Enabled ? Theme.Mix(Theme.Surface, Theme.Bg, 0.5f) : hover || DroppedDown ? Theme.Surface2 : Theme.Surface)) g.FillPath(b, path);
         var border = !Enabled ? Theme.Line : DroppedDown || Focused ? Theme.Accent : hover ? Theme.Muted : Theme.Line;
         using (var p = new Pen(border, Theme.S(1))) g.DrawPath(p, path);

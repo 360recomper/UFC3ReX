@@ -18,7 +18,7 @@ public class ModPackTab : ILauncherTab
     {
         col.Controls.Add(Ui.Head("Mod pack"));
         col.Controls.Add(Ui.Text("Download the mod pack (.zip) from the link you were given, then choose it here or drag the zip onto this window. " +
-            "Don't unzip it. Installing adds its files to the game's mods folder; Uninstall removes exactly those files again."));
+            "Don't unzip it. Only verified pack files are replaced or removed. Local edits and music are preserved."));
         col.Controls.Add(Ui.Head("Installed"));
         col.Controls.Add(installed);
         uninstall = Ui.Btn("Uninstall", (_, _) => Uninstall(), 120);
@@ -45,7 +45,15 @@ public class ModPackTab : ILauncherTab
     public void OnShown()
     {
         var r = ModPack.Installed();
-        installed.Text = r == null ? "No mod pack installed." : $"{r.Name}  {r.Version}  ({r.Files.Count} files, installed {r.Installed})";
+        installed.Text = r == null
+            ? (ModPack.MarkerPresent
+                ? "Mod pack marker found. There is no readable installation record, so the launcher cannot uninstall this pack."
+                : "No mod pack installed.")
+            : $"{r.Name}  {r.Version}  ({r.Files.Count} files, installed {r.Installed})";
+        if (r?.Files?.Any(f => f.Replace('\\', '/').StartsWith("music/", StringComparison.OrdinalIgnoreCase)) == true)
+            installed.Text += "\nLegacy music is protected. Unknown files may require manual review.";
+        if (r is { Digests: null })
+            installed.Text += "\nOnly matching release files can be migrated. Keep the backup folder for recovery.";
         uninstall.Enabled = r != null && !busy;
         install.Enabled = zip != null && !busy;
         install.Text = r != null && zip != null ? "Reinstall / update" : "Install";
@@ -60,6 +68,7 @@ public class ModPackTab : ILauncherTab
 
     void Pick(string path)
     {
+        if (busy) return;
         zip = null; status.Text = "";
         try
         {
@@ -74,6 +83,7 @@ public class ModPackTab : ILauncherTab
 
     bool GameOpen()
     {
+        if (Updater.NeedsRecovery) { status.Text = "Close and reopen the launcher for recovery instructions."; return true; }
         if (!Updater.GameRunning()) return false;
         status.Text = "The game is running: close it first.";
         return true;
@@ -83,15 +93,18 @@ public class ModPackTab : ILauncherTab
     {
         if (zip == null || busy || GameOpen()) return;
         var prev = ModPack.Installed();
-        if (prev != null && DarkBox.Show($"\"{prev.Name}\" is installed. It is removed first and replaced by this pack. Continue?",
-                "Undisputed Launcher", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
-        await Run(() => ModPack.Install(zip, Progress, CancellationToken.None));
+        if (prev != null && DarkBox.Show($"\"{prev.Name}\" is installed. Replace verified files with this pack?",
+                "Ultimate Dream Battle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+        string selected = zip;
+        await Run(() => ModPack.Install(selected, Progress, CancellationToken.None, Updater.RequireIdle));
     }
 
     async void Uninstall()
     {
         if (busy || GameOpen()) return;
-        await Run(() => ModPack.Uninstall(Progress));
+        if (DarkBox.Show("Remove verified files and restore available originals? Local edits, music and unverified files stay in place.",
+                "Ultimate Dream Battle", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+        await Run(() => ModPack.Uninstall(Progress, requireIdle: Updater.RequireIdle));
     }
 
     void Progress(string text, double frac)
@@ -103,7 +116,7 @@ public class ModPackTab : ILauncherTab
     {
         busy = true; bar.Value = 0; bar.Visible = true; OnShown();
         try { var msg = await Task.Run(work); status.Text = msg; }
-        catch (Exception ex) { status.Text = "Failed: " + ex.Message + "\nUninstall removes whatever was already written."; }
+        catch (Exception ex) { status.Text = "Failed: " + ex.Message; }
         busy = false; bar.Visible = false; OnShown();
     }
 }

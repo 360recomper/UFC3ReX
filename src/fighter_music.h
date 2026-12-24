@@ -1,4 +1,4 @@
-﻿// ufc3 - per-fighter walkout music (--ufc3_fighter_music).
+// ufc3 - per-fighter walkout music (--ufc3_fighter_music).
 //
 // Audio is Wwise 2011 (bank version 62): DAT/sound/sound.pck holds the banks
 // and the streamed XMA music. Every sound goes through
@@ -273,6 +273,78 @@ inline void TraceEvent(PPCContext& ctx, uint8_t* base, uint32_t id, uint32_t obj
               id, obj, flags, result, lr, chain[0], chain[1], chain[2], chain[3]);
 }
 
+// Added PLPM keys without a playlist in all three disc entrance switches.
+// Keep the original key for commentary, callouts and every other state group.
+constexpr uint32_t DiscEntranceState(uint32_t group, uint32_t state) {
+  if (group != kEntranceGroup) return state;
+  switch (state) {
+    case 0x0274303Au:  // 43
+    case 0x047EEC4Eu:  // 58
+    case 0x05573160u:  // 280, 281, 340, 341
+    case 0x0604CADEu:  // 14
+    case 0x0677953Eu:  // 344, 345
+    case 0x0A7434ACu:  // 99
+    case 0x0AD428D3u:  // 335, 339
+    case 0x1123DF62u:  // 192
+    case 0x126C3738u:  // 271, 272
+    case 0x13D987E5u:  // 336
+    case 0x17B0B05Au:  // 273, 286
+    case 0x1BD5FB2Eu:  // 108
+    case 0x1D01E37Bu:  // 37
+    case 0x2370B39Bu:  // 175
+    case 0x2A546967u:  // 343
+    case 0x2F3F3A57u:  // 18
+    case 0x320B29ABu:  // 86
+    case 0x353E1F94u:  // 66
+    case 0x411D5A59u:  // 114
+    case 0x41E76D4Fu:  // 70
+    case 0x434861CAu:  // 85
+    case 0x438636F9u:  // 61
+    case 0x464B4834u:  // 90
+    case 0x50387F95u:  // 191
+    case 0x55B52180u:  // 80
+    case 0x570483FDu:  // 50
+    case 0x59436451u:  // 94
+    case 0x5A796B6Eu:  // 71
+    case 0x5D556CDCu:  // 161
+    case 0x5F513F9Fu:  // 30
+    case 0x60E1C709u:  // 342
+    case 0x6415A5ACu:  // 190
+    case 0x645450F2u:  // 55
+    case 0x6C459F79u:  // 275, 276
+    case 0x72582088u:  // 283
+    case 0x73FD6869u:  // 65
+    case 0x8CCEB9F1u:  // 88
+    case 0x8F8DB1B9u:  // 277, 278
+    case 0x8FD2003Cu:  // 106
+    case 0x9C123511u:  // 96
+    case 0x9DCD371Du:  // 56
+    case 0xA6516784u:  // 334
+    case 0xA8E30FB6u:  // 91, 201
+    case 0xB228C7F1u:  // 46
+    case 0xB889F9C1u:  // 52
+    case 0xBDC411D6u:  // 53
+    case 0xC03751A9u:  // 49
+    case 0xC1720E4Eu:  // 263
+    case 0xCC69FFA1u:  // 174
+    case 0xD311AB3Fu:  // 83
+    case 0xD3E4BF6Du:  // 125
+    case 0xD9183F2Du:  // 82
+    case 0xDA7A8B66u:  // 93
+    case 0xDAE57F9Du:  // 97
+    case 0xDF67E532u:  // 76
+    case 0xE94A059Cu:  // 41
+    case 0xF4AA3FC3u:  // 75
+    case 0xF83BFB9Eu:  // 59
+    case 0xF95E0D92u:  // 107
+    case 0xFA6246EAu:  // 143
+    case 0xFBF5D8AAu:  // 142
+    case 0xFC7EC3EAu:  // 78
+      return 0xF1367885u;  // caf_random_music
+    default: return state;
+  }
+}
+
 }  // namespace ufc3_fighter_music
 
 namespace ufc3_pride_crowd {  // pride_crowd.h (included after venues.h)
@@ -281,6 +353,19 @@ inline void OnState(uint32_t group, uint32_t state);
 inline void TraceCommand(uint8_t* base, uint32_t id, uint32_t r24);
 }  // namespace ufc3_pride_crowd
 
+namespace ufc3_dc_crowd {  // dc_crowd.h
+inline bool BrasilStart(uint8_t* base, uint32_t id);
+inline void OnEvent(uint8_t* base, uint32_t id, uint32_t r24);
+}  // namespace ufc3_dc_crowd
+
+namespace ufc3_venues {  // venues.h
+inline uint32_t VenueWwiseState(uint8_t* base, uint32_t group, uint32_t state);
+}  // namespace ufc3_venues
+
+namespace ufc3_jukebox {  // menu_jukebox.h
+inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base);
+}  // namespace ufc3_jukebox
+
 extern "C" REX_FUNC(sub_82F19390) {
   namespace fm = ufc3_fighter_music;
   const uint32_t id = ctx.r3.u32, obj = ctx.r4.u32, flags = ctx.r5.u32;
@@ -288,14 +373,27 @@ extern "C" REX_FUNC(sub_82F19390) {
   const uint32_t sp = ctx.r1.u32;
   // The crowd director's command (r24) when it is the poster: PostEvent wrapper 827D6920 called from 82BDF6D8
   // (pride_crowd.h). Other callers' r24 can be anything (an unmapped guest address crashed pvcr-56b).
-  uint32_t r24 = 0;
+  uint32_t r24 = 0, caller = 0;
   if (lr == 0x827D6920) {
     const uint32_t back = fm::Load32(base, sp);
-    if (back > sp && back - sp <= 0x100000 && fm::Load32(base, back - 8) == 0x82BDF6D8) r24 = ctx.r24.u32;
+    if (back > sp && back - sp <= 0x100000) caller = fm::Load32(base, back - 8);
+    if (caller == 0x82BDF6D8) r24 = ctx.r24.u32;
   }
 
+  // Menu playlist (menu_jukebox.h): plays the player's songs in place of the game's menu music.
+  if (ufc3_jukebox::OnEvent(id, caller, base)) {
+    ctx.r3.u64 = 0;
+    if (REXCVAR_GET(ufc3_trace_sound)) {
+      PPCContext t = ctx;
+      fm::TraceEvent(t, base, id, obj, flags, lr, 0);
+    }
+    return;
+  }
+
+  ufc3_dc_crowd::OnEvent(base, id, r24);  // UFC arenas: Dreamcast crowd layer (never replaces the event)
+
   // PRIDE crowd layer: plays its own sound in place of this event (0 = AK_INVALID_PLAYING_ID, as for a missing event).
-  if (ufc3_pride_crowd::OnEvent(base, id, r24)) {
+  if (ufc3_dc_crowd::BrasilStart(base, id) || ufc3_pride_crowd::OnEvent(base, id, r24)) {
     ctx.r3.u64 = 0;
     if (REXCVAR_GET(ufc3_trace_sound)) {
       PPCContext t = ctx;
@@ -369,6 +467,8 @@ extern "C" REX_FUNC(sub_82F19390) {
 }
 
 extern "C" REX_FUNC(sub_82F16520) {
+  ctx.r4.u64 = ufc3_venues::VenueWwiseState(base, ctx.r3.u32, ctx.r4.u32);  // venue_ID_wwise.txt
+  ctx.r4.u64 = ufc3_fighter_music::DiscEntranceState(ctx.r3.u32, ctx.r4.u32);
   ufc3_pride_crowd::OnState(ctx.r3.u32, ctx.r4.u32);
   if (REXCVAR_GET(ufc3_trace_sound)) {
     // Some groups are set every frame: log changes only.

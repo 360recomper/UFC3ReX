@@ -3,7 +3,7 @@
 // --ufc3_test_pad_script=<file>. One step per line, '#' starts a comment:
 //   <wait s> <BUTTON...>        wait <s> after the previous step ended, then press the buttons
 //   <wait s> mark <text>        log "[testpad] mark <text>" (for ufc_selftest.py --on-log captures)
-// Buttons: A B X Y START BACK LB RB UP DOWN LEFT RIGHT. "hold=<s>" on a press line holds it longer (menus repeat).
+// Buttons: A B X Y START BACK L3 LB RB UP DOWN LEFT RIGHT. "hold=<s>" on a press line holds it longer (menus repeat).
 // "until=select" on a line: its wait starts only once SELECT FIGHTER is up (pair with quick fight's hold_select);
 // "until=options" the same for MATCH OPTIONS (quick fight's hold_options); "until=venue" for the venue/referee screen
 // before its confirm (quick fight's hold_venue: moves the cursor by hand, e.g. a next:-1 chain fight).
@@ -61,7 +61,7 @@ inline double Secs(std::chrono::steady_clock::time_point a) {
 inline uint16_t Button(const std::string& w) {
   static const std::pair<const char*, uint16_t> k[] = {
       {"UP", 0x0001}, {"DOWN", 0x0002}, {"LEFT", 0x0004}, {"RIGHT", 0x0008}, {"START", 0x0010}, {"BACK", 0x0020},
-      {"LB", 0x0100}, {"RB", 0x0200}, {"A", 0x1000}, {"B", 0x2000}, {"X", 0x4000}, {"Y", 0x8000}};
+      {"L3", 0x0040}, {"LB", 0x0100}, {"RB", 0x0200}, {"A", 0x1000}, {"B", 0x2000}, {"X", 0x4000}, {"Y", 0x8000}};
   for (auto& [n, b] : k)
     if (w == n) return b;
   return 0;

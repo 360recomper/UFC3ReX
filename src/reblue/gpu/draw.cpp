@@ -1,3 +1,4 @@
+#include "brazil_wrap.h"
 /**
  * @file    gpu/draw.cpp
  * @brief   What every draw flushes: the guest render state read, the PSO
@@ -36,7 +37,88 @@
 #include "gpu/pipeline/pipeline_cache.h"
 #include "gpu/pipeline/pso_recorder.h"
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+#include "skin_material.h"
+#include "arena_materials.h"
+#include "pride_rope.h"
+#include "decision_pass.h"
+#include "walkout_pass.h"
+#include "wings_pass.h"
+#include "ufc_geometry.h"
+namespace bd::gpu::pride_lighting {
+bool replaceRoof(VideoState& s,u32 count,u32 dev,u32 base,u32 first) {
+  const bool cage=effective==Look::White && useCrown();
+  if(!cage && (!suspended || !presentationRing(effective)))return false;
+  auto& r=cage ? crownRig() : tallSquare();
+  switch(count){
+   case 248:case 23:case 71:case 119:case 144:case 215:case 431:case 2215:case 3477:break;
+   default:return false;
+  }
+  u32 part=s.textures[0]?s.textures[0]->saitamaPart:0;
+  const bool same=r.halo && r.prior==arenaFrame && r.sceneColor==s.render_target && r.sceneDepth==s.depth_stencil;
+  if(!same)return false;
+  if(count==248){
+    // The legacy cable strip includes the distant stage too. Replay the three
+    // original, even-parity stage ranges only for the exact stock sequence.
+    std::vector<u8> v;
+    u32 stride=0;
+    if(!SvrReadStream0Vertices(dev,base,1,v,stride)||stride<12)return false;
+    float xyz[3];
+    std::memcpy(xyz,v.data(),12);
+    if(!(std::abs(xyz[0]+180.00781f)<.015f && std::abs(xyz[1]+2839.87158f)<.015f &&
+         std::abs(xyz[2]-3324.31421f)<.015f))return false;
+    std::vector<u32> indices;
+    if(!SvrReadDeviceIndices(dev,first,count,indices))return false;
+    u64 tag=14695981039346656037ull;
+    for(auto k:indices) tag=(tag^k)*1099511628211ull;
+    if(tag!=0xdbdc8dafdfcad613ull)return false;
+    s.command_list->drawIndexedInstanced(30,1,first,static_cast<i32>(base),0);
+    s.command_list->drawIndexedInstanced(9,1,first+40,static_cast<i32>(base),0);
+    s.command_list->drawIndexedInstanced(9,1,first+60,static_cast<i32>(base),0);
+    static bool logged=false;
+    if(!logged) BD_INFO("[roof5] retained entrance cables only frame={}",arenaFrame);
+    logged=true;
+    return true;
+  }
+  struct Test {u32 id,n,vertexCount; float ends[6];};
+  static constexpr Test tests[]={
+    {4,144,96,{360.00040f,-1065.40833f,-401.99921f,-515.99957f,-994.01727f,-515.99969f}},
+    {5,23,16,{402.00012f,-1017.40881f,-401.99930f,558.00012f,-946.01776f,-515.99921f}},
+    {7,431,288,{316.99982f,-933.01697f,-553.49066f,-314.77713f,-906.20673f,-508.48151f}},
+    {8,215,144,{255.00026f,-929.34271f,-531.49084f,-572.26807f,-886.92334f,-543.98401f}},
+    {6,3477,2560,{-393.99963f,-1061.40967f,-394.00012f,-482.69293f,-990.01862f,-522.00018f}},
+    {7,2215,1452,{316.99832f,-933.01855f,-553.49097f,370.17133f,-962.03851f,-563.67584f}},
+    {8,215,144,{225.00017f,-916.48816f,-516.17023f,-531.17920f,-929.62567f,-502.89481f}},
+  };
+  // Different scenery can have identical materials. Fingerprint its actual local positions.
+  static unsigned hits[9]={};
+  if(!overheadStrip(part,count) && count!=71 && count!=119){
+    static thread_local std::vector<u8> buf;
+    u32 step=0;
+    if(!SvrReadStream0Vertices(dev,base,1,buf,step) || step<12)return false;
+    float p[6]={};
+    std::memcpy(p,buf.data(),12);
+    for(auto& t:tests) {
+      if(count!=t.n || std::abs(p[0]-t.ends[0])>.015f || base>0x7fffffffu)continue;
+      if(!SvrReadStream0Vertices(dev,base+t.vertexCount-1,1,buf,step) || step<12)continue;
+      std::memcpy(p+3,buf.data(),12);
+      bool exact=true;
+      for(unsigned i=0;i<6;++i)exact &= std::abs(p[i]-t.ends[i])<.015f;
+      if(exact){part=t.id;break;}
+    }
+  }
+  const bool hide=same && overheadStrip(part,count);
+  if(part<9 && part && hits[part]++<1)
+    BD_INFO("[roof5] part={} count={} same={} removed={} frame={} on={}",part,count,same,hide,arenaFrame,r.prior);
+  return hide;
+}
+}
+#endif
+
 namespace bd::gpu {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+thread_local bool cornerHand = false;
+#endif
 namespace {
 
 // BD g_renderStateCache: DWORD array indexed by D3DRS byte offset, written
@@ -426,6 +508,62 @@ bool Video::FlushRenderStateLocked(u32 device_guest) {
   // D3D12 retains the bound pipeline across draws in a command list, so a clean
   // pipelineState can skip both the cache lookup and the bind.
   // BeginCommandList force-dirties this on every command list reset.
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  const bool skinOn = REXCVAR_GET(ufc3_skin_material) &&
+                      !skin_material::bypass.load(std::memory_order_relaxed);
+  const auto look = pride_lighting::active.load(std::memory_order_relaxed);
+  const bool lit = skinOn && REXCVAR_GET(ufc3_fighter_lighting) &&
+                            !skin_material::bypassLight.load(std::memory_order_relaxed);
+  const bool arenaOn = lit && REXCVAR_GET(ufc3_arena_lighting) &&
+                       !pride_lighting::bypassArena.load(std::memory_order_relaxed);
+  const auto env = arenaOn ? pride_lighting::environment(look) : pride_lighting::Look::Stock;
+  const bool saitama = env == pride_lighting::Look::Pride && pride_lighting::loadedSaitama.load();
+  const bool ringStage = pride_lighting::presentationRing(env);
+  const bool large = ringStage && REXCVAR_GET(ufc3_saitama_rig) && !pride_lighting::compareOld.load();
+  const bool dojoRope = arenaOn && look == pride_lighting::Look::Dojo &&
+                        pride_lighting::loadedDojoRing.load() && pride_lighting::materials().valid;
+  const bool linen = (ringStage || dojoRope) && s.textures[0] && s.textures[0]->prideRope &&
+                     REXCVAR_GET(ufc3_saitama_rope) && !pride_lighting::compareRopeOff.load();
+  const bool white90 = env==pride_lighting::Look::White && REXCVAR_GET(ufc3_octagon_white_surface) &&
+                       !pride_lighting::compareOld.load();
+  const bool pad90 = white90 && s.textures[0] && s.textures[0]->whitePad;
+  static int lastSurface=0;
+  const int surface=pad90 ? 2 : (white90 ? 1 : 0);
+  if (lastSurface!=surface) {
+    lastSurface=surface;
+    s.dirtyStates.pipelineState=true;
+  }
+  static bool lastLinen = false;
+  if (lastLinen != linen) {
+    lastLinen = linen;
+    s.dirtyStates.pipelineState = true;
+  }
+  if (env != pride_lighting::effective || large != pride_lighting::suspended) {
+    pride_lighting::suspended = large;
+    BD_INFO("[saitama] confirmed={} large={}",saitama,large);
+    pride_lighting::effective = env;
+    s.dirtyStates.pipelineState = true;
+    BD_INFO("[arena6] look={} environment={} frame={}",unsigned(look),unsigned(env),pride_lighting::arenaFrame);
+  }
+  const auto mode = lit ? pride_lighting::skin(look)
+                        : pride_lighting::Skin::Material;
+  const auto br = pride_lighting::brazilTape.load(std::memory_order_relaxed);
+  const bool brazil = lit && ((br==pride_lighting::Brazil::Vale && look==pride_lighting::Look::Stock) ||
+                              (br==pride_lighting::Brazil::Cage && look==pride_lighting::Look::Classic));
+  static bool lastBrazil=false;
+  if (brazil!=lastBrazil) {
+    lastBrazil=brazil;
+    s.dirtyStates.pipelineState=true;
+    BD_INFO("[wrapBR] active={} skin={}",brazil,unsigned(mode));
+  }
+  static auto previousMode = pride_lighting::Skin::Material;
+  static bool previousSkin = false;
+  if (previousSkin != skinOn || previousMode != mode) {
+    previousMode = mode;
+    previousSkin = skinOn;
+    s.dirtyStates.pipelineState = true;
+  }
+#endif
   if (s.dirtyStates.pipelineState) {
     PipelineState lookup = s.pipelineState;
     SanitizePipelineState(lookup);
@@ -433,7 +571,53 @@ bool Video::FlushRenderStateLocked(u32 device_guest) {
 #if defined(SVR_NATIVE_RENDERER)
     const auto pso_start = std::chrono::steady_clock::now();
 #endif
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+    auto *route = skinOn && !cornerHand ? skin_material::Select(lookup, mode, brazil) : nullptr;
+    const bool arena = !cornerHand && !route && (env != pride_lighting::Look::Stock || linen);
+    if (arena && white90) {
+      route = (pad90 ? pride_lighting::whitePads() : pride_lighting::whiteDeck()).get(s,lookup,env);
+      if (route) {
+        static bool logged[2]={};
+        if (!logged[pad90]) {
+          BD_INFO("[white90] {} selected shader={:016X}",pad90 ? "pads" : "deck",lookup.pixelShader->shaderCacheEntry->hash);
+          logged[pad90]=true;
+        }
+      }
+    }
+    if (arena && linen) {
+      // Only linen.bin is indexed by the stock PRIDE profile. Keep the event for all other draws.
+      route = pride_lighting::ropeMaterials().get(s,lookup,pride_lighting::Look::Pride);
+      static int lastRing = -1;
+      const int ring = dojoRope ? 68 : pride_lighting::exhibitionEvent(env);
+      if (lastRing != ring && route) {
+        BD_INFO("[linen] shader={:016X} selected=true ring={} look={}",
+                lookup.pixelShader->shaderCacheEntry->hash,ring,unsigned(look));
+        lastRing = ring;
+      }
+    }
+    if (arena && !route && env != pride_lighting::Look::Stock)
+      route = pride_lighting::materials().get(s,lookup,env);
+    auto *guest = lookup.pixelShader;
+    if (route) lookup.pixelShader = &route->shader;
+#endif
     auto *pso = GetOrCreatePipeline(lookup, &built);
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+    if (route) {
+      lookup.pixelShader = guest;
+      if (!pso) {
+        route->failed = true;
+        BD_WARN("[{}] pipeline fallback {:016X}",arena?"arena6":"skin4", guest->shaderCacheEntry->hash);
+        pso = GetOrCreatePipeline(lookup, &built);
+      } else {
+        const unsigned bit = lookup.specConstants & 2u;
+        if (!(route->seen & (1u << bit))) {
+          route->seen |= 1u << bit;
+          if(arena) BD_INFO("[arena6] bound {:016X} alpha={} look={}", guest->shaderCacheEntry->hash, bit, unsigned(env));
+        else BD_INFO("[skin4] bound {:016X} alpha={} skin={}", guest->shaderCacheEntry->hash, bit, unsigned(mode));
+        }
+      }
+    }
+#endif
 #if defined(SVR_NATIVE_RENDERER)
     if (built)
       SvrDiagAdd(SvrDiag::kPipelineCompile,
@@ -510,6 +694,17 @@ bool Video::FlushRenderStateLocked(u32 device_guest) {
     // fetch constants are written by unhooked recompiled code, so there is no
     // dirty signal. The upload is skipped internally when the built block is
     // byte-identical to the one already bound on this list.
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+    const bool whiteStage=env==pride_lighting::Look::White && pride_lighting::loadedWhite.load();
+    if (saitama || whiteStage) {
+      if (REXCVAR_GET(ufc3_pride_wings)) wings::submit(s,whiteStage);
+      if (walkout::active.load(std::memory_order_relaxed)) walkout::submit(s);
+    } else if (const int event=pride_lighting::exhibitionEvent(env)) {
+      if (REXCVAR_GET(ufc3_pride_wings) && REXCVAR_GET(ufc3_pride_show))
+        wings::submit(s,false,event);
+      if (walkout::active.load(std::memory_order_relaxed)) walkout::submit(s,event);
+    }
+#endif
     auto sc_alloc = UploadSharedConstants(device_guest);
     if (sc_alloc.size) {
 #if defined(REBLUE_D3D12)
@@ -566,6 +761,10 @@ bool Video::FlushRenderStateLocked(u32 device_guest) {
     s.command_list->setIndexBuffer(&s.index_view);
   }
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  if (ringStage && decision::live.load(std::memory_order_relaxed))
+    decision::submit(s);
+#endif
   s.dirtyStates = DirtyStates(false);
   return true;
 }

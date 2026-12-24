@@ -25,6 +25,7 @@
 #include "gpu/constant_buffers.h"
 #include "gpu/format.h"
 #include "gpu/texture_upload.h"
+#include "gpu/upload_band.h"
 #include "ufc_bc_decode_cpu.h"
 #include "ufc_frame_diag.h"
 
@@ -57,6 +58,7 @@ struct BCSubresourceUpload {
   u32 row_width_texels; // PlacedFootprint rowWidth
   u32 subresource;      // mip index
   u32 array_index;      // array/face index (0 for non-cube)
+  u32 dst_y = 0;
 };
 
 // No committed=true: every subresource is copyTextureRegion-uploaded before
@@ -67,7 +69,10 @@ struct BCSubresourceUpload {
 thread_local GuestTexture *t_reuse = nullptr;
 
 bool CanReuse(const GuestTexture *t, const BCMirrorDesc &d) {
-  return t && t->texture && t->type == d.resource_type && t->width == d.width &&
+  // A borrowed immutable backing is never a copy destination. A rewrite of
+  // either binding must produce a private image, including during retirement.
+  return t && t->texture && t->textureHolder.get() == t->texture &&
+         t->type == d.resource_type && t->width == d.width &&
          t->height == d.height && t->depth == d.depth && t->mipLevels == d.mip_levels &&
          t->format == d.format && t->viewDimension == d.view_dim && d.array_size == 1 &&
          t->descriptorIndex != kInvalidDescriptorIndex && !t->companion2D && !t->companionCube;
@@ -103,7 +108,8 @@ GuestTexture *BuildMirrorOnDevice(const BCMirrorDesc &d,
                                                         uploads[i].array_index),
           plume::RenderTextureCopyLocation::PlacedFootprint(
               allocs[i].ref.ref, d.format, uploads[i].width, uploads[i].height,
-              uploads[i].fp_depth, uploads[i].row_width_texels, allocs[i].ref.offset));
+              uploads[i].fp_depth, uploads[i].row_width_texels, allocs[i].ref.offset),
+          0, uploads[i].dst_y, 0, nullptr);
     }
     plume::RenderTextureBarrier post(reuse->texture, plume::RenderTextureLayout::SHADER_READ);
     s.command_list->barriers(plume::RenderBarrierStage::GRAPHICS, &post, 1);
@@ -142,6 +148,10 @@ GuestTexture *BuildMirrorOnDevice(const BCMirrorDesc &d,
   view_desc.dimension = d.view_dim;
   view_desc.mipLevels = d.mip_levels;
   t->textureView = t->texture->createTextureView(view_desc);
+  if (!t->textureView) {
+    delete t;
+    return nullptr;
+  }
   create_timer.reset();
 
   std::vector<ConstantAllocation> allocs(upload_count);
@@ -192,7 +202,7 @@ GuestTexture *BuildMirrorOnDevice(const BCMirrorDesc &d,
         plume::RenderTextureCopyLocation::PlacedFootprint(
             allocs[i].ref.ref, d.format, uploads[i].width, uploads[i].height,
             uploads[i].fp_depth, uploads[i].row_width_texels,
-            allocs[i].ref.offset));
+            allocs[i].ref.offset), 0, uploads[i].dst_y, 0, nullptr);
   }
 
   plume::RenderTextureBarrier post(t->texture,
@@ -334,18 +344,36 @@ GuestTexture *BuildBCMirrorTexture2DMips(u32 width, u32 height,
   d.array_size = 1;
   d.flags = plume::RenderTextureFlag::NONE;
   d.caller_name = "BuildBCMirrorTexture2DMips";
-  std::vector<BCSubresourceUpload> ups(level_count);
+  std::vector<BCSubresourceUpload> ups;
+  ups.reserve(level_count);
   for (u32 i = 0; i < level_count; ++i) {
-    ups[i].data = levels[i].data;
-    ups[i].size = levels[i].size;
-    ups[i].width = levels[i].width;
-    ups[i].height = levels[i].height;
-    ups[i].fp_depth = 1;
-    ups[i].row_width_texels = levels[i].row_width_texels;
-    ups[i].subresource = i;
-    ups[i].array_index = 0;
+    const auto& level = levels[i];
+    if (!level.data || !level.size) return nullptr;
+    BCSubresourceUpload part{level.data, level.size, level.width, level.height,
+                             1, level.row_width_texels, i, 0};
+    if (level.size <= upload::chunk) {
+      ups.push_back(part);
+      continue;
+    }
+    // Phase 4's RGBA bands exceed a single normal chunk. Split the source,
+    // never the physical texture. Do not enter the unaligned BC decoder here.
+    const bool rgba = fmt == plume::RenderFormat::R8G8B8A8_UNORM;
+    const bool bc1 = fmt == plume::RenderFormat::BC1_UNORM;
+    if (!rgba && !bc1 && fmt != plume::RenderFormat::BC2_UNORM &&
+        fmt != plume::RenderFormat::BC3_UNORM) return nullptr;
+    if (level.row_width_texels < level.width ||
+        (!rgba && ((level.width | level.height | level.row_width_texels) & 3))) return nullptr;
+    const u64 pitch = u64(level.row_width_texels) * (bc1 ? 2 : 4);
+    if (!upload::Bands(level.height, rgba ? 1 : 4, pitch, level.size,
+        [&](u32 y, u32 rows, u64 offset, u64 bytes) {
+          part.dst_y = y;
+          part.data = static_cast<const u8*>(level.data) + offset;
+          part.height = rows;
+          part.size = bytes;
+          ups.push_back(part);
+        })) return nullptr;
   }
-  return BuildBCMirrorCore(d, ups.data(), level_count);
+  return BuildBCMirrorCore(d, ups.data(), u32(ups.size()));
 }
 
 GuestTexture *BuildBCMirrorTextureCube(u32 width, u32 height, u32 format,

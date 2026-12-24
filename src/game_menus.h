@@ -26,6 +26,7 @@
 // the game is stock. ufc3_game_menus=false switches it off too.
 
 #pragma once
+namespace ufc3_vt { inline bool Active(); inline int SavedHands(); inline bool Preparing(); }
 
 #include <windows.h>
 
@@ -79,7 +80,9 @@ REX_EXTERN(__imp__sub_829741B0);  // row: get value
 REX_EXTERN(sub_8295C228);          // screen: loaded layout by name
 REX_EXTERN(sub_82B31250);          // layout: widget index by name
 REX_EXTERN(sub_82921A28);          // screen: play or set a named layout animation
+REX_EXTERN(sub_8279F778);          // pad state by index (+220 = this frame's presses)
 
+namespace udb_wall { inline void tick(uint8_t*,uint32_t,uint64_t); }
 namespace ufc3_menus {
 
 constexpr uint32_t kFlowPtr = 0x834458F8;      // [ ] -> menu flow object; cursor bytes at +0x74+key
@@ -161,6 +164,7 @@ inline std::mutex g_mutex;
 inline bool Trace() { return REXCVAR_GET(ufc3_menus_trace); }
 
 // ---- gate: the mods folder's Structure.mpc carries our screen
+inline bool g_gp1_route = false;
 inline bool Active() {
   static const bool on = [] {
     std::string why;
@@ -169,10 +173,12 @@ inline bool Active() {
     if (rex::cvar::GetFlagByName("mods_enabled") == "false" || mods.empty()) {
       why = "no mods folder";
     } else {
-      std::filesystem::path p = rex::to_path(mods) / "DAT" / "menu" / "Structure.mpc";
+      std::filesystem::path p = pt6::input(rex::to_path(mods) / "DAT" / "menu" / "Structure.mpc");
       std::ifstream f(p, std::ios::binary);
       std::string d((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
       ok = d.find(std::string("OPT_GTAB\0", 9)) != std::string::npos;
+      g_gp1_route = ok && d.find("GP1_DIRECT_GP_EVENT_MANAGER_V3") != std::string::npos;
+      ufc3_tscreen::ordered_main = g_gp1_route && d.find("UDB_MAIN_ORDER_4") != std::string::npos;
       why = f ? (ok ? "menu/Structure.mpc has the screen" : "menu/Structure.mpc without the screen") : "no menu/Structure.mpc";
     }
     REXLOG_INFO("[menus] GAMEPLAY SETTINGS screen {} ({})", ok ? "on" : "off", why);
@@ -302,7 +308,7 @@ inline void Save(const std::unordered_map<std::string, std::string>* keep = null
         if (auto it = keep->find(c); it != keep->end()) file = &it->second;
       out << c << " = " << (file ? *file : SavedValue(c)) << "\n";
     });
-    if (ufc3_pack::Active()) out << kHandsCvar << " = " << (ufc3_bk::Hands() == ufc3_bk::kBare ? "bare" : "off") << "\n";
+    if (ufc3_pack::Active()) out << kHandsCvar << " = " << (ufc3_vt::SavedHands() == ufc3_bk::kBare ? "bare" : "off") << "\n";
     out << kVersionKey << " = " << kVersion << "\n";
   }
   std::error_code ec;
@@ -678,6 +684,33 @@ extern "C" REX_FUNC(sub_82936DF8) {
   // Every way into the Options scene (our row, the stock OPTIONS row) loads the edited script: the flow table
   // needs its extra layout slots first. Without them the scene would crash, so the screen goes off (stock route).
   const bool flow_ok = Active() && PatchFlow(base);
+  const auto visible = top;
+  constexpr uint8_t routes[] = {0,5,7,4,2,8,3,6,1};
+  const bool ordered = ufc3_tscreen::ordered_main && visible < 9;
+  if (ordered) {
+    top = routes[visible];
+    base[flow + 0x74 + kMainTopKey] = uint8_t(top);
+    REXLOG_INFO("[order] visible {} route {}", visible, top);
+  }
+  // GP1: paired MAIN_MENU events carry the destination's flow node. Let the original
+  // dispatcher see that destination's coordinates and restore the visible cursor for Back.
+  // 0x34/35 are read by sub_82936DF8 via sub_828EFCD0. Never write the mode or a scene id.
+  if (flow && g_gp1_route) {
+    auto* cursor = base + flow + 0x74 + kMainTopKey;
+    const uint8_t sub = cursor[1];
+    struct Link { uint8_t main, child; };
+    constexpr Link links[] = {{5, 3}, {7, 5}};
+    for (const auto& link : links) {
+      if (top != link.main && !(top == 1 && sub == link.child)) continue;
+      cursor[0] = top == 1 ? link.main : 1;
+      cursor[1] = link.child;
+      __imp__sub_82936DF8(ctx, base);
+      cursor[0] = static_cast<uint8_t>(visible);
+      cursor[1] = sub;
+      REXLOG_INFO("[GP1] menu {}/{} -> scene {:08X}", top, uint32_t(sub), L32(base, self + kNextSceneOff));
+      return;
+    }
+  }
   // THQube row: our screen, tab 1. TITLES row (SHOP): always the title manager (titles_screen.h turns the SHOP scene
   // into it); picking the row switches ufc3_titles on (default on since 12-05; off only from the command line).
   if (top == kShopIndex && flow_ok && rex::cvar::GetFlagByName("ufc3_titles") != "true")
@@ -687,15 +720,16 @@ extern "C" REX_FUNC(sub_82936DF8) {
     base[flow + 0x74 + kMainTopKey] = kOptionsIndex;
     g_boot_tab = 1;
     g_lb_state = 0;
-    g_from_row = top;
+    g_from_row = visible;
   }
   // LEGEND FIGHTS row (2, the old Xbox LIVE row): the SHOP row's path (its scene and flow node; LIVE's node read null,
   // lf-screen-7), cursor back on 2 after, so titles_screen.h's route tells the rows apart and opens legend mode.
   const bool legends = top == kLegendIndex && flow_ok && ufc3_tscreen::g_legend_rows && ufc3_tscreen::LegendMenuOn();
   if (legends) base[flow + 0x74 + kMainTopKey] = kShopIndex;
   __imp__sub_82936DF8(ctx, base);
+  if (ordered && !ours) base[flow + 0x74 + kMainTopKey] = uint8_t(visible);
   if (legends) {
-    base[flow + 0x74 + kMainTopKey] = kLegendIndex;
+    base[flow + 0x74 + kMainTopKey] = uint8_t(visible);
     REXLOG_INFO("[menus] main menu row {} -> LEGEND FIGHTS (SHOP path, scene {:08X})", top,
                 L32(base, self + kNextSceneOff));
   }
@@ -712,6 +746,15 @@ extern "C" REX_FUNC(sub_82936DF8) {
 extern "C" REX_FUNC(sub_82976C88) {
   LoadOnce();
   uint32_t obj = ctx.r3.u32, id = ctx.r4.u32;
+  // Returning from More Modes: IsBootTopMenu needs empty child cursors.
+  // More Modes now occupies row 8, which has no native IsBootMenu match.
+  if (id == 0xFAF0CA5B && ufc3_tscreen::ordered_main) {
+    const auto flow = L32(base, kFlowPtr);
+    if (flow && base[flow + 0x74 + kMainTopKey] == 8 && base[flow + 0x75 + kMainTopKey] != 255) {
+      std::memset(base + flow + 0x75 + kMainTopKey, 0xff, 3);
+      REXLOG_INFO("[order] return from More Modes to top");
+    }
+  }
   __imp__sub_82976C88(ctx, base);
   if (Trace()) REXLOG_INFO("[menus] scene {:08X} -> '{}'", id, GuestStr(base, obj + 0x88, 64));
 }
@@ -864,6 +907,7 @@ inline uint32_t Fnv1Key(const char* k) {  // ytx key hash (FNV-1)
 }
 inline void OnText(PPCContext& ctx, uint8_t* base, uint32_t hash) {
   if (g_prev_text) g_prev_text(ctx, base, hash);
+
   static const std::unordered_map<uint32_t, const char*> table = [] {
     std::unordered_map<uint32_t, const char*> t;
     for (const Text& x : kTexts) t[x.hash] = x.text;
@@ -931,6 +975,34 @@ inline void TraceScenes(uint8_t* base) {   // RESEARCH (ufc3_menus_trace): every
     }
   }
 }
+// The belts X can name on MATCH OPTIONS: those the WEIGHT CLASS row's class has (row index: see OPEN WEIGHT below).
+constexpr uint32_t kMoRowsVt = 0x82107F88, kMoWeight = 248;
+inline std::atomic<int> g_mo_count{0};   // the row's value count at the last screen enter (8 UFC / 5 PRIDE rules)
+inline bool BeltFits(uint8_t* base, uint32_t child, int promo) {
+  const int n = g_mo_count;
+  if (!n || !child || L32(base, child) != kMoRowsVt) return false;
+  static constexpr int kPrideRow[4] = {4, 3, 2, 0};   // LW WW MW HW
+  const int i = int32_t(L32(base, child + kMoWeight));
+  int cls = -1;                                       // RANDOM / OPEN WEIGHT: known once the fighters are picked
+  if (!ufc3_ow::g_menu_on && i >= 0 && i < n - 1) cls = n == 5 ? kPrideRow[i] : 6 - i;
+  return ufc3_titles::PromoFits(promo, cls, n == 5);
+}
+// The X cycle: NO, YES (the venue's belt), then each belt that fits.
+inline int NextTitleChoice(uint8_t* base, uint32_t child, int v) {
+  using ufc3_titles::kOverrideBelt;
+  if (v == 0 || v == 2) return 1;
+  for (v = v == 1 ? kOverrideBelt : v + 1; v < kOverrideBelt + ufc3_titles::kPromos; ++v)
+    if (BeltFits(base, child, v - kOverrideBelt)) return v;
+  return 0;
+}
+// A class without the named belt: back to NO, never to a belt the player did not name.
+inline void CheckBelt(uint8_t* base, uint32_t child) {
+  const int promo = ufc3_titles::ExplicitPromo();
+  if (promo < 0 || !g_mo_count || L32(base, child) != kMoRowsVt || BeltFits(base, child, promo)) return;
+  ufc3_titles::g_override = 0;
+  REXLOG_INFO("[menus] MATCH OPTIONS: no {} belt in this weight class, TITLE FIGHT back to NO",
+              ufc3_titles::kPromoName[promo]);
+}
 inline void WatchScenes(uint8_t* base, uint32_t state) {
   static uint32_t last_vt = 0;
   static uint16_t last_b = 0;
@@ -941,6 +1013,7 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
   const uint16_t b = uint16_t(base[state + 4] << 8 | base[state + 5]);
   const uint64_t now = GetTickCount64();
   g_scene_vt = vt;
+  udb_wall::tick(base,vt,now);
   if (g_fight_active && ufc3_bk::InMatch()) g_fought = true;
   if (vt != last_vt) {
     last_vt = vt;
@@ -955,6 +1028,7 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
       REXLOG_INFO("[menus] TITLE FIGHT back to NO (after the fight)");
     if (vt == kMainMenuVt && ufc3_titles::g_override.exchange(0))
       REXLOG_INFO("[menus] TITLE FIGHT back to NO (main menu)");
+    if (vt == kMatchOptsVt || vt == kSelectFighterVt || vt == kMainMenuVt) ufc3_titles::g_explicit_belt = -1;
     if (vt == kMatchOptsVt && g_fight_mode && !g_boot) {   // back on MATCH OPTIONS from MATCH RULES
       RestoreParents(base);
       g_fight_mode = false;
@@ -979,6 +1053,20 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
                        int32_t(L32(base, c + 256)), int32_t(L32(base, c + 260)), g_mo_weight, g_mo_rounds, g_mo_keys[0],
                        g_mo_keys[1], g_mo_keys[2], g_mo_keys[3], g_mo_keys[4]);
   }
+  if (vt == kMatchOptsVt && ufc3_vt::Active()) {
+    base[state + 4] &= 0x3F;  // no title or custom rules override in this preset
+    if (ufc3_titles::g_override.exchange(0)) REXLOG_INFO("[menus] TITLE FIGHT back to NO (VALE TUDO)");
+    uint32_t rows = MoChild(base,sc);
+    if (rows && L32(base,rows)==0x82107F88) {
+      uint32_t row = L32(base,rows+128);
+      if (row==1 || row==2 || row==4) {
+        base[state+5] &= 0xF3;
+        base[state+8] = base[state+9] = 0;
+      }
+    }
+    last_b = b;
+    return;
+  }
   const bool y_down = (b & 0x8000) && !(last_b & 0x8000);
   const bool x_down = (b & 0x4000) && !(last_b & 0x4000);
   last_b = b;
@@ -1000,11 +1088,12 @@ inline void WatchScenes(uint8_t* base, uint32_t state) {
   WatchMatchRulesOpen(base, flow, sc, vt, child, idle, b, now);
   if (flow && !g_fight_mode && g_saved_parent_mo) RestoreParents(base);
   if (g_mo_seed && vt != kMatchOptsVt) SeedMatchOptions(base);   // away on our screen
-  // X on MATCH OPTIONS (titles on): this fight's TITLE FIGHT, NO <-> YES (titles.h g_override 0 / 1; owner 12-05: a
-  // title fight only when the player says YES). The legend names the choice (LegendExtra); the venue screen header
-  // reads "<CLASS> CHAMPIONSHIP" for a title fight.
+  // X on MATCH OPTIONS (titles on): this fight's TITLE FIGHT, NO -> YES (the venue's belt) -> UFC / PRIDE / WEC /
+  // STRIKEFORCE, those the weight class has (titles.h g_override; owner 12-05: a title fight only when the player asks
+  // for one). The legend names the choice (LegendExtra); the venue screen header reads "<CLASS> CHAMPIONSHIP" for a
+  // title fight, with the promotion for a named belt.
   if (x_down && child && !g_boot && !g_match_rules_from && idle && Active() && REXCVAR_GET(ufc3_titles)) {
-    const int v = ufc3_titles::g_override.load() == 1 ? 0 : 1;
+    const int v = NextTitleChoice(base, child, ufc3_titles::g_override.load());
     ufc3_titles::g_override = v;
     ufc3_titles::g_override_used = false;
     base[state + 4] &= uint8_t(~0x40);   // the X itself must not reach the game
@@ -1059,6 +1148,7 @@ inline const bool kMenusMatchHook = (ufc3_titles::g_on_match_start = &OnMatchSta
 inline const char* LegendExtra(uint32_t) {
   if (g_scene_vt != kMatchOptsVt || g_boot || !Active()) return nullptr;
   static std::string t;
+  if (ufc3_vt::Active()) return "VALE TUDO   BARE KNUCKLE  ";
   t = "<&Triangle_Y>CUSTOM RULES  ";
   if (REXCVAR_GET(ufc3_titles))
     t.append("<&Squre_X>TITLE FIGHT: ").append(ufc3_titles::OverrideLabel(ufc3_titles::g_override.load())).append("  ");
@@ -1078,7 +1168,7 @@ inline const bool kMenusHandsHook = (ufc3_bk::g_on_hands = &OnHands, true);
 // shows it in text slots 10 / 17 (vtable +124); sub_8299E2A8 sets them when the screen is built. OPEN WEIGHT sits
 // between RANDOM and the lightest class: the index then rests on HW (the class SELECT FIGHTER opens on; flow cursor
 // key 4) and the two slots show our text.
-constexpr uint32_t kMoRowsVt = 0x82107F88, kMoWeight = 248, kMoWeightText = 1672;
+constexpr uint32_t kMoWeightText = 1672;   // kMoRowsVt, kMoWeight: above WatchScenes
 inline std::atomic<int> g_ow_count{0};   // the row's value count when OPEN WEIGHT was picked (8 UFC / 5 PRIDE)
 inline void SetWeightText(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t str) {
   PPCContext saved = ctx;
@@ -1106,22 +1196,14 @@ inline void ShowOpenWeight(PPCContext& ctx, uint8_t* base, uint32_t child) {
 constexpr uint32_t kPipLayoutFmt = 0x82108180, kPipOnFmt = 0x82108190, kPipLightFmt = 0x821081B8,
                    kPipUnlightFmt = 0x821081CC, kPipSpeed = 0x82139DDC;
 constexpr uint32_t kRulesModePtr = 0x834458F8;   // [ ] mode object; vt+36 != 0 = PRIDE rules (belt_marks.h)
-inline void PipAnim(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t fmt, int32_t value) {
-  static uint32_t buf = 0;
-  if (!buf) buf = REX_KERNEL_MEMORY()->SystemHeapAlloc(64);
-  if (!buf || value < 0 || value > 9) return;
+// Plays a named layout animation (guest string) on the rows child.
+inline void PlayAnim(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t name) {
   PPCContext saved = ctx;
-  ctx.r3.u64 = buf;
-  ctx.r4.u64 = 32;
-  ctx.r5.u64 = fmt;
-  ctx.r6.u64 = 0;   // strip row 0 = WEIGHT CLASS
-  ctx.r7.u64 = uint64_t(int64_t(value));
-  sub_827A0878(ctx, base);
   uint32_t bits = L32(base, kPipSpeed);
   float speed;
   std::memcpy(&speed, &bits, 4);
   ctx.r3.u64 = child;
-  ctx.r4.u64 = buf;
+  ctx.r4.u64 = name;
   ctx.r5.u64 = L32(base, child);
   ctx.r6.u64 = 1;
   ctx.r7.u64 = 0;
@@ -1129,6 +1211,20 @@ inline void PipAnim(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t fmt
   ctx.ctr.u64 = L32(base, L32(base, child) + 120);
   REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
   ctx = saved;
+}
+inline void PipAnim(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t fmt, int32_t value, uint32_t strip = 0) {
+  static uint32_t buf = 0;
+  if (!buf) buf = REX_KERNEL_MEMORY()->SystemHeapAlloc(64);
+  if (!buf || value < 0 || value > 9) return;
+  PPCContext saved = ctx;
+  ctx.r3.u64 = buf;
+  ctx.r4.u64 = 32;
+  ctx.r5.u64 = fmt;
+  ctx.r6.u64 = strip;   // strip row = row - 1: 0 WEIGHT CLASS, 1 ROUNDS
+  ctx.r7.u64 = uint64_t(int64_t(value));
+  sub_827A0878(ctx, base);
+  ctx = saved;
+  PlayAnim(ctx, base, child, buf);
 }
 inline void WeightPip(PPCContext& ctx, uint8_t* base, uint32_t child, int32_t value, bool light) {
   PipAnim(ctx, base, child, light ? kPipLightFmt : kPipUnlightFmt, value);
@@ -1174,6 +1270,156 @@ inline void AfterWeightStep(PPCContext& ctx, uint8_t* base, uint32_t child, int3
   REXLOG_INFO("[menus] MATCH OPTIONS: WEIGHT CLASS -> OPEN WEIGHT ({}, select opens on HW)", n == 5 ? "PRIDE" : "UFC");
 }
 
+// CHAMPIONSHIP on MATCH OPTIONS: this fight's belt (titles.h CycleBelt / BeltLabel), below WEIGHT CLASS. The layout has
+// six rows (cursor child+128 = 0..5, wrap 6 in sub_8299FA90), so row 2 (ROUNDS, value +244) scrolls between two rows:
+// CHAMPIONSHIP while the cursor is on it or above, ROUNDS from there down. The stock update never sees the presses
+// that belong to CHAMPIONSHIP, so the rounds value and the game's stores stay stock.
+// Pads: sub_8279F778(0..3) +220 = this frame's presses, 1 / 10000 up, 2 / 20000 right, 4 / 40000 down, 8 / 80000 left.
+// Child vtable: +124 text slot, +152 sound (0 cursor, 2 value), +296 nonzero = input blocked.
+constexpr uint32_t kMoRounds = 244, kMoRoundsText = 1160, kMoRoundsRow = 2, kMoRoundsStrip = 1;
+constexpr uint32_t kRoundsLabelSlot = 7, kRoundsLabelHash = 0x10AB7CA8, kTextManagerPtr = 0x8344A8AC;
+constexpr uint32_t kPipOffFmt = 0x821081A4;
+constexpr uint32_t kRow2RightAnim = 0x82108340, kRow2LeftAnim = 0x82108330;
+constexpr uint32_t kPadPresses = 220, kPadUp = 0x10001, kPadRight = 0x20002, kPadDown = 0x40004, kPadLeft = 0x80008;
+constexpr int kBeltNoClass = -2;         // RANDOM: no class to pick a belt for yet
+inline bool g_belt_slot = false;         // row 2 shows CHAMPIONSHIP
+inline uint32_t g_rounds_label = 0;      // our copy of the stock ROUNDS label
+inline std::string g_belt_text;          // value shown
+inline uint32_t g_belt_pad[4] = {}, g_belt_presses[4] = {};
+
+inline uint32_t CallVt(PPCContext& ctx, uint8_t* base, uint32_t obj, uint32_t off, uint32_t r4 = 0, uint32_t r5 = 0) {
+  PPCContext saved = ctx;
+  ctx.r3.u64 = obj;
+  ctx.r4.u64 = r4;
+  ctx.r5.u64 = r5;
+  ctx.ctr.u64 = L32(base, L32(base, obj) + off);
+  REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
+  const uint32_t r = ctx.r3.u32;
+  ctx = saved;
+  return r;
+}
+inline bool BeltRowOn(uint8_t* base, uint32_t child) {
+  return L32(base, child) == kMoRowsVt && g_rounds_label && Active() && REXCVAR_GET(ufc3_titles) &&
+         !ufc3_vt::Active() && !ufc3_vt::Preparing();
+}
+// After the stock texts (sub_8299E2A8 leaves the labels' text page selected): keep the ROUNDS label to put it back.
+inline void CaptureRoundsLabel(PPCContext& ctx, uint8_t* base, uint32_t child) {
+  if (L32(base, child) != kMoRowsVt) return;
+  const uint32_t mgr = L32(base, kTextManagerPtr);
+  const uint32_t src = mgr ? Call(ctx, base, sub_82B29CB0, mgr, kRoundsLabelHash, 0) : 0;
+  if (src < 0x10000) return;
+  static uint32_t copy = 0;
+  if (!copy) copy = REX_KERNEL_MEMORY()->SystemHeapAlloc(128);
+  if (!copy) return;
+  std::string text;
+  uint32_t i = 0;
+  for (; i < 63 && (base[src + 2 * i] || base[src + 2 * i + 1]); ++i) {
+    base[copy + 2 * i] = base[src + 2 * i];
+    base[copy + 2 * i + 1] = base[src + 2 * i + 1];
+    text += base[src + 2 * i] ? '?' : char(base[src + 2 * i + 1]);
+  }
+  base[copy + 2 * i] = base[copy + 2 * i + 1] = 0;
+  if (!g_rounds_label) REXLOG_INFO("[menus] MATCH OPTIONS: row 2 stock label '{}'", text);
+  g_rounds_label = i ? copy : 0;
+}
+// Title class of the WEIGHT CLASS row: 0 HW .. 6 BW, -1 OPEN WEIGHT, kBeltNoClass RANDOM.
+inline int BeltClass(PPCContext& ctx, uint8_t* base, uint32_t child) {
+  if (ufc3_ow::g_menu_on) return -1;
+  const int32_t i = int32_t(L32(base, child + kMoWeight));
+  const int n = WeightCount(ctx, base);
+  if (i < 0 || i >= n - 1) return kBeltNoClass;
+  static constexpr int kPride[4] = {4, 3, 2, 0};   // LW WW MW HW
+  return n == 5 ? kPride[i] : 6 - i;               // UFC: BW FW LW WW MW LHW HW
+}
+inline void SetRow2Value(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t str) {
+  for (uint32_t slot : {8u, 18u}) CallVt(ctx, base, child, 124, slot, str);
+}
+inline void RefreshBelt(PPCContext& ctx, uint8_t* base, uint32_t child, bool force) {
+  const int cls = BeltClass(ctx, base, child);
+  const std::string text = cls == kBeltNoClass ? std::string("NON-TITLE") : ufc3_titles::BeltLabel(cls,ctx,base);
+  if (!force && text == g_belt_text) return;
+  g_belt_text = text;
+  if (uint32_t g = ufc3_tscreen::GuestW(base, text)) SetRow2Value(ctx, base, child, g);
+}
+inline int RoundsCount(PPCContext& ctx, uint8_t* base) { return WeightCount(ctx, base) == 5 ? 4 : 3; }
+inline void ShowBelt(PPCContext& ctx, uint8_t* base, uint32_t child) {
+  g_belt_slot = true;
+  if (uint32_t g = ufc3_tscreen::GuestW(base, "CHAMPIONSHIP")) CallVt(ctx, base, child, 124, kRoundsLabelSlot, g);
+  RefreshBelt(ctx, base, child, true);
+  const int n = RoundsCount(ctx, base);   // the bars are the rounds' own
+  for (int i = 0; i < n; ++i) PipAnim(ctx, base, child, kPipOffFmt, i, kMoRoundsStrip);
+}
+inline void ShowRounds(PPCContext& ctx, uint8_t* base, uint32_t child) {
+  g_belt_slot = false;
+  const int32_t v = int32_t(L32(base, child + kMoRounds));
+  CallVt(ctx, base, child, 124, kRoundsLabelSlot, g_rounds_label);
+  SetRow2Value(ctx, base, child, child + kMoRoundsText + 128 * uint32_t(v));
+  const int n = RoundsCount(ctx, base);
+  for (int i = 0; i < n; ++i) {
+    PipAnim(ctx, base, child, kPipOnFmt, i, kMoRoundsStrip);
+    PipAnim(ctx, base, child, i == v ? kPipLightFmt : kPipUnlightFmt, i, kMoRoundsStrip);
+  }
+}
+// Before the stock update, cursor on row 2: the presses for CHAMPIONSHIP. true = handled, and taken off the pads until
+// BeltReleasePads.
+inline bool BeltInput(PPCContext& ctx, uint8_t* base, uint32_t child) {
+  if (!BeltRowOn(base, child) || L32(base, child + 128) != kMoRoundsRow) return false;
+  uint32_t keys = 0;
+  for (uint32_t i = 0; i < 4; ++i) {
+    g_belt_pad[i] = Call(ctx, base, sub_8279F778, i);
+    g_belt_presses[i] = L32(base, g_belt_pad[i] + kPadPresses);
+    keys |= g_belt_presses[i];
+  }
+  // the stock order: down before up, left before right
+  const bool down = keys & kPadDown, up = !down && (keys & kPadUp);
+  const bool left = keys & kPadLeft, right = !left && (keys & kPadRight);
+  if (g_belt_slot ? (up || !(down || left || right)) : !up) return false;   // the stock update's
+  if (CallVt(ctx, base, child, 296)) return false;
+  if (!g_belt_slot) {
+    CallVt(ctx, base, child, 152, 0);
+    ShowBelt(ctx, base, child);
+  } else if (down) {
+    CallVt(ctx, base, child, 152, 0);
+    ShowRounds(ctx, base, child);
+  } else {
+    const int cls = BeltClass(ctx, base, child);
+    if (cls != kBeltNoClass) {
+      CallVt(ctx, base, child, 152, 2);
+      ufc3_titles::CycleBelt(cls, right ? 1 : -1);
+      PlayAnim(ctx, base, child, right ? kRow2RightAnim : kRow2LeftAnim);
+      RefreshBelt(ctx, base, child, true);
+      REXLOG_INFO("[menus] MATCH OPTIONS: CHAMPIONSHIP -> {} (class {})", g_belt_text, cls);
+    }
+  }
+  for (uint32_t i = 0; i < 4; ++i)
+    S32(base, g_belt_pad[i] + kPadPresses, g_belt_presses[i] & ~(kPadUp | kPadRight | kPadDown | kPadLeft));
+  return true;
+}
+inline void BeltReleasePads(uint8_t* base) {
+  for (uint32_t i = 0; i < 4; ++i) S32(base, g_belt_pad[i] + kPadPresses, g_belt_presses[i]);
+}
+// After the stock update (and at the screen enter): what row 2 shows follows the cursor.
+inline void AfterBelt(PPCContext& ctx, uint8_t* base, uint32_t child, uint32_t rounds) {
+  if (L32(base, child) != kMoRowsVt) return;
+  if (!BeltRowOn(base, child)) {
+    if (g_belt_slot && !ufc3_vt::Active() && !ufc3_vt::Preparing()) ShowRounds(ctx, base, child);
+    g_belt_slot = false;
+    return;
+  }
+  const uint32_t row = L32(base, child + 128);
+  if (row < kMoRoundsRow && !g_belt_slot) {
+    ShowBelt(ctx, base, child);
+  } else if (row > kMoRoundsRow && g_belt_slot) {
+    ShowRounds(ctx, base, child);
+  } else if (g_belt_slot && L32(base, child + kMoRounds) != rounds) {
+    // DOWN from WEIGHT CLASS with LEFT / RIGHT in the same frame: the stock update stepped the hidden rounds
+    S32(base, child + kMoRounds, rounds);
+    ShowBelt(ctx, base, child);
+  } else if (g_belt_slot) {
+    RefreshBelt(ctx, base, child, false);   // another weight class
+  }
+}
+
 }  // namespace ufc3_menus
 
 REX_EXTERN(__imp__sub_8299E0B8);  // MATCH OPTIONS rows: init (fresh, or rebuilt from the game's stores on a return)
@@ -1188,12 +1434,15 @@ extern "C" REX_FUNC(sub_8299E0B8) {
   // RULES) keeps it.
   if (L32(base, child) == kMoRowsVt && owner && L32(base, owner + 40) == 3 && ufc3_ow::g_menu_on.exchange(false))
     REXLOG_INFO("[menus] MATCH OPTIONS: fresh screen, OPEN WEIGHT off");
+  g_belt_slot = false;
   __imp__sub_8299E0B8(ctx, base);
 }
 extern "C" REX_FUNC(sub_8299E2A8) {
   using namespace ufc3_menus;
   uint32_t child = ctx.r3.u32;
   __imp__sub_8299E2A8(ctx, base);
+  CaptureRoundsLabel(ctx, base, child);
+  if (g_belt_slot && BeltRowOn(base, child)) ShowBelt(ctx, base, child);
   if (L32(base, child) == kMoRowsVt && ufc3_ow::g_menu_on && int32_t(L32(base, child + kMoWeight)) == g_ow_count - 2)
     ShowOpenWeight(ctx, base, child);
 }
@@ -1202,20 +1451,49 @@ extern "C" REX_FUNC(sub_8299E2A8) {
 extern "C" REX_FUNC(sub_8299EAB0) {
   using namespace ufc3_menus;
   uint32_t child = ctx.r3.u32;
+  g_belt_slot = false;
   __imp__sub_8299EAB0(ctx, base);
+  if (ufc3_vt::Preparing() && L32(base,child)==kMoRowsVt) {
+    if (Trace()) REXLOG_INFO("[vt] setting fixed round and rules labels");
+    PPCContext saved = ctx;
+    for (uint32_t slot : {8u,18u,14u,20u}) {
+      ctx.r3.u64 = child;
+      ctx.r4.u64 = slot;
+      ctx.r5.u64 = ufc3_tscreen::GuestW(base,slot==8 || slot==18 ? "1 X 30 MIN" : "VALE TUDO");
+      ctx.ctr.u64 = L32(base,L32(base,child)+124);
+      REX_CALL_INDIRECT_FUNC(ctx.ctr.u32);
+    }
+    ctx = saved;
+  }
   if (L32(base, child) != kMoRowsVt) return;
   const int n = WeightCount(ctx, base);
+  g_mo_count = n;
   if (!n) return;
+  if (ufc3_vt::Preparing()) {
+    g_ow_count=n;
+    ufc3_ow::g_menu_on=true;
+    S32(base,child+kMoWeight,uint32_t(n-2));
+    ShowOpenWeight(ctx,base,child);
+    REXLOG_INFO("[vt] Open Weight fixed on Match Options, count {}",n);
+    return;
+  }
   PipAnim(ctx, base, child, kPipLayoutFmt, n);   // layout for n + 1 bars
   PipAnim(ctx, base, child, kPipOnFmt, n);
   const bool ow = ufc3_ow::g_menu_on && g_ow_count == n && int32_t(L32(base, child + kMoWeight)) == n - 2;
   if (ow) WeightPip(ctx, base, child, n - 2, false);
   WeightPip(ctx, base, child, n, ow);
   REXLOG_INFO("[menus] MATCH OPTIONS: screen enter, OPEN WEIGHT bar {} shown ({})", n, ow ? "lit, kept" : "off");
+  AfterBelt(ctx, base, child, L32(base, child + kMoRounds));
+  CheckBelt(base, child);   // the rule set may have changed since X
 }
 extern "C" REX_FUNC(sub_8299FA90) {
   uint32_t child = ctx.r3.u32;
   int32_t before = int32_t(ufc3_menus::L32(base, child + ufc3_menus::kMoWeight));
+  const uint32_t rounds = ufc3_menus::L32(base, child + ufc3_menus::kMoRounds);
+  const bool taken = ufc3_menus::BeltInput(ctx, base, child);
   __imp__sub_8299FA90(ctx, base);
+  if (taken) ufc3_menus::BeltReleasePads(base);
   ufc3_menus::AfterWeightStep(ctx, base, child, before);
+  ufc3_menus::AfterBelt(ctx, base, child, rounds);
+  ufc3_menus::CheckBelt(base, child);
 }

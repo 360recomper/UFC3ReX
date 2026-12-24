@@ -960,8 +960,11 @@ inline void BeforeConfirm(PPCContext& ctx, uint8_t* base) {
     if (venue < 0) return warn("venue " + std::to_string(s.venue_id) + " is not in venues.txt");
   } else if (s.stage >= 0) {
     if (pride_list) slot = 0;
-    for (int k = 1; k < 9 && !pride_list; ++k)
-      if (int(L32(base, kUfcTable + (k - 1) * 4)) == s.stage) slot = k;
+    const bool shortList = L32(base, m + kVenueCount) == 6;
+    const auto table = shortList ? kUfcTable + 32 : kUfcTable;
+    for (int k = 1; k < (shortList ? 6 : 9) && !pride_list; ++k)
+      if (int(L32(base, table + (k - 1) * 4)) == s.stage) slot = k;
+    if(!pride_list) REXLOG_INFO("[quick] screen={} target={} slot={}",L32(base,m+kVenueCount),s.stage,slot);
     if (slot < 0) return warn("stage " + std::to_string(s.stage) + " is not on this venue list");
   }
   if (ufc3_venues::Ours(m)) {
@@ -998,7 +1001,7 @@ inline void AfterConfirm(PPCContext&, uint8_t* base) {
     uint32_t rec = kSettings + c * kCorner;
     uint32_t code = L32(base, rec);
     if (s.attire[c] < 0 || int32_t(code) <= 0) continue;
-    if (ufc3_attire::g_force_real[1 - c].load() >= 0) continue;  // the select screen already landed it
+    if (ufc3_attire::g_force_real[c].load() >= 0) continue;  // the select screen already landed it
     uint32_t engine = uint32_t(s.attire[c]);
     if (mirror || engine >= 2) {
       uint32_t slot = mirror ? uint32_t(c) : 1;
@@ -1048,10 +1051,10 @@ extern "C" REX_FUNC(sub_829A80C8) {
   if (other) g_on_select_init(base, m, false);
   if (on && !online) {
     const Spec& s = Get();
-    // Select side 0 is the BLUE corner (left), side 1 the red one (right; corner record 0). Extras (2+) and mirror matches: the select screen lands each side on its real attire, like an L3 pick, so the
+    // Match the select cursors checked above: 0 red, 1 blue. Extras (2+) and mirror matches: the select screen lands each side on its real attire, like an L3 pick, so the
     // models it loads are the ones the fight reuses (setting the slots only at the confirm left the preloaded ones).
     for (int c = 0; c < 2; ++c)
-      ufc3_attire::g_force_real[1 - c] = (s.attire[c] >= 0 && (s.red == s.blue || s.attire[c] >= 2)) ? s.attire[c] : -1;
+      ufc3_attire::g_force_real[c] = (s.attire[c] >= 0 && (s.red == s.blue || s.attire[c] >= 2)) ? s.attire[c] : -1;
     S32(base, kSettings, uint32_t(s.red) * 100 + uint32_t(std::clamp(s.attire[0], 0, 1)));  // engine 0/1 only (extras: AfterConfirm)
     S32(base, kSettings + kCorner, uint32_t(s.blue) * 100 + uint32_t(std::clamp(s.attire[1], 0, 1)));
     if (s.pad >= 0) {  // which corner pad 0 plays (-1 = CPU): read by the select screen and the confirm

@@ -68,10 +68,10 @@ function(ufc3_host_shader STEM PROFILE)
         VERBATIM)
     set(UFC3_HOST_SHADER_HEADERS ${UFC3_HOST_SHADER_HEADERS} "${out}" PARENT_SCOPE)
 endfunction()
-foreach(shader IN ITEMS copy_vs imgui_vs)
+foreach(shader IN ITEMS wings_vs gp_stage_vs fountain_vs copy_vs imgui_vs)
     ufc3_host_shader(${shader} vs_6_0)
 endforeach()
-foreach(shader IN ITEMS copy_color_ps copy_depth_ps gamma_correction_ps fsr_easu_ps fsr_rcas_ps pfx_occlusion_count_ps
+foreach(shader IN ITEMS wings_ps gp_stage_ps fountain_ps walkout_ps decision_ps copy_color_ps copy_depth_ps gamma_correction_ps fsr_easu_ps fsr_rcas_ps pfx_occlusion_count_ps
         imgui_ps resolve_msaa_color_2x resolve_msaa_color_4x resolve_msaa_color_8x
         resolve_msaa_depth_2x resolve_msaa_depth_4x resolve_msaa_depth_8x)
     ufc3_host_shader(${shader} ps_6_0)

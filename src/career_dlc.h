@@ -170,6 +170,7 @@ extern "C" REX_FUNC(sub_82900E20) {
 }
 
 extern "C" REX_FUNC(sub_827A0878) {
+  ufc3_venues::CameramanRedirect(ctx, base);   // venue TV cameramen (venues.h)
   uint32_t buf = ctx.r3.u32, fmt_at = ctx.r5.u32, lr = uint32_t(ctx.lr);
   __imp__sub_827A0878(ctx, base);
   if (!REXCVAR_GET(ufc3_trace_career_pics)) return;

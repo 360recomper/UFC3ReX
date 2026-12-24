@@ -215,7 +215,7 @@ public class FightersTab : ILauncherTab
         }
         int from = cur?.AiFrom ?? -1;
         // A saved donor the current ai.pac has no rows for is shown for this fighter only.
-        for (int i = ai.Items.Count - 1; i > 0; i--) if (!aiIds.Contains(((AiPick)ai.Items[i]).Id)) ai.Items.RemoveAt(i);
+        for (int i = ai.Items.Count - 1; i > 0; i--) if (ai.Items[i] is AiPick option && !aiIds.Contains(option.Id)) ai.Items.RemoveAt(i);
         int pick = ai.Items.Cast<AiPick>().ToList().FindIndex(p => p.Id == from);
         if (pick < 0 && from > 0) pick = ai.Items.Add(new AiPick(from, $"Fighter {from}"));
         if (ai.Items.Count > 0) ai.SelectedIndex = Math.Max(pick, 0);

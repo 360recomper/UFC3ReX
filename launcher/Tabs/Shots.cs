@@ -23,7 +23,7 @@ static class Shots
     {
         Directory.CreateDirectory(dir);
         int rc = 0;
-        var form = new MainForm(false, preview: true) { StartPosition = FormStartPosition.Manual, ShowInTaskbar = false, Location = Off };
+        var form = new MainForm(preview: true) { StartPosition = FormStartPosition.Manual, ShowInTaskbar = false, Location = Off };
         form.Shown += async (_, _) =>
         {
             try { await Go(form, dir, pct); }
@@ -58,16 +58,18 @@ static class Shots
                 sc.AutoScrollPosition = Point.Empty;
             }
             if (t is PlayTab play) { play.PreviewUpdate(); await Settle(); Capture(form, P("play-update")); }
+            // Menu playlist page: env UFC3_SHOT_MUSIC_DIR = a music folder whose real list is shown (read only), else a sample.
+            if (t is MusicTab mt2) { mt2.PreviewMenuSample(Environment.GetEnvironmentVariable("UFC3_SHOT_MUSIC_DIR")); await Settle(); await Settle(); Capture(form, P("music-menu-playlist")); }
             if (t is SetupTab setup) { setup.PreviewBusy(); await Settle(); Capture(form, P("setup-importing")); }
         }
 
         var boxes = new (string Name, string Text, string Caption, MessageBoxButtons B, MessageBoxIcon I)[]
         {
             ("box-update", "Download v9.9 (212 MB) and replace the changed program files?\n\nYour settings (ufc3.toml), saves, mods and game files are not touched. Replaced files are kept in update-backups.", "Update", MessageBoxButtons.OKCancel, MessageBoxIcon.Question),
-            ("box-replace-pack", "\"Sample pack\" is installed. It is removed first and replaced by this pack. Continue?", "Undisputed Launcher", MessageBoxButtons.YesNo, MessageBoxIcon.None),
-            ("box-updated", "Updated to v9.9. The replaced files are in the update-backups folder.", "Undisputed Launcher", MessageBoxButtons.OK, MessageBoxIcon.None),
+            ("box-replace-pack", "\"Sample pack\" is installed. It is removed first and replaced by this pack. Continue?", "Ultimate Dream Battle", MessageBoxButtons.YesNo, MessageBoxIcon.None),
+            ("box-updated", "Updated to v9.9. The replaced files are in the update-backups folder.", "Ultimate Dream Battle", MessageBoxButtons.OK, MessageBoxIcon.None),
             ("box-long", string.Join("\n\n", Enumerable.Range(1, 14).Select(k => $"Line {k}: a long message to check the scrolling message box with many lines of text in it.")),
-                "Undisputed Launcher", MessageBoxButtons.OK, MessageBoxIcon.Information),
+                "Ultimate Dream Battle", MessageBoxButtons.OK, MessageBoxIcon.Information),
         };
         foreach (var b in boxes)
         {

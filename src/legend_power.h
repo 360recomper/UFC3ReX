@@ -50,12 +50,13 @@ inline uint32_t L32(uint8_t* b, uint32_t a) {
 //   aiact <fighter id>:<act>:<act>:<percent>    (src/ai_act_rules.h ufc3_ai_act_rules: CPU strike choice)
 //   leglock <fighter id>[,<fighter id>...]      (src/ai_sliders.h Player.GetSt 650: CPU leg-lock hunting)
 //   clinchthrow <fighter id>[,<fighter id>...]  (src/ai_sliders.h Player.GetSt 651: CPU ties up at clinch range)
+//   noshoot <fighter id>[,<fighter id>...]      (src/ai_act_rules.h ufc3_ai_no_shoot_ids: CPU never shoots / clinch-enters)
 // Used only while the matching cvar is empty, so a pack that ships the new clips (move.mpc) also turns them on, and
 // no pack = nothing changes. Read once.
 inline std::string PackSpec(const char* kind) {
   static std::mutex mu;
   static bool loaded = false;
-  static std::string swap, power, aiact, leglock, clinchthrow;
+  static std::string swap, power, aiact, leglock, clinchthrow, noshoot;
   std::lock_guard<std::mutex> lk(mu);
   if (!loaded) {
     loaded = true;
@@ -79,9 +80,10 @@ inline std::string PackSpec(const char* kind) {
                            : k == "aiact"   ? aiact
                            : k == "leglock" ? leglock
                            : k == "clinchthrow" ? clinchthrow
+                           : k == "noshoot" ? noshoot
                                             : k;
         if (&dst == &k) continue;
-        if (!dst.empty()) dst += ';';
+        if (!dst.empty()) dst += (&dst == &noshoot ? ',' : ';');
         dst += v;
       }
       if (!swap.empty() || !power.empty() || !aiact.empty() || !leglock.empty() || !clinchthrow.empty())
@@ -94,6 +96,7 @@ inline std::string PackSpec(const char* kind) {
          : k == "aiact"       ? aiact
          : k == "leglock"     ? leglock
          : k == "clinchthrow" ? clinchthrow
+         : k == "noshoot"     ? noshoot
                               : power;
 }
 

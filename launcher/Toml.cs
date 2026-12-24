@@ -21,6 +21,22 @@ public class Toml
         int i = Find(key);
         if (i < 0) return null;
         var v = lines[i][(lines[i].IndexOf('=') + 1)..].Trim();
+        // Paths can be TOML literal strings or quoted strings with trailing comments.
+        // Keep a # inside the quotes as part of the path.
+        if (key is "mods_root" or "ufc3_fighter_music_dir" or "user_data_root" or "game_data_root" &&
+            v.Length > 0 && (v[0] == '"' || v[0] == '\''))
+        {
+            for (int j = 1; j < v.Length; j++)
+            {
+                if (v[0] == '"' && v[j] == '\\') { j++; continue; }
+                if (v[j] != v[0]) continue;
+                string rest = v[(j + 1)..].TrimStart();
+                if (rest.Length != 0 && rest[0] != '#') break;
+                if (v[0] == '\'') return v[1..j];
+                v = v[..(j + 1)];
+                break;
+            }
+        }
         int hash = v.IndexOf(" #", StringComparison.Ordinal);
         if (hash >= 0 && !v.StartsWith('"')) v = v[..hash].Trim();
         // A "..." value is a TOML basic string: undo the escapes SetStr writes.

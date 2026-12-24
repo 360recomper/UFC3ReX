@@ -32,12 +32,12 @@ public static class Music
 
     public static string TomlFile(string? dir = null) => Path.Combine(dir ?? Dir(), "fighter_music.toml");
 
-    public static string SafeName(string name)
+    public static string SafeName(string name, string ext = ".m4a")
     {
         var sb = new StringBuilder();
         foreach (var c in name) sb.Append(char.IsAsciiLetterOrDigit(c) || c is '-' or '.' ? c : '_');
         var s = sb.ToString().Trim('_', '.');
-        return (s.Length == 0 ? "fighter" : s) + ".m4a";
+        return (s.Length == 0 ? "fighter" : s) + ext;
     }
 
     // ------------------------------------------------------------------ time
@@ -162,6 +162,52 @@ public static class Music
             }
         }
         return new MusicClip { Samples = data, Rate = rate };
+    }
+
+    /// <summary>Test switch: skip the AAC encoder and write the WAV fallback (what Wine/Proton gets).</summary>
+    public static bool ForceWav;
+
+    /// <summary>Writes the clip for fighter <paramref name="name"/> into <paramref name="dir"/> and returns the file name.
+    /// AAC (.m4a) through Media Foundation first; where that has no encoder (Wine/Proton: SEHException) it writes a 16-bit
+    /// WAV instead, which the game's player reads just as well (src/music_player.h reads whatever MF decodes).</summary>
+    public static string Encode(MusicClip clip, string dir, string name, int bitRate = 256000)
+    {
+        Directory.CreateDirectory(dir);
+        var m4a = SafeName(name); var wav = SafeName(name, ".wav");
+        string made;
+        try
+        {
+            if (ForceWav) throw new NotSupportedException("WAV fallback forced (test)");
+            EncodeM4a(clip, Path.Combine(dir, m4a), bitRate);
+            made = m4a;
+        }
+        catch (Exception ex)
+        {
+            NativeRenderer.Log($"[music] AAC encode failed ({ex.GetType().FullName}: {ex.Message}; inner: {ex.InnerException?.GetType().FullName}: {ex.InnerException?.Message}); writing WAV instead");
+            try { EncodeWav(clip, Path.Combine(dir, wav)); }
+            catch (Exception ex2)
+            {
+                NativeRenderer.Log($"[music] WAV write failed ({ex2.GetType().FullName}: {ex2.Message})");
+                throw new IOException($"AAC encoding failed on this system ({ex.GetType().Name}: {ex.Message}) and the WAV fallback failed too: {ex2.Message}", ex2);
+            }
+            made = wav;
+        }
+        // the other format of an earlier save for this fighter would be left behind
+        var stale = Path.Combine(dir, made == m4a ? wav : m4a);
+        try { if (File.Exists(stale)) File.Delete(stale); } catch { }
+        return made;
+    }
+
+    public static void EncodeWav(MusicClip clip, string outPath)
+    {
+        var tmp = outPath + ".tmp.wav";
+        try
+        {
+            File.Delete(tmp);
+            WaveFileWriter.CreateWaveFile(tmp, new ClipProvider(clip).ToWaveProvider16());
+            File.Move(tmp, outPath, true);
+        }
+        finally { try { File.Delete(tmp); } catch { } }
     }
 
     public static void EncodeM4a(MusicClip clip, string outPath, int bitRate = 256000)
@@ -386,11 +432,15 @@ public static class Music
             Check("long song: saved part is the walkout length and fades out", Math.Abs(cut.Seconds - SaveSeconds) < 0.1 && tail < 0.01, $"{cut.Seconds:0.00} s, tail {tail:0.0000}");
             var pk = ComputePeaks(src);
             Check("peaks cover the whole song", Math.Abs(pk.Seconds - len) < 0.1 && pk.Max.Length >= len / Peaks.Step - 2 && pk.Max.Max() > 0.1f, $"{pk.Seconds:0.00} s, {pk.Max.Length} columns");
-            var f = SafeName("Test Fighter");
+            var wf = Encode(clip, mdir, "Test Fighter");
+            var wavPath = Path.Combine(mdir, wf);
+            Check("saved, duration = min(45 s, song - 5 s)", File.Exists(wavPath) && Math.Abs(DurationOf(wavPath) - want) < 0.3, $"{wf}, {new FileInfo(wavPath).Length / 1024} KB");
+            ForceWav = true;
+            var f = Encode(clip, mdir, "Test Fighter");
+            ForceWav = false;
             var outPath = Path.Combine(mdir, f);
-            EncodeM4a(clip, outPath);
             var dur = DurationOf(outPath);
-            Check("m4a written, duration = min(45 s, song - 5 s)", File.Exists(outPath) && Math.Abs(dur - want) < 0.3, $"{dur:0.00} s, {new FileInfo(outPath).Length / 1024} KB");
+            Check("WAV fallback written, readable, duration right, no stale m4a", f.EndsWith(".wav") && Math.Abs(dur - want) < 0.3 && !File.Exists(Path.Combine(mdir, SafeName("Test Fighter"))), $"{f}, {dur:0.00} s, {new FileInfo(outPath).Length / 1024} KB");
             Check("original file untouched", new FileInfo(src).Length == before);
             SetEntry(toml, new Entry("Test Fighter", f, new() { 7, 1007 }, 5, 100, src));
             var after = ReadLines(toml);

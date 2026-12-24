@@ -1,3 +1,4 @@
+#include "vt_gp_mode.h"
 // ufc3 - open weight in Tournament Mode (QUEUE TOU-OW-ROW, FINDINGS-open-weight.md 'OPEN-WEIGHT-TOURNAMENTS').
 //
 // TOURNAMENT OPTIONS (script TOU_OPTION) is script-driven. Its row init sub_82A94790(scene, ?, id, control) fills each
@@ -153,7 +154,7 @@ inline void AddOpenWeight(PPCContext& ctx, uint8_t* base, uint32_t scene, uint32
   }
   Call(sub_82AD8B28, ctx, base, scene, item, tmpl, uint32_t(kRandomItem));
   // The row draws cell 0 under both rule sets (the PRIDE list's cell 0 already holds the PRIDE names).
-  const char* text = n == 5 ? "PRIDE OPEN WEIGHT" : "OPEN WEIGHT";
+  const char* text = n == 5 && !ufc3_vt_gp::Active() ? "PRIDE OPEN WEIGHT" : "OPEN WEIGHT";
   const int cells = int(L32(base, item + 32));
   uint32_t arr = L32(base, item + 36);
   for (int c = 0; c < cells && c < 2 && arr >= 0x10000; ++c) {
@@ -222,6 +223,8 @@ inline void PipFrame(const PPCContext& parent, uint8_t* base) {
 // Once per frame (pad poll): a fresh TOURNAMENT OPTIONS starts without OPEN WEIGHT (RULE_SELECT / main menu clear
 // it); the trace logs every change of the row control.
 inline void (*g_prev_pad)(uint8_t*, uint32_t, uint32_t) = nullptr;
+inline uint32_t bracketScreen=0, bracketVt=0;
+inline uint16_t bracketHeld=0;
 inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   if (g_prev_pad) g_prev_pad(base, user, state);
   if (user != 0) return;
@@ -232,6 +235,13 @@ inline void OnPad(uint8_t* base, uint32_t user, uint32_t state) {
   static uint32_t last_scene = 0;
   uint32_t flow = L32(base, kFlowPtr);
   uint32_t scene = flow ? L32(base, flow + 16) : 0;
+  if (scene && scene==bracketScreen && L32(base,scene)==bracketVt && state) {
+    const uint16_t keys=L16(base,state+4)&0xF31F;
+    if (keys!=bracketHeld) {
+      REXLOG_INFO("[gp-pad] slot={} keys={:04X} pressed={:04X}",int32_t(L32(base,scene+6220)),keys,keys & ~bracketHeld);
+      bracketHeld=keys;
+    }
+  } else bracketHeld=0;
   if (scene != last_scene) {
     last_scene = scene;
     std::string nm = scene ? ufc3_quick::SceneName(base, scene) : std::string();
@@ -300,7 +310,7 @@ inline uint32_t PacRedirect(uint8_t* base, const std::string& path) {
   // LEGENDARY ENCOUNTERS board: the TITLES board's pac (LT / RT tab icons) minus those icons: the OPEN WEIGHT bar has
   // no tabs (owner 12-07, LEGEND-BOARD-LTRT; tools/menus/titles_layout.py writes menu/mad/lg/LDB_TITLE.pac).
   if (ufc3_tscreen::g.legends && path == "menu/mad/LDB_TITLE.pac" &&
-      std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
+      pt6::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
                               "lg" / "LDB_TITLE.pac")) {
     REXLOG_INFO("[tscreen] legends board: LDB_TITLE.pac -> menu/mad/lg/LDB_TITLE.pac (no LT / RT icons)");
     return ufc3_tscreen::GuestA(base, "menu/mad/lg/LDB_TITLE.pac");
@@ -308,7 +318,7 @@ inline uint32_t PacRedirect(uint8_t* base, const std::string& path) {
   if (!g_on || !REXCVAR_GET(ufc3_tour_open_weight)) return 0;
   if (path != "menu/mad/TOU_main.pac" && path != "menu/mad/TOU_main_pr.pac") return 0;
   const std::string file = path.substr(sizeof kDir - 1);
-  if (!std::filesystem::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
+  if (!pt6::exists(std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT" / "menu" / "mad" /
                                "ow" / file))
     return 0;
   uint32_t to = ufc3_tscreen::GuestA(base, std::string(kDir) + "ow/" + file);
@@ -319,7 +329,22 @@ inline const bool kPacHook = (ufc3_venues::g_pac_redirect = &PacRedirect, true);
 
 // TOU-OW-FIGHTS: a PRIDE OPEN WEIGHT bout (the PRIDE ring, stage 20) is staged in a PRIDE GP arena when the pack has
 // one (venues.txt 56 PRIDE GP 2003, else 57 PRIDE TOKYO DOME), like the real 2006 Openweight GP.
+// The VT branch uses PRIDE's guest stage, never its default GP venue.
+inline int VtStage(int stage) {
+  if (stage != 20) return -1;
+  const auto& venues = ufc3_venues::Venues();
+  for (int id : {ufc3_vt_gp::Venue(), 77}) {
+    if (id < 75 || id > 80) continue;
+    const int i = ufc3_venues::VenueIndex(id);
+    if (i < 0 || i >= int(venues.size())) continue;
+    const auto& v = venues[i];
+    if (v.pride && v.base == stage && v.arena &&
+        ((id == 77 && v.name == "VALE TUDO BRASIL") || ufc3_vt::ExtraRing(i))) return i;
+  }
+  return -1;
+}
 inline int StagePick(uint8_t* base, int stage) {
+  if (ufc3_vt_gp::Active() && ufc3_ow::Tournament(base)) return VtStage(stage);
   uint32_t tour = L32(base, kTourPtr);
   if (!g_on || stage != 20 || !ufc3_ow::Tournament(base) || !tour || L32(base, tour + 20) != 1) return -1;
   for (int id : {56, 57}) {
@@ -353,7 +378,7 @@ extern "C" REX_FUNC(sub_82A94790) {
   g_ow_index = -1;
   if (!REXCVAR_GET(ufc3_tour_open_weight)) return;
   AddOpenWeight(ctx, base, scene, ctl);
-  if (g_on && g_ow_index >= 0) {   // back from the next screens: the row shows OPEN WEIGHT again
+  if ((g_on || ufc3_vt_gp::Active()) && g_ow_index >= 0) {   // back from the next screens: the row shows OPEN WEIGHT again
     PPCContext c = ctx;
     c.r3.u64 = ctl;
     c.r4.u64 = uint32_t(g_ow_index);
@@ -378,6 +403,7 @@ extern "C" REX_FUNC(sub_82A94960) {
   if (Trace()) DumpCtl(base, "SetStatus before");
   const uint32_t scene = ctx.r3.u32;
   __imp__sub_82A94960(ctx, base);
+  ufc3_attire::BeginBracket(base, L32(base, kTourPtr));
   if (g_set_status) g_set_status(ctx, base, scene);
   uint32_t tour = L32(base, kTourPtr);
   REXLOG_INFO("[tourow] SetStatus: OPEN WEIGHT {} | tour pride {} class {}", g_on ? "on" : "off",
@@ -416,9 +442,13 @@ REX_EXTERN(sub_8279DFD0);  // free (p, 2)
 namespace ufc3_tour_ow {
 constexpr uint32_t kDbPtr = 0x83576FC8, kEntry = 416;
 inline const char* kCls[7] = {"HW", "LHW", "MW", "WW", "LW", "FW", "BW"};
-inline uint32_t g_merged_list = 0, g_merged_arr = 0;
+inline uint32_t g_merged_list = 0, g_merged_arr = 0, g_merged_count = 0;
 inline std::vector<std::pair<int32_t, int>> g_merged_cls;  // id -> class of the merged list's fighters
 
+inline void InvalidateMerge() {
+  g_merged_list = g_merged_arr = g_merged_count = 0;
+  g_merged_cls.clear();
+}
 inline bool Pride(uint8_t* base) {
   uint32_t tour = L32(base, kTourPtr);
   return tour && L32(base, tour + 20) == 1;
@@ -438,9 +468,11 @@ inline void Build(PPCContext& ctx, uint8_t* base, uint32_t list, int cls, uint32
   sub_82EF6038(b, base);
 }
 // The bracket list -> every class in one entry array (see above). Returns false if the list is not usable.
-inline bool MergeClasses(PPCContext& ctx, uint8_t* base, uint32_t list) {
+inline bool MergeClasses(PPCContext& ctx, uint8_t* base, uint32_t list, uint32_t scr) {
   if (list < 0x40000000 || !L32(base, list)) return false;
-  if (list == g_merged_list && L32(base, list) == g_merged_arr) return true;
+  if (list == g_merged_list && L32(base, list) == g_merged_arr &&
+      L32(base, list + 12) == g_merged_count) return true;
+  InvalidateMerge();  // Build replaces the array even if the final allocation fails.
   const int cls0 = L16(base, list + 4);
   const uint32_t flags0 = L32(base, list + 8);
   const bool pride = Pride(base);
@@ -454,9 +486,10 @@ inline bool MergeClasses(PPCContext& ctx, uint8_t* base, uint32_t list) {
     int cnt = int32_t(L32(base, list + 12));
     if (L32(base, list + 8) & 0x20) --cnt;  // the placeholder
     const uint32_t arr = L32(base, list);
+    const ufc3_ow::BarnettRows barnett(base,arr,cnt,c,scr);
     for (int e = 0; arr && e < cnt && e < 1024; ++e) {
       const int32_t id = int32_t(L32(base, arr + e * kEntry + 396));
-      bool dup = id <= 0 || id == 9999;
+      bool dup = id <= 0 || id == 9999 || barnett.Target(e) != uint32_t(e);
       for (auto& p : other_cls) dup = dup || p.first == id;
       if (dup) continue;
       other.insert(other.end(), base + arr + e * kEntry, base + arr + (e + 1) * kEntry);
@@ -464,6 +497,7 @@ inline bool MergeClasses(PPCContext& ctx, uint8_t* base, uint32_t list) {
     }
   }
   Build(ctx, base, list, cls0, flags0);  // the list's own class last: its header (+4..+36) stays the stock one
+  ufc3_ow::MergeDlc(ctx, base, 0, list, false, scr);  // after all portrait fills
   const uint32_t arr0 = L32(base, list);
   const int n0 = int32_t(L32(base, list + 12));
   if (!arr0 || n0 <= 0) return false;
@@ -502,6 +536,7 @@ inline bool MergeClasses(PPCContext& ctx, uint8_t* base, uint32_t list) {
   g_merged_cls.insert(g_merged_cls.end(), extra_cls.begin(), extra_cls.end());
   g_merged_list = list;
   g_merged_arr = merged;
+  g_merged_count = total;
   int bins[7] = {};
   for (auto& p : g_merged_cls) ++bins[p.second % 7];
   REXLOG_INFO("[tourfield] bracket list {:08X}: {} classes in one list, {} fighters (HW {} LHW {} MW {} WW {} LW {} FW {} BW {}), "
@@ -514,7 +549,7 @@ inline bool OpenFill(PPCContext& ctx, uint8_t* base, uint32_t scr) {
   const uint32_t list = L32(base, scr + 212);
   const uint32_t size = L32(base, scr + 5584);
   const int n = size == 0 ? 4 : size == 1 ? 8 : size == 2 ? 16 : 0;
-  if (!n || !MergeClasses(ctx, base, list)) return false;
+  if (!n || !MergeClasses(ctx, base, list, scr)) return false;
   std::vector<std::pair<int32_t, int>> pool;
   for (auto& p : g_merged_cls) {
     bool used = false;
@@ -559,10 +594,26 @@ inline bool OpenFill(PPCContext& ctx, uint8_t* base, uint32_t scr) {
 }
 }  // namespace ufc3_tour_ow
 // Bracket screen init: with open weight on, its list and the portrait manager get every class.
+#include "gp_open.h"
+static void SnapshotOpening(uint8_t* base,uint32_t screen) {
+  using namespace ufc3_tour_ow;
+  if (ufc3_vt_gp::Active()) return;  // No PRIDE ceremony in the Vale Tudo bracket.
+  if (rex::cvar::GetFlagByName("ufc3_gp_opening")!="true" || !Pride(base)) return;
+  gp_open::Field f{};
+  f.count=gp_open::count(L32(base,screen+5584));
+  for(uint32_t i=0;i<f.count;++i) f.id[i]=L32(base,screen+6356+4*i);
+  gp_open::save(L32(base,kTourPtr),f);
+}
 extern "C" REX_FUNC(sub_829976C8) {
   using namespace ufc3_tour_ow;
   const uint32_t scr = ctx.r3.u32;
+  gp_open::save(0,{});
+  // Native init rebuilds a single class. Both guest addresses can be recycled.
+  InvalidateMerge();
   __imp__sub_829976C8(ctx, base);
+  bracketScreen=scr;
+  bracketVt=scr ? L32(base,scr) : 0;
+  bracketHeld=0;
   if (g_on_bracket) g_on_bracket(base);
   if (!g_on || !REXCVAR_GET(ufc3_tour_open_weight)) return;
   const uint32_t list = L32(base, scr + 212);
@@ -571,19 +622,22 @@ extern "C" REX_FUNC(sub_829976C8) {
   ufc3_ow::FillAllPortraits(c, base, list, L32(base, list + 8), Pride(base) ? 1 : 0);
   // FillAllPortraits leaves the list on its last class: back to the screen's own one before the merge
   Build(c, base, list, L16(base, scr + 5576), 63);
-  MergeClasses(c, base, list);
+  MergeClasses(c, base, list, scr);
 }
 extern "C" REX_FUNC(sub_829965D8) {
   using namespace ufc3_tour_ow;
   const uint32_t scr = ctx.r3.u32;
+  if (!(g_on && REXCVAR_GET(ufc3_tour_open_weight)))
+    ufc3_ow::MergeDlc(ctx, base, 0, L32(base,scr+212), false, scr);
   if (g_on && REXCVAR_GET(ufc3_tour_open_weight)) {
     // the stock reset of the screen's fields first (+6340..+6352, +6420 = -1), as the original does
     for (uint32_t o = 6340; o <= 6352; o += 4) S32(base, scr + o, 0);
     for (int i = 0; i < 16; ++i) S32(base, scr + 6420 + 4 * i, 0xFFFFFFFF);
-    if (OpenFill(ctx, base, scr)) return;
+    if (OpenFill(ctx, base, scr)) { SnapshotOpening(base,scr); return; }
     REXLOG_WARN("[tourfield] open fill failed: stock fill");
   }
   __imp__sub_829965D8(ctx, base);
+  SnapshotOpening(base,scr);
   if (Trace()) {
     std::string ids;
     for (int i = 0; i < 16; ++i) ids += fmt::format(" {}", int32_t(L32(base, scr + 6356 + 4 * i)));
@@ -620,6 +674,10 @@ extern "C" REX_FUNC(sub_829A0F38) {
     return;
   }
   __imp__sub_829A0F38(ctx, base);
+  // Manual GP confirmation immediately before sub_8231F370 stores only the fighter ID.
+  if (lr == 0x8294D6A8 && before > 0 && before != 9999 && ctx.r3.s32 == before &&
+      ufc3_attire::GrandPrix(base) && !ufc3_attire::OnlineMode(base, select))
+    ufc3_attire::ConfirmGp(L32(base, kTourPtr), side, uint32_t(before));
   if (Trace())
     REXLOG_INFO("[tourfield] select {:08X} side {} pick {} -> id {} (+208 {} mode {} from {:08X})", select, side, before,
                 ctx.r3.s32, int32_t(L32(base, select + 208)), L32(base, select + 3504), lr);
@@ -637,4 +695,23 @@ extern "C" REX_FUNC(sub_8294D700) {
   }
   last = st;
   __imp__sub_8294D700(ctx, base);
+}
+
+// Semi Auto still follows the bracket cursor, but each bout needs a choice.
+// 8299A170 issues command 9 from a click (20) OR after the automatic cursor
+// move (21). The latter bypassed the old click-only guard and could simulate
+// every remaining COM pair. Use the native controller route (7/26) before
+// 82950118 consumes the command. Full Auto, confirmed sim and result returns
+// do not take this branch.
+REX_EXTERN(__imp__sub_8299B428);
+extern "C" REX_FUNC(sub_8299B428) {
+  using namespace ufc3_tour_ow;
+  const uint32_t s = ctx.r3.u32;
+  __imp__sub_8299B428(ctx, base);
+  if (s && s == bracketScreen && L32(base, s) == bracketVt &&
+      L32(base, s + 6200) == 25 && L32(base, s + 6724) == 9 &&
+      L32(base, s + 5608) == 1 && ufc3_pack::Active()) {
+    REX_STORE_U32(s + 6724, 7);
+    REX_STORE_U32(s + 6200, 26);
+  }
 }

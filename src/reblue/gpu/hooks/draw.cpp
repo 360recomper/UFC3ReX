@@ -46,6 +46,133 @@
 #include "ufc_draw_log.h"
 #include "ufc_geometry.h"
 #include "ufc_lid_blend.h"
+#include "fighter_draw.h"
+#include "saku_walk.h"
+// Only observe mask decisions. Do not ask the mask classifier about other draws.
+struct CrewWrist {
+  const void *base{}, *normal{};
+  unsigned long long armFrame{}, maskFrame{};
+  unsigned generation{};
+  bool visible{};
+};
+static thread_local CrewWrist wrists[13];
+static bool CrewSkip(uint32_t dev,uint32_t count) {
+  if(count!=1870 && count!=2069 && (count<20451 || count>20523 || (count-20451)%6))return false;
+  struct Marker { unsigned actor,n; float pos[6]; };
+  static constexpr Marker known[]={
+    {581, 20451, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {581, 20451, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {581, 20451, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {581, 20451, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {582, 20457, {-0.19427276f, -164.20523071f, 8.27757931f, -0.76658720f, -164.20507812f, 8.23338985f}},
+    {582, 20457, {-8.83097363f, -163.12374878f, -4.71629381f, -8.67505646f, -163.07673645f, -5.50781965f}},
+    {582, 20457, {0.07143485f, -160.64932251f, -15.18178177f, 0.50831920f, -160.64958191f, -15.15888500f}},
+    {582, 20457, {8.72207451f, -163.12339783f, -4.71590853f, 8.79807186f, -163.15655518f, -3.90899134f}},
+    {583, 20463, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {583, 20463, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {583, 20463, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {583, 20463, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {583, 2069, {-1.18540001f, -192.20524597f, 0.52620816f, 1.23179972f, -191.82022095f, 0.08297753f}},
+    {584, 20469, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {584, 20469, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {584, 20469, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {584, 20469, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {585, 20475, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {585, 20475, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {585, 20475, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {585, 20475, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {586, 20481, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {586, 20481, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {586, 20481, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {586, 20481, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {587, 1870, {6.94950008f, -187.68670654f, -3.73419976f, 5.35570002f, -189.05679321f, -4.89719963f}},
+    {587, 20487, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {587, 20487, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {587, 20487, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {587, 20487, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {588, 20493, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {588, 20493, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {588, 20493, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {588, 20493, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {589, 20499, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {589, 20499, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {589, 20499, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {589, 20499, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {590, 20505, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {590, 20505, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {590, 20505, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {590, 20505, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {591, 20511, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {591, 20511, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {591, 20511, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {591, 20511, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {592, 20517, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {592, 20517, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {592, 20517, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {592, 20517, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+    {593, 20523, {-0.19427276f, -164.20523071f, 9.12757874f, -0.76658720f, -164.20507812f, 9.08339024f}},
+    {593, 20523, {-8.83097363f, -163.12374878f, -3.86629391f, -8.67505646f, -163.07673645f, -4.65781975f}},
+    {593, 20523, {0.07143485f, -160.64932251f, -14.33178139f, 0.50831920f, -160.64958191f, -14.30888462f}},
+    {593, 20523, {8.72207451f, -163.12339783f, -3.86590862f, 8.79807186f, -163.15655518f, -3.05899143f}},
+
+  };
+  thread_local std::vector<uint8_t> v;
+  uint32_t step=0;
+  if(!bd::gpu::SvrReadStream0Vertices(dev,0,2,v,step)||step<12||v.size()<step+12)return false;
+  float pts[6];std::memcpy(pts,v.data(),12);std::memcpy(pts+3,v.data()+step,12);
+  for(const auto& marker:known)if(marker.n==count){
+    float scale=pts[1]/marker.pos[1];
+    if(!(scale>.85f && scale<1.15f))continue;
+    int j=0;while(j<6 && std::abs(pts[j]-marker.pos[j]*scale)<.004f)++j;
+    if(j!=6)continue;
+    const unsigned bit=1u<<(marker.actor-581);
+    const bool on=saku_walk::masked(marker.actor,bd::gpu::SvrFrameIndex());
+    auto& wrist = wrists[marker.actor - 581];
+    wrist.maskFrame = bd::gpu::SvrFrameIndex();
+    wrist.visible = on;
+    static thread_local unsigned seen[2]{};
+    if(!(seen[on]&bit)){seen[on]|=bit; BD_INFO("[team] draw={} count={} on={}",marker.actor,count,on);}
+    return (count>=20451)!=on;
+  }
+  return false;
+}
+static bool SakuSkip(uint32_t dev,uint32_t count) {
+  if(CrewSkip(dev,count))return true;
+  switch(count){
+    case 10779: case 14877: case 15069: case 14973: case 15021: case 14205: case 20445: break;
+    default:return false;
+  }
+  struct Anchor { uint32_t count; float xyz[6]; };
+  static constexpr Anchor anchors[]={
+    {10779, {0.07577538f, -162.44352722f, 4.78502464f, -0.50275844f, -162.42272949f, 4.69016504f}},
+    {14877, {-6.77947617f, -170.35360718f, 2.92172289f, -8.08042908f, -170.72239685f, 1.66485631f}},
+    {15069, {3.95364738f, -172.60131836f, 7.32816362f, 2.80475259f, -172.28497314f, 7.51868773f}},
+    {14973, {8.99746799f, -175.21522522f, 0.46211487f, 8.99950695f, -174.64529419f, 1.66962230f}},
+    {15021, {10.02865982f, -179.29733276f, -0.45122585f, 9.75868988f, -178.11729431f, 0.27907497f}},
+    {14205, {3.55207396f, -184.29617310f, -7.67534637f, 4.56238461f, -184.08685303f, -6.44762754f}},
+    {20445, {-0.12707689f, -162.55316162f, 5.66960526f, -0.64879417f, -162.55207825f, 5.63326073f}},
+    {20445, {-7.86558819f, -161.82510376f, -5.21345758f, -7.72585583f, -161.78550720f, -5.86733341f}},
+    {20445, {0.11402570f, -159.74418640f, -13.85811043f, 0.50559694f, -159.74441528f, -13.83919716f}},
+    {20445, {7.86803198f, -161.82472229f, -5.21315289f, 7.93615341f, -161.85261536f, -4.54656553f}}
+  };
+  thread_local std::vector<uint8_t> v;
+  uint32_t step=0;
+  if(!bd::gpu::SvrReadStream0Vertices(dev,0,2,v,step)||step!=(count==20445?36u:56u)||v.size()<step+12)return false;
+  float p[6];std::memcpy(p,v.data(),12); std::memcpy(p+3,v.data()+step,12);
+  for(auto& a:anchors)if(a.count==count){
+    const float scale=p[1]/a.xyz[1];
+    if(!(scale>.85f && scale<1.15f))continue;
+    int j=0;while(j<6 && std::abs(p[j]-a.xyz[j]*scale)<.004f)++j;
+    if(j==6){
+      bool mask=saku_walk::hood(bd::gpu::SvrFrameIndex());
+      static thread_local int seen[2]={-1,-1}; auto& last=seen[count==20445];
+      if(last!=int(mask)){BD_INFO("[saku] hood={} count={}",mask,count); last=int(mask);}
+      return (count==20445)!=mask;
+    }
+  }
+  return false;
+}
+
 #include "ufc_nr10_probe.h"
 #include "ufc_photo.h"
 #include "ufc_resolve_writeback.h"
@@ -110,6 +237,96 @@ REXCVAR_DEFINE_BOOL(svr_edge_blur, false, "SvR",
 #include "gpu/format.h"
 #include "gpu/host_resource_heap.h"
 #include "gpu/output.h"
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+namespace bd::gpu::pride_lighting { void submitRig(VideoState&); bool replaceRoof(VideoState&,u32,u32,u32,u32); }
+namespace bd::gpu {
+extern thread_local bool cornerHand;
+// Stock corner staff 581..593. Both fighters and staff use the hand PS.
+// Match the indexed hand mesh, including its complete 56-byte vertex stream.
+static bool IsCornerHand(VideoState& s, u32 device, u32 count) {
+  if (count < 2270 || count > 2314 || !s.pixel_shader || !s.vertex_shader ||
+      !s.pixel_shader->shaderCacheEntry || !s.vertex_shader->shaderCacheEntry ||
+      s.pixel_shader->shaderCacheEntry->hash != 0x2F2A0C6C63D67480ull ||
+      s.vertex_shader->shaderCacheEntry->hash != 0x8C9EB1163FD143A4ull) return false;
+  u32 lo{}, hi{}, stride{};
+  if (!SvrStreamInfo(device, 0, lo, hi, stride) || stride != 56) return false;
+  const u32 bytes = hi & 0x03FFFFFCu;
+  if (bytes == 920 * 56) return count == 2286 || count == 2270;
+  if (bytes != 907 * 56) return false;
+  switch (count) {
+    case 2270: case 2274: case 2278: case 2279: case 2295: case 2297:
+    case 2301: case 2307: case 2309: case 2312: case 2314: return true;
+    default: return false;
+  }
+}
+// Learn a staff member's texture pair from their unique indexed forearm stream.
+// The hands are drawn before the arm. Require a prior frame of evidence and
+// a live mask decision in the same entrance. Unidentified parts stay stock.
+thread_local bool crewLight = false;
+static bool CrewWristLight(VideoState& s, u32 dev, u32 count, bool hand) {
+  if (!hand && (count > 1400 || !s.pixel_shader || !s.vertex_shader ||
+      !s.pixel_shader->shaderCacheEntry || !s.vertex_shader->shaderCacheEntry ||
+      s.pixel_shader->shaderCacheEntry->hash != 0x6BAED0FBECA3DDDDull ||
+      s.vertex_shader->shaderCacheEntry->hash != 0x85FB61121E85E3A9ull)) return false;
+  const unsigned scene = saku_walk::scene.load();
+  if (!(scene & 12u) || saku_walk::nowMs() >= saku_walk::validUntil.load() ||
+      !s.textures[0] || !s.textures[1] || s.occlusion_counting) return false;
+  const auto frame = SvrFrameIndex();
+  const auto fits = [&](const CrewWrist& w) {
+    return w.generation == (scene >> 4) && w.visible && frame - w.maskFrame <= 1 &&
+           frame - w.armFrame <= 1 && w.base == s.textures[0] && w.normal == s.textures[1];
+  };
+  if (hand) {
+    for (const auto& w : wrists) if (fits(w)) return true;
+    return false;
+  }
+  struct Arm { unsigned actor, vertices, indices; };
+  static constexpr Arm arms[] = {
+    {581, 386, 1113},
+    {582, 268, 736},
+    {582, 194, 557},
+    {583, 392, 1119},
+    {584, 352, 993},
+    {585, 378, 1063},
+    {586, 389, 1100},
+    {587, 406, 1132},
+    {588, 267, 725},
+    {588, 385, 1084},
+    {589, 473, 1355},
+    {590, 383, 1098},
+    {591, 467, 1293},
+    {592, 383, 1075},
+    {593, 406, 1106},
+  };
+  for (auto a : arms) if (count == a.indices) {
+    u32 lo{}, hi{}, stride{};
+    if (!SvrStreamInfo(dev, 0, lo, hi, stride) || stride != 56 ||
+        (hi & 0x03FFFFFCu) != a.vertices * 56) continue;
+    auto& w = wrists[a.actor - 581];
+    const bool apply = fits(w);
+    w.generation = scene >> 4;
+    w.base = s.textures[0];
+    w.normal = s.textures[1];
+    w.armFrame = frame;
+    return apply;
+  }
+  return false;
+}
+struct CornerHandScope {
+  VideoState& s;
+  bool saved = cornerHand, savedLight = crewLight;
+  CornerHandScope(VideoState& state, bool hand) : s(state) {
+    if (hand != saved) s.dirtyStates.pipelineState = true;
+    cornerHand = hand;
+  }
+  ~CornerHandScope() {
+    if (cornerHand != saved) s.dirtyStates.pipelineState = true;
+    crewLight = savedLight;
+    cornerHand = saved;
+  }
+};
+} // namespace bd::gpu
+#endif
 #include "gpu/shaders/shader_cache.h"
 
 namespace {
@@ -253,6 +470,7 @@ void DispatchDraw(u32 device_guest, u32 primitive_type, const char *name,
                           args.indexed ? args.startIndex : args.startVertex,
                           args.baseVertexIndex);
   // Photo mode dev extras (src/native/ufc_photo.cpp): face-bone log, hide, neutral face. Off in normal play.
+  if (args.indexed && SakuSkip(device_guest,args.vertexOrIndexCount)) return;
   if (bd::gpu::UfcPhotoDrawHook()) {
     bool skinned = false;
     if (const auto *decl = s.pipelineState.vertexDeclaration) {
@@ -393,6 +611,16 @@ void DispatchDraw(u32 device_guest, u32 primitive_type, const char *name,
 #if defined(SVR_NATIVE_RENDERER)
   s.vertex_id_base = args.indexed ? args.baseVertexIndex : static_cast<i32>(args.startVertex);
 #endif
+#if defined(SVR_NATIVE_RENDERER)
+  bd::gpu::kit::Scope kitDraw(s,args.indexed,args.vertexOrIndexCount,device_guest,args.startIndex);
+  if(kitDraw.skip){drawn=true;return;}
+#if defined(REBLUE_D3D12)
+  bd::gpu::CornerHandScope cornerScope(s, args.indexed && !args.startIndex && !args.baseVertexIndex &&
+      bd::gpu::IsCornerHand(s, device_guest, args.vertexOrIndexCount));
+  bd::gpu::crewLight = args.indexed && !args.startIndex && !args.baseVertexIndex &&
+      bd::gpu::CrewWristLight(s, device_guest, args.vertexOrIndexCount, bd::gpu::cornerHand);
+#endif
+#endif
   if (!bd::gpu::Video::FlushRenderStateLocked(device_guest)) {
     return; // FlushRenderState logs its own reason
   }
@@ -401,6 +629,13 @@ void DispatchDraw(u32 device_guest, u32 primitive_type, const char *name,
   if (!cmd_list)
     return;
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  if (args.indexed && !args.is_up && primitive_type==6 && args.vertexOrIndexCount<=3477 &&
+      bd::gpu::pride_lighting::replaceRoof(s,args.vertexOrIndexCount,device_guest,args.baseVertexIndex,args.startIndex)) {
+    drawn=true;
+    return;
+  }
+#endif
   bd::gpu::SvrZone zone_call(bd::gpu::SvrZoneId::kDrawCall);
   if (args.is_up)
     bd::gpu::SvrPerfCount(bd::gpu::SvrCount::kUpDraws, 1);
@@ -433,8 +668,20 @@ void DispatchDraw(u32 device_guest, u32 primitive_type, const char *name,
                 args.baseVertexIndex);
       }
     }
-    cmd_list->drawIndexedInstanced(args.vertexOrIndexCount, 1, args.startIndex,
-                                   args.baseVertexIndex, 0);
+    // A handled fighter draw replaces the guest draw, including on D3D12.
+#if defined(SVR_NATIVE_RENDERER)
+    const bool handled = kitDraw.submit(device_guest, args.startIndex, args.vertexOrIndexCount,
+                                        args.baseVertexIndex, primitive_type);
+#else
+    constexpr bool handled = false;
+#endif
+    if (!handled) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+      if (s.index_view.buffer.ref) bd::gpu::pride_lighting::submitRig(s);
+#endif
+      cmd_list->drawIndexedInstanced(args.vertexOrIndexCount, 1, args.startIndex,
+                                     args.baseVertexIndex, 0);
+    }
   } else {
     cmd_list->drawInstanced(args.vertexOrIndexCount, 1, args.startVertex, 0);
   }
@@ -982,7 +1229,7 @@ u32 D3DDevice_DrawVerticesUP_hook(u32 device_guest, u32 primitiveType,
 }
 
 // The streaming draw-up pair. Their recompiled bodies drive the PM4 ring buffer
-// reblue stubs out, so an unhooked BeginVertices spins endlessly in
+// reblue stubs out, so an unhooked BeginVertices spins forever in
 // D3DDevice_RingBufferFlush. EndVertices copies synchronously, so the grow-only
 // scratch is free again for the next BeginVertices.
 struct {

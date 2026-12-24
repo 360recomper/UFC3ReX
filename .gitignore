@@ -35,3 +35,7 @@ ufc3.toml
 /third_party/XenosRecomp/
 # Pipeline seed (shader content hashes only, no game data) ships with the native build
 !/config/native/pipelines_seed.bin
+
+# Support resources required by the offline launcher build
+!/launcher/Release/arena6/*.bin
+!/launcher/Release/vt_bg.bin

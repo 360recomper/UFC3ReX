@@ -10,6 +10,8 @@
 #include <rex/cvar.h>
 #include <rex/ppc/func.h>
 
+#include "card_belts.h"
+
 REXCVAR_DECLARE(bool, ufc3_career_hot_trace);
 
 // Career-length hooks (src/career_length.h, included by career_roster.h; defined before the end of the TU).
@@ -4714,7 +4716,7 @@ extern "C" REX_FUNC(sub_82308468) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3
 REX_EXTERN(__imp__sub_823085B0);
 extern "C" REX_FUNC(sub_823085B0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[948].fetch_add(1, std::memory_order_relaxed); __imp__sub_823085B0(ctx, base); }
 REX_EXTERN(__imp__sub_82308948);
-extern "C" REX_FUNC(sub_82308948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[949].fetch_add(1, std::memory_order_relaxed); __imp__sub_82308948(ctx, base); }
+extern "C" REX_FUNC(sub_82308948) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[949].fetch_add(1, std::memory_order_relaxed); const uint32_t card = ctx.r3.u32; __imp__sub_82308948(ctx, base); ufc3_belt_choice::ClearAll(base, card); }
 REX_EXTERN(__imp__sub_823089D0);
 extern "C" REX_FUNC(sub_823089D0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[950].fetch_add(1, std::memory_order_relaxed); __imp__sub_823089D0(ctx, base); }
 REX_EXTERN(__imp__sub_82308A00);
@@ -5491,10 +5493,8 @@ REX_EXTERN(__imp__sub_8231FA18);
 extern "C" REX_FUNC(sub_8231FA18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1336].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FA18(ctx, base); }
 REX_EXTERN(__imp__sub_8231FB00);
 extern "C" REX_FUNC(sub_8231FB00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1337].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FB00(ctx, base); }
-REX_EXTERN(__imp__sub_8231FC08);
-extern "C" REX_FUNC(sub_8231FC08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1338].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC08(ctx, base); }
-REX_EXTERN(__imp__sub_8231FC80);
-extern "C" REX_FUNC(sub_8231FC80) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1339].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FC80(ctx, base); }
+// sub_8231FC08: hooked in tour_cuts.h, which counts it here
+// sub_8231FC80: hooked in tour_cuts.h, which counts it here
 REX_EXTERN(__imp__sub_8231FCB4);
 extern "C" REX_FUNC(sub_8231FCB4) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1340].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FCB4(ctx, base); }
 REX_EXTERN(__imp__sub_8231FCB8);
@@ -5505,8 +5505,7 @@ REX_EXTERN(__imp__sub_8231FDF8);
 extern "C" REX_FUNC(sub_8231FDF8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1343].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FDF8(ctx, base); }
 REX_EXTERN(__imp__sub_8231FE20);
 extern "C" REX_FUNC(sub_8231FE20) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1344].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FE20(ctx, base); }
-REX_EXTERN(__imp__sub_8231FEA8);
-extern "C" REX_FUNC(sub_8231FEA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1345].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FEA8(ctx, base); }
+// sub_8231FEA8: hooked in tour_cuts.h, which counts it here
 REX_EXTERN(__imp__sub_8231FF18);
 extern "C" REX_FUNC(sub_8231FF18) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1346].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FF18(ctx, base); }
 REX_EXTERN(__imp__sub_8231FF68);
@@ -5515,8 +5514,7 @@ REX_EXTERN(__imp__sub_8231FFB0);
 extern "C" REX_FUNC(sub_8231FFB0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1348].fetch_add(1, std::memory_order_relaxed); __imp__sub_8231FFB0(ctx, base); }
 REX_EXTERN(__imp__sub_82320330);
 extern "C" REX_FUNC(sub_82320330) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1349].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320330(ctx, base); }
-REX_EXTERN(__imp__sub_823203D8);
-extern "C" REX_FUNC(sub_823203D8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1350].fetch_add(1, std::memory_order_relaxed); __imp__sub_823203D8(ctx, base); }
+// sub_823203D8: hooked in tour_cuts.h, which counts it here
 REX_EXTERN(__imp__sub_82320530);
 extern "C" REX_FUNC(sub_82320530) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1351].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320530(ctx, base); }
 REX_EXTERN(__imp__sub_823205C0);
@@ -5525,8 +5523,7 @@ REX_EXTERN(__imp__sub_82320820);
 extern "C" REX_FUNC(sub_82320820) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1353].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320820(ctx, base); }
 REX_EXTERN(__imp__sub_82320A88);
 extern "C" REX_FUNC(sub_82320A88) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1354].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320A88(ctx, base); }
-REX_EXTERN(__imp__sub_82320B08);
-extern "C" REX_FUNC(sub_82320B08) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1355].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320B08(ctx, base); }
+// sub_82320B08: hooked in tour_cuts.h, which counts it here
 REX_EXTERN(__imp__sub_82320CC0);
 extern "C" REX_FUNC(sub_82320CC0) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[1356].fetch_add(1, std::memory_order_relaxed); __imp__sub_82320CC0(ctx, base); }
 REX_EXTERN(__imp__sub_82320D90);
@@ -7577,7 +7574,7 @@ extern "C" REX_FUNC(sub_8234BA28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3
 REX_EXTERN(__imp__sub_8234BAA8);
 extern "C" REX_FUNC(sub_8234BAA8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2383].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BAA8(ctx, base); }
 REX_EXTERN(__imp__sub_8234BB78);
-extern "C" REX_FUNC(sub_8234BB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2384].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BB78(ctx, base); }
+extern "C" REX_FUNC(sub_8234BB78) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2384].fetch_add(1, std::memory_order_relaxed); const uint32_t card = ctx.r3.u32; __imp__sub_8234BB78(ctx, base); ufc3_belt_choice::ClearAll(base, card); }
 REX_EXTERN(__imp__sub_8234BC28);
 extern "C" REX_FUNC(sub_8234BC28) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2385].fetch_add(1, std::memory_order_relaxed); __imp__sub_8234BC28(ctx, base); }
 REX_EXTERN(__imp__sub_8234C1C8);

@@ -1,3 +1,4 @@
+#include "saku_walk.h"
 // Photo mode (native renderer only): a player feature plus dev extras for likeness work.
 //
 // PLAYER (--ufc3_photo_mode=true; the launcher's Settings > Photo mode). PHOTO-MODE.md is the player guide.
@@ -90,6 +91,30 @@
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "uuid.lib")
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+#include "pride_lighting_active.h"
+#include "decision.h"
+#include "walkout.h"
+#include "walkout_choices.h"
+#include "gp_open.h"
+#include "gp_camera.h"
+REXCVAR_DEFINE_BOOL(ufc3_gp_models, false, "ufc3", "Read the active fighter packs for the PRIDE GP opening");
+REXCVAR_DEFINE_BOOL(ufc3_gp_directed, false, "ufc3", "Use the opening camera sweep and roll call before the GP lineup");
+REXCVAR_DEFINE_BOOL(ufc3_gp_opening, false, "ufc3", "Opening lineup during the first PRIDE tournament or Event walkout at stock Saitama or PRIDE GP 2003 or PRIDE Octagon White in random lighting mode");
+REXCVAR_DEFINE_INT32(ufc3_walkout_stage_fx, 0, "ufc3", "Saitama and PRIDE Octagon White entrance options for random mode (add 1 sweeping beams, 2 camera flashes, 4 low fog, 8 varied flames)");
+REXCVAR_DEFINE_STRING(ufc3_walkout_overrides, "", "ufc3", "Random entrance exceptions by current fighter ID, e.g. 342=red:flames,302=auto:none");
+REXCVAR_DEFINE_BOOL(ufc3_walkout_pyro, true, "ufc3", "Allow random entrance effects, including fighter overrides, in mode 3");
+REXCVAR_DEFINE_INT32(ufc3_walkout_lights, 0, "ufc3", "Stock Saitama and PRIDE Octagon White entrance lights with arena lighting (0 off, 1 ice, 2 indigo, 3 random by bout)");
+REXCVAR_DEFINE_BOOL(ufc3_walkout_sparks, false, "ufc3", "Paired sparks on the wide stage cut in fixed modes 1 and 2");
+REXCVAR_DEFINE_BOOL(ufc3_decision_spots, false, "ufc3", "PRIDE decision lights on confirmed Saitama rings with arena lighting");
+#include "gp_provider.h"
+#include "wings_cards.h"
+REXCVAR_DEFINE_BOOL(ufc3_pride_wings, false, "ufc3", "Paired video screens on the stock Saitama and PRIDE Octagon White entrance stage");
+REXCVAR_DEFINE_BOOL(ufc3_pride_show, false, "ufc3", "PRIDE stage lights, ceremony screens, breaks and results with side screens enabled");
+REXCVAR_DEFINE_BOOL(ufc3_gp_long, false, "ufc3", "Extend only the first directed PRIDE GP presentation cut with the stage show");
+namespace bd::gpu::pride_lighting { extern std::atomic<bool> bypassArena; }
+namespace bd::gpu::skin_material { extern std::atomic<bool> bypass, bypassLight; }
+#endif
 REXCVAR_DEFINE_BOOL(ufc3_photo_mode, false, "ufc3",
                     "Photo mode (native renderer): in a live round L3+R3 / F6 freezes the fight, hides the HUD and "
                     "gives a free camera; A / F12 saves a PNG (PHOTO-MODE.md)");
@@ -1003,7 +1028,21 @@ void Toast(const std::string &text, double seconds = 3.0) {
   u.toast = text;
   u.toast_until = std::chrono::steady_clock::now() + std::chrono::milliseconds(int(seconds * 1000));
 }
+// A stale or skipped ceremony must never leave a black overlay on gameplay.
+std::atomic<uint64_t> gpCurtain{};
+unsigned CurtainSample() {
+  const auto value=gpCurtain.load();
+  return value && bd::gpu::walkout::gpMilliseconds()-(value>>9)<220 ? unsigned(value&511) : 0;
+}
+std::atomic<uint64_t> gpTitle{};
+uint64_t ActiveTitle(){
+  const auto ticket=gpTitle.load();
+  if(ticket && bd::gpu::walkout::gpMilliseconds()-(ticket>>8)<8500)return ticket;
+  return 0;
+}
 bool OverlayWanted() {
+  if(ActiveTitle())return true;
+  if (CurtainSample()) return true;
   if (g_help_on.load())
     return true;
   UiState &u = Ui();
@@ -1021,6 +1060,22 @@ class PhotoOverlay final : public rex::ui::ImGuiDialog {
       g_overlay_state.store(0);
       Close();
       return;
+    }
+    if(auto ticket=ActiveTitle()){
+      unsigned count=unsigned(ticket&255u);
+      static uint64_t lastTitle{};
+      if(ticket!=lastTitle){lastTitle=ticket;BD_INFO("[GP27] title drawn field={}",count);}
+      const float w=io.DisplaySize.x,h=io.DisplaySize.y;
+      if(w<32 || h<32)return;
+      const float t=float(bd::gpu::walkout::gpMilliseconds()-(ticket>>8))*.001f;
+      gp_open::drawTitle(count,t,w,h);
+      return;
+    }
+    if (unsigned curtain=CurtainSample(); curtain>1) {
+      ImGui::GetForegroundDrawList()->AddRectFilled(ImVec2(0,0),io.DisplaySize,IM_COL32(0,0,0,curtain-1));
+      static bool covered=false;
+      if (curtain==256 && !covered) BD_INFO("[GP21] full frame covered");
+      covered=curtain==256;
     }
     if (io.MouseWheel != 0.0f)
       g_wheel.fetch_add(int(io.MouseWheel * 120.0f));
@@ -1542,6 +1597,25 @@ void RunCommand(uint8_t *base, const std::string &line) {
   BD_INFO("[photo] command: {}", line);
   if (c == "enter") SetActive(base, true);
   else if (c == "exit") SetActive(base, false);
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  // A frozen A/B can only bypass a material already enabled at startup.
+  else if (c == "saitama" && Dev() && p.active && p.frozen && n == 3) {
+    bd::gpu::pride_lighting::compareOld.store(a[0] == 0);
+    bd::gpu::pride_lighting::compareRopeOff.store(a[1] == 0);
+  }
+  else if (c == "arena6" && Dev() && p.active && p.frozen && n == 2) {
+    bd::gpu::pride_lighting::bypassArena.store(a[0] == 0, std::memory_order_relaxed);
+    BD_INFO("[arena6] photo bypass={}", a[0] == 0);
+  }
+  else if (c == "light5" && Dev() && p.active && p.frozen && n == 2) {
+    bd::gpu::skin_material::bypassLight.store(a[0] == 0, std::memory_order_relaxed);
+    BD_INFO("[light5] photo bypass={}", a[0] == 0);
+  }
+  else if (c == "skin4" && Dev() && p.active && p.frozen && n == 2) {
+    bd::gpu::skin_material::bypass.store(a[0] == 0, std::memory_order_relaxed);
+    BD_INFO("[skin4] photo bypass={}", a[0] == 0);
+  }
+#endif
   else if (c == "freeze") p.frozen = n < 2 || a[0] != 0;
   else if (c == "hud") p.hud_hidden = !(n < 2 || a[0] != 0);
   else if (c == "reset") { p.need_capture = true; p.have_cam = false; }
@@ -2179,6 +2253,11 @@ std::string LayerName(uint8_t *base, uint32_t layer) {
 }  // namespace
 
 // ----------------------------------------------------------------------------------- hooks
+void gp_open::beginTitle(unsigned count){
+  if(count!=4 && count!=8 && count!=16)return;
+  if(!ActiveTitle())gpTitle.store((bd::gpu::walkout::gpMilliseconds()<<8)|count);
+  EnsureOverlay();
+}
 bool UfcPhotoOnPad(uint8_t *base, uint32_t user, uint32_t state) {
   if (!Enabled() || user != 0 || !state)
     return false;
@@ -2218,8 +2297,574 @@ bool UfcPhotoOnPad(uint8_t *base, uint32_t user, uint32_t state) {
   return true;
 }
 
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+static gp_open::Field OpeningField(uint8_t* base,uint32_t shotIndex) {
+  constexpr uint32_t settings=0x83541FE0;
+  const uint32_t mo=Load32(base,0x83574A00);
+  if (!Readable(base,mo,13)) return {};
+  if (base[mo+12]==11) {
+    const auto obj=Load32(base,0x8335E8AC);
+    if (shotIndex!=1 || !obj || !Readable(base,obj,576) || base[settings+0x32964]!=0 ||
+        base[settings+0x32922]!=1 || Load32(base,settings+0x32914)!=20 ||
+        !REXCVAR_GET(ufc3_gp_long) || !REXCVAR_GET(ufc3_gp_directed) || !REXCVAR_GET(ufc3_gp_models) ||
+        !REXCVAR_GET(ufc3_pride_wings) || !REXCVAR_GET(ufc3_pride_show)) return {};
+    auto f=gp_open::claimEvent(gp_open::reader(),obj+8,Load32(base,settings+20712),Load32(base,settings));
+    for(unsigned i=0;i<f.count;i++)gp_open::label(f.labels[i],gp_open::name(f.id[i]),f.id[i]);
+    if(f.count)BD_INFO("[Event opening] claimed field={} fights={}",f.generation,f.count/2);
+    return f;
+  }
+  if (base[mo+12]!=8) return {};
+  const uint32_t tour=Load32(base,0x8335D5B8);
+  if (!Readable(base,tour,4096)) return {};
+  const uint32_t bout=Load32(base,tour+12), size=Load32(base,tour+32);
+  if (REXCVAR_GET(ufc3_photo_trace)) BD_INFO("[GP] bout={} size={} pride={} gp={} final={}",bout,size,Load32(base,tour+20),Load32(base,settings+0x32930),Load32(base,settings+0x32934));
+  // The bracket advances its cursor when it starts the bout. First walkout observes 1.
+  if (!bout || !gp_open::allow(base[mo+12],Load32(base,settings+0x32914),bout-1u,Load32(base,tour+20),
+                      Load32(base,settings+0x32930),Load32(base,settings+0x32934),shotIndex)) return {};
+  auto f=gp_open::read(tour);
+  if (f.count!=gp_open::count(size)) return {};
+  // Start the extended roll only when the whole native draw is available.
+  if (REXCVAR_GET(ufc3_gp_models) && REXCVAR_GET(ufc3_gp_directed)) {
+    auto& r=gp_open::reader();
+    std::lock_guard guard(r.mutex);
+    if (!r.complete || r.complete->field.generation!=f.generation ||
+        r.complete->field.count!=f.count || std::memcmp(r.complete->field.id,f.id,sizeof(f.id))) {
+      BD_INFO("[GP20] incomplete model set, keeping native walkouts count={}",f.count);
+      return {};
+    }
+  }
+  const auto blue=Load32(base,settings+20712)/100u, red=Load32(base,settings)/100u;
+  const bool ok=gp_open::valid(f,blue,red);
+  for(uint32_t i=0;i<f.count;++i) {
+    auto name=ok ? gp_open::name(f.id[i]) : std::string{};
+    gp_open::label(f.labels[i],name,f.id[i]);
+    if(REXCVAR_GET(ufc3_photo_trace)) BD_INFO("[GP] slot={} record={} name='{}' ok={}",i,f.id[i],name,ok);
+  }
+  return ok ? f : gp_open::Field{};
+}
+// The renderer holds the camera by reference. At the next handoff, if the
+// script hasn't already advanced its pose, release our view before selection.
+struct CeremonyCamera {
+  uint32_t address{};
+  V3 pos{},row[3]{},last{},forward{};
+  void release(PPCContext& ctx,uint8_t* base,uint32_t cam) {
+    if (!address) return;
+    const bool same=address==cam;
+    address=0;
+    if (!same || !Readable(base,cam,576) || Load32(base,cam)!=0x82135438) return;
+    auto equal=[&](int offset,V3 a){return LoadF(base,cam+offset)==a.x &&
+      LoadF(base,cam+offset+4)==a.y && LoadF(base,cam+offset+8)==a.z;};
+    if (equal(80,last) && equal(64,forward))
+      WriteCameraValues(ctx,base,cam,row,pos,LoadF(base,cam+428));
+  }
+  void stage(PPCContext& ctx,uint8_t* base,uint32_t cam,bd::gpu::walkout::Sample& v) {
+    auto pose=gp_camera::path(uint32_t(v.step),v.seconds,v.entrants,v.tangent);
+    // Preserve the roll call and first half of the group view. Finish the
+    // reveal wide enough for both displays, only when the extension is on.
+    if (v.directed==2 && v.step==1 && v.tangent>.1f) {
+      // Start each pairing with both portrait boards visible, then push in to the spotlight.
+      const float a=std::clamp((v.seconds-.50f)/5.05f,0.f,.99999f)*(v.entrants/2);
+      const int pair=int(a);
+      const float u=a-pair;
+      const float dolly=REXCVAR_GET(ufc3_gp_long)
+          ? gp_camera::ease((u-.13f)/.31f)*(1-gp_camera::ease((u-.79f)/.21f))
+          : gp_camera::ease((u-.40f)/.21f)*(1-gp_camera::ease((u-.79f)/.18f));
+      const float offset=(2*pair+1-int(v.entrants)/2)*(v.entrants==4?189.f:100.f);
+      // Leave complete pairs on either side of the aisle, including odd cards.
+      const float edge=(v.entrants&2)?300.f:400.f;
+      const float x=offset+(v.entrants>8 && std::abs(offset)>edge?std::copysign(550.f-edge,offset):0.f);
+      // Keep the two faces in the same frame while the camera crosses the aisle.
+      const float drift=gp_camera::ease((u-.38f)/.44f)-.5f;
+      const float focus=x+drift*(v.entrants==4?18.f:12.f);
+      // Interpolate magnification to spread the last metres of the move across the shot.
+      const float close=v.entrants==4?104.f:86.f;
+      const float width=1096.f*std::pow(close/1096.f,dolly);
+      const float travel=(1096.f-width)/(1096.f-close);
+      // Approach from the aisle, then track across the two keys at chest height.
+      const float side=x<0.f?1.f:-1.f;
+      const float truck=side*travel*((.105f-.12f*drift)*close/v.tangent);
+      const float aimHeight=v.entrants==4?268.f:278.f;
+      // Clear the overhead fixture on the two center pair close-ups.
+      const bool center=v.models==2 ? std::abs(x)<=200.f : v.entrants==16 && (pair==3 || pair==4);
+      const float eyeLift=center ? 105.f*travel*travel : 0.f;
+      pose={focus*travel+truck,643-424*travel+eyeLift,-3750.f+width/v.tangent,focus*travel,609+(aimHeight-609)*travel};
+    }
+    if (v.step==2 && v.directed==2 && v.tangent>.1f) {
+      // Hold the complete row in frame, then crane up to both displays.
+      const float lift=gp_camera::ease((v.seconds-1.35f)/3.12f);
+      const float row=v.entrants>=14?610.f:v.entrants>8?490.f:v.entrants==2?190.f:318.f;
+      pose={-.095f*row*(1.f-lift)/v.tangent,296.f+412.f*lift,-3750.f+(row+(1128.f-row)*lift)/v.tangent,
+            0.f,292.f+300.f*lift};
+    } else if (v.step==2 && REXCVAR_GET(ufc3_pride_wings) && v.tangent>.1f) {
+      const float t=gp_camera::ease((v.seconds-1.45f)/1.83f);
+      pose.x*=1-t;
+      pose.z+=t*(-3750.f+984.f/v.tangent-pose.z);
+    }
+    address=cam;
+    auto vec=[](const float* p){return V3{p[0],p[1],p[2]};};
+    pos=vec(v.eye); row[0]=vec(v.right); row[1]=vec(v.down); row[2]=vec(v.forward);
+    last={pose.x,pose.y,pose.z};
+    forward=Norm(V3{pose.aimX,pose.aimY,-3750}-last);
+    V3 right=Norm(Cross(forward,V3{0,1,0}));
+    V3 view[3]{right,Norm(Cross(forward,right)),forward};
+    WriteCameraValues(ctx,base,cam,view,last,LoadF(base,cam+428));
+    auto put=[](float* p,V3 a){p[0]=a.x;p[1]=a.y;p[2]=a.z;};
+    put(v.eye,last);put(v.right,view[0]);put(v.down,view[1]);put(v.forward,view[2]);
+    // Keep broadcast keys in front of the set throughout the directed push.
+    const float overlay=(v.directed==2 && v.step==1)?60.f:205.f;
+    v.plane=LoadF(base,cam+216)+LoadF(base,cam+232)/overlay;
+  }
+};
+static thread_local CeremonyCamera ceremony;
+// The roster record stores the same flag index as the tale of the tape.
+static unsigned WingFlag(uint8_t* base,uint32_t id) {
+  // The expanded roster uses the system heap below the camera pointer
+  // range. Validate its own allocation without relaxing any camera checks.
+  auto rosterRange=[&](uint32_t p,uint32_t bytes){
+    if(p<0x10000u || p>0xefffffffu-bytes)return false;
+    MEMORY_BASIC_INFORMATION r{};
+    if(!VirtualQuery(base+p,&r,sizeof r) || r.State!=MEM_COMMIT ||
+        (r.Protect&(PAGE_GUARD|PAGE_NOACCESS)))return false;
+    return base+p+bytes<=static_cast<uint8_t*>(r.BaseAddress)+r.RegionSize;
+  };
+  uint32_t db=Load32(base,0x83576FC8);
+  if (!rosterRange(db,4))return 0;
+  uint32_t table=Load32(base,db);
+  if (!rosterRange(table,16))return 0;
+  unsigned n=Load32(base,table);
+  if (!n || n>4096 || !rosterRange(table,16+n*276))return 0;
+  for(unsigned i=0;i<n;++i){
+    uint32_t record=table+16+i*276;
+    if ((Load32(base,record)>>16)!=id)continue;
+    const unsigned flag=base[record+0x56]&63;
+    // PT roster tot_flag 044 is Suriname. PRD_winflag stores it at 042.
+    // Keep unrelated slots, replaced fighters and other roster packs intact.
+    if(id==343 && flag==44 && gp_open::name(id)=="Melvin Manhoef")return 42;
+    return flag;
+  }
+  return 0;
+}
+static thread_local uint32_t announcedMatch{};
+// Active round seconds only: logo 30, fade 1, cards 20, fade 1.
+static float WingCardMix(float elapsed) {
+  if (!(elapsed > 0.f) || !std::isfinite(elapsed)) return 0.f;
+  const float t=std::fmod(elapsed,52.f);
+  const float x=std::clamp(t<31.f?t-30.f:52.f-t,0.f,1.f);
+  return x*x*(3.f-2.f*x);
+}
+static void WingView(uint8_t* base,uint32_t match,const bd::gpu::walkout::Sample& v,int event,const gp_open::EventTitle& title) {
+  using namespace bd::gpu::wings;
+  constexpr uint32_t settings=0x83541FE0;
+  Cue cue{};
+  cue.white=v.white;
+  cue.event=event;
+  if (!match || !Readable(base,match,kMatchSize) || base[settings+0x32922]!=1){
+    post(cue);return;
+  }
+  const int phase=int(Load32(base,match+kMatchPhase));
+  const bool pre=phase==-1 && !Load32(base,match+732) && !Load32(base,match+15832);
+  const bool show=REXCVAR_GET(ufc3_pride_show);
+  const bool lineup=v.directed==2 && v.entrants>=(v.models==2?2u:4u) && v.entrants<=16 && v.records[0];
+  if(event && pre && !((event==56 && lineup) || (v.step>=2 && v.level>0))){
+    // Preserve the existing opening before live round cues take over.
+    if(show)(void)cards();
+    if(show){
+      cue.mode=Opening;
+      cue.color=fightPalette(event,false);
+      cue.fx=REXCVAR_GET(ufc3_walkout_stage_fx)&15;
+    }
+    post(std::move(cue));return;
+  }
+  if(!pre && !show){post(cue);return;}
+  const uint32_t blue=Load32(base,settings+20712)/100u,red=Load32(base,settings)/100u;
+  auto& reader=cards();
+  if (!blue || !red || blue>=9999 || red>=9999){post(cue);return;}
+  auto panels=[&](unsigned a,unsigned b){
+    reader.queue(a,b);
+    static thread_local Panel cache[2]{};
+    static thread_local uint32_t priorMatch{};
+    for(unsigned i=0;i<2;++i){
+      auto& c=cache[i];
+      auto id=i?b:a;
+      if(priorMatch!=match || id!=c.id){
+        c={};c.id=id;
+        uint32_t text[4]{};
+        gp_open::label(text,gp_open::name(id),id);
+        std::memcpy(c.name.data(),text,16);
+        c.flagId=WingFlag(base,id);c.nation=caption(country(c.flagId));
+        if(!c.nation[3])c.flagId=0;
+      }
+      cue.panels[i]=c;
+      cue.panels[i].portrait=reader.get(i,id);
+    }
+    priorMatch=match;
+    cue.id=a;
+  };
+  cue.fx=REXCVAR_GET(ufc3_walkout_stage_fx)&15;
+  if(!pre){
+    cue.mode=interlude(phase,Load32(base,match+732),LoadF(base,match+kMatchClock));
+    const unsigned win=Load32(base,match+14928);
+    if(phase==315 || phase==215){
+      const uint32_t mo=Load32(base,0x83574A00),tour=Load32(base,0x8335D5B8);
+      bool final=!v.white && Readable(base,mo,13) && base[mo+12]==8 && Readable(base,tour,4096) &&
+        finalBout(base[mo+12],Load32(base,tour+20),Load32(base,settings+0x32930),
+                  Load32(base,settings+0x32934),Load32(base,tour+32),Load32(base,tour+12));
+      cue.mode=result(phase,Load32(base,match+14920),win,announcedMatch==match,final);
+      if(phase==315 && !cue.mode)cue.mode=Hold;
+    }
+    if(cue.mode==Interval || cue.mode==Winner || cue.mode==Champion){
+      panels(blue,red);
+      if(cue.mode!=Interval){
+        cue.panels[0]=cue.panels[1]=cue.panels[win==0?1:0];
+        cue.id=cue.panels[0].id;
+      }
+    }
+    if(cue.mode==Fight){
+      cue.color=fightPalette(event,v.white);
+      const float elapsed=LoadF(base,match+kMatchClock)/60.f; // guest clock ticks, independent of render FPS
+      if(elapsed>=28.f)reader.queue(blue,red);
+      const float mix=WingCardMix(elapsed);
+      if(mix>0.f){
+        panels(blue,red);
+        // Never show a half-loaded matchup.
+        if(cue.panels[0].portrait && cue.panels[1].portrait)cue.accent=mix;
+      }
+      static thread_local bool showing=false;
+      if(showing!=(cue.accent>0.f)){
+        showing=cue.accent>0.f;
+        REXLOG_INFO("[wings] rotation cards={} seconds={:.3f} event={} pair={}/{}",showing,elapsed,event,blue,red);
+      }
+    }
+    post(std::move(cue));return;
+  }
+  if(lineup){
+    cue.local=v.seconds;
+    if(v.models==2){
+      cue.fx|=32u;
+      std::memcpy(cue.eventName.data(),title.line[0],16);
+      // Pair portraits use per-panel labels. No opponent label in these modes.
+      std::memcpy(cue.opponent.data(),title.line[1],16);
+    }
+    if(v.step==1){
+      if(v.seconds<.50f){cue.mode=Intro;reader.queue(v.records[0],v.records[1]);}
+      else{
+        const float a=std::clamp((v.seconds-.50f)/5.05f,0.f,.99999f)*(v.entrants/2);
+        const unsigned i=2*unsigned(a);
+        cue.accent=a-uint32_t(a);cue.mode=Pair;panels(v.records[i],v.records[i+1]);
+      }
+    }else{cue.mode=Panorama;reader.queue(blue,red);}
+    post(std::move(cue));return;
+  }
+  reader.queue(blue,red);
+  cue.mode=show?Opening:House;
+  if(show)cue.color=fightPalette(0,v.white);
+  if(v.level>0){
+    const auto soloColor=uint32_t(v.palette>8?v.palette-8:v.palette);
+    if(!show)cue.color=soloColor;
+    const bool gp=v.entrants && (v.step==2 || v.directed);
+    if(gp){
+      cue.mode=3;cue.color=soloColor;
+      unsigned slot=0;
+      if(v.step==1){
+        float x=std::clamp((v.seconds-.26f)/5.24f,0.f,1.f)*(v.entrants-1);
+        slot=unsigned(x+.5f)&~1u;
+      }
+      if(slot+1<v.entrants && v.entrants<=16){
+        std::memcpy(cue.name.data(),v.labels[slot],16);
+        std::memcpy(cue.opponent.data(),v.labels[slot+1],16);
+      }
+    } else if(v.step>=2){
+      cue.mode=Single;cue.color=soloColor;cue.id=v.red?red:blue;
+      static thread_local uint32_t prev{},prevMatch{};
+      static thread_local Label name{},nation{};
+      static thread_local unsigned flag{};
+      if(prev!=cue.id || prevMatch!=match){
+        prev=cue.id;prevMatch=match;
+        uint32_t text[4]{};
+        auto full=gp_open::name(cue.id);
+        gp_open::label(text,full,cue.id);
+        std::memcpy(name.data(),text,16);
+        flag=WingFlag(base,cue.id);
+        auto countryName=country(flag);
+        nation=caption(countryName);
+        BD_INFO("[wings] fighter={} name='{}' nation='{}' red={}",cue.id,full,countryName,bool(v.red));
+      }
+      cue.flagId=nation[3]?flag:0;
+      cue.name=name;cue.nation=nation;cue.portrait=reader.get(v.red?1:0,cue.id);
+    }
+  }
+  post(std::move(cue));
+}
+static void WalkoutView(PPCContext& ctx,uint8_t* base, uint32_t cam, int palette) {
+  using namespace bd::gpu::walkout;
+  const auto now = Clock::now();
+  const uint32_t m = Load32(base,kMatchPtr);
+  Sample v{};
+  int step = -1;
+  static thread_local Entrance plan;
+  using bd::gpu::pride_lighting::Look;
+  const Look venue=bd::gpu::pride_lighting::entranceLook();
+  static thread_local Look previousVenue=Look::Stock;
+  const int event=bd::gpu::pride_lighting::exhibitionEvent(venue);
+  const bool openingAllowed=bd::gpu::pride_lighting::stockOpening(venue,event) ||
+      (event==56 && venue==Look::GP) || (venue==Look::White && bd::gpu::pride_lighting::loadedWhite.load());
+  static thread_local int previousEvent{};
+  v.white=venue==Look::White;
+  static thread_local gp_open::Field opening;
+  static thread_local int finale=-1;
+  static thread_local bool checked=false;
+  // End the presentation at the ring cut, or invalidate on a skip directly
+  // to gameplay. Rematches can reuse both the match and script addresses.
+  if (plan.match && (palette!=3 || venue==Look::Stock || previousVenue!=venue || previousEvent!=event ||
+      m!=plan.match || !Readable(base,m,kMatchSize) || Load32(base,m+kMatchPhase)!=0xFFFFFFFFu ||
+      Load32(base,m+15832)!=0 || (shot.script==plan.script && shot.index>=15))) {
+    plan.reset();
+    checked=false;
+    opening={};
+  }
+  // Match the active script with its observed camera ranges. Allocation order can vary.
+  previousVenue=venue;previousEvent=event;
+  if ((palette >= 1 && palette <= 3) && venue!=Look::Stock &&
+      m && m == shot.match && shot.script && cam &&
+      now-shot.stamp < std::chrono::milliseconds(120) && base[0x83541FE0+0x32922]==1 &&
+      Readable(base,m,kMatchSize) && Load32(base,m+kMatchPhase)==0xFFFFFFFFu &&
+      Load32(base,m+732)==0 && Load32(base,m+15832)==0 &&
+      Readable(base,cam,576) && Load32(base,cam)==0x82135438) {
+    const float fov = LoadF(base,cam+428);
+    for (int i=0; i<3; ++i) {
+      v.eye[i]=LoadF(base,cam+80+i*4);
+      v.right[i]=LoadF(base,cam+32+i*4);
+      v.down[i]=LoadF(base,cam+48+i*4);
+      v.forward[i]=LoadF(base,cam+64+i*4);
+    }
+    step=bd::gpu::walkout::select(shot.index,v.eye[0],v.eye[1],v.eye[2],fov);
+    v.tangent=std::tan(fov*.5f);
+    const float range=step==1 ? 1150.f : step==2 ? 900.f : step==3 ? 226.f : 410.f;
+    v.plane=LoadF(base,cam+216)+LoadF(base,cam+232)/range;
+    v.seconds=shot.tick/30.f;
+    if(step==1 && roll.match==m && roll.script==shot.script && !roll.skip && roll.elapsed<roll.duration()+1.0)
+      v.seconds=roll.seconds();
+    v.level=envelope(step,v.seconds);
+    v.step=float(step);
+    v.palette=float(palette);
+    v.red=shot.index>=10 ? 1.f : 0.f;
+    if (palette==3 && step>0) {
+      const int fx=REXCVAR_GET(ufc3_walkout_stage_fx);
+      v.stageFx=fx>=0 && fx<=15 ? uint32_t(fx) : 0u;
+      if (!plan.current(m,shot.script)) {
+        checked=false;
+        finale=-1;
+        opening={};
+        // The confirmed corner record stores fighter ID * 100 plus attire.
+        constexpr uint32_t settings=0x83541FE0;
+        const auto red=Load32(base,settings)/100u;
+        const auto blue=Load32(base,settings+20712)/100u;
+        // The presentation owns this generator. Never consume game RNG.
+        static thread_local std::minstd_rand rng(uint32_t(Clock::now().time_since_epoch().count()));
+        plan={m,shot.script,choose(REXCVAR_GET(ufc3_walkout_overrides),blue,red,
+                                 REXCVAR_GET(ufc3_walkout_pyro),rng)};
+        const auto& b=plan.pair.blue;
+        const auto& r=plan.pair.red;
+        if (REXCVAR_GET(ufc3_photo_trace) || plan.pair.rejected || plan.pair.conflict)
+          BD_INFO("[P5] plan blue={} {} {} red={} {} {} invalid={} conflict={}",
+                  blue,colors[b.color],effects[b.pyro],red,colors[r.color],effects[r.pyro],
+                  plan.pair.rejected,plan.pair.conflict);
+      }
+      const auto& look=plan.look(v.red!=0);
+      // Reserve 1 and 2 for the original fixed shader paths.
+      v.palette=float(8+look.color);
+      v.burst=step==2 ? float(look.pyro) : 0.f;
+      const bool directed=REXCVAR_GET(ufc3_gp_directed);
+      if (((step==2 && shot.index==2) || (directed && step==1 && shot.index==1)) &&
+          openingAllowed && REXCVAR_GET(ufc3_gp_opening) && !P().active && !P().restore_cam) {
+        if (!checked) {
+          skippedScript=skippedMatch=0;
+          opening=OpeningField(base,shot.index); checked=true;
+        }
+        if (skippedScript==shot.script && skippedMatch==m) opening={};
+        if (step==2 && directed && REXCVAR_GET(ufc3_gp_long) && REXCVAR_GET(ufc3_gp_models)
+            && REXCVAR_GET(ufc3_pride_wings) && REXCVAR_GET(ufc3_pride_show)) opening={};
+        v.entrants=opening.count;
+        if (v.entrants) std::memcpy(v.labels,opening.labels,sizeof(v.labels));
+        if (directed && v.entrants && v.seconds>=0.f && v.seconds<(step==1 && roll.script==shot.script && roll.match==m && !roll.skip ? gpWideSeconds+1. : 12.)) {
+          // A randomly quiet entrance can still have the GP finale. Never override
+          // either the master switch or an explicit per-fighter no-pyro preference.
+          if ((step==2 || (step==1 && REXCVAR_GET(ufc3_gp_long))) && !v.burst && REXCVAR_GET(ufc3_walkout_pyro)) {
+            if (finale<0) {
+              constexpr uint32_t settings=0x83541FE0;
+              const auto explicitLooks=parse(REXCVAR_GET(ufc3_walkout_overrides),
+                  Load32(base,settings+20712)/100u,Load32(base,settings)/100u);
+              finale=explicitLooks.blue.pyro!=0;
+            }
+            if (step==2 && finale) v.burst=2;
+          }
+          v.directed=1;
+          if(REXCVAR_GET(ufc3_pride_wings) && REXCVAR_GET(ufc3_pride_show) && REXCVAR_GET(ufc3_gp_models)){
+            v.directed=2;
+            if(step==1 && REXCVAR_GET(ufc3_gp_long)){
+              if(roll.script!=shot.script || roll.match!=m || shot.tick<roll.tick ||
+                 now-roll.stamp>std::chrono::milliseconds(450))roll={};
+              if(roll.script && !roll.skip)roll.elapsed+=std::clamp(std::chrono::duration<double>(now-roll.stamp).count(),0.,.12);
+              roll.pairs=v.entrants/2;
+              roll.script=shot.script;roll.match=m;roll.stamp=now;roll.tick=shot.tick;
+              v.seconds=roll.seconds();
+              // Complete the wide before releasing event 2001 to the native announcer.
+              if(roll.elapsed>=roll.reveal()){
+                v.step=2;
+                v.burst=float(look.pyro);
+                if(!v.burst && finale>0)v.burst=2;
+              }
+            }
+          }
+            if (REXCVAR_GET(ufc3_gp_models)) {
+              const auto modePtr=Load32(base,0x83574A00);
+              v.models=Readable(base,modePtr,13) && base[modePtr+12]==11 ? 2u : 1u;
+              v.generation=opening.generation;
+              std::memcpy(v.records,opening.id,sizeof(v.records));
+            }
+          v.level=1.f;
+          ceremony.stage(ctx,base,cam,v);
+          if(REXCVAR_GET(ufc3_photo_trace) && (shot.tick<=1.1f || std::fmod(shot.tick,30.f)<.6f))
+            BD_INFO("[GP8] cut={} sec={:.2f} count={} eye={:.1f} {:.1f} {:.1f} lens={:.3f}",step,v.seconds,v.entrants,v.eye[0],v.eye[1],v.eye[2],fov);
+        }
+      }
+      // Bit 4 is shared with the GP clock only in mutually exclusive shots.
+      if(!v.entrants && step==2 && look.shells) v.stageFx|=16u;
+    } else {
+      v.burst=step==2 && REXCVAR_GET(ufc3_walkout_sparks) ? 1.f : 0.f;
+    }
+  }
+  static thread_local int prior=-1;
+  if (step!=prior && REXCVAR_GET(ufc3_photo_trace))
+    BD_INFO("[P5] shot={} step={} tick={:.2f} cam={:08X} palette={} red={} selected={} pyro={} xyz={:.1f},{:.1f},{:.1f}",
+      shot.index,step,shot.tick,cam,palette,int(v.red),int(v.palette>8?v.palette-8:v.palette),int(v.burst),v.eye[0],v.eye[1],v.eye[2]);
+  prior=step;
+  // Keep the hood through the second walk and corner introductions.
+  // Drop it on the first live frame, skip to gameplay or change of bout.
+  static thread_local uint32_t hoodMatch{},hoodOffset{};
+  const bool beforeBell=m && Readable(base,m,kMatchSize) && Load32(base,m+kMatchPhase)==0xFFFFFFFFu &&
+    !Load32(base,m+732) && !Load32(base,m+15832) && base[0x83541FE0+0x32922]==1;
+  if(!beforeBell || hoodMatch!=m || Load32(base,0x83541FE0u+hoodOffset)/100u!=335)hoodMatch=0;
+  if(beforeBell && step>=2 && !v.entrants && !v.directed &&
+     Load32(base,0x83541FE0u+(v.red?0u:20712u))/100u==335){
+    hoodMatch=m;
+    hoodOffset=v.red?0u:20712u;
+  }
+  saku_walk::set(hoodMatch!=0);
+  static thread_local unsigned crewMatch=0,crewScript=0,crewGen=0,crewFlags=0,crewLast=0;
+  const auto redCrewId=Load32(base,0x83541FE0u)/100,blueCrewId=Load32(base,0x83541FE0u+20712)/100;
+  auto sak=[](unsigned id){return id==335||id==339;};
+  const unsigned flags=(sak(blueCrewId)?4:0)|(sak(redCrewId)?8:0);
+  if(!beforeBell || !flags || v.entrants || v.directed || m!=crewMatch || flags!=crewFlags ||
+     (step>=1 && (shot.script!=crewScript || shot.index<crewLast))){
+    crewMatch=0;crewLast=0;
+  }
+  if(beforeBell && flags && !v.entrants && !v.directed && step>=1){
+    if(!crewMatch){crewMatch=m;crewScript=shot.script;crewFlags=flags;++crewGen;}
+    crewLast=shot.index;
+  }
+  const unsigned capture=step==6?(shot.index==6?1u:shot.index==14?2u:0u):0u;
+  saku_walk::validUntil.store(crewMatch?saku_walk::nowMs()+350:0);
+  saku_walk::scene.store(crewMatch?(crewGen<<4)|flags|capture:0);
+  audienceView(v,roll.skip);
+  static thread_local uint32_t wideMatch{},wideScript{};
+  static thread_local float motionBase{};
+  static thread_local Clock::time_point wideStamp{};
+  const bool ceremonyModel=v.directed==2 && v.models && !v.red && !roll.skip;
+  if (ceremonyModel && step==1) motionBase=roll.script ? float(roll.elapsed) : v.seconds;
+  if (ceremonyModel) {
+    const float local=step==1 ? motionBase : motionBase+v.seconds;
+    v.stageFx|=uint32_t(local*1000.f)<<4;
+  }
+  const bool wide=ceremonyModel && v.step==2;
+  if (wide && v.seconds>=(step==1?float(gpWideSeconds-1.0):3.70f)) {
+    wideMatch=m; wideScript=shot.script; wideStamp=now;
+  }
+  const bool entrance=step==(REXCVAR_GET(ufc3_gp_long)?2:3) && !v.red && m && m==wideMatch && shot.script==wideScript &&
+      !skippedScript && now-wideStamp<std::chrono::milliseconds(1200) && v.seconds<.74f;
+  if (!wide && !entrance) wideMatch=wideScript=0;
+  if (wide || entrance) {
+    const float fadeAt=step==1?float(gpWideSeconds-1.75):2.96f;
+    const float alpha=wide ? ease((v.seconds-fadeAt)/.82f) : 1.f-ease((v.seconds-.02f)/.46f);
+    gpCurtain.store((gpMilliseconds()<<9)|(1u+uint32_t(alpha*255.f+.5f)));
+    if (wide && v.seconds<fadeAt) EnsureOverlay();
+  } else gpCurtain.store(0);
+  if(step!=1 || v.directed!=2 || !REXCVAR_GET(ufc3_gp_long))roll={};
+  if ((venue!=Look::Stock || event) && REXCVAR_GET(ufc3_pride_wings)) WingView(base,m,v,event,opening.title);
+  else if (openingAllowed && REXCVAR_GET(ufc3_gp_opening)) (void)bd::gpu::wings::cards();
+  if (v.level>0) {
+    std::lock_guard guard(lock);
+    sample=v;sampleEvent=event;
+    stamp=now;
+  }
+  active.store(v.level>0);
+}
+
+static void DecisionView(uint8_t* base, uint32_t cam) {
+  using namespace bd::gpu;
+  using namespace decision;
+  using Clock = std::chrono::steady_clock;
+  static thread_local Cue cue;
+  static thread_local Clock::time_point previous;
+  const auto now = Clock::now();
+  const float dt = std::clamp(std::chrono::duration<float>(now-previous).count(),0.f,.07f);
+  previous = now;
+  const auto old = cue.state;
+  decision::Input in{};
+  const uint32_t m = Load32(base,kMatchPtr);
+  const bool ring=pride_lighting::presentationRing(pride_lighting::active.load());
+  const bool whiteResult=pride_lighting::loadedWhite.load() && REXCVAR_GET(ufc3_pride_show) && REXCVAR_GET(ufc3_pride_wings);
+  if (m && (ring || whiteResult) && Readable(base,m,kMatchSize) &&
+      Load32(base,m+kMatchPhase)==315 && Readable(base,cam,576)) {
+    in = {true, REXCVAR_GET(ufc3_decision_spots) || (REXCVAR_GET(ufc3_pride_show) && REXCVAR_GET(ufc3_pride_wings)), m, lineupMatch.load(),
+          base[0x83541FE0+0x32922],315,Load32(base,m+14920),Load32(base,m+14924),
+          Load32(base,m+14928),Load32(base,m+14944),
+          LoadF(base,cam+80),LoadF(base,cam+84),LoadF(base,cam+88),LoadF(base,cam+428)};
+  }
+  const float observed = cue.step(in,dt);
+  announcedMatch=cue.state==Cue::Release || cue.state==Cue::Done ? in.match : 0;
+  const float level=ring && REXCVAR_GET(ufc3_decision_spots)?observed:0;
+  if (cue.state != old && REXCVAR_GET(ufc3_photo_trace))
+    BD_INFO("[P7] state={} level={:.3f} match={:08X} armed={:08X} rule={} phase={} type={} reason={} winner={} code={} cam={:.2f},{:.2f},{:.2f} fov={:.4f}",
+      int(cue.state),level,in.match,in.armed,in.rule,in.phase,in.type,in.reason,in.winner,in.code,in.x,in.y,in.z,in.fov);
+  if (level>0) {
+    const float zoom = in.wide() ? 270.f/in.z : 1.f;
+    const float plane = in.wide() ? LoadF(base,cam+216)+LoadF(base,cam+232)/(in.z+68.f) : .9948f;
+    std::lock_guard lock(guard);
+    light = {level,zoom,plane,cue.state==Cue::Release ? 1.f : 0.f};
+    stamp = now;
+  }
+  live.store(level>0);
+}
+#endif
+
+
 // The scene's view hand-off: r3 scene, r4 camera, r5 view index (-1 = all views).
 extern "C" REX_FUNC(sub_8273BD00) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  if (ctx.r5.s32 == -1) {
+    const int palette=REXCVAR_GET(ufc3_walkout_lights);
+    bd::gpu::walkout::requested.store((palette>=1 && palette<=3) &&
+        bd::gpu::pride_lighting::entranceLook()!=bd::gpu::pride_lighting::Look::Stock, std::memory_order_relaxed);
+    if(auto title=ActiveTitle()){
+      const auto camera=ctx.r4.u32;
+      const auto age=bd::gpu::walkout::gpMilliseconds()-(title>>8);
+      const bool arena=age>450 && camera && Readable(base,camera,576) &&
+        Load32(base,camera)==0x82135438 && LoadF(base,camera+428)>.24f &&
+        LoadF(base,camera+84)>450 && std::abs(LoadF(base,camera+80))>400;
+      if(arena || bd::gpu::walkout::gpAudience.load() || Load32(base,kMatchPtr)==0){
+        gpTitle.store(0);BD_INFO("[GP27] title release ms={} arena={}",age,arena);
+      }else EnsureOverlay();
+    }
+    ceremony.release(ctx,base,ctx.r4.u32);
+    if (palette || bd::gpu::walkout::active.load() || REXCVAR_GET(ufc3_pride_wings))
+      WalkoutView(ctx,base,ctx.r4.u32,palette);
+  }
+  // Observe the actual game camera independently of photo mode.
+  if (ctx.r5.s32 == -1 && (REXCVAR_GET(ufc3_decision_spots) || bd::gpu::decision::live.load() ||
+      (REXCVAR_GET(ufc3_pride_show) && REXCVAR_GET(ufc3_pride_wings))))
+    DecisionView(base,ctx.r4.u32);
+#endif
   if (Enabled()) {
     Tick(base);
     Photo &p = P();

@@ -33,6 +33,8 @@
 
 #include "ow_plate.h"
 
+REXCVAR_DEFINE_BOOL(ufc3_exhibition_unified_dlc, false, "ufc3",
+                    "Append eligible DLC to the UFC tab in offline Exhibition and Grand Prix, including open weight");
 REXCVAR_DEFINE_BOOL(ufc3_open_weight, false, "ufc3",
                     "Exhibition SELECT FIGHTER: LB / RB flip each player's weight class list in every exhibition (test "
                     "switch; players pick OPEN WEIGHT on MATCH OPTIONS' WEIGHT CLASS row)");
@@ -84,6 +86,43 @@ inline uint16_t L16(uint8_t* base, uint32_t a) {
   return _byteswap_ushort(v);
 }
 inline bool Trace() { return REXCVAR_GET(ufc3_open_weight_trace); }
+
+// Heavyweight picker only. Index whole native rows, never rewrite a fighter ID.
+// Missing partners remain selectable. A GP opponent already locked under an
+// older ID keeps that row in its list, including its original portrait and kit.
+struct BarnettRows {
+  uint32_t classicUfc=UINT32_MAX, classicPride=UINT32_MAX;
+  uint32_t modernPride=UINT32_MAX, modernUfc=UINT32_MAX;
+  bool keep280=false, keep341=false;
+  BarnettRows(uint8_t* base, uint32_t arr, uint32_t count, int cls, uint32_t bracket=0) {
+    if (cls || !arr || count>150 || arr>UINT32_MAX-count*416) return;
+    for (uint32_t i=0; i<count; ++i) {
+      switch (L32(base,arr+i*416+396)) {
+        case 280: classicUfc=i; break;
+        case 340: classicPride=i; break;
+        case 341: modernPride=i; break;
+        case 281: modernUfc=i; break;
+      }
+    }
+    // A resumed bracket needs its exact IDs for lookup and auto-fill exclusion.
+    if (bracket) {
+      const auto size=L32(base,bracket+5584);
+      if (size<=2) for (uint32_t i=0;i<(4u<<size);++i)
+        KeepLocked(L32(base,bracket+6356+4*i));
+    }
+  }
+  void KeepLocked(uint32_t id) {
+    if (id==280) keep280=true;
+    if (id==341) keep341=true;
+  }
+  uint32_t Target(uint32_t i) const {
+    if (classicUfc!=UINT32_MAX && classicPride!=UINT32_MAX && i==(keep280?classicPride:classicUfc))
+      return keep280?classicUfc:classicPride;
+    if (modernPride!=UINT32_MAX && modernUfc!=UINT32_MAX && i==(keep341?modernUfc:modernPride))
+      return keep341?modernPride:modernUfc;
+    return i;
+  }
+};
 
 inline bool Exhibition(uint8_t* base) {
   uint32_t m = L32(base, kModePtr);
@@ -403,9 +442,10 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
     int cnt = int32_t(L32(base, l1 + 12));
     if (L32(base, l1 + 8) & 0x20) --cnt;  // the 9999 placeholder
     const uint32_t arr = L32(base, l1);
+    const BarnettRows barnett(base,arr,cnt,c);
     for (int e = 0; arr && e < cnt && e < 1024; ++e) {
       const int32_t id = int32_t(L32(base, arr + e * 416 + 396));
-      if (id <= 0 || id == 9999 || PoolFind(id)) continue;
+      if (id <= 0 || id == 9999 || barnett.Target(e) != uint32_t(e) || PoolFind(id)) continue;
       g_pool.push_back({id, L32(base, arr + e * 416 + 404), c});
       ++bins[c];
     }
@@ -432,6 +472,9 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
       const int32_t id = int32_t(L32(base, g_used_ids + 4 * i));
       if (id == -1) continue;
       const PoolEntry* p = PoolFind(id);
+      // A previously picked alias also occupies its visible partner's slot.
+      if (!p && id==341) p=PoolFind(281);
+      if (!p && id==280) p=PoolFind(340);
       if (p) S32(base, select + 3508 + 4 * i, p->pid);
       used += fmt::format(" {}({})", id, p ? kClassName[p->cls % 7] : "?");
     }
@@ -441,6 +484,10 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
   bool drawn[2] = {};
   for (uint32_t block = 0; block < 2; ++block) {
     const PoolEntry* p = PoolFind(g_want[block]);
+    // Resolve only the class of a legacy selection. The native rebuild
+    // below still searches for the exact ID before cursor projection.
+    if (!p && g_want[block]==341) p=PoolFind(281);
+    if (!p && g_want[block]==280) p=PoolFind(340);
     const int side = SideBlock(base, select, 0) == block ? 0 : 1;
     if (!p || p->cls == cls) continue;
     drawn[side] = true;
@@ -490,7 +537,12 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
     if (drawn[side] || !obj) continue;
     const uint32_t block = SideBlock(base, select, side) & 1;
     const bool picker = int32_t(L32(base, obj)) != -1;
-    if (!picker && !(block == 0 && l0_stale)) continue;  // an opponent on a list the setup placed it in: as before
+    // Both blocks initially share a list. The previous open may have folded
+    // DLC into UFC, but block 1 always gets a freshly built list above.
+    // Even at the same weight, a locked opponent's old index can now point
+    // at another fighter. Resolve by ID before MergeDlc remaps both sides.
+    const bool locked = !picker && g_want[block] > 0 && g_want[block] != 9999;
+    if (!picker && !locked && !(block == 0 && l0_stale)) continue;
     const uint32_t list = SlotList(base, select, SideSlot(base, select, side));
     if (list < 0x40000000) continue;
     const uint32_t arr = L32(base, list);
@@ -503,6 +555,15 @@ inline void TourInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
     if (idx < 0) {
       if (want != -1 && int32_t(L32(base, obj)) == -1) continue;  // an opponent not in this list: as the setup left it
       idx = was >= 0 && was < n ? was : 0;
+    }
+    if (locked) {
+      const uint32_t row = arr + uint32_t(idx) * 416;
+      const uint32_t pid = L32(base, row + 404);
+      if (idx == was && L32(base, obj + 16) == uint32_t(want) && L32(base, obj + 12) == pid) continue;
+      // Keep the same identity, portrait and cursor as sub_829ABC00.
+      S32(base, obj + 12, pid);
+      S32(base, obj + 16, uint32_t(want));
+      REXLOG_INFO("[openweight] locked side {} block {} id {} row {} -> {}", side, block, want, was, idx);
     }
     if (idx != was) S32(base, obj + 20, uint32_t(idx));
     // The empty opponent (9999 = the placeholder entry): index only. Redrawing it here froze the screen (hf-pride-tour-1
@@ -533,7 +594,7 @@ inline uint32_t LandingSlot(uint8_t* base, uint32_t select, uint32_t side, uint3
 }
 
 // Select init, after the original (quick_fight.h's hook): side 1 gets its own list slot for the same class.
-inline void AfterInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
+inline void InitOpenWeight(PPCContext& ctx, uint8_t* base, uint32_t select) {
   g_class[0] = g_class[1] = -1;
   g_select = 0;
   g_flip[0] = g_flip[1] = 0;
@@ -572,6 +633,106 @@ inline void AfterInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
   REXLOG_INFO("[openweight] on: block 1 list slot {} -> {} (class {}, screen side {}), LB / RB flip each side's class", s0,
               own, kClassName[cls % 7], SideBlock(base, select, 0) == 1 ? 0 : 1);
   Dump(ctx, base, select, "split");
+}
+
+// UI5: keep original category counts until the DLC portrait handles are built.
+// Only project offline finished lists. DLC goes into the UFC tab regardless of bout rules.
+inline bool UnifiedUfc(uint8_t* base, uint32_t select) {
+  return !Online(base,select) && (Tournament(base) || (Exhibition(base) &&
+      // +4516 can be zero on a fully populated offline Exhibition selector.
+      // The game mode, selector mode and legend lock identify the eligible list.
+      g_legend_block.load() < 0 && L32(base,select+kMode)==0));
+}
+
+inline void MergeDlc(PPCContext& ctx, uint8_t* base, uint32_t select, uint32_t list, bool init, uint32_t bracket=0) {
+  if (list < 0x40000000 || list > 0xFFFFFFD0 || L32(base,list+40)>1 ||
+      L16(base,list+4)>=7) return;
+  // GP often masks Random on the active picker (31). An existing list can
+  // still end in 9999, while rebuilding on a class flip may omit that row.
+  const auto flags=L32(base,list+8);
+  const bool hiddenRandom=flags==31 && Tournament(base);
+  if(flags!=63 && !hiddenRandom)return;
+  const uint32_t arr=L32(base,list), n=L32(base,list+12), u=L32(base,list+16),
+                 p=L32(base,list+20), d=L32(base,list+24), caf=L32(base,list+32);
+  constexpr uint32_t stride=416;
+  const uint64_t fighters=uint64_t(u)+p+d+caf;
+  const bool hasRandom=fighters+1==n;
+  if (!n || n>150 || d>80 || L32(base,list+28) || (!hasRandom && (!hiddenRandom || fighters!=n)) ||
+      arr<0x40000000 || arr>UINT32_MAX-n*stride) return;
+  auto id=[&](uint32_t i){return L32(base,arr+i*stride+396);};
+  if((id(n-1)==9999)!=hasRandom)return;
+  const bool merge=REXCVAR_GET(ufc3_exhibition_unified_dlc);
+  BarnettRows barnett(base,arr,u+p,L16(base,list+4),bracket);
+  if(init && Tournament(base)) {
+    for(int block=0;block<2;++block){
+      const auto obj=select+224+block*kSideStride;
+      if(L32(base,obj)==UINT32_MAX && SlotList(base,select,L32(base,obj+1592))==list)
+        barnett.KeepLocked(L32(base,obj+16));
+    }
+  }
+  // Index remap keeps existing selections intact, including PRIDE's swapped blocks.
+  uint32_t order[150]{}, remap[150]{}, next=0;
+  bool seen[80]{};
+  auto append=[&](uint32_t i){remap[i]=next;order[next++]=i;};
+  for(uint32_t i=0;i<u;++i){
+    const auto key=id(i);
+    if(key>=1300 && key<1380 && d)return; // malformed or mixed original and projected bins
+    if(barnett.Target(i)!=i)continue;
+    append(i);
+  }
+  const auto normal=next;
+  uint32_t pride=0;
+  auto appendPride=[&]{
+    for(uint32_t i=u;i<u+p;++i)if(barnett.Target(i)==i){append(i);++pride;}
+  };
+  if(!merge)appendPride();
+  const auto beforeDlc=next;
+  for(uint32_t i=u+p;i<u+p+d;++i){
+    const auto key=id(i)-1300u;
+    if(key>=80)return;
+    if(seen[key]) {
+      for(uint32_t k=0;k<next;++k)if(id(order[k])==id(i)){remap[i]=k;break;}
+      continue;
+    }
+    seen[key]=true;
+    append(i);
+  }
+  const auto eligible=next-beforeDlc;
+  if(merge)appendPride();
+  for(uint32_t i=0;i<u+p;++i)remap[i]=remap[barnett.Target(i)];
+  for(uint32_t i=u+p+d;i<n;++i)append(i);
+  if(next==n && (!merge || !d))return;
+  uint32_t objects[2]{};
+  if(init) {
+    for(int block=0;block<2;++block){
+      const auto obj=select+224+block*kSideStride;
+      if(SlotList(base,select,L32(base,obj+1592))!=list)continue;
+      if(L32(base,obj+20)>=n)return;
+      objects[block]=obj;
+    }
+    if(!objects[0] && !objects[1])return;
+  }
+  std::vector<uint8_t> rows(next*stride);
+  for(uint32_t i=0;i<next;++i)std::memcpy(rows.data()+i*stride,base+arr+order[i]*stride,stride);
+  std::memcpy(base+arr,rows.data(),rows.size());
+  S32(base,list+12,next); S32(base,list+16,normal+(merge?eligible:0));
+  S32(base,list+20,pride); S32(base,list+24,merge?0:eligible);
+  for(int block=0;block<2;++block){
+    const auto obj=objects[block];
+    if(!obj)continue;
+    S32(base,obj+20,remap[L32(base,obj+20)]);
+    for(int cat=0;cat<kCats;++cat) S32(base,obj+44+4*cat,0);
+    PPCContext c=ctx;c.r3.u64=select;c.r4.u64=block;sub_829A13C8(c,base);
+  }
+  if(Trace())REXLOG_INFO("[ui5] projected {:08X} UFC {} PRIDE {} DLC {} total {}",list,L32(base,list+16),pride,L32(base,list+24),next);
+}
+
+inline void AfterInit(PPCContext& ctx, uint8_t* base, uint32_t select) {
+  InitOpenWeight(ctx, base, select);  // includes all-class portrait fills and the second list build
+  if (!UnifiedUfc(base, select)) return;
+  for (int block = 0; block < 2; ++block)
+    MergeDlc(ctx, base, select, SlotList(base, select, L32(base, select + kSideList + block * kSideStride)), true);
+  Dump(ctx, base, select, "ui5");
 }
 
 // Pad hook (bare_knuckle.h): LB / RB while the select screen runs.
@@ -694,6 +855,7 @@ inline void OnFrame(PPCContext& ctx, uint8_t* base, uint32_t select) {
       c.r6.u64 = L32(base, list + 8);
       c.r7.u64 = 0;
       sub_82EF6038(c, base);
+      if (UnifiedUfc(base, select)) MergeDlc(ctx, base, select, list, false);
       // Same category if it has fighters in this class, else the first one that does.
       for (int k = -1; k < kCats && pick < 0; ++k) {
         uint32_t cat = k < 0 ? uint32_t(cat_now) : uint32_t(k);

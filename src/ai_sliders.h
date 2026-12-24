@@ -21,7 +21,7 @@
 //   only with ufc3_ai_fair on; with fair off it changes nothing.
 //   609  (no cvar)             int     0 - 255   0        AI profile of the asking corner, set by C++ for one fight:
 //                                                         ufc3_ai::SetProfile(corner, id) at fight setup, ClearProfiles()
-//                                                         after it. 0 = none, 1 = boss: no script reads 609, the exe
+//                                                         after it. 0 = none, 1 = boss, 2 = boss HARD: no script reads 609, the exe
 //                                                         applies it to that corner's 601-607 (BossValue; legend fights)
 //   650  ufc3_ai_leglock       string            ""       1 = the asking fighter hunts leg locks (listed in the cvar,
 //                                                         or while it is empty in the pack's legend_strikes.txt
@@ -97,7 +97,7 @@ namespace ufc3_ai {
 
 constexpr int kFirst = 600, kCount = 9;  // the cvar sliders; id 609 is the per-corner profile
 constexpr int kProfileId = 609;
-constexpr int kProfileNone = 0, kProfileBoss = 1;
+constexpr int kProfileNone = 0, kProfileBoss = 1, kProfileBossHard = 2;
 constexpr int kLegLockId = 650;  // 610-614 + 630-643 are taken on claude/ai-stage-b
 constexpr int kClinchThrowId = 651;
 constexpr int kCornerId = 652;
@@ -186,13 +186,17 @@ inline double CornerK(int corner, double red, double blue) { return corner == 0 
 // Boss profile (legend_fights.h, LEGEND-HARDER 12-06): the user's sliders may not weaken him. Reaction 0.6 of the
 // fair delay (still a floor, not frame one), reversal / aggression / sub speed at least these, full takedown defence,
 // the overhaul's top-level values (skill 100). Fair stays as set: no rate above the level-4 caps.
-inline void BossValue(int id, int& out) {
+// Profile 2 = HARD (GAMEPLAY SETTINGS row LEGENDARY ENCOUNTERS, LEGEND-HARD-SWITCH 12-12): reaction 0.4, reversal 1.3,
+// aggression 1.5, sub speed 1.3. The reversal factor applies after the level cap (build.py AIO_Rate), so it lifts the
+// rate up to FAIL_CAP (90 %) without a script change.
+inline void BossValue(int profile, int id, int& out) {
+  const bool hard = profile == kProfileBossHard;
   switch (id) {
-    case 601: out = std::min(out, 60); break;
-    case 602: out = std::max(out, 100); break;
-    case 603: out = std::max(out, 130); break;
+    case 601: out = std::min(out, hard ? 40 : 60); break;
+    case 602: out = std::max(out, hard ? 130 : 100); break;
+    case 603: out = std::max(out, hard ? 150 : 130); break;
     case 604: out = 100; break;
-    case 605: out = std::max(out, 115); break;
+    case 605: out = std::max(out, hard ? 130 : 115); break;
     case 607: out = 100; break;
     default: break;
   }
@@ -203,7 +207,10 @@ inline bool ValueRaw(int id, int& out, int corner);
 // Script value of slider id (600..608) for the asking corner (-1 = unknown); false for an id that is not a slider.
 inline bool Value(int id, int& out, int corner = -1) {
   if (!ValueRaw(id, out, corner)) return false;
-  if ((corner == 0 || corner == 1) && g_profile[corner].load() == kProfileBoss) BossValue(id, out);
+  if (corner == 0 || corner == 1) {
+    const int p = g_profile[corner].load();
+    if (p == kProfileBoss || p == kProfileBossHard) BossValue(p, id, out);
+  }
   return true;
 }
 

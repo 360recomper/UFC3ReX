@@ -114,6 +114,7 @@ inline const Fighter kFighters[] = {
     {335, "桜庭 和志", "Kazushi Sakuraba", "PRO-WRESTLING", "JPN"},
     {336, "高山 善廣", "Yoshihiro Takayama", "PRO-WRESTLING", "JPN"},
     {338, "ホイス・グレイシー", "Royce Gracie", "JIU-JITSU", "BRA"},
+    {346, "ホイス・グレイシー", "Royce Gracie", "JIU-JITSU", "BRA"},
     {200, "マーク・コールマン", "Mark Coleman", "WRESTLING", "USA"},
     {202, "ケビン・ランデルマン", "Kevin Randleman", "WRESTLING", "USA"},
     {263, "バス・ルッテン", "Bas Rutten", "KICK-BOXING", "NED"},
@@ -182,6 +183,10 @@ struct State {
   std::atomic<bool> posted{false};
   Art art;
   std::unique_ptr<rex::ui::ImmediateTexture> tex;  // UI thread
+  std::unique_ptr<rex::ui::ImmediateTexture> gpPoster;
+  bool gpPosterTried = false;
+  std::vector<uint8_t> gpPixels;
+  unsigned gpUploadAttempts = 0;
   ImFont* lat = nullptr;
 };
 inline State& S() {
@@ -272,7 +277,7 @@ inline std::filesystem::path ModsRoot() {
 inline bool LoadArt(Art& a) {
   if (a.tried) return !a.rgba.empty();
   a.tried = true;
-  std::filesystem::path d = ModsRoot() / "pride_vibe";
+  std::filesystem::path d = rex::to_path(rex::cvar::GetFlagByName("mods_root")) / "pride_vibe";
   std::ifstream f(d / "matchup_art.rgba", std::ios::binary);
   char hdr[12] = {};
   if (!f.read(hdr, 12) || std::memcmp(hdr, "RGBA", 4) != 0) return false;
@@ -649,10 +654,27 @@ inline bool OverlayAvailable() {
 }
 
 inline void Publish(PPCContext& ctx, uint8_t* base, uint32_t hud) {
+  if (hud && L32(base,hud)==kHudVt) ufc3_jukebox::StopForMatchup();
   if (!OverlayAvailable() || !hud) return;
   uint8_t rule = base[kRuleByte];
   if (rule != 1 && rule != 2) return;
   int layout = VenueLayout(base);
+  unsigned fieldCount=0;
+  const auto tour=L32(base,0x8335D5B8),mode=L32(base,0x83574A00);
+  if(tour && mode && L32(base,hud)==kHudVt && base[mode+12]==8 &&
+     (!layout || (layout==1 && ufc3_venues::VenueMediaDir(base)=="v56"))){
+    auto field=gp_open::read(tour);
+    if(field.generation && gp_open::readyTitle.load()==field.generation &&
+       L32(base,tour+12)==1 && gp_open::allow(8,L32(base,kSettings+0x32914),0,L32(base,tour+20),
+       L32(base,kSettings+0x32930),L32(base,kSettings+0x32934),1) &&
+       gp_open::valid(field,L32(base,kSettings+kCornerBytes)/100,L32(base,kSettings)/100))
+       fieldCount=field.count;
+  }
+  if(fieldCount){
+    {auto& st=S();std::lock_guard guard(st.m);LoadArt(st.art);}
+    gp_open::beginTitle(fieldCount);
+    return;
+  }
   if (!layout) return;
   uint32_t el = L32(base, hud + kElems);
   if (!el) return;
@@ -717,4 +739,89 @@ extern "C" REX_FUNC(sub_82D3C480) {
   uint32_t hud = ctx.r3.u32;
   __imp__sub_82D3C480(ctx, base);
   ufc3_pride_mu::Publish(ctx, base, hud);
+}
+
+// The event slate has its own lifetime. It must not depend on the VS plate draw bit.
+void gp_open::drawTitle(unsigned count,float t,float w,float h){
+ using namespace ufc3_pride_mu;
+ auto& st=ufc3_pride_mu::S();
+ auto* dl=ImGui::GetForegroundDrawList();
+ const float k=std::min(w/1920.f,h/1080.f);
+ const Frame f{(w-1920*k)*.5f,(h-1080*k)*.5f,k};
+ auto p=[&](float x,float y){return f.P(x,y);};
+ // Recording requests a direct draw and returns null. Keep pixels until upload.
+ if(!st.gpPosterTried) {
+   st.gpPosterTried=true;
+   std::ifstream file(rex::to_path(rex::cvar::GetFlagByName("mods_root")) / "pride_vibe" / "gp_legacy.rgba",std::ios::binary);
+   uint32_t hdr[3]={};
+   if(file.read(reinterpret_cast<char*>(hdr),sizeof(hdr)) && !std::memcmp(hdr,"RGBA",4)
+      && hdr[1]==1920 && hdr[2]==1080) {
+     st.gpPixels.resize(1920*1080*4);
+     if(!file.read(reinterpret_cast<char*>(st.gpPixels.data()),st.gpPixels.size()) || file.peek()!=EOF)
+       st.gpPixels.clear();
+   }
+   REXLOG_INFO("[GP31] poster bytes={}",st.gpPixels.size());
+ }
+ if(!st.gpPoster && !st.gpPixels.empty() && ufc3_reveal::S().immediate && st.gpUploadAttempts<12) {
+   ++st.gpUploadAttempts;
+   st.gpPoster=ufc3_reveal::S().immediate->CreateTexture(1920,1080,rex::ui::ImmediateTextureFilter::kLinear,false,st.gpPixels.data());
+   REXLOG_INFO("[GP31] poster attempt={} uploaded={}",st.gpUploadAttempts,bool(st.gpPoster));
+   if(st.gpPoster || st.gpUploadAttempts==12) std::vector<uint8_t>().swap(st.gpPixels);
+ }
+ if(!st.gpPoster && !st.gpPixels.empty() && t<.18f) {
+   dl->AddRectFilled({0,0},{w,h},IM_COL32(0,0,0,255));
+   return;
+ }
+ if(st.gpPoster) {
+   dl->AddRectFilled({0,0},{w,h},IM_COL32(0,0,0,255));
+   dl->AddImage(reinterpret_cast<ImTextureID>(st.gpPoster.get()),p(0,0),p(1920,1080));
+   return;
+ }
+ auto gold=IM_COL32(241,201,129,255);
+ auto ivory=IM_COL32(255,247,221,255);
+ auto* font=st.lat?st.lat:ImGui::GetFont();
+ auto* head=ufc3_reveal::S().head?ufc3_reveal::S().head:font;
+ dl->AddRectFilledMultiColor({0,0},{w,h},IM_COL32(9,15,29,255),IM_COL32(26,12,18,255),
+                             IM_COL32(9,5,10,255),IM_COL32(3,7,16,255));
+ // Opposing banks of arena lights, with soft beams behind the event crest.
+ for(int side:{-1,1}){
+   const bool blue=side<0;
+   const auto hue=blue?IM_COL32(75,148,255,255):IM_COL32(247,72,41,255);
+   float x=960+side*766.f;
+   float aim=960+side*(285+98*std::sin(t*.61f));
+   for(int i=0;i<18;i++){
+     float r=85.f+i*30;
+     dl->AddTriangleFilled(p(x,66),p(aim-r,1130),p(aim+r,1130),WithAlpha(hue,.010f));
+     dl->AddCircleFilled(p(x,66),(52+i*23)*k,WithAlpha(hue,.026f),52);
+   }
+   for(int j=-3;j<=3;j++){
+     float u=x+j*36,v=66-side*j*7;
+     dl->AddCircleFilled(p(u,v),17*k,WithAlpha(hue,.32f));
+     dl->AddCircleFilled(p(u,v),8*k,IM_COL32(255,247,231,230));
+   }
+   for(int j=0;j<3;j++){
+     const float v=822+j*60.f;
+     dl->AddLine(p(960+side*1060,v-100),p(960,v+68),IM_COL32(0,0,0,125),10*k);
+     dl->AddLine(p(960+side*1060,v-104),p(960,v+64),WithAlpha(hue,.57f),5*k);
+     dl->AddLine(p(960+side*1060,v-107),p(960,v+61),IM_COL32(253,235,200,65),1.5f*k);
+   }
+ }
+ // Load the supplied full-resolution logo using the existing menu art atlas.
+ if(!st.tex && !st.art.rgba.empty() && ufc3_reveal::S().immediate)
+   st.tex=ufc3_reveal::S().immediate->CreateTexture(st.art.w,st.art.h,rex::ui::ImmediateTextureFilter::kLinear,false,st.art.rgba.data());
+ float scale=Ease(t/1.15f);
+ float width=532+38*scale;
+ float ratio=PictureWidth("logo_fc",1);
+ if(st.tex && ratio>0) Picture(dl,f,"logo_fc",960-width*.5f,267-width*.5f/ratio,width/ratio,1);
+ else Line(dl,f,{head,124,16,ivory},960,201,.5f,650,"PRIDE",1);
+ float span=145+490*scale;
+ for(int s:{-1,1}){
+   dl->AddLine(p(960+s*24,405),p(960+s*span,405),WithAlpha(gold,.77f),2*k);
+   dl->AddLine(p(960+s*24,682),p(960+s*span,682),WithAlpha(gold,.77f),2*k);
+ }
+ for(float y:{405.f,682.f})dl->AddQuadFilled(p(950,y),p(960,y-10),p(970,y),p(960,y+10),gold);
+ Line(dl,f,{head,202,8,IM_COL32(108,65,25,255),3,IM_COL32(45,22,10,255)},960,471,.5f,1260,"GRAND PRIX",1);
+ Line(dl,f,{head,202,8,ivory,1,gold},960,464,.5f,1260,"GRAND PRIX",1);
+ Line(dl,f,{font,47,10,gold,0,0,3},960,735,.5f,1100,"OPENING CEREMONY",1);
+ Line(dl,f,{font,29,6,IM_COL32(221,225,235,255)},960,822,.5f,720,std::to_string(count)+" FIGHTERS",1);
 }

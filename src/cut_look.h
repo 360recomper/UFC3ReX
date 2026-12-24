@@ -172,6 +172,17 @@ inline void MouthRect(int k, const float b[4], float out[4]) {
   const float c = k == 1 ? corner - 0.004f : corner + 0.004f, vc = b[1] + 0.004f;
   out[0] = c - 0.01365f, out[1] = vc - 0.00975f, out[2] = c + 0.01365f, out[3] = vc + 0.00975f;
 }
+// Mild nose and lip stamps previously occupied the full severe footprint.
+// Keep the same center and orientation on each fighter's own atlas. Resize
+// both diffuse and normal via the shared map, leaving severe art untouched.
+inline void ShapeFreshCut(int k, float rect[4]) {
+  const float dx = (rect[2] - rect[0]) * (k == 0 ? 0.06f : 0.08f);
+  const float dy = (rect[3] - rect[1]) * (k == 0 ? 0.10f : 0.125f);
+  rect[0] += dx;
+  rect[2] -= dx;
+  rect[1] += dy;
+  rect[3] -= dy;
+}
 // A rect of the liquid's blood map (liquid +0x68: {1, count, ->rects, ->x}) by name, or false.
 inline bool BloodRect(uint8_t* base, uint32_t liquid, const char* name, float out[4]) {
   if (liquid < 0x40000000u || liquid >= 0xE0000000u) return false;
@@ -265,6 +276,7 @@ inline uint32_t ScarWithNewSites(uint8_t* base, uint32_t map, uint32_t liquid) {
         MouthRect(k, flow, out);
       else
         NewRect(k, an, out);
+      if (s == 0) ShapeFreshCut(k, out);
       const uint32_t r = c + 16 + (count + sc.made) * 20;
       sc.own[sc.made] = g_new_names + 16 * (2 * k + s);
       sc.borrow[sc.made] = L32(base, borrow);
@@ -390,13 +402,18 @@ REX_EXTERN(__imp__sub_82C17A18);
 REX_EXTERN(__imp__sub_82B56E98);
 REX_EXTERN(__imp__sub_82BC2A88);
 
+#include "tour_cuts.h"
+
 // SetCutLevel(cut, site, f1 = level).
 extern "C" REX_FUNC(sub_82C17A18) {
   namespace cl = ufc3_cutlook;
   ufc3_sliders::SkipCount(0x82C17A18);
   const uint32_t obj = ctx.r3.u32, lr = static_cast<uint32_t>(ctx.lr);
-  const int site = ctx.r4.s32;
-  if (lr == 0x82C71F90 && site >= 0 && site < cl::kSites && ufc3_pack::Active() &&
+  int site = ctx.r4.s32;
+  const bool carried = lr == 0x82C71F90 && ufc3_gp2::show(ctx, base, obj, site);
+  if (carried) {
+    site = ctx.r4.s32;  // Trace the actual forehead side after redirection.
+  } else if (lr == 0x82C71F90 && site >= 0 && site < cl::kSites && ufc3_pack::Active() &&
       (cl::NewSitesOn() || (site != 5 && site != 7 && site != 8)) &&
       (REXCVAR_GET(ufc3_cut_show_all) || cl::ShowSite(site))) {  // the damage look's own call; stock nose / mouth have no stamp
     ctx.f1.f64 = 0.9;
@@ -514,12 +531,17 @@ void ufc3_cutlook_OnMatchTick(PPCContext& ctx, uint8_t* base) {
   namespace cl = ufc3_cutlook;
   namespace bl = ufc3_blood;
   if (!ufc3_pack::Active()) return;
-  if (ufc3_dried::g_on.load(std::memory_order_relaxed) && cl::PreFight(base)) bl::SetDried(false);  // a new match: wet again
-  if (cl::PreFight(base)) ufc3_shorts_Restore(base, "before the first bell");
+  // Fighters freed on exit may never consume their markers. Forget only the cached counts,
+  // even when rematch_clear leaves the visible maps alone until the bell.
+  const bool pre_fight = cl::PreFight(base);
+  static bool was_pre_fight = false;
+  if (pre_fight && !was_pre_fight) bl::ClearHandLayers();
+  was_pre_fight = pre_fight;
+  if (pre_fight && ufc3_dried::g_on.load(std::memory_order_relaxed)) bl::SetDried(false);
   if (!REXCVAR_GET(ufc3_rematch_clear)) return;
   const uint32_t match = cl::L32(base, cl::kMatch);
   if (!match) return;
-  if (!cl::PreFight(base)) {
+  if (!pre_fight) {
     if (cl::g_cleared_match == match && static_cast<int32_t>(cl::L32(base, match + 15632)) != -1) cl::g_cleared_match = 0;
     return;
   }

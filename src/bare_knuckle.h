@@ -1,3 +1,5 @@
+#include "vt_gp_mode.h"
+namespace ufc3_vt { inline bool Active(); }
 // ufc3 - bare-knuckle fights (FINDINGS-bare-knuckle.md, FINDINGS-bare-knuckle-ui.md).
 //
 // Every fighter's body already has bare hands under the gloves; sub_82B58FC0 is
@@ -45,6 +47,9 @@
 #include "attire_shoes.h"  // per-attire shoe group: same group filters as the gloves
 #if defined(UFC3_NATIVE_HOOKS)
 #include "native/ufc_photo.h"
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+#include "walkout.h"
+#endif
 #endif
 #include "mod_pack.h"
 
@@ -65,7 +70,8 @@ inline std::atomic<int>& HandsRef() {
   }()};
   return h;
 }
-inline int Hands() { return HandsRef().load(std::memory_order_relaxed); }
+// VT GP is a temporary mode. Keep the persistent hands setting intact.
+inline int Hands() { return ufc3_vt_gp::Active() ? kBare : HandsRef().load(std::memory_order_relaxed); }
 
 // Last time the match-flow dispatcher ran (it runs every frame of a match).
 inline std::atomic<uint64_t> g_match_tick{0};
@@ -288,6 +294,10 @@ inline void (*g_on_hands)(int hands) = nullptr;
 inline PPCContext* g_pad_ctx = nullptr;
 }
 
+namespace ufc3_jukebox {  // menu_jukebox.h
+inline uint16_t FilterPad(uint32_t user, uint16_t buttons);
+}
+
 extern "C" REX_FUNC(__imp__XamInputGetState) {
   static ufc3_trace::ImportFn fn = ufc3_trace::Resolve("__imp__XamInputGetState");
   static bool held[4] = {};
@@ -326,18 +336,36 @@ extern "C" REX_FUNC(__imp__XamInputGetState) {
                   ufc3_bk::Load32(base, s.obj + 0x710), vis, ufc3_bk::InMatch());
     }
   }
+  // Reserve the playlist chord before menu handlers consume RB as a tab change.
+  const auto rawButtons = ufc3_bk::Load16(base, state + 4);
+  const auto filtered = ufc3_jukebox::FilterPad(user, rawButtons);
+  if (filtered != rawButtons) {
+    base[state + 4] = uint8_t(filtered >> 8);
+    base[state + 5] = uint8_t(filtered);
+  }
   if (ufc3_bk::g_on_pad) {
     ufc3_bk::g_pad_ctx = &ctx;
     ufc3_bk::g_on_pad(base, user, state);
     ufc3_bk::g_pad_ctx = nullptr;
   }
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  // Read the final pad after virtual and scripted inputs, before native playback.
+  if (user == 0) {
+    const auto raw = ufc3_bk::Load16(base, state + 4);
+    const auto pass = bd::gpu::walkout::gpPad(raw);
+    if (pass != raw) {
+      base[state + 4] = uint8_t(pass >> 8);
+      base[state + 5] = uint8_t(pass);
+    }
+  }
+#endif
   ufc3_attire::OnPad(user, ufc3_bk::Load16(base, state + 4));  // L3 = attire picker (attire_pick.h)
   ufc3_ow::OnPad(base, user, ufc3_bk::Load16(base, state + 4));  // LB / RB = open weight class flip (open_weight.h)
   if (!ufc3_pack::Active()) return;  // stock mode: no bare knuckle toggle
   bool r3 =(ufc3_bk::Load16(base, state + 4) & 0x0080) != 0;  // XINPUT_GAMEPAD_RIGHT_THUMB
   bool pressed = r3 && !held[user];
   held[user] = r3;
-  if (!pressed || ufc3_bk::InMatch()) return;
+  if (!pressed || ufc3_bk::InMatch() || ufc3_vt::Active() || ufc3_vt_gp::Active()) return;
 
   int next = ufc3_bk::Hands() == ufc3_bk::kGloves ? ufc3_bk::kBare : ufc3_bk::kGloves;
   ufc3_bk::HandsRef().store(next, std::memory_order_relaxed);

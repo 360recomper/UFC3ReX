@@ -49,16 +49,26 @@ never committed. A native build also produces `ufc3_shader_cache.exe`, `XenosRec
 next to `ufc3.exe`: the launcher runs them on the player's own disc files to build the shader cache.
 No game shaders are in this repository.
 
-## 4. Launcher and release zips
+## 4. Launcher and release packages
+
+Use the .NET 8 SDK. The launcher embeds the support resources so an older updater can restore missing files.
+Build the program first. The release launcher checks the exact engine hash before restoring support files.
 
 ```bat
 dotnet publish launcher -c Release -o launcher\publish
-powershell -File tools\release.ps1 -GameBuild out\build\win-amd64-relwithdebinfo -Version v1.0 -AllowRdDlls
+python -I -B tools\package_140.py --runtime path\to\approved-runtime --launcher "launcher\publish\UFC3 Launcher.exe" --output UFC3-Recomp-v1.4.0-windows-x64.zip
 ```
 
-This creates `dist\<date>\UFC3-Recomp-v1.0.zip` (launcher + game exe, no game files), the same layout as the
-GitHub release. The exe must be a native build (`build.bat native`); the zip also carries the shader cache
-tools and `config\native\pipelines_seed.bin` (shader content hashes only, no game data).
+The runtime directory must contain the approved executable, native tools, seed and libraries listed in
+`tools/release/runtime.json` and `launcher/Support.cs`. The packaging step refuses unreviewed inputs.
+For a new engine build, review the rebuild, update the engine digest in Support.cs and rebuild the launcher.
+When changing the SDK, also review the runtime manifest. Local compiler timestamps can change the file hash.
+Check a clean install and an upgrade from the last release before publishing.
+
+Run the build script before invoking CMake directly. It seeds the checked function-to-unit mapping from
+`config/codegen.partition.json` so a clean generation uses the same units as the reference build.
+The generated entry edits are applied to build-directory copies by CMake after code generation.
+An input mismatch stops the build. Review the new generator output before updating the edit rules.
 
 ## Layout
 

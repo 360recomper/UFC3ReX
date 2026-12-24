@@ -8,19 +8,8 @@ public class PlayTab : ILauncherTab
     readonly Button play;
     readonly Label info = Ui.Text("");
     readonly Label header = Ui.Text("");
-    readonly FlowLayoutPanel updRow = new() { AutoSize = true, WrapContents = false, Margin = new Padding(0, Theme.S(8), 0, 0), Visible = false };
-    readonly Label updText = Ui.Text("", true, 330);
-    readonly Button updBtn;
-    readonly ProgressBar updBar = new AccentBar { Width = Theme.S(540), Height = Theme.S(14), Maximum = 1000, Visible = false };
     readonly Label updInfo = Ui.Text("");
-    readonly CheckBox checkUpd = new DarkCheck { Text = "Check for updates when the launcher starts", AutoSize = true };
-    Updater.Release? latest;
-    bool loading, updating, buildingCache;
-
-    /// <summary>Raised (UI thread) when the check finds a newer release.</summary>
-    public event Action<Updater.Release>? UpdateFound;
-    /// <summary>Raised after an update that did not need a restart.</summary>
-    public event Action? Updated;
+    bool updating, buildingCache;
 
     public string Title => "Play";
     public Control View => root;
@@ -28,42 +17,92 @@ public class PlayTab : ILauncherTab
     public PlayTab()
     {
         var col = Ui.Column();
-        header.Text = "Undisputed Ultimate Edition   v" + AppVersion.Installed + "  (launcher " + AppVersion.Launcher + ")";
-        col.Controls.Add(header);
-        play = new FlatButton { Kind = BtnKind.Play, Text = "Play", Width = Theme.S(320), Height = Theme.S(82), Margin = new Padding(-Theme.S(7), Theme.S(6), 0, Theme.S(8)) };
+        col.Padding = new Padding(Theme.S(32), Theme.S(4), Theme.S(28), Theme.S(12));
+        header.Text = "GAME VERSION    " + AppVersion.Installed;
+        header.Font = Theme.Heavy(11);
+        header.ForeColor = Theme.Ink;
+        header.Margin = new Padding(0, Theme.S(8), 0, Theme.S(3));
+
+        play = new FlatButton { Kind = BtnKind.Play, BackColor = Color.Transparent, Text = "Play", Width = Theme.S(304), Height = Theme.S(66),
+            Margin = new Padding(0, Theme.S(10), 0, Theme.S(6)), TabIndex = 0 };
         play.Click += (_, _) => Launch();
-        col.Controls.Add(play);
+        col.BackColor = Theme.Surface;
+        var hero = new PlayBanner(play, col);
+        info.ForeColor = Theme.Ink;
+        info.Visible = false;
+        info.TextChanged += (_, _) =>
+        {
+            info.Visible = info.Text.Length > 0;
+            if (info.Text.Length > 0) hero.ShowDetails(true);
+        };
+        updInfo.TextChanged += (_, _) => { if (updInfo.Text.Length > 0) hero.ShowDetails(true); };
         col.Controls.Add(info);
-        checkUpd.CheckedChanged += (_, _) => { if (!loading) { var c = Config.Load(); c.CheckForUpdates = checkUpd.Checked; c.Save(); } };
-        updBtn = Ui.Primary(Ui.AutoBtn("Update", async (_, _) => await RunUpdate()));
-        updText.ForeColor = Theme.AccentText; updText.Margin = new Padding(0, Theme.S(13), Theme.S(10), 0);
-        updRow.Controls.AddRange(new Control[] { updText, updBtn, Ui.AutoBtn("What's new", (_, _) => OpenUrl(latest?.Page ?? Updater.ReleasesPage)) });
-        col.Controls.Add(updRow);
-        col.Controls.Add(updBar);
-        col.Controls.Add(updInfo);
+        col.Controls.Add(header);
+        col.Controls.Add(Ui.Text("Launcher " + AppVersion.Launcher));
+        col.Controls.Add(Ui.Text("Open Settings to edit ufc3.toml, or press F4 in game."));
         col.Controls.Add(Ui.Head("Updates"));
-        col.Controls.Add(checkUpd);
-        col.Controls.Add(Ui.AutoBtn("Check for updates now", async (_, _) => await CheckForUpdates(true)));
-        col.Controls.Add(Ui.Text("Play uses your settings in ufc3.toml (Settings tab, or F4 in game)."));
-        root.Controls.Add(col);
-        root.Controls.Add(new PlayBanner());
+        if (RecompLauncher.Active) col.Controls.Add(Ui.Text("RecompLauncher installs updates for this copy."));
+        else
+        {
+            var check = Ui.AutoBtn("Check for updates", (_, _) => { });
+            string? offered = null;
+            check.Click += async (_, _) =>
+            {
+                if (updating || buildingCache) return;
+                check.Enabled = false;
+                try
+                {
+                    if (offered == null)
+                    {
+                        updInfo.Text = "Checking GitHub...";
+                        var tag = await PublicRelease.Latest();
+                        if (check.IsDisposed) return;
+                        if (AppVersion.Newer(tag, AppVersion.Launcher))
+                        {
+                            offered = tag;
+                            check.Text = "Install update";
+                            updInfo.Text = $"{tag} is available. Close the game before installing.";
+                        }
+                        else updInfo.Text = "You have the latest version.";
+                        return;
+                    }
+                    updating = true;
+                    play.Enabled = false;
+                    updInfo.Text = $"Downloading and verifying {offered}...";
+                    string tagToInstall = offered;
+                    await Task.Run(() => PublicRelease.Install(tagToInstall));
+                    DarkBox.Show("Update complete. Reopen the launcher.", "Update");
+                    Application.Exit();
+                }
+                catch (Exception ex)
+                {
+                    updating = false;
+                    offered = null;
+                    if (check.IsDisposed) return;
+                    check.Text = "Check for updates";
+                    OnShown();
+                    updInfo.Text = ex.Message;
+                }
+                finally { if (!check.IsDisposed) check.Enabled = true; }
+            };
+            col.Controls.Add(check);
+            col.Controls.Add(Ui.AutoBtn("Open Releases", (_, _) =>
+            {
+                try { Process.Start(new ProcessStartInfo(PublicRelease.Page) { UseShellExecute = true }); }
+                catch (Exception) { updInfo.Text = PublicRelease.Page; }
+            }));
+            if (Updater.Available)
+                col.Controls.Add(Ui.AutoBtn("Choose signed package", async (_, _) => await RunUpdate()));
+        }
+        col.Controls.Add(updInfo);
+        Ui.FitCopy(col);
+        root.Controls.Add(hero);
     }
 
-    /// <summary>--screenshot-all: show the update row and bar as during a download.</summary>
-    internal void PreviewUpdate()
-    {
-        updText.Text = $"Update available: v9.9 (you have v{AppVersion.Installed})";
-        updRow.Visible = true;
-        updBar.Visible = true; updBar.Value = 420;
-        updInfo.Text = "Downloading UFC3-Recomp-v9.9.zip...";
-    }
+    internal void PreviewUpdate() => updInfo.Text = "Check for a new release.";
 
     public void OnShown()
     {
-        loading = true;
-        var cfg = Config.Load();
-        checkUpd.Checked = cfg.CheckForUpdates;
-        loading = false;
         play.Enabled = Paths.IsInstalled && Paths.AssetsReady && !updating && !buildingCache;
         if (!buildingCache)
             info.Text = !Paths.IsInstalled ? "ufc3.exe is not next to this launcher. Put the launcher in the play folder."
@@ -71,70 +110,36 @@ public class PlayTab : ILauncherTab
                 : "";
     }
 
-    /// <summary>Asks GitHub for the latest release; shows the update row when it is newer. Quiet on errors unless asked.</summary>
-    public async Task CheckForUpdates(bool manual)
-    {
-        if (updating) return;
-        if (manual) updInfo.Text = "Checking...";
-        try
-        {
-            latest = await Updater.FetchLatest();
-            if (latest.IsNewer)
-            {
-                updText.Text = $"Update available: v{latest.Version} (you have v{AppVersion.Installed})";
-                updRow.Visible = true;
-                updInfo.Text = latest.Game == null ? "This release has no game zip; use \"What's new\"." : "";
-                updBtn.Enabled = latest.Game != null;
-                UpdateFound?.Invoke(latest);
-            }
-            else if (manual) updInfo.Text = $"Up to date (v{AppVersion.Installed}; latest release v{latest.Version}).";
-        }
-        catch (Exception ex) { if (manual) updInfo.Text = "Could not check for updates: " + ex.Message; }
-    }
-
     async Task RunUpdate()
     {
-        var rel = latest;
-        if (rel?.Game == null) return;
-        if (Updater.GameRunning()) { updInfo.Text = "Close the game first."; return; }
-        if (DarkBox.Show($"Download v{rel.Version} ({rel.Game.Size / 1048576.0:0} MB) and replace the changed program files?\n\n" +
-                "Your settings (ufc3.toml), saves, mods and game files are not touched. Replaced files are kept in update-backups.",
-                "Update", MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-        updating = true; updBtn.Enabled = play.Enabled = false; updBar.Visible = true; updBar.Value = 0;
+        if (updating || buildingCache) return;
+        using var dialog = new OpenFileDialog { Filter = "Signed package|*.zip" };
+        if (dialog.ShowDialog() != DialogResult.OK ||
+            DarkBox.Show("Verify and apply this signed package?", "Update", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+        updating = true;
+        play.Enabled = false;
         try
         {
-            updInfo.Text = $"Downloading {rel.Game.Name}...";
-            var zip = await Updater.Download(rel.Game, new Progress<double>(f => updBar.Value = (int)Math.Clamp(f * 1000, 0, 1000)), CancellationToken.None);
-            updInfo.Text = "SHA-256 ok. Replacing files...";
-            var res = await Task.Run(() => Updater.Apply(zip, rel.Tag));
-            Updater.CleanDownloads();
-            updRow.Visible = false;
-            if (res.RestartExe != null)
-            {
-                Process.Start(new ProcessStartInfo(res.RestartExe, "--updated") { WorkingDirectory = Paths.Root, UseShellExecute = false });
-                Application.Exit();
-                return;
-            }
-            updInfo.Text = res.Log.LastOrDefault() ?? $"Updated to v{rel.Version}.";
-            header.Text = "Undisputed Ultimate Edition   v" + AppVersion.Installed + "  (launcher " + AppVersion.Launcher + ")";
-            Updated?.Invoke();
+            var path = dialog.FileName;
+            await Task.Run(() => Updater.Apply(path));
+            DarkBox.Show("Update complete. Reopen the launcher.", "Update");
+            Application.Exit();
         }
-        catch (Exception ex) { updInfo.Text = "Update failed: " + ex.Message; updBtn.Enabled = true; }
-        finally { updating = false; updBar.Visible = false; play.Enabled = Paths.IsInstalled && Paths.AssetsReady; }
+        catch (Exception ex) { updInfo.Text = ex.Message; updating = false; OnShown(); }
     }
-
-    static void OpenUrl(string url) => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
     async void Launch()
     {
         try
         {
+            if (updating || Updater.NeedsRecovery) { info.Text = "Complete update or recovery first."; return; }
             if (Updater.GameRunning()) { info.Text = "The game is already running."; return; }
             NativeRenderer.MigrateToml();
             NativeRenderer.DisableLeftoverReShade();
             if (!NativeRenderer.Available)
             {
                 // A dev build without the native renderer compiled in: nothing to prepare.
+                using var guard = Updater.BeginLaunch();
                 Process.Start(new ProcessStartInfo(Cpu.GameExeForThisCpu()) { WorkingDirectory = Paths.Root, UseShellExecute = false });
                 Application.Exit();
                 return;

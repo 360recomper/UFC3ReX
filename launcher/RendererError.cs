@@ -9,7 +9,7 @@ namespace UFC3Launcher;
 /// cache, update the graphics driver, report it. "Rebuild shader cache" returns <see cref="DialogResult.Retry"/>.</summary>
 public static class RendererError
 {
-    public const string Caption = "Undisputed Launcher - the game can't start";
+    public const string Caption = "Ultimate Dream Battle - the game can't start";
 
     public static string ReportUrl => "https://github.com/" + Updater.Repo + "/issues/new";
 

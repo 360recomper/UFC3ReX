@@ -86,13 +86,32 @@ inline void Unresolved(uint32_t lr, uint32_t owner, uint32_t event) {
 
 namespace ufc3_pride_crowd {  // pride_crowd.h: crowd reactions duck under dialogue
 inline void OnTalk();
+inline void OnRingLine(uint8_t*, uint32_t, uint32_t, uint32_t);
 }  // namespace ufc3_pride_crowd
+namespace ufc3_dc_crowd {
+inline void OnTalk();
+}  // namespace ufc3_dc_crowd
+namespace ufc3_announcer {  // announcer_banks.h: Lenne's cage-intro lines off at "announcer buffer"
+inline bool Eligible(uint8_t* base);
+inline bool SkipLine(PPCContext& ctx, uint8_t* base, uint32_t event, uint32_t caller);
+}  // namespace ufc3_announcer
 
 extern "C" REX_FUNC(sub_82F18A78) {
   namespace dt = ufc3_dialogue_trace;
   const uint32_t event = ctx.r3.u32, args = ctx.r4.u32, n = ctx.r5.u32, r6 = ctx.r6.u32;
   const uint32_t lr = static_cast<uint32_t>(ctx.lr);
   const uint32_t owner = ctx.r29.u32;  // the caller's object (callee-saved)
+  if (lr == dt::kPrideResolve && ufc3_announcer::Eligible(base)) {
+    // sub_82C36530's fixed 0x120 frame: its saved LR (= its caller) at sp + 0x118.
+    const uint32_t caller = dt::Load32(base, ctx.r1.u32 + 0x118);
+    if (ufc3_announcer::SkipLine(ctx, base, event, caller)) {
+      if (REXCVAR_GET(ufc3_trace_dialogue))
+        REXLOG_INFO("[announcer] skip PRIDE line {:08X} (caller {:08X})", event, caller);
+      ctx.r3.u64 = 0;
+      dt::Unresolved(lr, owner, event);
+      return;
+    }
+  }
   if (!REXCVAR_GET(ufc3_trace_dialogue)) {
     __imp__sub_82F18A78(ctx, base);
     if (ctx.r3.u32 == 0) dt::Unresolved(lr, owner, event);
@@ -136,7 +155,12 @@ extern "C" REX_FUNC(sub_82F1AE28) {
   const uint32_t seq = ctx.r3.u32;
   const uint32_t lr = static_cast<uint32_t>(ctx.lr);
   __imp__sub_82F1AE28(ctx, base);
-  if (ctx.r3.u32) ufc3_pride_crowd::OnTalk();
+  if (ctx.r3.u32) {
+    ufc3_pride_crowd::OnTalk();
+    // Observe the actual playing line before the missed-line fix can substitute one.
+    ufc3_pride_crowd::OnRingLine(base, seq, ctx.r3.u32, lr);
+    ufc3_dc_crowd::OnTalk();
+  }
   const bool full = REXCVAR_GET(ufc3_dialogue_no_skip);
   if (full || REXCVAR_GET(ufc3_pride_dead_lines)) {
     const uint32_t real = ctx.r3.u32;

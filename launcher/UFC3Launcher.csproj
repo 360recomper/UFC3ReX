@@ -6,7 +6,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>UFC3 Launcher</AssemblyName>
-    <Version>1.3.1</Version>
+    <Version>1.4.0</Version>
+    <InformationalVersion>1.4.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>UFC3Launcher</RootNamespace>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
@@ -18,10 +20,34 @@
     <DebugType>none</DebugType>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Art\banner-gloves.png" LogicalName="Art.banner-gloves.png" />
-    <EmbeddedResource Include="Art\sidebar-glove.png" LogicalName="Art.sidebar-glove.png" />
+    <EmbeddedResource Include="PackPins.tsv" LogicalName="PackPins.tsv" />
+    <EmbeddedResource Include="Art/Arena.png" LogicalName="Art.Arena.png" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="NAudio" Version="2.2.1" />
+  </ItemGroup>
+  <PropertyGroup>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="**/*.cs" Exclude="bin/**;obj/**;tests/**;publish/**" />
+    <EmbeddedResource Include="Release/arena6/crown.mesh" LogicalName="Release/arena6/crown.mesh" />
+    <EmbeddedResource Include="Release/arena6/crown.ps" LogicalName="Release/arena6/crown.ps" />
+    <EmbeddedResource Include="Release/arena6/crown.vs" LogicalName="Release/arena6/crown.vs" />
+    <EmbeddedResource Include="Release/arena6/deck.bin" LogicalName="Release/arena6/deck.bin" />
+    <EmbeddedResource Include="Release/arena6/glow.ps" LogicalName="Release/arena6/glow.ps" />
+    <EmbeddedResource Include="Release/arena6/lighting.bin" LogicalName="Release/arena6/lighting.bin" />
+    <EmbeddedResource Include="Release/arena6/linen.bin" LogicalName="Release/arena6/linen.bin" />
+    <EmbeddedResource Include="Release/arena6/octagon.mesh" LogicalName="Release/arena6/octagon.mesh" />
+    <EmbeddedResource Include="Release/arena6/pads.bin" LogicalName="Release/arena6/pads.bin" />
+    <EmbeddedResource Include="Release/arena6/rig.mesh" LogicalName="Release/arena6/rig.mesh" />
+    <EmbeddedResource Include="Release/arena6/saitama.mesh" LogicalName="Release/arena6/saitama.mesh" />
+    <EmbeddedResource Include="Release/arena6/saitama.vs" LogicalName="Release/arena6/saitama.vs" />
+    <EmbeddedResource Include="Release/arena6/truss.ps" LogicalName="Release/arena6/truss.ps" />
+    <EmbeddedResource Include="Release/arena6/truss.vs" LogicalName="Release/arena6/truss.vs" />
+    <EmbeddedResource Include="Release/lidblend/334/lidkeys_334.txt" LogicalName="Release/lidblend/334/lidkeys_334.txt" />
+    <EmbeddedResource Include="Release/lidblend/336/ease.txt" LogicalName="Release/lidblend/336/ease.txt" />
+    <EmbeddedResource Include="Release/lidblend/336/manifest.json" LogicalName="Release/lidblend/336/manifest.json" />
+    <EmbeddedResource Include="Release/vt_bg.bin" LogicalName="Release/vt_bg.bin" />
   </ItemGroup>
 </Project>

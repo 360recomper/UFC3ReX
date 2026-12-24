@@ -83,6 +83,9 @@ REXCVAR_DEFINE_DOUBLE(ufc3_career_encounter_chance, 1.0, "ufc3",
 REXCVAR_DEFINE_BOOL(ufc3_career_sting, true, "ufc3",
                     "Play the call-out stinger (<mods_root>/career/sting.wav or the rule's sting) with the card (on in "
                     "v1, user 11-13; false = silent). A rule's own sting key plays only when this is on");
+REXCVAR_DEFINE_BOOL(ufc3_debug_force_title_bout, false, "ufc3",
+                    "TEST ONLY: the player's next career bout is forced to bout type 1 (title) on org 1 (UFN) to prove "
+                    "the title-rounds path (CAREER-TITLE-3-ROUNDS) without playing up to a title shot");
 REXCVAR_DEFINE_INT32(ufc3_career_encounter_test_win, 0, "ufc3",
                      "TEST ONLY: 1 = in every encounter fight, 2 = only in a REVENGE (retry) fight: the player's corner "
                      "is CPU-driven at the top AI level and the opponent gets the lowest level and -40 stats "
@@ -1110,7 +1113,27 @@ extern "C" REX_FUNC(sub_82309F10) {
   } else if (c0 == kPlayerIdx || c1 == kPlayerIdx) {
     ufc3_rules::PushFightRules(ufc3_rules::StockFightRules(), "career fight (stock rules)");
   }
+  if (!r && (c0 == kPlayerIdx || c1 == kPlayerIdx) && REXCVAR_GET(ufc3_debug_force_title_bout)) {
+    base[bout + 6] = 0, base[bout + 7] = 1;  // bout type 1 (title), big-endian u16
+    ufc3_legacy_roster::Store32(base, ev + 32, 1);
+    REXLOG_INFO("[director] DEBUG: bout forced to type 1 (title) on org 1");
+  }
   __imp__sub_82309F10(ctx, base);
+  // A title bout (type 1-4) of the player's on a UFN event (org 1 = preset 13, always 3 rounds) gets the UFC title
+  // preset (15, 5 rounds + title flags) like org 2 does (CAREER-TITLE-3-ROUNDS). Class / PRIDE bytes stay as copied.
+  if (!r && (c0 == kPlayerIdx || c1 == kPlayerIdx) && L16(base, bout + 6) >= 1 && L16(base, bout + 6) <= 4 &&
+      int16_t(L32(base, ev + 32)) == 1) {
+    uint8_t* rules = base + ufc3_rules::kSettings + 0x32920;
+    if (rules[4] != 5) {
+      uint8_t pride = rules[2], cls = rules[3];
+      std::memcpy(rules, base + 0x8333BB20 + 14 * 15, 14);
+      rules[2] = pride, rules[3] = cls;
+      REXLOG_INFO("[director] title bout on org 1: rule block set to the UFC title preset (rounds 5)");
+    }
+  }
+  if (Trace() && (c0 == kPlayerIdx || c1 == kPlayerIdx))
+    REXLOG_INFO("[director] career fight rule block: rounds {} (bout type {}, org {})", base[ufc3_rules::kSettings + 0x32924],
+                L16(base, bout + 6), int16_t(L32(base, ev + 32)));
   if (stage_swapped) ufc3_legacy_roster::Store32(base, ev + 44, ev_stage);
   ufc3_venues::g_career_pick = ufc3_venues::kCareerUntouched;
   g.in_setup = false;

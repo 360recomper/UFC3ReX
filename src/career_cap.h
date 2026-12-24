@@ -345,7 +345,7 @@ inline std::vector<IdxPatch> StandIns(uint8_t* base, uint32_t d) {
     out.push_back({f.off, v, map[v], f.rec, f.len, 0});
   }
   // Entries disc_end..359 hold pack fighters inside the 360 saved ones. A stock build ranks them like its own, and
-  // with them in the class lists its opponent search (no past-slot-29 fallback there) kept widening after a
+  // with them in the class lists its opponent search (no past-slot-29 fallback there) widened forever after a
   // fight (v1.1.10 on a career-roster save, b1-p1c-calib: sub_82306330, lr 8230646C). In the file they carry the
   // reserve flag 0x200 (out of every rank list and card, sub_822F2028); a load here clears it again. Flag patches
   // are IDX1 records with length 0: field = the record's flags word (+28), hash = the flags as they were.
@@ -360,7 +360,7 @@ inline std::vector<IdxPatch> StandIns(uint8_t* base, uint32_t d) {
   }
   // The "offered" mark (+40 bit 4, set by the opponent pick) on anyone not in the saved offers is a leak (an
   // encounter swap replaced that pick; nothing clears it after). In the file it is dropped: a stock build with too
-  // many marked fighters in a class widened its opponent search endlessly (b1-cmp3-booked38-v1110).
+  // many marked fighters in a class widened its opponent search forever (b1-cmp3-booked38-v1110).
   std::vector<bool> offered(kSaveEntries, false);
   for (uint32_t k = 0; k < 5; ++k) {
     uint16_t v = L16(base, d + 0x1CAE4 + 60 * k + 12);

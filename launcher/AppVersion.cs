@@ -3,10 +3,9 @@ namespace UFC3Launcher;
 /// <summary>Release version. Keep in step with Version in UFC3Launcher.csproj.</summary>
 public static class AppVersion
 {
-    public const string Launcher = "1.3.1";
+    public const string Launcher = "1.4.0";
 
-    /// <summary>version.txt next to the launcher: written by the updater (it may keep a newer launcher than the release
-    /// it installed). Without it the install is the launcher's own release.</summary>
+    /// <summary>Display only. Update authorization requires exact markers and component hashes.</summary>
     public static string File => Path.Combine(Paths.Root, "version.txt");
 
     public static string Installed
@@ -19,7 +18,7 @@ public static class AppVersion
         }
     }
 
-    /// <summary>"v1.3" / "1.3.1" -> Version; null when not a version.</summary>
+    /// <summary>"v1.3" / "1.4.0" -> Version; null when not a version.</summary>
     public static Version? Parse(string? s)
     {
         s = s?.Trim().TrimStart('v', 'V');

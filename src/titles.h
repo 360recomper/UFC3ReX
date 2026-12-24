@@ -25,10 +25,12 @@
 // Which belt a title fight is for = the venue's promotion (VenuePromo): PRIDE rules -> PRIDE, venue 69 -> WEC,
 // venue 60 -> STRIKEFORCE, any other venue -> UFC. Superfight (champions of two promotions meet): the venue decides
 // the belt again. Only that promotion's belt is on the line, a title fight when its champion is in the bout (AUTO) or
-// when X on MATCH OPTIONS says YES; the other man's belt never changes hands. MATCH OPTIONS comes before fighter
-// select, so X can't offer a choice between the two belts: picking the venue is that choice. The walkout belt
-// follows the same rule with no code: the per-venue object path (venues.h) loads object/v69/020.pac (WEC belt) and
-// object/v60/020.pac (STRIKEFORCE belt) at those venues.
+// when X on MATCH OPTIONS says YES; the other man's belt never changes hands. X can also name the belt itself (UFC /
+// PRIDE / WEC / STRIKEFORCE, ExplicitPromo): then the venue has no say, and the venue and the fight rules stay as
+// picked. A belt of the other class system (PRIDE's belt under UFC rules, or the reverse) needs both men in that
+// class there. The walkout belt follows the venue with no code: the per-venue object path (venues.h) loads
+// object/v69/020.pac (WEC belt) and object/v60/020.pac (STRIKEFORCE belt) at those venues; g_explicit_belt names a
+// picked belt for it.
 //
 // 1. ufc3_titles (default on since 12-05; the cvar stays for tests): a post-hook on sub_82EDBBD8 rewrites +196 / +140 / +380 from the sidecar.
 //    Skipped in career (mode 10) and the title modes (20 / 21, see kSkipModes), whose champions are their own.
@@ -36,7 +38,8 @@
 //    (sub_82230488, mode 3) the bout gets title rules: preset 2 (UFC, flags FC00) or 5 (PRIDE, FC80), the bout's
 //    class, round count and round length kept, and ms+0x32978 / +0x3297C = 2 as event mode writes for a title bout
 //    (sub_8234CEB0). "champion" = a 5-round bout (ufc3_rule_rounds 1-5 counts instead of the menu's) where a corner
-//    holds that class's belt in the sidecar. Per fight, X on MATCH OPTIONS cycles NO / YES (g_override 0 / 1; back
+//    holds that class's belt in the sidecar. Per fight, X on MATCH OPTIONS cycles NO / YES / UFC / PRIDE / WEC /
+//    STRIKEFORCE, without the belts the weight class does not have (g_override 0 / 1 / kOverrideBelt + promo; back
 //    to NO after the fight, like the per-fight CUSTOM MATCH RULES). Owner 12-05: a title fight happens only when the
 //    player sets YES; the GAMEPLAY SETTINGS TITLES / TITLE FIGHTS rows are gone, so old saves' lines are ignored.
 //    (champion / always still work from the command line: X then shows AUTO / YES.)
@@ -869,13 +872,38 @@ inline int TitleFightSetting() {
 }
 
 // Per-fight choice (X on MATCH OPTIONS, game_menus.h): 0 = the setting (NO with the default ufc3_title_fight off),
-// 1 YES = title fight, 2 NO = none (no longer on the X cycle, kept for the API).
+// 1 YES = title fight, 2 NO = none (no longer on the X cycle, kept for the API), kOverrideBelt + promo = title fight
+// for that promotion's belt at any venue.
 // g_override_used: a match started with it, so the menus put it back to 0 once the fight is over.
 inline std::atomic<int> g_override{0};
 inline std::atomic<bool> g_override_used{false};
+// belt_consent.h: the venue header asks for a second accept; dirty = look the header text up again (titles_screen.h).
+inline std::atomic<bool> g_belt_prompt{false}, g_belt_header_dirty{false};
+constexpr const char* kBeltPrompt = "REPLACE CHAMPION?  A: YES  B: NO";
+constexpr int kOverrideBelt = 3;
 constexpr const char* kOverrideName[3] = {"AUTO", "YES", "NO"};
 // The X legend's word: 0 reads NO unless a test cvar turned automatic title fights on.
-inline const char* OverrideLabel(int v) { return v == 0 && TitleFightSetting() == 0 ? "NO" : kOverrideName[v % 3]; }
+inline const char* OverrideLabel(int v) {
+  if (v >= kOverrideBelt) return kPromoName[(v - kOverrideBelt) % kPromos];
+  return v == 0 && TitleFightSetting() == 0 ? "NO" : kOverrideName[v % 3];
+}
+// The promotion X named for this fight; -1 = none (NO, or YES = by the venue).
+inline int ExplicitPromo() {
+  const int v = g_override.load();
+  return v >= kOverrideBelt && v < kOverrideBelt + kPromos ? v - kOverrideBelt : -1;
+}
+// The named belt of the title fight in progress, for the belt props (venues.h): -1 = none, the venue's belt. Set at
+// match start once the bout is a title fight, kept through the walkouts, the winner's belt and a REMATCH, cleared by
+// the next match start or when the menus are back (game_menus.h).
+inline std::atomic<int> g_explicit_belt{-1};
+// Can X offer this promotion's belt? cls -1 = not known yet (RANDOM / OPEN WEIGHT): any class of the rule set will do.
+inline bool PromoFits(int promo, int cls, bool pride_rules) {
+  if (promo < 0 || promo >= kPromos) return false;
+  if (cls >= 0) return cls < kClasses && kPromoClass[promo][cls];
+  for (int c = 0; c < kClasses; ++c)
+    if ((!pride_rules || kPrideClass[c]) && kPromoClass[promo][c]) return true;
+  return false;
+}
 
 // The bout's round count: the rules mixer's ufc3_rule_rounds (1-5) wins over the menu's (rules.h writes it at fight
 // load, after the match start), else the rule block.
@@ -908,6 +936,17 @@ inline int RecordClass(uint8_t* base, int id, int promo) {
     return c < kClasses ? c : -1;
   }
   return -1;
+}
+// The class word (info +196) of every fighter the game has built info for, 0 = not seen: it also covers created
+// fighters, who may have no roster record for RecordClass.
+inline std::atomic<uint32_t> g_class_word[2000];
+inline int FighterClass(uint8_t* base, int id, int promo) {
+  if (id >= 1500 && id < 2000) id -= 1500;   // sub_82EDBBD8's alias range
+  if (const uint32_t w = id > 0 && id < 2000 ? g_class_word[id].load() : 0) {
+    const int c = PickClass(w, promo);
+    return c < kClasses ? c : -1;
+  }
+  return RecordClass(base, id, promo);
 }
 // Tournament Mode with OPEN WEIGHT (tour_ow.h): the tournament stores HW as its class, so each bout is billed at the
 // heavier fighter's own class instead (class byte 0 HW .. 6 BW: the lower one). Tournaments never get title rules
@@ -949,7 +988,7 @@ inline bool WillBeTitleFight(int red, int blue, int cls, int promo, uint8_t* bas
     return false;
   };
   const int over = g_override.load();
-  const int setting = over == 1 ? 2 : over == 2 ? 0 : TitleFightSetting();
+  const int setting = over == 1 || over >= kOverrideBelt ? 2 : over == 2 ? 0 : TitleFightSetting();
   if (!REXCVAR_GET(ufc3_titles)) return no(false, "ufc3_titles is off: stock rules");
   if (over == 2) return no(false, "TITLE FIGHT: NO for this fight");
   if (!setting) return no(false, "ufc3_title_fight is off");
@@ -970,6 +1009,13 @@ inline bool WillBeTitleFight(int red, int blue, int cls, int promo, uint8_t* bas
     champ = b.champion_id;
   }
   if (champ_out) *champ_out = champ;
+  // The match was booked on the current rules page. A named belt changes only the title owner.
+  if (base && over >= kOverrideBelt && (promo == kPride) != (base[kSettings + kRules + 2] == 1)) {
+    const int page = base[kSettings + kRules + 2] == 1 ? kPride : kUfc;
+    for (int id : {red, blue})
+      if (id != champ && FighterClass(base, id, page) != cls)
+        return no(false, "Fighter outside the selected division");
+  }
   if (setting == 1 && !champ_in)
     return no(false, std::string(kPromoKey[promo]) + " " + kClassKey[cls] + ": " + std::to_string(red) + " vs " +
                          std::to_string(blue) + ", champion " + std::to_string(champ) + " not in the fight: no title fight");
@@ -1258,8 +1304,13 @@ inline uint32_t g_header_buf = 0;
 // "SELECT VENUE & REFEREE - HEAVYWEIGHT CHAMPIONSHIP" came out condensed), so the line replaces the screen title (the
 // ARENA / REFEREE labels still name the columns) and stays at most 31: "LIGHT HEAVYWEIGHT CHAMPIONSHIP",
 // "PRIDE MIDDLEWEIGHT CHAMPIONSHIP". Same wording as the VS card of a title bout.
-inline std::string SetupLine(int promo, int cls) {
+// A belt named with X always shows its promotion; the four STRIKEFORCE lines too long for that say TITLE instead.
+inline std::string SetupLine(int promo, int cls, bool named = false) {
   std::string line = std::string(kClassName[cls]) + " CHAMPIONSHIP";
+  if (named) {
+    std::string whole = std::string(kPromoName[promo]) + " " + line;
+    return whole.size() <= 34 ? whole : std::string(kPromoName[promo]) + " " + kClassName[cls] + " TITLE";
+  }
   if (promo == kUfc) return line;
   std::string full = std::string(kPromoName[promo]) + " " + line;   // PRIDE / WEC always fit; STRIKEFORCE when it fits
   return full.size() <= 34 ? full : line;
@@ -1280,6 +1331,38 @@ inline int VenuePromo(bool pride_rules) {
   return kUfc;
 }
 
+// The exhibition bout in the match settings and the belt it is for, shared by the venue header and the match start.
+// The belt named with X, else the venue's. venue_known = false on the venue screen itself (venues.h's g_active is still
+// the last fight's): a UFC-rules bout then takes the first of UFC / WEC / STRIKEFORCE whose title fight it would be.
+struct TitleBout {
+  bool title = false, warn = false, named = false;
+  int promo = kUfc, cls = 0, red = 0, blue = 0, champ = 0;
+  std::string why;
+};
+inline TitleBout ResolveBout(uint8_t* base, bool venue_known) {
+  const uint8_t* r = base + kSettings + kRules;
+  const bool pride = r[2] == 1;
+  const int pick = ExplicitPromo();
+  TitleBout t;
+  t.named = pick >= 0;
+  t.promo = t.named ? pick : venue_known ? VenuePromo(pride) : pride ? kPride : kUfc;
+  t.cls = BoutClass(r[3]);
+  t.red = CornerId(base, 0);
+  t.blue = CornerId(base, 1);
+  t.title = WillBeTitleFight(t.red, t.blue, t.cls, t.promo, base, &t.why, &t.warn, &t.champ);
+  if (!t.title && !t.named && !venue_known && !pride)
+    for (int pr : {kWec, kSf}) {
+      int champ = 0;
+      if (WillBeTitleFight(t.red, t.blue, t.cls, pr, base, nullptr, nullptr, &champ)) {
+        t.title = true;
+        t.promo = pr;
+        t.champ = champ;
+        break;
+      }
+    }
+  return t;
+}
+
 // After the header's lookup of the venue screen text: r3 = our line's buffer when the bout will be a title fight.
 // Other screens' text overrides through the same hook (titles_screen.h: the Titles screen's labels). Called after
 // the stock lookup with the key hash; it may replace r3 (the UTF-16BE string).
@@ -1290,30 +1373,21 @@ inline void (*g_on_match_start)(uint8_t* base) = nullptr;
 inline void OnVenueHeader(PPCContext& ctx, uint8_t* base) {
   if (!REXCVAR_GET(ufc3_titles)) return;
   const int mode = GameMode(base);
-  uint8_t* r = base + kSettings + kRules;
-  // The venue is picked on this very screen (venues.h's g_active is still the last fight's), so a UFC-rules header
-  // takes the first of UFC / WEC / STRIKEFORCE whose title fight this would be; the match start decides by the venue.
-  int promo = r[2] == 1 ? kPride : kUfc, cls = BoutClass(r[3]), red = CornerId(base, 0), blue = CornerId(base, 1);
-  std::string why;
-  bool title = mode == kModeExhibition && WillBeTitleFight(red, blue, cls, promo, base, &why);
-  if (mode == kModeExhibition && !title && promo == kUfc)
-    for (int pr : {kWec, kSf}) {
-      std::string w2;
-      if (WillBeTitleFight(red, blue, cls, pr, base, &w2)) {
-        title = true;
-        promo = pr;
-        break;
-      }
-    }
-  if (!title) {
-    if (Trace())
+  if (mode != kModeExhibition) {
+    if (Trace()) REXLOG_INFO("[titles] venue header: mode {}: stock (not exhibition)", mode);
+    return;
+  }
+  const TitleBout bout = ResolveBout(base, false);
+  const int promo = bout.promo, cls = bout.cls, red = bout.red, blue = bout.blue;
+  if (!bout.title && !g_belt_prompt) {
+    if (Trace() || bout.named)
       REXLOG_INFO("[titles] venue header: mode {} {} class {} {} vs {}: stock ({})", mode, kPromoKey[promo], cls, red,
-                  blue, mode != kModeExhibition ? "not exhibition" : why);
+                  blue, bout.why);
     return;
   }
   if (!g_header_buf) g_header_buf = REX_KERNEL_MEMORY()->SystemHeapAlloc(kHeaderChars * 2);
   if (!g_header_buf) return;
-  std::string line = SetupLine(promo, cls);
+  std::string line = g_belt_prompt ? std::string(kBeltPrompt) : SetupLine(promo, cls, bout.named);
   if (line.size() >= kHeaderChars) line.resize(kHeaderChars - 1);
   for (size_t i = 0; i <= line.size(); ++i) {
     base[g_header_buf + i * 2] = 0;
@@ -1340,6 +1414,7 @@ extern "C" REX_FUNC(sub_82EDBBD8) {
     ufc3_titles::RecordName(base, id, out);
     return;
   }
+  if (id > 0 && id < 2000) ufc3_titles::g_class_word[id] = ufc3_titles::L32(base, out + 196);
   ufc3_titles::PatchInfo(base, id, out);
   if (ufc3_titles::g_loaded) ufc3_titles::RunSelftestOps(base);
 }
@@ -1351,6 +1426,7 @@ extern "C" REX_FUNC(sub_82230488) {
     uint8_t* b;
     ~TaleSync() { ufc3_venues::SyncTaleTitle(b); }
   } tale_sync{base};
+  g_explicit_belt = -1;               // any mode: the last fight's named belt
   RestoreRules(base);                 // a title fight before this one: no leak
   ufc3_ow::BillBout(base);            // open weight: the bout's class = the heavier pick's
   TourBillBout(base, "before");       // the same for an open-weight tournament bout
@@ -1371,24 +1447,21 @@ extern "C" REX_FUNC(sub_82230488) {
     g_override_used = true;
     REXLOG_INFO("[titles] TITLE FIGHT {} for this fight (X on MATCH OPTIONS)", OverrideLabel(g_override.load()));
   }
-  uint8_t* r = base + kSettings + kRules;
-  int promo = VenuePromo(r[2] == 1), cls = BoutClass(r[3]), red = CornerId(base, 0), blue = CornerId(base, 1);
-  if (promo != kUfc && promo != kPride)
-    REXLOG_INFO("[titles] venue {}: {} belt", ActiveVenueId(), kPromoName[promo]);
-  int champ = 0;
-  {
-    std::string why;
-    bool warn = false;
-    if (!WillBeTitleFight(red, blue, cls, promo, base, &why, &warn, &champ)) {
-      if (warn) REXLOG_WARN("[titles] {}", why);
-      else REXLOG_INFO("[titles] {}", why);
-      if (!warn) StripTitle(base);   // no champion table (warn): leave the stock block alone
-      TraceRules(base, "no title", mode);
-      return;
-    }
+  const TitleBout bout = ResolveBout(base, true);
+  const int promo = bout.promo, cls = bout.cls;
+  int red = bout.red, blue = bout.blue;
+  if (bout.named || (promo != kUfc && promo != kPride))
+    REXLOG_INFO("[titles] venue {}: {} belt{}", ActiveVenueId(), kPromoName[promo], bout.named ? " (named with X)" : "");
+  if (!bout.title) {
+    if (bout.warn) REXLOG_WARN("[titles] {}", bout.why);
+    else REXLOG_INFO("[titles] {}", bout.why);
+    if (!bout.warn) StripTitle(base);   // no champion table (warn): leave the stock block alone
+    TraceRules(base, "no title", mode);
+    return;
   }
-  ApplyTitleRules(base, promo == kPride);
+  ApplyTitleRules(base, base[kSettings + kRules + 2] == 1);   // by the bout's rules: a named belt never changes them
   BeginTitleFight(promo, cls, red, blue);
+  if (bout.named) g_explicit_belt = promo;
   {
     std::lock_guard<std::mutex> lk(g_mu);
     const Belt& b = g_table.belt[promo][cls];
@@ -1406,7 +1479,8 @@ extern "C" REX_FUNC(sub_82230488) {
     BeginTitleFight(promo, cls, red, blue);
     REXLOG_INFO("[titles] champion {} moved to the red corner (challenger {} blue)", red, blue);
   }
-  REXLOG_INFO("[titles] {} {} TITLE FIGHT: {} vs {} (champion {})", kPromoKey[promo], kClassKey[cls], red, blue, champ);
+  REXLOG_INFO("[titles] {} {} TITLE FIGHT: {} vs {} (champion {})", kPromoKey[promo], kClassKey[cls], red, blue,
+              bout.champ);
   TraceRules(base, "title rules applied", mode);
 }
 
@@ -1445,4 +1519,37 @@ extern "C" REX_FUNC(sub_82C48198) {
                   uint32_t(ctx.lr), ufc3_titles::GameMode(base));
   }
   __imp__sub_82C48198(ctx, base);
+}
+
+#include "championship.h"
+
+namespace ufc3_tscreen { inline std::string NameOf(const PPCContext&,uint8_t*,int); }
+namespace ufc3_titles {
+inline void CycleBelt(int cls,int dir) {
+ const int promo=ufc3_championship::Step(ExplicitPromo(),cls,dir);
+ g_override=promo<0?0:kOverrideBelt+promo;
+ g_override_used=false;
+}
+inline std::string ShortBelt(int p,int cls,const PPCContext& ctx,uint8_t* base) {
+ if(!ValidBelt(p,cls))return "NON-TITLE";
+ auto view=GetBelt(p,cls);
+ std::string holder;
+ if(view.valid){
+   if(!view.champion_id)holder="VACANT";
+   else{
+     holder=ufc3_tscreen::NameOf(ctx,base,view.champion_id);
+     const auto pos=holder.find_last_of(' ');
+     if(pos!=std::string::npos)holder.erase(0,pos+1);
+     for(char& x:holder)if(x>='a'&&x<='z')x-='a'-'A';
+   }
+ }
+ std::string label=kPromoName[p];
+ if(!holder.empty())label+=" - "+holder;
+ if(label.size()>28)label=label.substr(0,25)+"...";
+ return label;
+}
+inline std::string BeltLabel(int cls,const PPCContext& ctx,uint8_t* base){
+ if(g_override.load()==1)return "VENUE TITLE";
+ return ShortBelt(ExplicitPromo(),cls,ctx,base);
+}
 }

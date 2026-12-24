@@ -1,3 +1,4 @@
+#include "vt_gp_mode.h"
 // ufc3 - attire picker on SELECT FIGHTER (FINDINGS-attire.md section 4).
 //
 // A fighter is loaded as code ID*100 + attire (0 = main, trunks_c; 1 = alternate,
@@ -28,6 +29,7 @@
 // stays one set. Unlisted fighters take the stock path untouched.
 
 #pragma once
+namespace ufc3_vt { inline bool Active(); }
 
 #include <atomic>
 #include <cstdint>
@@ -90,7 +92,7 @@ inline std::mutex g_mutex;
 // quick_fight.h (test only): the real attire the select screen must land each side on (-1 = the player rule). A fight
 // reuses the models the select screen already loaded, so a mirror match must be right from the first landing.
 inline std::atomic<int> g_force_real[2] = {-1, -1};
-inline std::unordered_map<uint32_t, uint32_t> g_pick[2];  // fighter index -> attire, per side
+inline std::unordered_map<uint32_t, uint32_t> g_pick[2];  // landed fighter ID -> attire, per side
 
 // <mods>/DAT/chara/attire_counts.txt, one line per fighter: "<id> <count> [<colour hash> ...]".
 // The hashes (hex, generic.ytx group 0x050C5D78: BLACK 17D6BE4C, OLIVE 17D6BE44...) name the
@@ -105,7 +107,7 @@ inline const std::unordered_map<uint32_t, AttireInfo>& AttireTable() {
     if (!ufc3_pack::Active()) return m;  // stock mode: two attires, as on the disc
     std::string mods = rex::cvar::GetFlagByName("mods_root");
     if (mods.empty()) return m;
-    std::ifstream f(rex::to_path(mods) / "DAT" / "chara" / "attire_counts.txt");
+    std::ifstream f(pt6::input(rex::to_path(mods) / "DAT" / "chara" / "attire_counts.txt"));
     std::string line;
     while (std::getline(f, line)) {
       std::istringstream in(line);
@@ -126,6 +128,9 @@ inline const std::unordered_map<uint32_t, AttireInfo>& AttireTable() {
 inline int AttireCount(uint32_t id) {
   auto it = AttireTable().find(id);
   return it == AttireTable().end() ? 2 : it->second.count;
+}
+inline uint32_t CheckedKit(uint32_t id, uint32_t real) {
+  return real < 2 || real < uint32_t(AttireCount(id)) ? real : 0;
 }
 inline uint32_t ExtraColour(uint32_t id, uint32_t real) {  // 0 = not given
   auto it = AttireTable().find(id);
@@ -216,6 +221,7 @@ inline std::atomic<uint64_t> g_select_tick{0};  // last frame of the select scre
 inline std::atomic<bool> g_select_online{false};  // that screen is an online/lobby one
 inline void (*g_on_preview_ready)(PPCContext& ctx, uint8_t* base, int side) = nullptr;  // bare_knuckle.h: re-hide gloves
 inline uint32_t g_prev_state[2] = {0, 0};
+inline std::atomic<uint32_t> g_pad{0};
 inline std::atomic<int> g_pending{0};           // L3 presses not applied yet (applied together once the preview is idle)
 
 // Pad hook (bare_knuckle.h, XamInputGetState): queue an L3 press while the
@@ -228,6 +234,7 @@ inline void OnPad(uint32_t user, uint16_t buttons) {
   held[user & 3] = l3;
   if (!pressed) return;
   if (GetTickCount64() - g_select_tick.load(std::memory_order_relaxed) > 500) return;
+  g_pad.store(user);
   int n = ++g_pending;
   if (REXCVAR_GET(ufc3_attire_trace)) REXLOG_INFO("[attire] L3 (pad {}), side {}, {} queued", user, g_last_side.load(), n);
 }
@@ -342,7 +349,7 @@ extern "C" REX_FUNC(sub_8290A770) {
   ufc3_attire::g_side_id[side].store(id);
   bool slot_changed = false;
   if (ufc3_attire::AttireCount(id) > 2) {
-    uint32_t real = ufc3_attire::g_real[side].load();
+    const uint32_t real = ufc3_attire::CheckedKit(id, ufc3_attire::g_real[side].load());
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
     auto& slot = ufc3_attire::g_slot[id];
     slot_changed = slot.real[engine] != real;
@@ -364,10 +371,109 @@ extern "C" REX_FUNC(sub_8290A770) {
 
 // Attire for (select, side): the stock rule, then the player's pick for that
 // fighter on that side.
+namespace ufc3_ow {
+inline bool Tournament(uint8_t* base);
+inline bool Exhibition(uint8_t* base);
+inline bool CrossClass();
+}
+namespace ufc3_attire {
+inline bool GrandPrix(uint8_t* base) {
+  return ufc3_ow::Tournament(base) && ufc3_pack::Active() && REXCVAR_GET(ufc3_attire_picker);
+}
+// GP rows change index across classes. Keep drafts by fighter ID and pin confirmed
+// picks for this bracket independently of the next select screen and corner.
+inline std::unordered_map<uint32_t, uint32_t> g_gpDraft[2];
+// Side +16 is the confirmed ID and stays -1 while browsing. sub_829A8EE8
+// already loaded the hovered row's +396 into r31 before its attire call.
+// Keep that exact ID for L3, independent of screen side, class or row order.
+inline uint32_t g_cursorId[2]{};
+inline uint32_t LandId(uint32_t side, uint32_t lr, uint32_t rowId) {
+  return g_cursorId[side] = lr == 0x829A8F58 && rowId < 9999 ? rowId : 0;
+}
+struct GpChoice { uint32_t model, real; };
+inline std::unordered_map<uint32_t, GpChoice> g_gpChoices;
+inline uint32_t g_gpTour = 0;
+inline void BeginBracket(uint8_t* base, uint32_t tour) {
+  ResetSlots(base, "new GP");
+  std::lock_guard lock(g_mutex);
+  g_gpTour = tour;
+  g_gpChoices.clear();
+  g_cursorId[0] = g_cursorId[1] = 0;
+  for (auto& draft : g_gpDraft) draft.clear();
+  g_pending.store(0);
+  for (auto& real : g_real) real.store(0);
+}
+// Under g_mutex. Reopening a bracket entrant also redraws its passive opponent.
+inline uint32_t GpSaved(uint32_t id) {
+  auto it = g_gpChoices.find(id);
+  return it == g_gpChoices.end() ? 0 : it->second.real;
+}
+inline void ConfirmGp(uint32_t tour, uint32_t side, uint32_t id) {
+  std::lock_guard lock(g_mutex);
+  if (!tour || tour != g_gpTour || side > 1) return;
+  const auto& draft = g_gpDraft[side];
+  const uint32_t model = g_side_id[side].load();
+  const uint32_t real = CheckedKit(model, draft.count(id) ? draft.at(id) : GpSaved(id));
+  // Include the primary kit. Otherwise stock forces blue to attire 1.
+  g_gpChoices[id] = {model, real};
+  // Both cursors can have a look selected before either side confirms.
+  // Keep only the opposite cursor's current draft. Discard old hover history.
+  g_gpDraft[side].clear();
+  auto& other = g_gpDraft[side ^ 1];
+  const auto hovered = g_cursorId[side ^ 1];
+  for (auto it = other.begin(); it != other.end();) {
+    if (hovered && hovered != id && it->first == hovered) ++it;
+    else it = other.erase(it);
+  }
+  g_pending.store(0);
+  REXLOG_INFO("[gp-attire] confirmed id {} model {} real {}", id, model, real);
+}
+uint32_t FieldKit(uint32_t tour,uint32_t id){
+  std::lock_guard lock(g_mutex);
+  return tour && tour==g_gpTour ? GpSaved(id) : 0;
+}
+inline void ApplyGp(uint8_t* base, uint32_t tour) {
+  if (!GrandPrix(base) || !tour) return;
+  std::lock_guard lock(g_mutex);
+  if (tour != g_gpTour) return;
+  constexpr uint32_t red = 0x83541FE0, stride = 20712;
+  if (Load32(base, red)/100 == Load32(base, red+stride)/100) return;
+  for (uint32_t corner : {red, red+stride}) {
+    // sub_8231FFB0 supplies ID * 100 + corner, and may reverse the two fighters.
+    const uint32_t code = Load32(base, corner), id = code / 100;
+    // Match gp_reader::add's record ranges. Alternate IDs must resolve to a
+    // standard model, but the bracket and corner still use the record ID.
+    if (!id || code % 100 > 1 || (id >= 1200 && (id < 1300 || id > 1314))) continue;
+    if (id >= 1000 && id < 1200) {
+      const uint32_t rec = FindRecord(base, id);
+      const uint32_t look = rec ? Load32(base, rec + 4) >> 16 : 0;
+      if (!look || look >= 1000) continue;
+    }
+    auto it = g_gpChoices.find(id);
+    // Auto-filled or random entrant with no confirmed choice gets primary in either corner.
+    const GpChoice kit = it == g_gpChoices.end() ? GpChoice{id, 0} : it->second;
+    const auto [model, real] = kit;
+    const uint32_t engine = real ? 1 : 0;
+    if (real >= uint32_t(AttireCount(model))) continue;
+    if (AttireCount(model) > 2) {
+      auto& slot = g_slot[model];
+      slot.real[engine] = uint8_t(real);
+      UpdateCaption(base, model, slot);
+    }
+    if(id==344 && real==1 && ::ufc3_rickson_pair(base)){Store32(base,corner,34500);continue;}
+    Store32(base, corner, id*100 + engine);
+    REXLOG_INFO("[gp-attire] bout code {} -> {} real {}", code, id*100 + engine, real);
+  }
+}
+}  // namespace ufc3_attire
+
 extern "C" REX_FUNC(sub_829A6EB0) {
   uint32_t select = ctx.r3.u32, side = ctx.r4.u32 ? 1 : 0;
+  const uint32_t caller = uint32_t(ctx.lr), rowId = ctx.r31.u32;
   __imp__sub_829A6EB0(ctx, base);
-  if (ufc3_attire::Load32(base, select + 4516) == 0) {  // not exhibition: stock attire 0, no extras
+  const bool gp = ufc3_attire::GrandPrix(base);
+  ufc3_attire::g_cursorId[side] = 0;
+  if (!gp && ufc3_attire::Load32(base, select + 4516) == 0) {
     ufc3_attire::ResetSlots(base, "select screen outside exhibition");
     return;
   }
@@ -376,8 +482,22 @@ extern "C" REX_FUNC(sub_829A6EB0) {
     return;
   }
   uint32_t obj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
-  uint32_t id = ufc3_attire::Load32(base, obj + 20);
-  uint32_t stock = ctx.r3.u32, real = stock;
+  const uint32_t id = ufc3_attire::LandId(side, caller, rowId);
+  const uint32_t stock = ctx.r3.u32;
+  if (!id) {
+    ufc3_attire::g_real[side].store(stock);
+    return;
+  }
+  const uint32_t other = side ^ 1, oobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[other]);
+  const bool mirror = !gp && oobj && ufc3_attire::g_landing[other].select == select &&
+                      ufc3_attire::g_cursorId[other] == id;
+  uint32_t real = stock;
+  // Stock 829A6F20 compares +20 indices. Across classes, apply its mirror
+  // rule by identity, retaining the mode 1 and category 4 exceptions.
+  if (!gp && ufc3_ow::CrossClass() && ufc3_ow::Exhibition(base) && ufc3_pack::Active() &&
+      REXCVAR_GET(ufc3_attire_picker) &&
+      ufc3_attire::Load32(base, select + ufc3_attire::kMode) != 1)
+    real = mirror && ufc3_attire::Load32(base, obj + 40) != 4 && !ufc3_attire::Load32(base, oobj + 68);
   {
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
     static bool test_done[2] = {false, false};  // ufc3_attire_test_pick: once per side, on its first landing
@@ -388,22 +508,23 @@ extern "C" REX_FUNC(sub_829A6EB0) {
       std::string tok;
       while (std::getline(in, tok, ','))
         if (tok.size() == 3 && tok[1] == ':' && tok[0] - '0' == static_cast<int>(side) && tok[2] >= '0' && tok[2] <= '8') {
-          ufc3_attire::g_pick[side][id] = static_cast<uint32_t>(tok[2] - '0');
-          REXLOG_INFO("[attire] test pick: side {} list {} -> real {}", side, id, tok[2] - '0');
+          (gp ? ufc3_attire::g_gpDraft : ufc3_attire::g_pick)[side][id] = static_cast<uint32_t>(tok[2] - '0');
+          REXLOG_INFO("[attire] test pick: side {} fighter {} -> real {}", side, id, tok[2] - '0');
         }
     }
-    auto it = ufc3_attire::g_pick[side].find(id);
-    if (it != ufc3_attire::g_pick[side].end()) real = it->second;
+    auto& picks = (gp ? ufc3_attire::g_gpDraft : ufc3_attire::g_pick)[side];
+    auto it = picks.find(id);
+    if (it != picks.end()) real = it->second;
+    else if (gp) real = ufc3_attire::GpSaved(id);
     if (ufc3_attire::g_force_real[side].load() >= 0) real = static_cast<uint32_t>(ufc3_attire::g_force_real[side].load());
   }
+  real = ufc3_attire::CheckedKit(id, real);
   uint32_t attire = real ? 1 : 0;  // what the game sees
-  uint32_t other = side ^ 1, oobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[other]);
-  if (real >= 2 || ufc3_attire::g_real[other].load() >= 2)  // only extra attires can collide in a mirror match
-    if (ufc3_attire::Load32(base, oobj + 20) == id && ufc3_attire::Load32(base, oobj + 68) == attire &&
-        ufc3_attire::g_real[other].load() != real)
-      attire ^= 1;
+  if (mirror && (real >= 2 || ufc3_attire::g_real[other].load() >= 2) &&
+      ufc3_attire::Load32(base, oobj + 68) == attire && ufc3_attire::g_real[other].load() != real)
+    attire ^= 1;
   ufc3_attire::g_real[side].store(real);
-  if (attire != stock) {
+  if (gp || attire != stock) {
     ufc3_attire::Store32(base, obj + 68, attire);
     ctx.r3.u64 = attire;
   }
@@ -452,8 +573,17 @@ extern "C" REX_FUNC(sub_829ABD80) {
   int pending = ufc3_attire::g_pending.load();
   if (!pending) return;
   int side = ufc3_attire::g_last_side.load();
+  const bool gp = ufc3_attire::GrandPrix(base);
+  if (gp) {
+    // The other side shows a passive opponent, which can be the last landing.
+    side = -1;
+    for (int sd = 0; sd < 2; ++sd)
+      if (uint32_t ob = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[sd]);
+          ob && ufc3_attire::Load32(base, ob) == ufc3_attire::g_pad.load()) side = sd;
+    if (side < 0) { ufc3_attire::g_pending.fetch_sub(pending); return; }
+  }
   if (uint32_t sobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
-      sobj && ufc3_attire::Load32(base, sobj + 24) == 3) {  // confirmed side (1-pad moved to opponent): follow +3480
+      !gp && sobj && ufc3_attire::Load32(base, sobj + 24) == 3) {  // confirmed side (1-pad moved to opponent): follow +3480
     uint32_t active = ufc3_attire::Load32(base, select + 3480);
     if (active <= 1 && static_cast<int>(active) != side && ufc3_attire::g_landing[active].select == select)
       side = static_cast<int>(active);
@@ -480,9 +610,9 @@ extern "C" REX_FUNC(sub_829ABD80) {
       ufc3_attire::Load32(base, obj + 4) != 0 || ufc3_attire::Load32(base, obj + 76) != 0)
     return;  // preview still busy or cursor still scrolling to a new slot: keep them queued
 
-  uint32_t id = ufc3_attire::Load32(base, obj + 20);
+  const uint32_t id = ufc3_attire::g_cursorId[side];
   uint32_t model_id = ufc3_attire::g_side_id[side].load();
-  if (model_id == 9999) {  // Random slot has no 3D fighter attire to flip
+  if (!id || model_id == 9999) {  // Random slot has no 3D fighter attire to flip
     ufc3_attire::g_pending.fetch_sub(pending);
     return;
   }
@@ -491,7 +621,7 @@ extern "C" REX_FUNC(sub_829ABD80) {
   ufc3_attire::g_pending.fetch_sub(pending);
   {
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
-    ufc3_attire::g_pick[side][id] = next;
+    (gp ? ufc3_attire::g_gpDraft : ufc3_attire::g_pick)[side][id] = next;
   }
   PPCContext c = ctx;  // own registers; the callee's frame goes below the caller's r1
   c.r3.u64 = select;
@@ -512,7 +642,7 @@ extern "C" REX_FUNC(sub_829ABD80) {
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
     picked = ufc3_attire::g_pick[other].count(id) != 0;
   }
-  if (ol.select == select && ufc3_attire::Load32(base, oobj + 20) == id &&
+  if (!gp && ol.select == select && oobj && ufc3_attire::g_cursorId[other] == id &&
       ufc3_attire::g_side_id[other].load() == model_id && !picked) {
     c = ctx;
     c.r3.u64 = select;
@@ -581,11 +711,15 @@ inline uint32_t Formats(uint8_t* mem) {
 }  // namespace ufc3_attire
 
 // 0x82BD0C30 (lwz r9,32(r31)): the real attire picks the path: 0 the main one, anything else the alternate one.
+#include "native/fighter_kit.h"
 void ufc3_attire_load_begin(PPCRegister& r31) {
   namespace at = ufc3_attire;
   uint8_t* mem = REX_KERNEL_MEMORY()->virtual_membase();
-  if (!at::Listed(mem, r31.u32)) return;
+  const uint32_t code=at::Load32(mem,r31.u32+24);
+  const uint32_t model=at::Load32(mem,r31.u32+28);
   uint32_t real = at::LoaderReal(mem, r31.u32);
+  bd::gpu::kit::Loaded(mem,r31.u32,code/100,model,real);
+  if (!at::Listed(mem, r31.u32)) return;
   at::NoteLoad(r31.u32, real);
   at::Store32(mem, r31.u32 + 32, real ? 1 : 0);
 }
@@ -676,7 +810,7 @@ namespace ufc3_attire {
 // Another screen's extra legend pieces (game_menus.h: "<&Triangle_Y>CUSTOM RULES  " on MATCH OPTIONS); nullptr = none.
 inline const char* (*g_legend_extra)(uint32_t nav) = nullptr;
 // Our tags: the stock legend text ends where the first of them starts (a rebuilt legend has none).
-inline const char* const kLegendTags[] = {"<&L1_LB>", "<&L3_LS>", "<&R3_RS>", "<&Triangle_Y>"};
+inline const char* const kLegendTags[] = {"<&L1_LB>", "<&L3_LS>", "<&R3_RS>", "<&Triangle_Y>", "VALE TUDO   "};
 // Put `add` after the stock legend text in bar+20132 and set it (vtable+124, index 3), unless it is already there.
 inline void LegendAppend(PPCContext& ctx, uint8_t* base, uint32_t bar, uint32_t nav, const std::vector<const char*>& pieces) {
   constexpr uint32_t kText = 20132, kMax = 128;
@@ -732,6 +866,6 @@ extern "C" REX_FUNC(sub_829669B0) {
   const bool picker = REXCVAR_GET(ufc3_attire_picker);
   // Our pieces in order, each starting with its button tag; open weight's LB / RB only while the screen is split.
   const char* pieces[3] = {ow ? "<&L1_LB><&R1_RB>WEIGHT CLASS  " : nullptr, hints && picker ? "<&L3_LS>ATTIRE  " : nullptr,
-                           hints ? "<&R3_RS>BARE KNUCKLE  " : nullptr};
+                           hints && !ufc3_vt::Active() && !ufc3_vt_gp::Active() ? "<&R3_RS>BARE KNUCKLE  " : nullptr};
   ufc3_attire::LegendAppend(ctx, base, bar, nav, {pieces[0], pieces[1], pieces[2]});
 }

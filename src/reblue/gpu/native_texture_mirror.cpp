@@ -7,6 +7,7 @@
  */
 #include "gpu/constant_buffers.h"
 #include "gpu/native_texture_mirror.h"
+#include "udb_wallpaper.h"
 
 #include <algorithm>
 #include <cctype>
@@ -33,11 +34,18 @@
 #include "gpu/device.h"
 #include "gpu/host_resource_heap.h"
 #include "gpu/texture_upload.h"
+#include "gpu/snapshot_pool.h"
+#define UFC3_KIT_IMPL
+#include "fighter_select.h"
+#include "fighter_views.h"
 #if defined(SVR_NATIVE_RENDERER)
 #include "ufc_frame_diag.h"
+#include "ufc_tex_watch.h"
 #include "ufc_geometry.h"
 REXCVAR_DECLARE(int32_t, ufc3_native_off);
 #endif
+REXCVAR_DEFINE_BOOL(ufc3_share_bc, true, "ufc3", "Share verified immutable native BC image snapshots");
+REXCVAR_DEFINE_BOOL(ufc3_resource_trace, false, "ufc3", "Trace native snapshot and upload pool lifetimes");
 
 namespace bd::gpu {
 
@@ -78,6 +86,15 @@ std::string NormalizeTextureName(std::string_view raw) {
 // drain so freeing the texture + rewriting its descriptor can't race an
 // in-flight command list.
 std::vector<std::unique_ptr<GuestTexture>> g_pending_native_destroy[kNumFrames];
+
+// Protected by g_mirror_mutex, including the fence drain. No guest wrapper,
+// descriptor, texture view, damage data or writable surface is ever interned.
+snapshot::Proofs<GuestTexture> g_proofs;
+snapshot::Owners<plume::RenderTexture> g_images;
+struct SnapshotStats {
+  u64 tick = 0, uploads = 0, avoided = 0, hits = 0, detached = 0, retired = 0;
+};
+SnapshotStats g_snap;
 
 // The name is diagnostic only and BD passes 0 for unnamed allocations, so an
 // absent or unmapped name still logs something the line can be read by.
@@ -367,11 +384,84 @@ GuestTexture *BuildCubeMirror(const MirrorLayout &L, const u8 *src,
   return tex;
 }
 
+// A new read-only BC image may point at immutable storage published by a
+// different binding. Build a fresh view and slot just as for a private upload.
+// Construction failure leaves the source and all binding counts untouched.
+GuestTexture* NewSnapshotView(GuestTexture* src) {
+  auto& s = state();
+  std::lock_guard lock(s.mutex);
+  if (!s.ready || !s.texture_descriptor_set || !src->texture || !src->textureView ||
+      src->type != ResourceType::Texture || src->layout != plume::RenderTextureLayout::SHADER_READ ||
+      src->sourceSurface || src->framebufferAttached || src->mappedMemory || src->pendingDestroy ||
+      src->companion2D || src->companionCube || src->descriptorIndex == kInvalidDescriptorIndex ||
+      (src->textureHolder.get() != src->texture && !g_images.Shared(src->texture)))
+    return nullptr;
+  auto copy = std::make_unique<GuestTexture>(ResourceType::Texture);
+  copy->width = src->width;
+  copy->height = src->height;
+  copy->mipLevels = src->mipLevels;
+  copy->format = src->format;
+  copy->viewDimension = src->viewDimension;
+  copy->texture = src->texture;
+  copy->layout = src->layout;
+  plume::RenderTextureViewDesc desc;
+  desc.format = copy->format;
+  desc.dimension = copy->viewDimension;
+  desc.mipLevels = copy->mipLevels;
+  copy->textureView = copy->texture->createTextureView(desc);
+  if (!copy->textureView) return nullptr;
+  copy->descriptorIndex = AllocateSlot(s);
+  if (copy->descriptorIndex == kInvalidDescriptorIndex) return nullptr;
+  s.texture_descriptor_set->setTexture(copy->descriptorIndex, copy->texture,
+                                       copy->layout, copy->textureView.get());
+  g_images.Join(src->texture, src->textureHolder);
+  return copy.release();
+}
+
+template<class Upload>
+GuestTexture* SnapshotOrUpload(const MirrorLayout& L, const xe::xe_gpu_texture_fetch_t& fetch,
+                              u32 va, snapshot::Bytes& base, snapshot::Tail& tail, Upload upload) {
+#if defined(SVR_NATIVE_RENDERER) && defined(REBLUE_D3D12)
+  const bool bc = L.format == xe::TextureFormat::k_DXT1 || L.format == xe::TextureFormat::k_DXT2_3 ||
+                  L.format == xe::TextureFormat::k_DXT4_5;
+  if (!va || !bc || fetch.swizzle != 0x688 || fetch.stacked ||
+      L.width % 4 || L.height % 4 || base.size() < 16384 || ufc3_texwatch::Watched(va))
+    return upload();
+  const snapshot::Shape shape{L.width, L.height, u32(L.format), u32(fetch.swizzle)};
+  size_t bytes = base.size();
+  for (auto& level : tail) bytes += level.size();
+  const bool enabled = REXCVAR_GET(ufc3_share_bc);
+  u32 from = 0;
+  if (enabled) {
+    auto* src = g_proofs.Find(shape, base, tail, from);
+    if (src && from != va && !ufc3_texwatch::Watched(from)) {
+      if (auto* copy = NewSnapshotView(src)) {
+        ++g_snap.hits;
+        g_snap.avoided += bytes;
+        if (REXCVAR_GET(ufc3_resource_trace))
+          BD_INFO("[s2hit] from={:08X} to={:08X} slots={}/{} size={}x{} levels={} bytes={}",
+                  from, va, src->descriptorIndex, copy->descriptorIndex, L.width, L.height,
+                  copy->mipLevels, bytes);
+        return copy;
+      }
+    }
+  }
+  auto* result = upload();
+  if (result) {
+    g_snap.uploads += bytes;
+    if (enabled) g_proofs.Publish(result, va, g_snap.tick, shape, base, tail);
+  }
+  return result;
+#else
+  return upload();
+#endif
+}
+
 // Levels 1..mip_max live at mip_address, with a packed tail for the <=16-texel
 // levels. nullptr leaves the caller on the single-level path.
 GuestTexture *BuildMippedMirror(const MirrorLayout &L,
                                 const xe::xe_gpu_texture_fetch_t &fetch,
-                                std::vector<u8> &base_staging) {
+                                std::vector<u8> &base_staging, u32 snapshot_va) {
   const auto *mip_src = FetchMemory<u8>(fetch.mip_address << 12);
   const u32 mip_max_level = std::min<u32>(
       fetch.mip_max_level, rex::log2_floor(std::max(L.width, L.height)));
@@ -435,9 +525,11 @@ GuestTexture *BuildMippedMirror(const MirrorLayout &L,
         {dst.data(), dst.size(), lw, lh, dst_row_width_texels});
   }
 
-  return BuildBCMirrorTexture2DMips(L.width, L.height, u32(L.format),
+  return SnapshotOrUpload(L, fetch, snapshot_va, base_staging, level_bufs, [&] {
+    return BuildBCMirrorTexture2DMips(L.width, L.height, u32(L.format),
                                            mip_levels.data(),
                                            u32(mip_levels.size()));
+  });
 }
 
 // BD ships static reflection cubes (cube_*) as a 2D DXT atlas of six square
@@ -526,11 +618,33 @@ GuestTexture *BuildPacked16Mirror(const MirrorLayout &L, const std::vector<u8> &
 }
 #endif
 
+#include "fighter_attach.inl"
 GuestTexture *Build2DMirror(const MirrorLayout &L, const u8 *src,
                             const xe::xe_gpu_texture_fetch_t &fetch,
-                            u32 guest_va, u32 name_va, bool dxt) {
+                            u32 guest_va, u32 name_va, bool dxt, bool fresh) {
+  // Named assets may attach companions. Never publish a rewrite or a
+  // fallback base when the source requested a chain that failed to build.
+  const u32 snapshot_va = fresh && dxt && !name_va ? guest_va : 0;
   std::vector<u8> staging(FaceStagingSize(L), 0u);
+  const uint8_t* outgoing=nullptr;
+  if (L.width==1400 && L.height==980 && L.format==xe::TextureFormat::k_DXT1 &&
+      L.tiled && !fetch.stacked && !fetch.mip_max_level)
+    src=udb_wall::mirrors.source(guest_va,src,L.source_bytes,&outgoing);
   UntileFace(L, src, staging.data(), L.pack_off_x, L.pack_off_y);
+  if (outgoing && L.staging_row_bytes>=2800 && staging.size()>=245*L.staging_row_bytes) {
+    std::vector<u8> prev(staging.size());
+    UntileFace(L,outgoing,prev.data(),L.pack_off_x,L.pack_off_y);
+    auto hi=udb_wall::expandBC1(prev,L.staging_row_bytes);
+    const BCMipLevel pair[]={{hi.data(),hi.size(),2800,1960,2816},
+                              {staging.data(),staging.size(),1400,980,L.row_width_texels}};
+    if(auto* blended=BuildBCMirrorTexture2DMips(2800,1960,u32(L.format),pair,2)) {
+      udb_wall::mirrors.remember(blended);
+      return blended;
+    }
+    // The ordinary one-frame upload below still advances the collection.
+  }
+  const auto match=L.format==xe::TextureFormat::k_DXT4_5 && !fetch.stacked ?
+    kit::Identify((fetch.base_address<<12)&0x1fffffffu,L.width,L.height,staging):kit::Match{};
 #if defined(SVR_NATIVE_RENDERER)
   if (IsPacked16(L.format)) {
     GuestTexture *tex = BuildPacked16Mirror(L, staging);
@@ -547,14 +661,17 @@ GuestTexture *Build2DMirror(const MirrorLayout &L, const u8 *src,
     const char *env = std::getenv("SVR_MIRROR_NO_MIPS");
     return env && *env == '1';
   }();
-  GuestTexture *tex = no_mips ? nullptr : BuildMippedMirror(L, fetch, staging);
+  GuestTexture *tex = no_mips ? nullptr : BuildMippedMirror(L, fetch, staging, snapshot_va);
 #else
-  GuestTexture *tex = BuildMippedMirror(L, fetch, staging);
+  GuestTexture *tex = BuildMippedMirror(L, fetch, staging, 0);
 #endif
   if (!tex) {
-    tex = BuildBCMirrorTexture(L.width, L.height, u32(L.format),
+    snapshot::Tail empty;
+    tex = SnapshotOrUpload(L, fetch, fetch.mip_max_level ? 0 : snapshot_va, staging, empty, [&] {
+      return BuildBCMirrorTexture(L.width, L.height, u32(L.format),
                                       staging.data(), staging.size(),
                                       L.staging_row_bytes, L.row_width_texels);
+    });
   }
   if (!tex) {
     BD_WARN("native texture va=0x{:08X}: 2D mirror build failed "
@@ -563,6 +680,77 @@ GuestTexture *Build2DMirror(const MirrorLayout &L, const u8 *src,
     return nullptr;
   }
 
+  // Only the verified stock rope BC1 level. A same-sized fastener is also in oct.tex.
+  // Identify only known base levels of stage 2000 overhead materials.
+  // Some diffuse maps are also used onstage. Require a matching strip later.
+  tex->saitamaPart = 0;
+  if (!fetch.stacked && L.format==xe::TextureFormat::k_DXT4_5 && (
+      (L.width==64 || L.width==128) && L.height==64)) {
+    u64 t=14695981039346656037ull;
+    for(auto v:staging) t=(t^v)*1099511628211ull;
+    switch(t) {
+      case 0x45f188dcbb6de584ull: tex->saitamaPart=1; break;
+      case 0xdced83c97024c636ull: tex->saitamaPart=2; break;
+      case 0x9157defa75238bccull: tex->saitamaPart=3; break;
+    }
+  }
+  // Match the known White event textures after guest-endian conversion.
+  tex->whitePad = false;
+  if (!fetch.stacked && ((L.width==1024 && L.height==128 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==512 && L.height==64 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==256 && L.height==32 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==256 && L.height==1024 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==128 && L.height==512 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==64 && L.height==256 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==1024 && L.height==256 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==512 && L.height==128 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==256 && L.height==64 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==256 && L.height==512 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==128 && L.height==128 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==256 && L.height==256 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==128 && L.height==128 && L.format==xe::TextureFormat::k_DXT1) ||
+      (L.width==512 && L.height==512 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==128 && L.height==256 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==128 && L.height==32 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==64 && L.height==128 && L.format==xe::TextureFormat::k_DXT4_5) ||
+      (L.width==128 && L.height==64 && L.format==xe::TextureFormat::k_DXT4_5))) {
+    u64 t=14695981039346656037ull;
+    for(auto v:staging) t=(t^v)*1099511628211ull;
+    switch(t) {
+      case 0x16BE5FF4D47E7F2Eull:
+      case 0x2820BEBB3F45AE7Bull:
+      case 0x45C99E3404A1B2AFull:
+      case 0x4ED2C623541FB872ull:
+      case 0x5C1129257E2F9E11ull:
+      case 0x6CF331D5AB567FFCull:
+      case 0x7957BB21B7A88D6Full:
+      case 0xAAE73F30E1166A77ull:
+      case 0xB353890299C023A2ull:
+      case 0xB38910D31B5C8C67ull:
+      case 0xB4E568492B03C0CEull:
+      case 0xC0D37B9B4B658E3Cull:
+      case 0xCF15560644EA59D5ull:
+      case 0xE6134A6A81727C80ull:
+      case 0xEB541C00C6007F65ull:
+      case 0xEDB7C021EC8BB233ull:
+      case 0xEE3048C6F98C4325ull:
+      case 0xF3F57092840A0E96ull:
+      case 0xFBEDD5E5E77A1416ull:
+        tex->whitePad=true;
+        BD_INFO("[white90] matched {}x{} {:016X}",L.width,L.height,t);
+        break;
+      default: break;
+    }
+  }
+  tex->prideRope = false;
+  if (!fetch.stacked && L.format == xe::TextureFormat::k_DXT1 &&
+      L.width == 256 && L.height == 64 && staging.size() == 8192) {
+    u64 tag = 14695981039346656037ull;
+    for (auto v : staging) tag = (tag ^ v) * 1099511628211ull;
+    tex->prideRope = tag == 0xe286372589449c05ull;
+    if (tex->prideRope) BD_INFO("[linen] identified rope.dds");
+  }
+  if(match.owner)KitAttach(tex,match);
   const bool is_cube_atlas =
       std::strncmp(bd::mem::str(name_va), "cube_", 5) == 0 && dxt &&
       L.height > 0u && L.width == L.height * 6u;
@@ -657,12 +845,19 @@ GuestTexture *GetOrCreateNativeMirror(u32 guest_va, u32 name_va) {
     // the preload table path (hcgTextureListRelease) that we do not hook,
     // leaving this mirror stale. From NativeTextureReplace it is the rewritten
     // payload wanting a fresh mirror. Either way, evict and rebuild.
+    KitRelease(it->second.get());
     previous = std::move(it->second);
+    g_proofs.Remove(previous.get());
+    if (g_images.Shared(previous->texture)) {
+      ++g_snap.detached;
+      if (REXCVAR_GET(ufc3_resource_trace))
+        BD_INFO("[s2detach] va={:08X} old_slot={}", guest_va, previous->descriptorIndex);
+    }
     g_native_mirrors.erase(it);
   }
   // A rebuild with the same size and format (SvR: every Bink frame on the arena screens) uploads
   // into the previous texture instead of creating one; otherwise the previous one is retired.
-  SetMirrorReuseTarget(previous.get());
+  SetMirrorReuseTarget(previous && previous->textureHolder ? previous.get() : nullptr);
   struct RetirePrevious {
     std::unique_ptr<GuestTexture> &texture;
     ~RetirePrevious() {
@@ -744,7 +939,7 @@ GuestTexture *GetOrCreateNativeMirror(u32 guest_va, u32 name_va) {
     tex = BuildCubeMirror(layout, src, guest_va);
     break;
   default:
-    tex = Build2DMirror(layout, src, fetch, guest_va, name_va, dxt);
+    tex = Build2DMirror(layout, src, fetch, guest_va, name_va, dxt, !previous);
     break;
   }
   if (!tex)
@@ -893,8 +1088,10 @@ void EvictNativeTexture(u32 guest_va) {
   auto it = g_native_mirrors.find(guest_va);
   if (it == g_native_mirrors.end())
     return;
+  KitRelease(it->second.get());
   // Defer teardown to the post-fence drain, and remove from the registry now so
   // a same-VA re-alloc builds a fresh mirror.
+  g_proofs.Remove(it->second.get());
   g_pending_native_destroy[Video::RetireSlot("native mirror")].push_back(
       std::move(it->second));
   g_native_mirrors.erase(it);
@@ -1044,6 +1241,19 @@ void DrainEvictedNativeTextures(u32 slot) {
   {
     std::lock_guard<std::mutex> lock(g_mirror_mutex);
     dead.swap(g_pending_native_destroy[slot]);
+    kit::pendingHair[slot].clear();
+    // Count pending views until their own slot is complete. Only the final
+    // wrapper receives the unique image back for the normal second fence.
+    for (auto& tex : dead)
+      if (g_images.Drain(tex->texture, tex->textureHolder)) ++g_snap.retired;
+    g_proofs.Age(++g_snap.tick);
+    if (g_snap.tick % 120 == 0 && REXCVAR_GET(ufc3_resource_trace)) {
+      size_t pending = 0;
+      for (const auto& q : g_pending_native_destroy) pending += q.size();
+      BD_INFO("[s2bc] tick={} live={} pending={} proof={} groups={} hits={} upload={} saved={} detach={} retired={}",
+              g_snap.tick, g_native_mirrors.size(), pending, g_proofs.size(), g_images.size(),
+              g_snap.hits, g_snap.uploads, g_snap.avoided, g_snap.detached, g_snap.retired);
+    }
   }
   // Lock released before NotifyTextureDestroyed, which takes Video's mutex.
   for (auto &tex : dead) {
