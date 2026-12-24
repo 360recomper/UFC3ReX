@@ -144,6 +144,25 @@ struct Landing {
 };
 inline Landing g_landing[2] = {};
 inline std::atomic<int> g_last_side{0};
+// SELECT FIGHTER with one pad: the screen side being picked now, as the stock input handler sub_829AA268 decides it.
+// select +3480 counts from the PAD's side: 0 = that side, 1 = the other one (the COM pick after a confirm). The pad sits
+// on screen side 1 when its corner is there: red under PRIDE rules (they swap the blocks), blue under UFC rules.
+// Side object +0 = its pad (-1 = COM). Two pads or none: +3480 as it is. Above 1 = not known.
+inline uint32_t ActiveSide(uint8_t* base, uint32_t select) {
+  const uint32_t cur = Load32(base, select + 3480), o0 = Load32(base, select + kSideObj[0]), o1 = Load32(base, select + kSideObj[1]);
+  const bool only1 = o0 && o1 && int32_t(Load32(base, o0)) < 0 && int32_t(Load32(base, o1)) >= 0;
+  return only1 && cur <= 1 ? cur ^ 1 : cur;
+}
+// The screen side a press on this pad is for (as LB / RB, open_weight.h OnPad): two pads = its own side, one pad = ActiveSide.
+// -1 = no side has a pad or +3480 is not known: the caller keeps its own rule.
+inline int PadSide(uint8_t* base, uint32_t select, uint32_t user) {
+  const uint32_t o0 = Load32(base, select + kSideObj[0]), o1 = Load32(base, select + kSideObj[1]);
+  const int32_t p0 = o0 ? int32_t(Load32(base, o0)) : -1, p1 = o1 ? int32_t(Load32(base, o1)) : -1;
+  if (p0 >= 0 && p1 >= 0 && p0 != p1) return p0 == int32_t(user) ? 0 : p1 == int32_t(user) ? 1 : -1;
+  if (p0 < 0 && p1 < 0) return -1;
+  const uint32_t cur = ActiveSide(base, select);
+  return cur <= 1 ? int(cur) : -1;
+}
 inline std::atomic<uint32_t> g_side_id[2] = {};  // the model id the 3D preview last got (+20 of the side object is a list index)
 inline std::atomic<uint32_t> g_real[2] = {};     // the real attire on each side
 struct Slot {
@@ -594,10 +613,14 @@ extern "C" REX_FUNC(sub_829ABD80) {
       if (uint32_t ob = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[sd]);
           ob && ufc3_attire::Load32(base, ob) == ufc3_attire::g_pad.load()) side = sd;
     if (side < 0) { ufc3_attire::g_pending.fetch_sub(pending); return; }
+  } else if (const int own = ufc3_attire::PadSide(base, select, ufc3_attire::g_pad.load()); own >= 0) {
+    side = own;  // before any cursor move the last landing was side 0, the other fighter's when the pad is on side 1
+    const uint32_t so = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
+    if (so && ufc3_attire::Load32(base, so + 24) == 3) { ufc3_attire::g_pending.fetch_sub(pending); return; }  // READY: no change
   }
   if (uint32_t sobj = ufc3_attire::Load32(base, select + ufc3_attire::kSideObj[side]);
-      !gp && sobj && ufc3_attire::Load32(base, sobj + 24) == 3) {  // confirmed side (1-pad moved to opponent): follow +3480
-    uint32_t active = ufc3_attire::Load32(base, select + 3480);
+      !gp && sobj && ufc3_attire::Load32(base, sobj + 24) == 3) {  // confirmed side (1-pad moved to opponent): follow the stock active side
+    uint32_t active = ufc3_attire::ActiveSide(base, select);
     if (active <= 1 && static_cast<int>(active) != side && ufc3_attire::g_landing[active].select == select)
       side = static_cast<int>(active);
   }

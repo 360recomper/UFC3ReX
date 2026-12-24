@@ -3,7 +3,7 @@ namespace UFC3Launcher;
 /// <summary>Release version. Keep in step with Version in UFC3Launcher.csproj.</summary>
 public static class AppVersion
 {
-    public const string Launcher = "1.4.1";
+    public const string Launcher = "1.4.2";
 
     /// <summary>Display only. Update authorization requires exact markers and component hashes.</summary>
     public static string File => Path.Combine(Paths.Root, "version.txt");

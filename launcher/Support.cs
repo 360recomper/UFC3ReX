@@ -35,8 +35,8 @@ internal static class Support {
         }
         if (missing.Count == 0) return;
         using var guard = Updater.BeginLaunch();
-        if (StagedChange.Digest(paths.Resolve("ufc3.exe")) != "615C0FB94C5174503D65598B53A0E2BDB596E4B1C9D0D2AF727925B14334D718")
-            throw new IOException("Finish installing the matching 1.4.1 game before restoring support files.");
+        if (StagedChange.Digest(paths.Resolve("ufc3.exe")) != "E071ECD2ABB3639B69A9D3519372966DA622605EDCF1FEBF49A3BD50C529D509")
+            throw new IOException("Finish installing the matching 1.4.2 game before restoring support files.");
         foreach (var name in missing) {
             var dest = paths.Resolve(name);
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);

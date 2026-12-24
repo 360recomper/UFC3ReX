@@ -755,9 +755,11 @@ inline void OnPad(uint8_t* base, uint32_t user, uint16_t buttons) {
     return;
   }
   // The stock input handler sub_829AA268 decides it the same way: side object +0 = the pad driving that screen side
-  // (-1 = COM / none). Both sides with a pad: each pad moves its own side. One pad: select +3480 is the screen side
-  // that pad moves now (0 = its own, 1 = the COM opponent's pick after a confirm: sub_829A9038(select, 1, pad of side
-  // 0)). Owner play test 11-29: we used the corner records instead, so LB/RB on the opponent's pick flipped HIS side.
+  // (-1 = COM / none). Both sides with a pad: each pad moves its own side. One pad: select +3480 says which
+  // pick that pad moves now, 0 = its OWN side, 1 = the COM opponent's after a confirm (attire_pick.h ActiveSide).
+  // Owner play test 11-29: we used the corner records instead, so LB/RB on the opponent's pick flipped HIS side.
+  // Player report 12-24: we took +3480 as the screen side, so with the pad on screen side 1 (red under PRIDE rules,
+  // blue under UFC rules) LB/RB flipped the other corner.
   uint32_t o0 = L32(base, g_select + kSideObj[0]), o1 = L32(base, g_select + kSideObj[1]);
   int32_t p0 = o0 ? int32_t(L32(base, o0)) : -1, p1 = o1 ? int32_t(L32(base, o1)) : -1;
   int32_t cur = int32_t(L32(base, g_select + 3480));
@@ -767,8 +769,8 @@ inline void OnPad(uint8_t* base, uint32_t user, uint16_t buttons) {
     why = "two pads: the side this pad owns";
   } else if (p0 >= 0 || p1 >= 0) {
     if (cur == 0 || cur == 1) {
-      side = cur;
-      why = "one pad: select +3480 (stock active side)";
+      side = int(ufc3_attire::ActiveSide(base, g_select));
+      why = "one pad: the stock active side";
     } else {
       side = p0 >= 0 ? 0 : 1;
       why = "one pad, +3480 not 0/1: the pad's own side";
