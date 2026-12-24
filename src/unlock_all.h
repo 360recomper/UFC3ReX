@@ -32,6 +32,8 @@
 #include <rex/logging.h>
 #include <rex/ppc/func.h>
 
+#include "mod_pack.h"
+
 REXCVAR_DEFINE_BOOL(ufc3_unlock_all, false, "ufc3",
                     "Treat every fighter and unlock-shop item (taunts, clothes, entrances, "
                     "movies, nicknames, Topps cards) as unlocked; the save is not changed");
@@ -53,6 +55,12 @@ namespace ufc3_unlock {
 // One fighter id answered "selectable" without the cheat (LEGEND FIGHTS: a locked legend, e.g. Classic Chuck 193 with
 // stock Chuck's unlock flag); 0 = none. Same record rules as the cheat.
 inline std::atomic<int> g_force_id{0};
+
+// Mod pack fighters whose records were copied from Chuck Liddell or Mark Coleman, unlock flag included. The unlock shop
+// has no item for their IDs, so nobody could ever earn them (v1.4.0): Tim Boetsch, classic Liddell, two classic Colemans.
+inline bool PackFighter(int id) {
+  return (id == 174 || id == 193 || id == 198 || id == 200) && ufc3_pack::Active();
+}
 
 inline uint32_t Load32(uint8_t* base, uint32_t addr) {
   uint32_t v;
@@ -114,7 +122,8 @@ extern "C" REX_FUNC(sub_82ED1790) {
   __imp__sub_82ED1790(ctx, base);
   uint32_t real = ctx.r3.u32;
   const int force = g_force_id.load(std::memory_order_relaxed);
-  if (!real && rec && (REXCVAR_GET(ufc3_unlock_all) || (force > 0 && int(Load32(base, rec)) == force))) {
+  const bool pack = !real && rec && PackFighter(int(Load32(base, rec)));
+  if (!real && rec && (REXCVAR_GET(ufc3_unlock_all) || pack || (force > 0 && int(Load32(base, rec)) == force))) {
     // Keep every rule except the save's unlock bit: the record must be in use,
     // have a real weight class (< 7) and not be a never-selectable type.
     uint32_t flags = Load32(base, rec + 8);
@@ -123,7 +132,7 @@ extern "C" REX_FUNC(sub_82ED1790) {
     bool type_ok = !(flags & 0xE0) || (flags & 0x20);
     if (in_use && weight_ok && type_ok) ctx.r3.u64 = 1;
     static std::atomic<int> logged{0};
-    if (!REXCVAR_GET(ufc3_unlock_all) && logged.exchange(force) != force)
+    if (!REXCVAR_GET(ufc3_unlock_all) && !pack && logged.exchange(force) != force)
       REXLOG_INFO("[unlock] fighter {} selectable for LEGEND FIGHTS (save bit not set){}", force,
                   ctx.r3.u32 ? "" : ": record rules said no");
   }

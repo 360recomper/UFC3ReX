@@ -14,6 +14,7 @@
 #include "config_check.h"
 #include "ufc3_paths.h"
 #include "mod_pack.h"
+#include "pack_features.h"
 #include "career_reveal.h"
 #include "native/ufc_native.h"
 namespace ufc3_pride_mu {
@@ -255,6 +256,7 @@ class Ufc3App : public rex::ReXApp {
     LatchRenderer();
     ApplyFrameRate();
     ufc3_pack::Latch();  // mod pack marker: stock or pack mode, before any gated cvar is read (src/mod_pack.h)
+    ufc3_pack::ApplyFeatures();  // the pack's features on, unless the player set them (src/pack_features.h)
 #if defined(UFC3_NATIVE_RENDERER)
     if (g_ufc3_native) {
       // Native renderer: the Xenos plugin's null backend keeps the game's D3D command stream

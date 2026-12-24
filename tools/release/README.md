@@ -12,9 +12,9 @@ A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompi
 
 `ufc3.exe` is the game's own code translated to native PC code, which is how a recompilation works.
 
-> **v1.4.0 - Ultimate Dream Battle**
-> If you have v1.3.1, use its updater or download the [Windows release](https://github.com/360recomper/UFC3ReX/releases/latest).
-> The optional mod pack is distributed separately, with early access for supporters.
+> **v1.4.1 - Ultimate Dream Battle**
+> If you have v1.3.1 or v1.4.0, use its updater or download the [Windows release](https://github.com/360recomper/UFC3ReX/releases/latest).
+> The optional mod pack is distributed separately.
 > When reporting an issue, include the game version, mode, fighters, venue and steps to reproduce it.
 > Remove personal paths from logs before sharing them.
 
@@ -44,12 +44,23 @@ With the mod pack installed (separate download, see below), the same exe also tu
 - **Event Mode** lets you select the presentation, venue and rules for a custom card.
 - **Championships** carry over between Exhibition and Event Mode when title saving is enabled.
 - **Tournaments** let you take control of later matchups even after an earlier loss.
+- **Fighters and arenas:** new skin and venue lighting, detailed hair and skin for supported fighters.
+- **Ring shows:** entrances with random lights, flames, sparks, fog and side screens, plus an opening ceremony in Grand Prix and Event Mode.
 - **Blood and Guts:** bare-knuckle fights (right stick click, R3, on SELECT FIGHTER switches gloves and bare fists,
   where supported) with heavy blood that builds over the fight; gloved fights stay close to the original
   (amounts in the launcher's Settings > Gameplay)
 - **Attire picker:** left stick click (L3) on SELECT FIGHTER cycles through more than two attires per fighter
 
 Without the mod pack the game plays like the original: no Blood and Guts, no bare knuckle, no attire picker.
+
+The pack turns these on by itself. To switch one off, add its line to `ufc3.toml` next to `ufc3.exe`:
+
+| Line | Turns off |
+|---|---|
+| `ufc3_skin_material = false` | the new fighter skin, with its venue and arena lighting |
+| `ufc3_arena_lighting = false` | arena lighting and the ring entrance show |
+| `ufc3_walkout_pyro = false` | flames and sparks in ring entrances |
+| `ufc3_gp_opening = false` | the opening ceremony |
 
 ## Install
 

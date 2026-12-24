@@ -259,7 +259,7 @@ struct Caption {
   uint32_t want[2][3] = {};
   bool on = false;
 };
-inline std::unordered_map<uint32_t, Caption> g_caption;  // by model id, under g_mutex
+inline std::unordered_map<uint32_t, Caption> g_caption;  // by record id, under g_mutex
 inline uint32_t FindRecord(uint8_t* base, uint32_t id) {
   uint32_t db = Load32(base, kFighterDb);
   if (!db) return 0;
@@ -272,12 +272,20 @@ inline uint32_t FindRecord(uint8_t* base, uint32_t id) {
   }
   return 0;
 }
+// attire_counts.txt and g_slot go by model. A fighter in his second weight class is another record (1000-1199) with the
+// same model, e.g. Wanderlei's PRIDE look 319 is 1021 on the UFC list: the record id gave him 2 attires (v1.4.0).
+inline uint32_t ModelOf(uint8_t* base, uint32_t id) {
+  if (id < 1000 || id >= 1200) return id;
+  const uint32_t rec = FindRecord(base, id);
+  const uint32_t look = rec ? Load32(base, rec + 4) >> 16 : 0;
+  return look && look < 1000 ? look : id;
+}
 inline void WriteCaption(uint8_t* base, const Caption& c, bool want) {
   for (int e = 0; e < 2; ++e)
     for (int w = 0; w < 3; ++w) Store32(base, c.rec + kGear + 24 * e + 4 * w, want ? c.want[e][w] : c.orig[e][w]);
 }
-// Under g_mutex: the slot of model `id` changed.
-inline void UpdateCaption(uint8_t* base, uint32_t id, const Slot& slot) {
+// Under g_mutex: the slot of `model`, worn by record `id`, changed.
+inline void UpdateCaption(uint8_t* base, uint32_t id, uint32_t model, const Slot& slot) {
   uint32_t rec = FindRecord(base, id);
   if (!rec) return;
   Caption& c = g_caption[id];
@@ -290,7 +298,7 @@ inline void UpdateCaption(uint8_t* base, uint32_t id, const Slot& slot) {
     uint32_t real = slot.real[e];
     for (int w = 0; w < 3; ++w) c.want[e][w] = real < 2 ? c.orig[real][w] : 0;
     if (real >= 2) {
-      uint32_t colour = ExtraColour(id, real);
+      uint32_t colour = ExtraColour(model, real);
       c.want[e][0] = colour ? colour : c.orig[e][0];
     }
   }
@@ -313,16 +321,17 @@ inline void ResetSlots(uint8_t* base, const char* why) {
 }
 // quick_fight.h (attire_red/blue 2+, test only): engine attire `engine` of model `id` stands for `real`, as if picked
 // with L3. A listed fighter only (false = not listed / no such attire, nothing changed); the code keeps engine 0/1.
-// `id` is the corner code's id: a record whose model id differs (Fedor 334 -> 260) is not listed and is refused.
+// `id` is the corner code's id.
 inline bool ForceExtra(uint8_t* base, uint32_t id, uint32_t engine, uint32_t real) {
-  if (AttireCount(id) <= 2 || real >= static_cast<uint32_t>(AttireCount(id))) {
+  const uint32_t model = ModelOf(base, id);
+  if (AttireCount(model) <= 2 || real >= static_cast<uint32_t>(AttireCount(model))) {
     REXLOG_WARN("[attire] forced extra: id {} has no attire {} (attire_counts.txt), engine {} left as is", id, real, engine);
     return false;
   }
   std::lock_guard<std::mutex> lock(g_mutex);
-  auto& slot = g_slot[id];
+  auto& slot = g_slot[model];
   slot.real[engine & 1] = static_cast<uint8_t>(real);
-  UpdateCaption(base, id, slot);
+  UpdateCaption(base, id, model, slot);
   REXLOG_INFO("[attire] forced extra: id {} engine {} -> real {}", id, engine & 1, real);
   return true;
 }
@@ -346,15 +355,16 @@ extern "C" REX_FUNC(sub_8290A770) {
   if (REXCVAR_GET(ufc3_select_preview_trace))
     REXLOG_INFO("[selprev] load side {} entry {:08X} id {} other {} attire {} r9 {} lr {:08X} st {}", side, ctx.r5.u32, ctx.r6.s32,
                 ctx.r7.s32, ctx.r8.s32, ctx.r9.s32, static_cast<uint32_t>(ctx.lr), st);
-  ufc3_attire::g_side_id[side].store(id);
+  const uint32_t model = ufc3_attire::ModelOf(base, id);
+  ufc3_attire::g_side_id[side].store(model);
   bool slot_changed = false;
-  if (ufc3_attire::AttireCount(id) > 2) {
-    const uint32_t real = ufc3_attire::CheckedKit(id, ufc3_attire::g_real[side].load());
+  if (ufc3_attire::AttireCount(model) > 2) {
+    const uint32_t real = ufc3_attire::CheckedKit(model, ufc3_attire::g_real[side].load());
     std::lock_guard<std::mutex> lock(ufc3_attire::g_mutex);
-    auto& slot = ufc3_attire::g_slot[id];
+    auto& slot = ufc3_attire::g_slot[model];
     slot_changed = slot.real[engine] != real;
     slot.real[engine] = static_cast<uint8_t>(real);
-    ufc3_attire::UpdateCaption(base, id, slot);
+    ufc3_attire::UpdateCaption(base, id, model, slot);
   }
   if (st == 0 || st == 6) {
     // sub_8290A0A0 loads directly into sb without clearing the queued request (mgr + side*24 + 4); a stale
@@ -458,7 +468,7 @@ inline void ApplyGp(uint8_t* base, uint32_t tour) {
     if (AttireCount(model) > 2) {
       auto& slot = g_slot[model];
       slot.real[engine] = uint8_t(real);
-      UpdateCaption(base, model, slot);
+      UpdateCaption(base, id, model, slot);
     }
     if(id==344 && real==1 && ::ufc3_rickson_pair(base)){Store32(base,corner,34500);continue;}
     Store32(base, corner, id*100 + engine);
@@ -518,9 +528,12 @@ extern "C" REX_FUNC(sub_829A6EB0) {
     else if (gp) real = ufc3_attire::GpSaved(id);
     if (ufc3_attire::g_force_real[side].load() >= 0) real = static_cast<uint32_t>(ufc3_attire::g_force_real[side].load());
   }
-  real = ufc3_attire::CheckedKit(id, real);
+  const uint32_t model = ufc3_attire::ModelOf(base, id);
+  real = ufc3_attire::CheckedKit(model, real);
   uint32_t attire = real ? 1 : 0;  // what the game sees
-  if (mirror && (real >= 2 || ufc3_attire::g_real[other].load() >= 2) &&
+  const bool same_model = !gp && oobj && ufc3_attire::g_landing[other].select == select &&
+                          ufc3_attire::ModelOf(base, ufc3_attire::g_cursorId[other]) == model;
+  if (same_model && (real >= 2 || ufc3_attire::g_real[other].load() >= 2) &&
       ufc3_attire::Load32(base, oobj + 68) == attire && ufc3_attire::g_real[other].load() != real)
     attire ^= 1;
   ufc3_attire::g_real[side].store(real);

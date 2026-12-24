@@ -43,7 +43,8 @@ extern bool ufc3_rickson_pair(uint8_t*);
 #include "gameplay_sliders.h"
 #include "titles.h"
 #include "gp_open.h"
-std::string gp_open::name(uint32_t id) { return ufc3_titles::FighterName(id); }
+#include "caption_name.h"
+std::string gp_open::name(uint32_t id) { return gp_open::Plain(ufc3_titles::FighterName(id)); }
 #include "test_pad.h"
 #include "ai_sliders.h"
 #include "rules.h"

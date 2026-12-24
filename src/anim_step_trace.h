@@ -410,6 +410,41 @@ static inline void GpCameraAdvance(PPCContext& ctx, uint8_t* base, uint32_t self
 #endif
   __imp__sub_822A4900(ctx,base);
 }
+// PRIDE opening on a machine slower than real time. Shot 2001 ends on a marker in the opening sound, 13 s after shot 2000
+// starts (sub_827D71A0 lists Wwise markers for one frame, sub_822A4900 asks for two of them). When shot 2000 still ran
+// then, the marker ended shot 2000 instead and shot 2001 never ended (up to its 9000-frame limit). A marker during shot
+// 2000 is now kept for shot 2001, which then ends at its usual length (209 frames at full speed).
+namespace ufc3_opening {
+constexpr uint32_t kList = 0x833DFEA8, kSlots = 8, kSlot = 72, kNames[] = {0x820F2054, 0x820F2048};
+constexpr uint32_t kFlag = 0x833DFEA0, kEnded = 0x3BD56385;   // the check's other source, cleared when read
+inline uint32_t g_early = 0;                                  // script object whose marker came during shot 2000
+inline bool Same(uint8_t* base, uint32_t a, uint32_t b) {
+  for (int i = 0; i < 63; ++i) {
+    const uint8_t x = REX_LOAD_U8(a + i), y = REX_LOAD_U8(b + i);
+    if (x != y) return false;
+    if (!x) return i > 0;
+  }
+  return true;
+}
+inline void Advance(PPCContext& ctx, uint8_t* base, uint32_t self) {
+  const uint32_t shot = REX_LOAD_U32(self + 6884);
+  if (shot == 2000) {
+    for (uint32_t slot = kList; slot < kList + kSlots * kSlot; slot += kSlot)
+      if (REX_LOAD_U32(slot) && (Same(base, slot + 8, kNames[0]) || Same(base, slot + 8, kNames[1]))) {
+        REX_STORE_U32(slot, 0);
+        if (g_early != self) REXLOG_INFO("[opening] the sound is ahead of the picture: its cue is kept for the next shot");
+        g_early = self;
+      }
+  } else if (g_early == self) {
+    const uint32_t raw = REX_LOAD_U32(self + 1972);
+    float timer;
+    std::memcpy(&timer, &raw, 4);
+    if (shot != 2001) g_early = 0;
+    else if (timer >= 208.0f) g_early = 0, REX_STORE_U32(kFlag, kEnded);
+  }
+  GpCameraAdvance(ctx,base,self);
+}
+}  // namespace ufc3_opening
 extern "C" REX_FUNC(sub_822A4900) {
   const uint32_t self = ctx.r3.u32, r4 = ctx.r4.u32;
   if (ufc3_skiplatch::g_in_update == self) ufc3_skiplatch::g_asks[self] = true;
@@ -420,7 +455,7 @@ extern "C" REX_FUNC(sub_822A4900) {
     if (REXCVAR_GET(ufc3_shot_watch)) REXLOG_INFO("[skiplatch] obj {:08X}: latched skip press handed over", self);
     return;
   }
-  GpCameraAdvance(ctx,base,self);
+  ufc3_opening::Advance(ctx, base, self);
   if (REXCVAR_GET(ufc3_shot_watch)) ufc3_shotcheck::Log(base, 0x822A4900, self, r4, ctx.r3.u32);
 }
 
@@ -1653,7 +1688,7 @@ extern "C" REX_FUNC(sub_822ABF60) {
         if (ufc3_skiplatch::g_asks[self] && !(REXCVAR_GET(ufc3_scene_fix_off) & 256)) {
           PPCContext saved = ctx;
           ctx.r3.u64 = self;
-          GpCameraAdvance(ctx,base,self);
+          ufc3_opening::Advance(ctx, base, self);
           const bool pressed = ctx.r3.u32 != 0;
           ctx = saved;
           if (pressed) {

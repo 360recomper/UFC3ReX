@@ -56,7 +56,7 @@ Build the program first. The release launcher checks the exact engine hash befor
 
 ```bat
 dotnet publish launcher -c Release -o launcher\publish
-python -I -B tools\package_140.py --runtime path\to\approved-runtime --launcher "launcher\publish\UFC3 Launcher.exe" --output UFC3-Recomp-v1.4.0-windows-x64.zip
+python -I -B tools\package_141.py --runtime path\to\approved-runtime --launcher "launcher\publish\UFC3 Launcher.exe" --output UFC3-Recomp-v1.4.1-windows-x64.zip
 ```
 
 The runtime directory must contain the approved executable, native tools, seed and libraries listed in
