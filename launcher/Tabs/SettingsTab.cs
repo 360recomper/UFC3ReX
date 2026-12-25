@@ -71,6 +71,8 @@ public class SettingsTab : ILauncherTab
 
         col.Controls.Add(Ui.Head("Gameplay"));
         col.Controls.Add(Ui.Text("These change how fights play out, not only how they look. Stock = the original game."));
+        col.Controls.Add(Check("ufc3_size_matters", "Size matters in Open Weight", true,
+            "The bigger fighter hits harder and is harder to take down. Only when the two fighters are from different weight classes. Off = the original game."));
         packHint.ForeColor = Theme.Muted;
         col.Controls.Add(packHint);
         packOnly.Add(Choice("ufc3_cut_rate", "Gloved cuts", GlovedNames, GlovedValues, "1.5", raw: true));

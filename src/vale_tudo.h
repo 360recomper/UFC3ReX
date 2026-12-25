@@ -200,13 +200,14 @@ class Selector final : public rex::ui::ImGuiDialog {
     if (!ready.exchange(true)) REXLOG_INFO("[vt] selector drawn {} x {}", w, h);
   }
 };
-inline void Start() {
+inline void Start(uint8_t* b) {
   if (Active() || ufc3_rules::g_fight_on) return;
   prior = ufc3_bk::Hands();
   ufc3_rules::PushFightRules(ufc3_rules::StockFightRules({
       {"ufc3_rules","valetudo"}, {"ufc3_rule_round_format","custom"}, {"ufc3_rule_rounds","1"},
       {"ufc3_rule_round_minutes","30"}, {"ufc3_rule_first_round_minutes","30"}}), "Vale Tudo Exhibition");
   ufc3_bk::HandsRef() = ufc3_rules::PresetHands(REXCVAR_GET(ufc3_rules));
+  if (ufc3_bk::g_pad_ctx) ufc3_jukebox::EnterBrazil(*ufc3_bk::g_pad_ctx, b);
   REXLOG_INFO("[vt] started hands {} -> {} default venue 77", prior.load(), ufc3_bk::Hands());
 }
 inline void End(uint8_t* b) {
@@ -294,7 +295,7 @@ inline void Pad(uint8_t* b, uint32_t user, uint32_t state) {
           b[kRule], ufc3_bk::Hands(), REXCVAR_GET(ufc3_rules));
       bool returning = gpSelector ? ufc3_vt_gp::Active() : Active();
       if (gpSelector) ufc3_vt_gp::Reset();
-      if (vt == m::kMatchOptsVt && pending==2 && v::GameMode(b)==3 && m::L32(b,flow+312)==1) Start();
+      if (vt == m::kMatchOptsVt && pending==2 && v::GameMode(b)==3 && m::L32(b,flow+312)==1) Start(b);
       pending = -1;
       if (gpSelector || vt == kSelect || vt == m::kMainMenuVt) End(b);
       if ((gpSelector || (vt==kSelect && v::GameMode(b)==3)) && !ufc3_rules::g_fight_on && Available()) {
@@ -314,6 +315,7 @@ inline void Pad(uint8_t* b, uint32_t user, uint32_t state) {
     // Start() commits a fresh Exhibition choice above, before the native wallpaper swap.
     Backdrop(b, gpBackdrop || (Active() && (vt==m::kSelectFighterVt || vt==0x8210D860 || vt==m::kMatchOptsVt)));
   }
+  if (ufc3_bk::g_pad_ctx) ufc3_jukebox::Recue(*ufc3_bk::g_pad_ctx, b);  // after End() above, or a theme that failed
   if (vt==m::kMatchOptsVt && Active()){
     selector=0;ready=false;visible=3;
     if (!posted.exchange(true)) ufc3_reveal::S().post([] {

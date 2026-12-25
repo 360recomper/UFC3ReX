@@ -58,6 +58,7 @@ std::string gp_open::name(uint32_t id) { return gp_open::Plain(ufc3_titles::Figh
 #include "titles_screen.h"  // Titles screen on the stock leaderboard LDB_BOARD (claude/titles-screen)
 #include "yellow_card_telop.h"  // PRIDE yellow card telop over the stall break (PRIDE-YELLOW-CARD-STEP2; after pride_matchup.h + titles_screen.h: text helpers, names)
 #include "belt_marks.h"  // select-screen champion marks for WEC / STRIKEFORCE and multi-belt holders (claude/wec-titles)
+#include "venue_gloves.h"  // the promotion's own gloves at its arena (WEC)
 #include "venue_text.h"  // fighter card record label per venue (claude/venue-record-label; after titles_screen.h: chains its text override)
 #include "game_menus.h"  // in-game Gameplay Sliders / rules / titles screens (claude/game-menus)
 #include "udb_menu.h"
@@ -68,6 +69,7 @@ std::string gp_open::name(uint32_t id) { return gp_open::Plain(ufc3_titles::Figh
 #include "event_cover.h"  // the opening film's last picture stays up while the first scene loads
 #include "event_defenses.h"
 #include "event_sim.h"
+#include "size_matters.h"  // open weight: a weight gap changes damage and takedowns (after titles.h)
 #include "belt_bind.h"
 #include "belt_consent.h"
 #include "ai_act_rules.h"  // per-fighter CPU strike choice (Player.Act rules from the legend pack file; off without it)

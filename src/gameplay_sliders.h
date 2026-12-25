@@ -46,6 +46,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -144,6 +145,9 @@ inline bool IsUser(uint8_t* b, int side) {
   if (side < 0) return false;
   return static_cast<int32_t>(ufc3_sliders::L32(b, kSettings + side * kCorner + 4)) >= 0;
 }
+// Open weight size factor of the acting side (size_matters.h, needs titles.h); null = none.
+enum SizeOf { kSizeStrike, kSizeTakedown };
+inline double (*g_size_k)(uint8_t*, int, int) = nullptr;
 // The _user / _cpu factor x the _red / _blue factor for a side (1.0 when the side is unknown).
 inline double SideK(uint8_t* b, int side, double user, double cpu, double red, double blue, double lo = 0.25,
                     double hi = 4.0) {
@@ -281,6 +285,7 @@ extern "C" REX_FUNC(sub_82EDB768) {
                                          REXCVAR_GET(ufc3_dmg_red), REXCVAR_GET(ufc3_dmg_blue));
   k *= ufc3_legend_power::K(base, def, ctx.r21.u32,
                             [](uint8_t* b, uint32_t a, uint32_t n) { return ufc3_quick::Readable(b, a, n); });
+  if (sl::g_size_k) k *= sl::g_size_k(base, aside, sl::kSizeStrike);
   double in = ctx.f1.f64;
   if (k != 1.0) ctx.f1.f64 = static_cast<float>(in * k);
   if (REXCVAR_GET(ufc3_slider_trace) && sl::TraceBudget()) {
@@ -363,6 +368,7 @@ extern "C" REX_FUNC(sub_82C8B4A0) {
   double kd = sl::Clamp(REXCVAR_GET(ufc3_td_defense)) *
               sl::SideK(base, dside, REXCVAR_GET(ufc3_td_defense_user), REXCVAR_GET(ufc3_td_defense_cpu),
                         REXCVAR_GET(ufc3_td_defense_red), REXCVAR_GET(ufc3_td_defense_blue));
+  if (sl::g_size_k) ko *= sl::g_size_k(base, aside, sl::kSizeTakedown);
   if (score < 0x10000) return;
   int32_t a = static_cast<int32_t>(ufc3_sliders::L32(base, score + 4)), d = static_cast<int32_t>(ufc3_sliders::L32(base, score + 8));
   int32_t a2 = a, d2 = d;

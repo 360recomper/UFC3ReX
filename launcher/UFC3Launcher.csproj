@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>UFC3 Launcher</AssemblyName>
-    <Version>1.4.4</Version>
-    <InformationalVersion>1.4.4</InformationalVersion>
+    <Version>1.4.5</Version>
+    <InformationalVersion>1.4.5</InformationalVersion>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RootNamespace>UFC3Launcher</RootNamespace>
     <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>

@@ -363,7 +363,7 @@ inline uint32_t VenueWwiseState(uint8_t* base, uint32_t group, uint32_t state);
 }  // namespace ufc3_venues
 
 namespace ufc3_jukebox {  // menu_jukebox.h
-inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base);
+inline bool OnEvent(uint32_t id, uint32_t caller, const PPCContext& ctx, uint8_t* base);
 }  // namespace ufc3_jukebox
 
 extern "C" REX_FUNC(sub_82F19390) {
@@ -381,7 +381,7 @@ extern "C" REX_FUNC(sub_82F19390) {
   }
 
   // Menu playlist (menu_jukebox.h): plays the player's songs in place of the game's menu music.
-  if (ufc3_jukebox::OnEvent(id, caller, base)) {
+  if (ufc3_jukebox::OnEvent(id, caller, ctx, base)) {
     ctx.r3.u64 = 0;
     if (REXCVAR_GET(ufc3_trace_sound)) {
       PPCContext t = ctx;

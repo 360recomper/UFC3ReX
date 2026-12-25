@@ -1704,8 +1704,6 @@ REX_EXTERN(__imp__sub_82CED5E0);
 extern "C" REX_FUNC(sub_82CED5E0) { if (REXCVAR_GET(ufc3_cs60_trace)) ufc3_cs60_trace::g_calls[466].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CED5E0(ctx, base); }
 REX_EXTERN(__imp__sub_82CEDEA0);
 extern "C" REX_FUNC(sub_82CEDEA0) { if (REXCVAR_GET(ufc3_cs60_trace)) ufc3_cs60_trace::g_calls[467].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CEDEA0(ctx, base); }
-REX_EXTERN(__imp__sub_82CEE268);
-extern "C" REX_FUNC(sub_82CEE268) { if (REXCVAR_GET(ufc3_cs60_trace)) ufc3_cs60_trace::g_calls[468].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CEE268(ctx, base); }
 REX_EXTERN(__imp__sub_82CF2928);
 extern "C" REX_FUNC(sub_82CF2928) { if (REXCVAR_GET(ufc3_cs60_trace)) ufc3_cs60_trace::g_calls[469].fetch_add(1, std::memory_order_relaxed); __imp__sub_82CF2928(ctx, base); }
 REX_EXTERN(__imp__sub_82CF2CF0);

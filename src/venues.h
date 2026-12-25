@@ -3132,10 +3132,12 @@ inline void SyncTransitionTextures(Trn& T, const std::string& dir) {
 }
 
 inline void SyncTipBar(uint8_t* base);
+inline void (*g_sync_gloves)(uint8_t* base) = nullptr;   // venue_gloves.h
 inline void SyncTransitionTextures(uint8_t* base) {
   std::string dir = VenueMediaDir(base);
   for (Trn& T : g_trn) SyncTransitionTextures(T, dir);
   SyncTipBar(base);   // loading-screen tip bar logo (below)
+  if (g_sync_gloves) g_sync_gloves(base);
 }
 }  // namespace ufc3_venues
 
@@ -3568,6 +3570,9 @@ extern "C" REX_FUNC(sub_82EFE788) {
     // Pancrase 1995 shares OSP 3 with other stage 20 rings. Only redirect its staff.
     if (crew && ctx.r5.u32==3 && VenueMediaDir(base)=="v75" && ModsFileExists("audience/v75/osp_003.pac")) {
       if (uint32_t g=GuestMovieName(base,"audience/v75/osp_%03d.pac")) ctx.r4.u64=g;
+    } else if (crew && ctx.r5.u32==3 && (JapanUfc(base) || venue=="v91") && ModsFileExists("audience/v91/osp_003.pac")) {
+      // UFC Japan 1997: crew without PRIDE prints. Under UFC rules VenueMediaDir says v51 here, so ask for the arena itself.
+      if (uint32_t g=GuestMovieName(base,"audience/v91/osp_%03d.pac")) ctx.r4.u64=g;
     } else if ((venue=="v77" || (!venue.empty() && ufc3_vt::Historic(g_active))) && ctx.r5.u32==3) {
       const char* fmt = crew ? "audience/v77/osp_%03d.pac" : "audience/v77/aud_%03d.pac";
       if (ModsFileExists(crew ? "audience/v77/osp_003.pac" : "audience/v77/aud_003.pac")) {

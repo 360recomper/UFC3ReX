@@ -16,6 +16,11 @@
 // load 6891CBA5, walkout / ring intro / tale of the tape / round start); the next menu music event starts the next
 // song. pause_all / resume_all hold it.
 //
+// Every menu music event also stops what was playing (its first action). A swallowed one cannot, so StopNative runs that
+// part when our music takes over: the game's own menu song (the Vale Tudo theme without a playlist) and the arena noise
+// left from a fight. The Vale Tudo theme plays on the same voice. On the way out without a playlist the game's menu music
+// is cued again. The game's cue helper 82B31BE8 skips an event that is still playing (827D6650), so it cannot do it.
+//
 // Skip: pad Back + RB or F8 (game window in front). Each new song shows a 3 s NOW PLAYING toast (bottom right, ImGui,
 // the career reveal's drawer and fonts). Playlist off, missing or empty = the game's own menu music, untouched.
 
@@ -51,6 +56,8 @@ REXCVAR_DEFINE_BOOL(ufc3_menu_jukebox, true, "ufc3",
 REXCVAR_DEFINE_STRING(ufc3_menu_jukebox_file, "", "ufc3",
                       "Menu playlist file (default: <music folder>/menu_playlist.toml)");
 
+REX_EXTERN(__imp__sub_82F19390);  // AK::SoundEngine::PostEvent
+REX_EXTERN(sub_827D68E0);         // the game's PostEvent wrapper (sound manager, event, game object)
 namespace ufc3_vt { inline bool Preparing(); }
 namespace ufc3_dc_crowd { inline void LeaveArena(); }
 namespace ufc3_jukebox {
@@ -62,6 +69,9 @@ constexpr uint32_t kMenuMusic = 0x600CC396;   // main menu (playlist 1566234D)
 // SELECT FIGHTER after a fight (results screen -> select, jb-off3 trace 12-12).
 constexpr uint32_t kMenuMusicAgain = 0x84CEEE2B;
 constexpr uint32_t kPrideMenu = 0xE7357D8C;  // PRIDE menu playlist 03932E35: RULE_SELECT -> PRIDE (pvcr-56a trace)
+// Only action: stop all but the UI sound bus and the results music, 1 s fade. The game posts it for "no music" (cue 0).
+constexpr uint32_t kStopMusic = 0xEB2F5A01;
+constexpr uint32_t kSoundPtr = 0x833DFA84;  // [this] + 72 = sound manager, as in 82B31BE8
 constexpr uint32_t kMusicCue = 0x82B31E00;   // the game's music cue helper (caller of PostEvent wrapper 827D6920)
 constexpr float kToastSeconds = 3.0f;
 
@@ -101,6 +111,7 @@ struct State {
   std::optional<std::filesystem::file_time_type> theme_failed;
   std::filesystem::file_time_type theme_mtime{};  // the theme version last started
   bool brazil = false;
+  std::atomic<bool> recue{false};  // the theme is gone and nothing replaced it: cue the game's menu music (pad poll)
   bool matchup = false;  // released by arena exit or start of gameplay
 
   int current = -1;
@@ -473,7 +484,61 @@ inline void StopForMatchup() {
   StopLocked(st);
 }
 
-inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base) {
+// The stop half of a menu music event, without its song. 84CEEE2B stops all but the UI sounds (0.5 s fade), resets the
+// buses and starts its song 0.6 s later. The music stop right behind it takes that song back. Never hold the lock here.
+inline void StopNative(const PPCContext& parent, uint8_t* base) {
+  for (uint32_t id : {kMenuMusicAgain, kStopMusic}) {
+    PPCContext c = parent;
+    c.r1.u64 = (parent.r1.u32 - 0x200) & ~0xFull;
+    c.r3.u64 = id;
+    c.r4.u64 = 3;  // the music game object
+    c.r5.u64 = c.r6.u64 = c.r7.u64 = c.r8.u64 = c.r9.u64 = c.r10.u64 = 0;
+    __imp__sub_82F19390(c, base);
+  }
+  REXLOG_INFO("[jukebox] the game's own sound stopped for our menu music");
+}
+
+// Starts or keeps the Vale Tudo theme. False = no usable file. Caller holds the lock and, when `stop` is set, calls
+// StopNative after releasing it.
+inline bool ThemeLocked(State& st, bool& stop) {
+  // The pack is independent of the player's walkout and playlist folders.
+  const auto mods = rex::cvar::GetFlagByName("mods_root");
+  const auto root = mods.empty() ? rex::filesystem::GetExecutableFolder() / "mods" : rex::to_path(mods);
+  const auto track = root / "DAT/sound/vale_tudo/pridegp_main.m4a";
+  std::error_code ec;
+  if (!std::filesystem::is_regular_file(track, ec) || std::filesystem::file_size(track, ec) == 0 || ec) return false;
+  if (st.brazil && Player().IsPlaying()) return true;
+  // The worker may not have seen the failed start yet.
+  if (st.brazil && st.ended.load()) st.theme_failed = st.theme_mtime;
+  const auto mtime = std::filesystem::last_write_time(track, ec);
+  if (st.theme_failed == mtime) return false;
+  stop = !st.menus.load();  // else our own music is what plays now
+  const bool paused = !stop && st.paused.load();
+  StopLocked(st);
+  st.brazil = true;
+  st.theme_mtime = mtime;
+  st.paused.store(paused);
+  st.menus.store(true);
+  Player().Play(track, Muted() ? 0.0f : 0.8f, true, 0.0f, 1.0f, paused);
+  REXLOG_INFO("[jukebox] Vale Tudo menu theme");
+  EnsureThread();  // sees a theme that cannot be played
+  return true;
+}
+
+// Vale Tudo chosen (vale_tudo.h, pad poll). Normally the PRIDE menu event already started the theme. The game does not
+// post it when the PRIDE song is still running (PRIDE, back, Vale Tudo).
+inline void EnterBrazil(const PPCContext& ctx, uint8_t* base) {
+  State& st = S();
+  bool stop = false;
+  {
+    std::lock_guard lock(st.mutex);
+    if (st.brazil || st.matchup) return;
+    ThemeLocked(st, stop);
+  }
+  if (stop) StopNative(ctx, base);
+}
+
+inline bool OnEvent(uint32_t id, uint32_t caller, const PPCContext& ctx, uint8_t* base) {
   namespace fm = ufc3_fighter_music;
   State& st = S();
   const bool menu = id == kTitleMusic || id == kMenuMusic || id == kMenuMusicAgain || id == kPrideMenu;
@@ -501,32 +566,15 @@ inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base) {
       ufc3_dc_crowd::LeaveArena();  // never hold the jukebox lock in the mixer
       if (fm::Get().playing_id.exchange(0)) fm::MusicPlayer::Get().Stop(0.08f);
     }
-    std::lock_guard lock(st.mutex);
+    std::unique_lock lock(st.mutex);
+    st.recue.store(false);  // the game cues its own
     const bool target = ufc3_vt::Preparing() &&
         (id == kPrideMenu || (st.brazil && id == kMenuMusicAgain));
-    if (target && !late && !st.matchup) {
-      // The pack is independent of the player's walkout and playlist folders.
-      const auto mods = rex::cvar::GetFlagByName("mods_root");
-      const auto root = mods.empty() ? rex::filesystem::GetExecutableFolder() / "mods" : rex::to_path(mods);
-      const auto track = root / "DAT/sound/vale_tudo/pridegp_main.m4a";
-      std::error_code ec;
-      if (std::filesystem::is_regular_file(track,ec) && std::filesystem::file_size(track,ec)>0 && !ec) {
-        if (st.brazil && Player().IsPlaying()) return true;
-        // Without a playlist there may be no worker to see the failed start.
-        if (st.brazil && st.ended.load()) st.theme_failed = st.theme_mtime;
-        const auto mtime = std::filesystem::last_write_time(track, ec);
-        if (st.theme_failed != mtime) {
-          const bool paused = st.menus.load() && st.paused.load();
-          StopLocked(st);
-          st.brazil = true;
-          st.theme_mtime = mtime;
-          st.paused.store(paused);
-          st.menus.store(true);
-          Player().Play(track, Muted() ? 0.0f : 0.8f, true, 0.0f, 1.0f, paused);
-          REXLOG_INFO("[jukebox] Vale Tudo menu theme");
-          return true;
-        }
-      }
+    bool stop = false;
+    if (target && !late && !st.matchup && ThemeLocked(st, stop)) {
+      lock.unlock();
+      if (stop) StopNative(ctx, base);
+      return true;
     }
     if (enabled) Refresh(st.cfg);
     if (st.gave_up && *st.gave_up != st.cfg.mtime) st.gave_up.reset();
@@ -548,8 +596,14 @@ inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base) {
       st.want_next.store(true);
     }
     EnsureThread();
+    lock.unlock();
+    if (!was) StopNative(ctx, base);
     return true;
   }
+  const bool fight = id == fm::kEntranceRed || id == fm::kEntranceBlue || id == fm::kEntranceRedAlt ||
+                     id == fm::kEntranceBlueAlt || id == fm::kRingIntro || id == fm::kTaleOfTape ||
+                     id == fm::kRoundStart;
+  if (caller == kMusicCue || fight) st.recue.store(false);
   if (!st.menus.load()) return false;
   if (id == fm::kPauseAll || id == fm::kResumeAll) {
     std::lock_guard lock(st.mutex);
@@ -558,9 +612,6 @@ inline bool OnEvent(uint32_t id, uint32_t caller, uint8_t* base) {
     REXLOG_INFO("[jukebox] {}", id == fm::kPauseAll ? "paused (pause_all)" : "resumed (resume_all)");
     return false;
   }
-  const bool fight = id == fm::kEntranceRed || id == fm::kEntranceBlue || id == fm::kEntranceRedAlt ||
-                     id == fm::kEntranceBlueAlt || id == fm::kRingIntro || id == fm::kTaleOfTape ||
-                     id == fm::kRoundStart;
   if (caller == kMusicCue || fight) {
     std::lock_guard lock(st.mutex);
     StopLocked(st);
@@ -574,13 +625,31 @@ inline void LeaveBrazil(){
   std::lock_guard lock(st.mutex);
   if(!st.brazil)return;
   StopLocked(st);
-  if (!REXCVAR_GET(ufc3_menu_jukebox)) return;
-  Refresh(st.cfg);
-  if (st.cfg.use && !st.cfg.songs.empty() && !st.gave_up) {
+  const bool enabled = REXCVAR_GET(ufc3_menu_jukebox);
+  if (enabled) Refresh(st.cfg);
+  if (enabled && st.cfg.use && !st.cfg.songs.empty() && !st.gave_up) {
     st.menus.store(true);
     st.want_next.store(true);
     EnsureThread();
+  } else {
+    st.recue.store(true);  // the game's song was stopped for the theme
   }
+}
+
+// Pad poll (vale_tudo.h): the game's menu music again after the theme, unless the game cued some itself.
+inline void Recue(const PPCContext& parent, uint8_t* base) {
+  namespace fm = ufc3_fighter_music;
+  if (!S().recue.exchange(false)) return;
+  const uint32_t sound = fm::Load32(base, kSoundPtr), manager = sound ? fm::Load32(base, sound + 72) : 0;
+  if (!manager) return;
+  PPCContext c = parent;
+  c.r1.u64 = (parent.r1.u32 - 0x200) & ~0xFull;
+  c.lr = 0;
+  c.r3.u64 = manager;
+  c.r4.u64 = ufc3_vt::Preparing() ? kPrideMenu : kMenuMusicAgain;
+  c.r5.u64 = 3;
+  REXLOG_INFO("[jukebox] the game's own menu music again ({:08X})", c.r4.u32);
+  sub_827D68E0(c, base);
 }
 // Pad hook (bare_knuckle.h XamInputGetState): Back + RB pressed together = next song.
 inline uint16_t FilterPad(uint32_t user, uint16_t buttons) {

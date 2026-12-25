@@ -47,6 +47,7 @@ REXCVAR_DEFINE_BOOL(ufc3_cs60_trace, false, "ufc3",
                     "Log call counts of candidate 30 fps stepping functions per scene");
 
 #include "cs60_trace.h"
+#include "award_title.h"  // Event Mode award title: its 2 s end at any frame rate (after cs60_trace.h: keeps its counter)
 #include "fps_timer_trace.h"
 
 #if defined(UFC3_NATIVE_HOOKS)

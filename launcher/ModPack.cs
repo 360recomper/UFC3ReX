@@ -99,7 +99,7 @@ public static class ModPack
     public static Checked Check(ZipArchive zip)
     {
         if (zip.Entries.Count(e => Names.Equals(e.FullName, "modpack.json")) != 1)
-            throw new InvalidDataException("Expected one modpack.json.");
+            throw new InvalidDataException("This isn't the mod pack. Choose the zip named UltimateDreamBattle-ModPack and leave it zipped.");
         var mf = zip.GetEntry("modpack.json") ?? throw new InvalidDataException("This is not a mod pack for this game (modpack.json is missing).");
         var res = new Checked();
         try
@@ -144,10 +144,18 @@ public static class ModPack
         return res;
     }
 
+    /// <summary>Opens the chosen zip. A download that stopped early has no end record: say so in plain words.</summary>
+    static ZipArchive OpenZip(string zipPath)
+    {
+        try { return ZipFile.OpenRead(zipPath); }
+        catch (InvalidDataException ex)
+        { throw new InvalidDataException("This zip is incomplete or damaged. Download the mod pack again and wait until it finishes.", ex); }
+    }
+
     /// <summary>Checks a zip file and returns what it holds (for showing before install).</summary>
     public static (Manifest Info, int Files, List<string> Warnings) Inspect(string zipPath)
     {
-        using var z = ZipFile.OpenRead(zipPath);
+        using var z = OpenZip(zipPath);
         var c = Check(z);
         return (c.Info, c.Entries.Count, c.Warnings);
     }
@@ -215,7 +223,7 @@ public static class ModPack
     public static string Install(string zipPath, Action<string, double> progress, CancellationToken ct, Action? requireIdle = null)
     {
         ct.ThrowIfCancellationRequested();
-        using var zip = ZipFile.OpenRead(zipPath);
+        using var zip = OpenZip(zipPath);
         return Change(Check(zip), progress, ct, requireIdle);
     }
 

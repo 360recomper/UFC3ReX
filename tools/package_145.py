@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PREFIX = "UFC3-Recomp-v1.4.4/"
+PREFIX = "UFC3-Recomp-v1.4.5/"
 
 def digest(data):
     return hashlib.sha256(data).hexdigest()
