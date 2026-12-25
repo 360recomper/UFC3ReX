@@ -8,7 +8,7 @@ A native Windows PC port of a **2012 Xbox 360 MMA game**, made by static recompi
 
 `ufc3.exe` is the game's own code translated to native PC code, which is how a recompilation works.
 
-> **v1.4.3 - Ultimate Dream Battle**
+> **v1.4.4 - Ultimate Dream Battle**
 > If you have v1.3.1 or newer, use its updater or download the [Windows release](https://github.com/360recomper/UFC3ReX/releases/latest).
 > The optional mod pack is distributed separately.
 > When reporting an issue, include the game version, mode, fighters, venue and steps to reproduce it.

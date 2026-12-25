@@ -14,7 +14,7 @@ public static class ShaderCache
     public const string ToolName = "ufc3_shader_cache.exe";
     // What makes the cache: an update that changes any of these changes the shaders (the bloom / DOF patterns are
     // built into the first one).
-    static readonly string[] Makers = { ToolName, "XenosRecomp.exe", "ufc3_prelink.exe" };
+    static readonly string[] Makers = { ToolName, Translator, "ufc3_prelink.exe" };
     // Takes seconds on the machines tried. This only stops a stuck tool from holding up Play forever.
     static readonly TimeSpan Limit = TimeSpan.FromMinutes(15);
 
@@ -86,6 +86,22 @@ public static class ShaderCache
         return sb.ToString();
     }
 
+    /// <summary>The tool that translates the shaders. Antivirus programs sometimes remove it; it is only needed to
+    /// build the cache.</summary>
+    internal const string Translator = "XenosRecomp.exe";
+    internal static bool TranslatorGone => !File.Exists(Path.Combine(Paths.Root, Translator));
+
+    /// <summary>Same tools, or the translator can't be read now (removed or blocked) while the others are the same:
+    /// a rebuild could only fail, and the cache it built is still good.</summary>
+    static bool Matches(string saved, string now)
+    {
+        if (saved == now) return true;
+        var a = saved.Split('\n'); var b = now.Split('\n');
+        return a.Length == b.Length && b.Contains(Translator + " -") &&
+            a.Zip(b).All(x => x.First == x.Second ||
+                x.Second == Translator + " -" && x.First.StartsWith(Translator + " ", StringComparison.Ordinal));
+    }
+
     /// <summary>Present and built by the tools in the game folder now. A cache from before an update (or with no
     /// stamp, from before stamps) is rebuilt.</summary>
     public static bool Current
@@ -93,7 +109,7 @@ public static class ShaderCache
         get
         {
             if (!Present) return false;
-            try { return File.ReadAllText(StampFile) == ToolStamp(); }
+            try { return Matches(File.ReadAllText(StampFile), ToolStamp()); }
             catch { return false; }
         }
     }

@@ -24,7 +24,7 @@ param(
   [string]$V3Build
 )
 $ErrorActionPreference = 'Stop'
-if ($Version -match '^v?1\.4\.') { throw 'Use tools/package_143.py for the paired release. See BUILDING.md.' }
+if ($Version -match '^v?1\.4\.') { throw 'Use tools/package_144.py for the paired release. See BUILDING.md.' }
 $root = Split-Path $PSScriptRoot -Parent
 $main = Split-Path $PSScriptRoot -Parent   # untracked launcher\publish may live in the main checkout
 

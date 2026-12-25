@@ -18,6 +18,10 @@ public static class RendererError
         "What failed: " + r.Message + "\n" +
         (r.ExitCode is int c ? $"{ShaderCache.ToolName} exit code: {c}\n" : "") +
         "Log: " + NativeRenderer.LogFile + "\n\n" +
+        (ShaderCache.TranslatorGone
+            ? ShaderCache.Translator + " is missing from the game folder. Antivirus may have removed it: Windows Security > " +
+              "Virus & threat protection > Protection history shows it. The game needs this file once, to prepare its graphics.\n\n"
+            : "") +
         "What to do:\n" +
         "  1. Press Rebuild shader cache to try again.\n" +
         "  2. If it fails again: check the game files (Setup tab) and that the game folder can be written to " +

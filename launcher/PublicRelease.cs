@@ -60,7 +60,7 @@ internal static class PublicRelease
         ["ufc3.exe"] = "AD50594AE58D78A4228EC0A3D7D077717F8F52E11B0EC26DB9F3268BB52856F8",
         ["UFC3 Launcher.exe"] = "",
         ["recomplauncher.json"] = "C79CA5F409E26BA75507355B9A5F997C23FAEF3997677C5E9BAF7AD6884AD1E1",
-        ["README.md"] = "22947A146AAFEBD47563861982DB31EB8CA3E6844A64579E5FAAA3F1B4D94CAE",
+        ["README.md"] = "C0E55F12023B971D981594B702BF4BC407DD73BB047E4C9CEC16DE48CBB79D4B",
         ["LICENSE.txt"] = "449008DD2C44AD8022FD8D4D14FC40C8BA7D8849B5941FA86567F3D6F9F8E69F",
         ["CREDITS.md"] = "9F6EBA4FADC296FDFEE3BB771A316793B6F869ED043B1C81CC60FF8DD2EB49DA",
     };
@@ -71,6 +71,14 @@ internal static class PublicRelease
         if (RecompLauncher.Active || ModPack.Pending)
             throw new InvalidOperationException("External management or pending pack recovery.");
         Updater.RequireIdle();
+    }
+
+    /// <summary>False when the file is gone or Windows refuses to open it because an antivirus flagged it.</summary>
+    static bool Readable(string path)
+    {
+        try { return StagedChange.Digest(path) != null; }
+        catch (IOException e) when (e.HResult is unchecked((int)0x800700E1) or unchecked((int)0x800700E2)) { return false; }
+        catch (UnauthorizedAccessException) { return false; }
     }
 
     static HttpClient Client(int seconds, long limit)
@@ -131,6 +139,13 @@ internal static class PublicRelease
         foreach (var (path, pin) in Current)
         {
             string dest = tx.Resolve(path);
+            if (path == ShaderCache.Translator && !Readable(dest))
+            {
+                // Removed or blocked by an antivirus. It only builds the shader cache, so the update goes on without it
+                // and never puts the file back. Every other file is still checked.
+                NativeRenderer.Log("update: " + path + " is missing or blocked (antivirus?), left as it is");
+                continue;
+            }
             var before = StagedChange.Digest(dest);
             if (path == Updater.LauncherName)
             {
@@ -144,11 +159,17 @@ internal static class PublicRelease
             }
             var entry = entries[prefix + path];
             using var stream = entry.Open();
-            inputs.Add(new(path, before, entry.Open, StagedChange.Hash(stream)));
+            string after = StagedChange.Hash(stream);
+            // Unchanged: keep it out of the transaction, so an antivirus can't interrupt the update over it.
+            if (path == ShaderCache.Translator && after == before) continue;
+            inputs.Add(new(path, before, entry.Open, after));
         }
         string marker = tx.Resolve("version.txt");
         string? prior = StagedChange.Digest(marker);
-        if (prior != null && File.ReadAllText(marker).Trim() != AppVersion.Launcher)
+        // Unpacking a release by hand over an older folder leaves the older marker. Every file above matched this
+        // release, so only a newer or unreadable marker is a conflict.
+        string saved = prior == null ? AppVersion.Launcher : File.ReadAllText(marker).Trim();
+        if (saved != AppVersion.Launcher && !AppVersion.Newer(AppVersion.Launcher, saved))
             throw new InvalidDataException("Conflicting installed version.");
         byte[] next = System.Text.Encoding.ASCII.GetBytes(tag[1..] + Environment.NewLine);
         inputs.Add(new("version.txt", prior, () => new MemoryStream(next)));
