@@ -7450,7 +7450,8 @@ extern "C" REX_FUNC(sub_82348E00) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3
 REX_EXTERN(__imp__sub_82348FB8);
 extern "C" REX_FUNC(sub_82348FB8) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2321].fetch_add(1, std::memory_order_relaxed); __imp__sub_82348FB8(ctx, base); }
 REX_EXTERN(__imp__sub_82349098);
-extern "C" REX_FUNC(sub_82349098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2322].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349098(ctx, base); }
+namespace ufc3_career_hot { inline void (*g_loading_art_hook)(uint8_t* base, PPCContext& ctx) = nullptr; }  // venues.h
+extern "C" REX_FUNC(sub_82349098) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2322].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349098(ctx, base); if (ufc3_career_hot::g_loading_art_hook) ufc3_career_hot::g_loading_art_hook(base, ctx); }
 REX_EXTERN(__imp__sub_82349110);
 extern "C" REX_FUNC(sub_82349110) { if (REXCVAR_GET(ufc3_career_hot_trace)) ufc3_career_hot::g_calls[2323].fetch_add(1, std::memory_order_relaxed); __imp__sub_82349110(ctx, base); }
 REX_EXTERN(__imp__sub_82349180);

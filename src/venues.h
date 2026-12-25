@@ -178,6 +178,8 @@ inline int AreaOct(const std::string& w) {
   return -1;
 }
 inline int OctOf(int stage);
+inline constexpr int kJapan97 = 91;
+inline constexpr int kJapanLook = 51;   // its UFC graphics and movies are the UFC 1999 ones
 inline int VenueOct(const Venue& v) { return v.area >= 0 ? v.area : OctOf(v.base); }
 inline int ReadVenueArea(const std::filesystem::path& dir, int id) {
   char b[64];
@@ -278,6 +280,9 @@ inline const std::vector<Venue>& Venues() {
     std::getline(in >> std::ws, v.name);
     while (!v.name.empty() && (v.name.back() == '\r' || v.name.back() == ' ')) v.name.pop_back();
     v.pride = mode == "pride";
+    // UFC JAPAN 1997 stands on the Saitama stage but is a UFC show: UFC list, UFC rules, gloves, voices and commentary.
+    // Packs up to 1.4 list it as "pride", so the engine decides and no new pack is needed.
+    if (v.id == kJapan97 && v.base == 20) v.pride = false;
     v.octagon = oct != 0;
     v.area = ReadVenueArea(dir, v.id);   // fight_area: a PRIDE venue may then sit on any base arena
     {
@@ -451,6 +456,8 @@ inline bool g_event_active = false;
 // Card presentation can differ from the physical stage and from the rules.
 // A stock Saitama Event (20) has no extra venue directory.
 inline int g_event_opening_venue = 0;
+inline void (*g_event_film)(const char* clip) = nullptr;   // event_cover.h
+inline void (*g_event_scene)() = nullptr;
 inline void (*g_event_setup)(PPCContext&, uint8_t*) = nullptr;
 // Other modes' venue pick (tour_ow.h: PRIDE OPEN WEIGHT tournament bouts in a PRIDE GP arena): asked at a SetStage
 // outside a venue confirm and a career pick; a venue index whose base is that stage, or -1 = the game's own stage.
@@ -553,6 +560,7 @@ inline void Enter(uint8_t* base, uint32_t m) {
       // 5-round list: a base arena it leaves out shows slot 1's pictures (only without own art); the stage comes
       // from the venue itself (sub_8299C410 hook below)
       if (slot >= int(count)) slot = 1;
+      if (v.id == kJapan97 && slot < 0) slot = 1;   // Saitama has no UFC slot either; own art and name are shown
     }
     if (slot < 0) {
       REXLOG_WARN("[venues] {}: stage {} is not on the UFC venue list", v.name, v.base);
@@ -1792,6 +1800,13 @@ inline bool ModeBlocksVenue(int mode) {
   if (mode == kModeCareer) return !g_career_active;
   return mode == kModeEvent && !g_event_active;
 }
+// UFC JAPAN 1997 under UFC rules: Saitama's stage number, but no PRIDE presentation.
+inline bool JapanUfc(uint8_t* base) {
+  if (g_active < 0) return false;
+  const Venue& v = Venues()[g_active];
+  const uint8_t rules = base[kSettings + 0x32922];
+  return v.id == kJapan97 && int(Load32(base, kStage)) == v.base && rules != 1 && rules != 2;
+}
 inline int VenueIndex(int id) {
   const auto& vs = Venues();
   for (int i = 0; i < int(vs.size()); ++i)
@@ -1810,7 +1825,7 @@ inline void RedirectHud(uint8_t* base, uint32_t obj) {
   if (!names) return;
   auto dat = std::filesystem::path(rex::cvar::GetFlagByName("mods_root")) / "DAT";
   char vdir[8];
-  std::snprintf(vdir, sizeof vdir, "v%02d", v.id);
+  std::snprintf(vdir, sizeof vdir, "v%02d", JapanUfc(base) ? kJapanLook : v.id);
   for (uint32_t off : kHudSlots) {
     char* s = reinterpret_cast<char*>(base + names + off);
     std::string name(s, strnlen(s, kHudSlotBytes));
@@ -2088,6 +2103,25 @@ extern "C" REX_FUNC(sub_82B4F520) {
 // the callers listed in --ufc3_venue_fn_off (hex LRs, comma separated) see "not Fight Night".
 REXCVAR_DEFINE_STRING(ufc3_venue_fn_off, "", "ufc3",
                       "Hex return addresses whose Fight Night check (sub_82ECEA00) answers 0 for an extra venue");
+// "PRIDE's arena" (stage 20 exactly): picks PRIDE's plates, clocks and result cards over the UFC ones, whose files a
+// UFC JAPAN 1997 card loads (PRIDE's introduction plate without its file crashed the first intro).
+REX_EXTERN(__imp__sub_82ECEA78);
+extern "C" REX_FUNC(sub_82ECEA78) {
+  const uint32_t stage = ctx.r3.u32, lr = uint32_t(ctx.lr);
+  __imp__sub_82ECEA78(ctx, base);
+  if (stage != 20 || !ufc3_venues::JapanUfc(base)) return;
+  // An event card's name plate (made at 822331F4, shown at 82233524) goes with the arena overview, which UFC JAPAN 1997
+  // skips (scene 1510 in RingSceneRule); without it the plate would stay on screen. Left out, as before.
+  if (lr == 0x822331F8 || lr == 0x82233528) return;
+  ctx.r3.u64 = 0;
+  if (ufc3_venues::Trace()) {
+    static std::vector<uint32_t> seen;
+    if (std::find(seen.begin(), seen.end(), lr) == seen.end()) {
+      seen.push_back(lr);
+      REXLOG_INFO("[japan] PRIDE arena check from {:08X} -> 0", lr);
+    }
+  }
+}
 REX_EXTERN(__imp__sub_82ECEA00);
 namespace ufc3_venues {
 inline bool FnOff(uint32_t lr) {
@@ -2113,6 +2147,7 @@ extern "C" REX_FUNC(sub_82ECEA00) {
   uint32_t lr = uint32_t(ctx.lr);
   int stage = ctx.r3.s32;
   __imp__sub_82ECEA00(ctx, base);
+  if (stage == 20 && JapanUfc(base)) ctx.r3.u64 = 1;   // the UFC 1999 graphics are the Fight Night set
   if (Trace()) {
     static std::vector<uint32_t> seen;
     if (std::find(seen.begin(), seen.end(), lr) == seen.end()) {
@@ -2159,6 +2194,14 @@ extern "C" REX_FUNC(sub_8222DE88) {
   if (Trace()) {
     uint32_t after = Load32(base, obj + 316);
     if (after != before) REXLOG_INFO("[venues] flow {:08X} state {} -> {} stage {}", obj, before, after, int(Load32(base, kStage)));
+    if (after == 21) {   // the award replay's wait: gives up at 120 s
+      static std::chrono::steady_clock::time_point last;
+      const auto now = std::chrono::steady_clock::now();
+      if (now - last > std::chrono::seconds(10)) {
+        last = now;
+        REXLOG_INFO("[venues] flow {:08X} state 21 timer {:.1f}", obj, std::bit_cast<float>(Load32(base, obj + 0x160)));
+      }
+    }
   }
 }
 
@@ -2232,6 +2275,15 @@ extern "C" REX_FUNC(sub_82ED0C00) {
 // USA flag). The result-bar setup sub_82CEFF88 asks it too (returns 0x82CF0440 / 0x82CF0670) before it shows
 // HUD element 45 (PRD_winflag). For those calls only, the venue answers as stage 20; the rules byte is read as it is.
 REX_EXTERN(__imp__sub_82ED0CC8);
+// "PRIDE stage" (20-29), asked by the walkout and presentation code: UFC JAPAN 1997 plays the UFC scenes.
+REX_EXTERN(__imp__sub_82D41BF8);
+extern "C" REX_FUNC(sub_82D41BF8) {
+  __imp__sub_82D41BF8(ctx, base);
+  if (ctx.r3.u32 && ufc3_venues::JapanUfc(base)) {
+    ctx.r3.u64 = 0;
+    if (ufc3_venues::Trace()) REXLOG_INFO("[venues] PRIDE stage check from {:08X} -> 0", uint32_t(ctx.lr));
+  }
+}
 namespace ufc3_venues {
 constexpr uint32_t kWinnerPicRet[] = {0x8222C0B0, 0x82CF0440, 0x82CF0670};
 inline bool WinnerPicCall(uint32_t lr) {
@@ -2276,7 +2328,7 @@ inline std::string VenueMediaDir(uint8_t* base) {
   int mode = mo ? int(base[mo + 12]) : -1;
   if (ModeBlocksVenue(mode)) return {};
   char d[8];
-  std::snprintf(d, sizeof d, "v%02d", v.id);
+  std::snprintf(d, sizeof d, "v%02d", JapanUfc(base) ? kJapanLook : v.id);
   return d;
 }
 
@@ -2403,6 +2455,7 @@ extern "C" REX_FUNC(sub_822D5770) {
           }
         }
         if (g) REXLOG_INFO("[event] opening index {} {}",idx,clip);
+        if (g && g_event_film) g_event_film(clip);
       } else if (!dir.empty() && ModsFileExists("bik/" + dir + "/" + name)) {
         g = GuestMovieName(base, dir + "/" + name);
       }
@@ -2473,6 +2526,71 @@ inline void TransitionInit(uint8_t* base, Trn& t, uint32_t obj) {
 }  // namespace ufc3_venues
 
 REX_EXTERN(__imp__sub_823491E0);  // PPV transition object init (strcpy(obj+184, "menu/mad/Trnstn_PPV[sd].pac"))
+// Which loading picture (0 PPV, 1 Fight Night, 2 WFA, 3 PRIDE, 4 none), by stage number.
+namespace ufc3_venues {
+inline void LoadingArt(uint8_t* base, PPCContext& ctx) {
+  if (ctx.r3.u32 == 3 && JapanUfc(base)) ctx.r3.u64 = 1;
+}
+// after sub_82349098; the function itself is defined in career_hot_trace_calls.h
+inline const bool g_loading_art_hook_set = (ufc3_career_hot::g_loading_art_hook = LoadingArt, true);
+}  // namespace ufc3_venues
+// The show director builds the running order (which scene lists, take rules, plates) from a copy of the match settings
+// and knows UFC shows on stages 0-18 only: any other stage gets the gym's order, whose plates are not loaded (crash at
+// the first intro). UFC JAPAN 1997 is announced to it as UFC 1999's arena.
+namespace ufc3_venues {
+inline ufc3_skip_trace::StageUndo ShowStage(uint8_t* base, uint32_t at) {
+  ufc3_skip_trace::StageUndo u;
+  if (!at) at = kStage;
+  if (!JapanUfc(base) || Load32(base, at) != Load32(base, kStage)) return u;
+  u.at = at;
+  u.old = Load32(base, at);
+  Store32(base, at, 2);
+  return u;
+}
+inline void ShowStageUndo(uint8_t* base, const ufc3_skip_trace::StageUndo& u) { Store32(base, u.at, u.old); }
+// Scenes 20 / 120 of a UFC walk are crowd shots without a fighter, so they name no corner. The ramp scene shown
+// there has the fighter: keep the corner of the scene before it (10 / 110).
+inline void WalkCorner(uint8_t* base, PPCContext& ctx) {
+  static uint32_t walker = 0;
+  if (uint32_t(ctx.lr) != 0x822C5BF8 || !JapanUfc(base)) return;
+  const uint32_t scene = Load32(base, ctx.r31.u32), was = ctx.r4.u32;
+  if (scene == 10 || scene == 110) walker = was;
+  if (scene == 20 || scene == 120) ctx.r4.u64 = walker;
+  if (Trace() && was != ctx.r4.u32) REXLOG_INFO("[japan] scene {}: corner code {} -> {}", scene, was, ctx.r4.u32);
+}
+inline const bool g_walk_corner_set = (ufc3_skip_trace::g_scene_corner_hook = WalkCorner, true);
+// Corner banners (sub_82BF95B8): [obj+20] / [obj+24] = each corner's picture: 1-999 the fighter's own sponsor block,
+// 1000-1999 a flag, 2000-2999 only the arena's strip (added fighters), 3000+ a created one. The strip alone gets drawn
+// stretched over the whole cloth; every sponsor block of the 1990s banner is the same picture, so use the first one.
+// The cloth finds its picture by the number, so the number goes back after the load.
+inline void CornerBanner(uint8_t* base, uint32_t obj, bool after) {
+  static thread_local int was[2];
+  const bool japan = JapanUfc(base);
+  for (int c = 0; c < 2; ++c) {
+    const uint32_t at = obj + 20 + 4 * c;
+    if (after) {
+      Store32(base, at, uint32_t(was[c]));
+      continue;
+    }
+    const int id = was[c] = int(Load32(base, at));
+    if (Trace()) REXLOG_INFO("[venues] corner banner {}: picture {}{}", c, id, japan ? " (UFC Japan)" : "");
+    if (japan && id > 0 && (id < 1000 || (id >= 2000 && id < 3000))) Store32(base, at, 1);
+  }
+}
+inline const bool g_corner_banner_set = (ufc3_skip_trace::g_corner_banner_hook = CornerBanner, true);
+inline const bool g_show_stage_set = (ufc3_skip_trace::g_show_stage_hook = ShowStage,
+                                      ufc3_skip_trace::g_show_stage_undo = ShowStageUndo, true);
+}  // namespace ufc3_venues
+// "UFC show with a tale of the tape and an in-cage opening": stages 0-19 only, so UFC JAPAN 1997 asks as UFC 1999.
+REX_EXTERN(__imp__sub_82ED0808);
+extern "C" REX_FUNC(sub_82ED0808) {
+  using namespace ufc3_venues;
+  const bool japan = JapanUfc(base);
+  const uint32_t stage = Load32(base, kStage);
+  if (japan) Store32(base, kStage, 2);
+  __imp__sub_82ED0808(ctx, base);
+  if (japan) Store32(base, kStage, stage);
+}
 REX_EXTERN(__imp__sub_82349250);  // PRIDE transition object init (strcpy(obj+184, "menu/mad/Trnstn_PRIDE[sd].pac"))
 extern "C" REX_FUNC(sub_823492C0) {
   uint32_t obj = ctx.r3.u32;
@@ -2769,6 +2887,7 @@ inline void ShiftTake(uint8_t* base, uint32_t list, uint32_t dst, int slot, int 
 // start (sub_822AA9B0), so the whole take (actors and camera) moves together.
 constexpr uint32_t kTakeRoot = 2080;
 inline void TakeStart(uint8_t* base, uint32_t player, uint32_t obj) {
+  if (g_event_scene) g_event_scene();
   {
     std::lock_guard<std::mutex> lk(g_take_mu);
     auto p = g_take_pending.find(obj);
@@ -3312,7 +3431,8 @@ extern "C" REX_FUNC(sub_8224CFC0) {
   using namespace ufc3_venues;
   constexpr uint32_t kBannerName = 0x82137284;  // "paint/banner.mpc"
   if (ctx.r5.u32 == kBannerName) {
-    std::string dir = VenueMediaDir(base);
+    // UFC JAPAN 1997 hangs the 1990s UFC banner made for UFC 1993 (sub_82BF95B8 then asks for stage 2's strip).
+    std::string dir = JapanUfc(base) ? "v71" : VenueMediaDir(base);
     if (!dir.empty()) {
       std::string f = "paint/bnr_" + dir.substr(1) + ".mpc";
       if (ModsFileExists(f)) {
@@ -4199,8 +4319,63 @@ inline std::vector<SpliceOp> IntroDonorRule(const std::vector<SpliceOp>& rule, c
 }
 }  // namespace ufc3_venues
 
+namespace ufc3_venues {
+// UFC JAPAN 1997 (JapanUfc): the UFC flow on Saitama's stage. The UFC walk scenes have no takes for stage 20, so each
+// one plays the PRIDE ramp scene of the same entrance step (rule = that PRIDE template's take rule). The cage-door
+// scenes 50/150 stay UFC (they carry the walkout commentary cues).
+struct JapanWalk { int ufc, pride, rule; };
+constexpr JapanWalk kJapanWalk[] = {{0, 2010, 47},   {10, 2020, 49},  {20, 2030, 51},  {30, 2040, 53},  {40, 2050, 0},
+                                    {100, 2110, 48}, {110, 2120, 50}, {120, 2130, 52}, {130, 2140, 54}, {140, 2150, 0}};
+// Shot info +8 is the entrance step, which also picks the fighter. The PRIDE blue walk has one scene more in front
+// (e2100 = 9), so its 2110-2150 are steps 10-14 where the UFC scenes 100-140 are 9-13.
+inline void JapanBlueSteps(uint8_t* base, uint32_t script, const std::string& what) {
+  std::vector<PmsShot> shots;
+  size_t len = 0;
+  if (!PmsParse(base + script, 4096, shots, len)) return;
+  uint32_t at = script + 4;
+  for (const PmsShot& s : shots) {
+    const uint32_t v = Load32(base, at + 16 + 8), step = v >> 16;
+    if (step >= 10 && step <= 14) Store32(base, at + 16 + 8, v - 0x10000);
+    if (Trace()) REXLOG_INFO("[japan] {}: step {} -> {}", what, step, Load32(base, at + 16 + 8) >> 16);
+    at += 48;
+    for (int i = 0; i < 13; ++i) {
+      const size_t c = s.sec[i].size() / kPmsSecSize[i];
+      at += uint32_t((kPmsSecEven[i] ? c + (c & 1) : c) * kPmsSecSize[i]);
+    }
+  }
+}
+inline const JapanWalk* JapanWalkFor(int scene) {
+  for (const JapanWalk& w : kJapanWalk)
+    if (w.ufc == scene) return &w;
+  return nullptr;
+}
+}  // namespace ufc3_venues
+
 extern "C" REX_FUNC(sub_827A7C68) {
   using namespace ufc3_venues;
+  if (uint32_t(ctx.lr) == kCutLookupRet && JapanUfc(base)) {
+    const char* cn = reinterpret_cast<const char*>(base + ctx.r4.u32);
+    const std::string name(cn, strnlen(cn, 64));
+    int scene = -1, index = -1;
+    const JapanWalk* w = std::sscanf(name.c_str(), "e%d_%d.pms", &scene, &index) == 2 ? JapanWalkFor(scene) : nullptr;
+    if (w) {
+      char to[32];
+      std::snprintf(to, sizeof to, "e%d_%04d.pms", w->pride, index);
+      if (const uint32_t g = GuestMovieName(base, to)) {
+        const uint64_t r3 = ctx.r3.u64, r4 = ctx.r4.u64, lr = ctx.lr;
+        ctx.r4.u64 = g;
+        __imp__sub_827A7C68(ctx, base);
+        ctx.lr = lr;
+        if (Trace()) REXLOG_INFO("[japan] {} -> {}{}", name, to, ctx.r3.u32 ? "" : " (missing)");
+        if (ctx.r3.u32) {
+          if (scene >= 100) JapanBlueSteps(base, ctx.r3.u32, to);
+          return;
+        }
+        ctx.r3.u64 = r3;
+        ctx.r4.u64 = r4;
+      }
+    }
+  }
   if (uint32_t(ctx.lr) == kCutLookupRet && !RingScenesActive(base) && CageEntranceActive(base)) {
     const char* cn = reinterpret_cast<const char*>(base + ctx.r4.u32);
     const std::string ufc_name = CageEntranceFile(std::string(cn, strnlen(cn, 64)));
@@ -4451,10 +4626,19 @@ inline void RingSceneRule(uint8_t* base, PPCContext& ctx, bool after) {
   if (!GuestPtr(entry) || !GuestPtr(tmpl)) return;
   const int scene = int(Load32(base, entry));
   const int stock_rule = int(int16_t(Load32(base, tmpl) & 0xFFFF));
+  if (!after && JapanUfc(base)) {   // the ramp scene's own take rule
+    if (const JapanWalk* w = JapanWalkFor(scene)) ctx.r4.u64 = uint64_t(w->rule);
+  }
   if (after) {
     if (Trace())
       REXLOG_INFO("[ring_scenes] take: scene {} rule {} -> index {}", scene, stock_rule, ctx.r3.s32);
     bd::gpu::decision::take(Load32(base, 0x83574A08), scene, ctx.r3.s32);
+    // Scenes only an event card plays, which Saitama's stage cannot: the arena overview (1510) waits for a welcome line
+    // that only the UFC stages have, the studio preview (1500) crashes right after Start Fight (1.4.2 too), and of the
+    // extra shots between Buffer's opening and the introductions (210, 220, 230) the last never ends. UFC JAPAN 1997
+    // goes without them, which leaves the running order of an exhibition fight.
+    if (JapanUfc(base) && (scene == 1510 || scene == 1500 || scene == 210 || scene == 220 || scene == 230))
+      ctx.r3.u64 = uint64_t(int64_t(-1));
     RingFinishFlow(base, ctx, scene);
     TakeIndex(base, ctx, entry, scene);
     return;

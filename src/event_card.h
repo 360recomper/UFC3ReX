@@ -26,7 +26,7 @@ struct Pick {
 };  // arena 0 = stock card, 20 = Saitama, otherwise venues.txt
 inline const char* Rule(int r) { return r == 1 ? "PRIDE" : r == 2 ? "VALE TUDO" : r == 3 ? "GAME" : "UFC"; }
 inline int Index(int id) { return id >= 50 && id <= 99 ? v::VenueIndex(id) : -1; }
-inline constexpr int kJapan97 = 91;
+inline constexpr int kJapan97 = v::kJapan97;
 inline bool Pride(int id) {
   // UFC Japan runs on Saitama geometry, but uses UFC presentation in Event Mode.
   if (id == kJapan97) return false;
@@ -35,7 +35,8 @@ inline bool Pride(int id) {
 }
 inline bool Supported(const v::Venue& a) {
   // Exclude the training hall and rings without a tested fight stage.
-  return a.id >= 50 && a.id <= 99 && (a.pride ? a.base == 20 : a.base >= 0 && a.base < 20);
+  return a.id >= 50 && a.id <= 99 &&
+         (a.pride || a.id == kJapan97 ? a.base == 20 : a.base >= 0 && a.base < 20);
 }
 inline std::string Tag(Pick p) {
   if (!p.arena && !p.rules) return {};

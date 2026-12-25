@@ -8448,6 +8448,7 @@ inline const uint32_t kAddr[kCount] = {
     0x82D1FF68,
     0x82D1FFD0,
 };
+inline void (*g_film_tick)(bool playing) = nullptr;   // event_cover.h
 }  // namespace ufc3_skip_trace
 
 REX_EXTERN(__imp__sub_82220000);
@@ -8953,7 +8954,7 @@ extern "C" REX_FUNC(sub_8222D500) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_8222D558);
 extern "C" REX_FUNC(sub_8222D558) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[250].fetch_add(1, std::memory_order_relaxed); __imp__sub_8222D558(ctx, base); }
 REX_EXTERN(__imp__sub_8222DB60);
-extern "C" REX_FUNC(sub_8222DB60) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[251].fetch_add(1, std::memory_order_relaxed); __imp__sub_8222DB60(ctx, base); }
+extern "C" REX_FUNC(sub_8222DB60) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[251].fetch_add(1, std::memory_order_relaxed); __imp__sub_8222DB60(ctx, base); if (ufc3_skip_trace::g_film_tick) ufc3_skip_trace::g_film_tick(ctx.r3.s32 != 0); }
 REX_EXTERN(__imp__sub_8222F100);
 extern "C" REX_FUNC(sub_8222F100) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[252].fetch_add(1, std::memory_order_relaxed); __imp__sub_8222F100(ctx, base); }
 REX_EXTERN(__imp__sub_8222F148);
@@ -10457,7 +10458,9 @@ extern "C" REX_FUNC(sub_822C2598) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_822C2620);
 extern "C" REX_FUNC(sub_822C2620) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1002].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C2620(ctx, base); }
 REX_EXTERN(__imp__sub_822C2798);
-extern "C" REX_FUNC(sub_822C2798) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1003].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C2798(ctx, base); }
+// venues.h: the corner code (r4) of a scene of the running order; r31 = the scene entry (+0 = scene).
+namespace ufc3_skip_trace { inline void (*g_scene_corner_hook)(uint8_t* base, PPCContext& ctx) = nullptr; }
+extern "C" REX_FUNC(sub_822C2798) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1003].fetch_add(1, std::memory_order_relaxed); if (ufc3_skip_trace::g_scene_corner_hook) ufc3_skip_trace::g_scene_corner_hook(base, ctx); __imp__sub_822C2798(ctx, base); }
 REX_EXTERN(__imp__sub_822C2840);
 extern "C" REX_FUNC(sub_822C2840) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1004].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C2840(ctx, base); }
 REX_EXTERN(__imp__sub_822C28B0);
@@ -10498,8 +10501,10 @@ REX_EXTERN(__imp__sub_822C42B0);
 extern "C" REX_FUNC(sub_822C42B0) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1022].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C42B0(ctx, base); }
 REX_EXTERN(__imp__sub_822C4348);
 extern "C" REX_FUNC(sub_822C4348) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1023].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C4348(ctx, base); }
+// venues.h: the stage number the show director (cutscene list) sees; at = guest address of the field, 0 = kStage.
+namespace ufc3_skip_trace { struct StageUndo { uint32_t at = 0, old = 0; }; inline StageUndo (*g_show_stage_hook)(uint8_t* base, uint32_t at) = nullptr; inline void (*g_show_stage_undo)(uint8_t* base, const StageUndo& u) = nullptr; inline void (*g_corner_banner_hook)(uint8_t* base, uint32_t obj, bool after) = nullptr; }
 REX_EXTERN(__imp__sub_822C43F8);
-extern "C" REX_FUNC(sub_822C43F8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1024].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C43F8(ctx, base); }
+extern "C" REX_FUNC(sub_822C43F8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1024].fetch_add(1, std::memory_order_relaxed); const auto japan_undo = ufc3_skip_trace::g_show_stage_hook ? ufc3_skip_trace::g_show_stage_hook(base, 0) : ufc3_skip_trace::StageUndo{}; __imp__sub_822C43F8(ctx, base); if (japan_undo.at) ufc3_skip_trace::g_show_stage_undo(base, japan_undo); }
 REX_EXTERN(__imp__sub_822C45A8);
 extern "C" REX_FUNC(sub_822C45A8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1025].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C45A8(ctx, base); }
 REX_EXTERN(__imp__sub_822C4720);
@@ -10507,7 +10512,7 @@ extern "C" REX_FUNC(sub_822C4720) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_822C4800);
 extern "C" REX_FUNC(sub_822C4800) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1027].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C4800(ctx, base); }
 REX_EXTERN(__imp__sub_822C49A8);
-extern "C" REX_FUNC(sub_822C49A8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1028].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C49A8(ctx, base); }
+extern "C" REX_FUNC(sub_822C49A8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1028].fetch_add(1, std::memory_order_relaxed); const auto japan_undo = ufc3_skip_trace::g_show_stage_hook ? ufc3_skip_trace::g_show_stage_hook(base, ctx.r4.u32 + 180) : ufc3_skip_trace::StageUndo{}; __imp__sub_822C49A8(ctx, base); if (japan_undo.at) ufc3_skip_trace::g_show_stage_undo(base, japan_undo); }
 REX_EXTERN(__imp__sub_822C4AF8);
 extern "C" REX_FUNC(sub_822C4AF8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[1029].fetch_add(1, std::memory_order_relaxed); __imp__sub_822C4AF8(ctx, base); }
 REX_EXTERN(__imp__sub_822C4BF0);
@@ -17969,7 +17974,7 @@ extern "C" REX_FUNC(sub_82BF9478) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_
 REX_EXTERN(__imp__sub_82BF9520);
 extern "C" REX_FUNC(sub_82BF9520) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[4758].fetch_add(1, std::memory_order_relaxed); __imp__sub_82BF9520(ctx, base); }
 REX_EXTERN(__imp__sub_82BF95B8);
-extern "C" REX_FUNC(sub_82BF95B8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[4759].fetch_add(1, std::memory_order_relaxed); __imp__sub_82BF95B8(ctx, base); }
+extern "C" REX_FUNC(sub_82BF95B8) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[4759].fetch_add(1, std::memory_order_relaxed); /* corner banner: strip art exists for the UFC stages only */ const uint32_t banner = ctx.r3.u32; if (ufc3_skip_trace::g_corner_banner_hook) ufc3_skip_trace::g_corner_banner_hook(base, banner, false); const auto japan_undo = ufc3_skip_trace::g_show_stage_hook ? ufc3_skip_trace::g_show_stage_hook(base, 0) : ufc3_skip_trace::StageUndo{}; __imp__sub_82BF95B8(ctx, base); if (ufc3_skip_trace::g_corner_banner_hook) ufc3_skip_trace::g_corner_banner_hook(base, banner, true); if (japan_undo.at) ufc3_skip_trace::g_show_stage_undo(base, japan_undo); }
 REX_EXTERN(__imp__sub_82BF9A28);
 extern "C" REX_FUNC(sub_82BF9A28) { if (REXCVAR_GET(ufc3_skip_trace)) ufc3_skip_trace::g_calls[4760].fetch_add(1, std::memory_order_relaxed); __imp__sub_82BF9A28(ctx, base); }
 REX_EXTERN(__imp__sub_82BF9AA0);

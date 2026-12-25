@@ -65,6 +65,7 @@ std::string gp_open::name(uint32_t id) { return gp_open::Plain(ufc3_titles::Figh
 #include "tour_ow.h"  // open weight in Tournament Mode: TOURNAMENT OPTIONS' WEIGHT CLASS row (QUEUE TOU-OW-ROW)
 #include "tour_arena.h"  // Tournament Mode: one arena + referee for the whole bracket (after tour_ow.h: chains its stage pick)
 #include "event_card.h"
+#include "event_cover.h"  // the opening film's last picture stays up while the first scene loads
 #include "event_defenses.h"
 #include "event_sim.h"
 #include "belt_bind.h"
